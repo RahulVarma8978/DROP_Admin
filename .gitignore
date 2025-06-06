@@ -1,0 +1,14 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/.vs
+/CPPA.Application
+/CPPA.CrossCuttingConcerns/bin/Debug/net9.0
+/CPPA.CrossCuttingConcerns/obj/Debug/net9.0
+/CPPA.CrossCuttingConcerns/obj/Release/net9.0
+/CPPA.CrossCuttingConcerns/obj
+/CPPA.Domain/bin/Debug/net9.0
+/CPPA.Domain/obj/Debug/net9.0/ref
+/CPPA.Domain/obj/Debug/net9.0
+/CPPA.Domain/obj/Release/net9.0
