@@ -1,0 +1,30 @@
+﻿using CPPA.Infrastructure.Caching;
+using CPPA.Infrastructure.Identity;
+using CPPA.Infrastructure.Messaging;
+using CPPA.Infrastructure.Notifications;
+using CPPA.Infrastructure.Payments;
+using CPPA.Infrastructure.Secrets;
+using CPPA.Infrastructure.Storage;
+using CPPA.SharedKernel.Interfaces;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection; // required
+
+public static class InfrastructureServiceCollectionExtensions
+{
+    public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUserService, CurrentUserService>();
+        services.AddScoped<ICacheService, RedisCacheService>();
+        services.AddScoped<IMessageBusService, AzureServiceBusService>();
+        services.AddScoped<INotificationService, AzureNotificationService>();
+        services.AddHttpClient<IPaymentGateway, ElavonPaymentGateway>();
+        services.AddScoped<ISecretProvider, AzureKeyVaultProvider>();
+        services.AddScoped<IFileStorageService, AzureBlobStorageService>();
+
+        // Configuration binding from user-secrets or appsettings
+        services.Configure<AzureServiceBusOptions>(configuration.GetSection("AzureServiceBus"));
+
+        return services;
+    }
+}

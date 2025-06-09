@@ -1,0 +1,61 @@
+﻿@page "/databrokers"
+@* @attribute [Authorize(Policy = "DropAdmins")]  *@
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using Radzen
+@using Radzen.Blazor
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using CPPA.DROP.Admin.UI.Services;
+@using CPPA.DROP.Admin.UI.Services.Databroker.Models
+@inject DropAdminApiCaller DropAdminApiCaller
+@inject NavigationManager Navigation
+@inject IHttpClientFactory HttpClientFactory
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<h3>Data Brokers</h3>
+
+<RadzenDataGrid Data="@dataBrokers" TItem="DatabrokerGridResponse" AllowFiltering="true" AllowSorting="true" AllowPaging="true" PageSize="10" ShowPagingSummary="true">
+	<Columns>
+		<RadzenDataGridColumn TItem="DatabrokerGridResponse" Property="@nameof(DatabrokerGridResponse.OrganizationName)" Title="Databroker Name" Width="250px">
+			<Template Context="data">
+				<a href="/databrokersnapshot/@data.Id">@data.OrganizationName</a>
+			</Template>
+		</RadzenDataGridColumn>
+		@* <RadzenDataGridColumn TItem="DatabrokerGridResponse" Property="BusinessName" Title="Business Name" /> *@
+		@* <RadzenDataGridColumn TItem="DatabrokerGridResponse" Property="PrimaryWebSite" Title="Primary Website" /> *@
+		<RadzenDataGridColumn TItem="DatabrokerGridResponse" Title="Status">
+			<Template Context="data">
+				@data.Status
+			</Template>
+		</RadzenDataGridColumn>
+		<RadzenDataGridColumn TItem="DatabrokerGridResponse" Title="Registration Complete">
+			<Template Context="data">
+				@data.AddedAt.ToString("dd-MM-yyyy")
+			</Template>
+		</RadzenDataGridColumn>
+
+		<RadzenDataGridColumn TItem="DatabrokerGridResponse" Title="Payment Complete">
+			<Template Context="data">
+				@data.AddedAt.ToString("dd-MM-yyyy")
+			</Template>
+		</RadzenDataGridColumn>
+
+	</Columns>
+</RadzenDataGrid>
+
+
+@code {
+	private List<DatabrokerGridResponse> dataBrokers = new();
+
+	protected override async Task OnInitializedAsync()
+	{
+		var response = await DropAdminApiCaller.GetDataBrokersAsync();
+		if (response != null)
+			dataBrokers = response.Items;
+	}
+
+	private void NavigateToBasicDetails(Guid id)
+	{
+		Navigation.NavigateTo($"/databrokersnapshot/{id}");
+	}
+}

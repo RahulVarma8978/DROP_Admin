@@ -1,0 +1,78 @@
+﻿using Microsoft.EntityFrameworkCore;
+using CPPA.Domain.Entities.Consumer;
+using CPPA.Domain.Entities.Base;
+using CPPA.SharedKernel.Interfaces;
+using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.Persistence.Contexts.SeedData;
+
+namespace CPPA.Persistence.Contexts
+{
+    public class CPPADbContext : DbContext
+    {
+
+        private readonly ICurrentUserService _currentUserService;
+        public CPPADbContext(DbContextOptions<CPPADbContext> options, ICurrentUserService currentUserService)
+            : base(options)
+        {
+            _currentUserService = currentUserService;
+        }
+
+        public DbSet<Consumer> Consumers { get; set; }
+        public DbSet<ConsumerName> ConsumerNames { get; set; }
+        public DbSet<ConsumerEmail> ConsumerEmails { get; set; }
+        public DbSet<ConsumerPhone> ConsumerPhones { get; set; }
+        public DbSet<ConsumerDevice> ConsumerDevices { get; set; }
+        public DbSet<ConsumerZipCode> ConsumerZipCodes { get; set; }
+        public DbSet<CommunicationTemplate> CommunicationTemplates { get; set; }
+        public DbSet<DataBroker> DataBrokers { get; set; }
+        public DbSet<DataBrokerKey> DataBrokerKeys { get; set; }
+        public DbSet<DataBrokerQuestionAnswer> DataBrokerQuestionAnswers { get; set; }
+        public DbSet<DataBrokerQuestion> DataBrokerQuestions { get; set; }
+        public DbSet<DataBrokerUser> DataBrokerUsers { get; set; }
+        public DbSet<DropRequest> DropRequests { get; set; }
+        public DbSet<DropRequestExcludedDataBroker> DropRequestExcludedDataBrokers { get; set; }
+        public DbSet<FinancialYear> FinancialYears { get; set; }
+        public DbSet<LookUpCode> LookUpCodes { get; set; }
+        public DbSet<LookUpType> LookUpTypes { get; set; }
+        public DbSet<Notes> Notes { get; set; }
+        public DbSet<DatabrokerPayment> DatabrokerPayments { get; set; }
+
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(CPPADbContext).Assembly);
+
+            // Apply seed data
+            LookUpTypeSeedData.Seed(modelBuilder.Entity<LookUpType>());
+            LookUpCodeSeedData.Seed(modelBuilder.Entity<LookUpCode>());
+            FinancialYearSeedData.Seed(modelBuilder.Entity<FinancialYear>());
+            DatabrokerSeedData.Seed(modelBuilder.Entity<DataBroker>());
+        }
+
+        public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        {
+            var entries = ChangeTracker
+                .Entries<EntityBase>()
+                .Where(e => e.State == EntityState.Added || e.State == EntityState.Modified);
+
+            var user = _currentUserService.UserName ?? "System";
+
+            foreach (var entry in entries)
+            {
+                if (entry.State == EntityState.Added)
+                {
+                    entry.Entity.CreatedAt = DateTime.UtcNow;
+                    entry.Entity.CreatedBy = user;
+                }
+                else if (entry.State == EntityState.Modified)
+                {
+                    entry.Entity.UpdatedAt = DateTime.UtcNow;
+                    entry.Entity.UpdatedBy = user;
+                }
+            }
+
+            return await base.SaveChangesAsync(cancellationToken);
+        }
+    }
+}

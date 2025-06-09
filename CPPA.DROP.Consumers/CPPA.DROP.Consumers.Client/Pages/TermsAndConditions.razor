@@ -1,0 +1,34 @@
+﻿@page "/"
+
+@using Radzen
+@using Radzen.Blazor
+@inject NavigationManager Navigation
+@rendermode InteractiveWebAssembly
+<PageTitle>Terms and Conditions</PageTitle>
+
+<RadzenCard Style="margin: 40px; padding: 24px;">
+    <h3 class="rz-title">Terms and Conditions</h3>
+
+    <p>Welcome to CPPA. Please read and accept the terms to continue.</p>
+
+    <RadzenButton Text="Continue"
+                  Style="margin-top: 20px"
+                  ButtonStyle="ButtonStyle.Primary"
+                  Click="@LoginUser"
+                  Icon="check_circle_outline"
+                  Size="ButtonSize.Medium" />
+</RadzenCard>
+
+@code {
+    private void LoginUser()
+    {
+    
+        // Use BaseUri to avoid hardcoding the port — more portable for different environments
+        var loginUrl = $"{Navigation.BaseUri}authentication/login?returnUrl=/create-consumer";
+        Console.WriteLine(loginUrl);
+        // Ensure trailing slash is not duplicated
+        loginUrl = loginUrl.Replace("//", "/").Replace("https:/", "https://").Replace("http:/", "http://");
+
+        Navigation.NavigateTo(loginUrl, forceLoad: true);
+    }
+}

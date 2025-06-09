@@ -1,0 +1,22 @@
+﻿@page "/"
+@using Radzen
+@using Radzen.Blazor
+@inject NavigationManager Navigation
+
+<PageTitle>Terms and Conditions</PageTitle>
+
+<h3>Terms and Conditions</h3>
+
+<p>
+    Welcome to CPPA. Please read and accept the terms to continue.
+</p>
+
+<RadzenButton Text="Continue" ButtonStyle="ButtonStyle.Primary" Click="@LoginUser" />
+
+@code {
+
+    private void LoginUser()
+    {
+        Navigation.NavigateTo("authentication/login", forceLoad: true);
+    }
+}

@@ -1,0 +1,25 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace CPPA.SharedKernel.DTOs.Consumers
+{
+    public class ConsumerReadDto
+    {
+        public Guid Id { get; set; }
+        public DateTime DateOfBirth { get; set; }
+        public bool IsAuthorizedAgent { get; set; }
+
+        public List<ConsumerNameDto> Names { get; set; } = new();
+        public List<ConsumerEmailDto> Emails { get; set; } = new();
+        public List<ConsumerPhoneDto> Phones { get; set; } = new();
+        public List<ConsumerDeviceDto> Devices { get; set; } = new();
+        public List<ConsumerZipCodeDto> ZipCodes { get; set; } = new();
+        public string? CreatedBy { get; set; }
+        public DateTime CreatedAt { get; set; }
+
+        public string? UpdatedBy { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+
+        public byte[]? RowVersion { get; set; }
+    }
+}

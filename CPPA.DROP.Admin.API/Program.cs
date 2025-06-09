@@ -1,0 +1,170 @@
+﻿using System.Text.Json.Serialization;
+using CPPA.Application.Common.CQRS;
+using CPPA.Application.DependencyInjection;
+using CPPA.CrossCutting.Middleware;
+using CPPA.CrossCuttingConcerns.Authorization;
+using CPPA.Domain.Entities.Consumer;
+using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.Persistence.Contexts;
+using CPPA.Persistence.DependencyInjection;
+using CPPA.SharedKernel.DTOs.Consumers;
+using CPPA.SharedKernel.DTOs.DataBrokers;
+using CPPA.SharedKernel.Interfaces;
+using CPPA.SharedKernel.Results;
+using CPPA.SharedKernel.Settings;
+using IdentityModel.AspNetCore;
+using IdentityModel.AspNetCore.OAuth2Introspection;
+using MediatR;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// 🔐 Load user secrets
+builder.Configuration.AddUserSecrets<Program>();
+
+builder.Services.AddControllers();
+builder.Configuration.AddUserSecrets<Program>();
+builder.Services.AddEndpointsApiExplorer();
+
+// 🔐 Swagger with Bearer auth support
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v2", new OpenApiInfo
+    {
+        Title = "CPPA Drop Admin REST API",
+        Version = "v2",
+        Description = "California Privacy Protection Agency Drop REST API"
+    });
+
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Description = "JWT Authorization header using the Bearer scheme",
+        Name = "Authorization",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer"
+    });
+
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
+builder.Services.AddDbContext<CPPADbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+});
+// 🔐 Authentication (JWT + OAuth2 Introspection)
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+    {
+        options.RequireHttpsMetadata = false;
+        options.Authority = builder.Configuration["AuthenticationSettings:Authority"];
+        options.Audience = builder.Configuration["AuthenticationSettings:ApiName"];
+        options.TokenValidationParameters.ValidTypes = ["at+jwt"];
+        options.ForwardDefaultSelector = TokenManagementSelector.ForwardReferenceToken("introspection");
+    })
+    .AddOAuth2Introspection("introspection", options =>
+    {
+        options.Authority = builder.Configuration["AuthenticationSettings:Authority"];
+        options.ClientId = builder.Configuration["AuthenticationSettings:ApiName"];
+        options.ClientSecret = builder.Configuration["AuthenticationSettings:ApiSecret"];
+    });
+
+builder.Services.AddAuthorization();
+
+// 🔄 CORS from config
+var corsList = builder.Configuration.GetSection("AuthenticationSettings:CorsList").Get<string[]>();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("CorsPolicy", policy =>
+    {
+        if (corsList is { Length: > 0 })
+            policy.WithOrigins(corsList);
+        else
+            policy.AllowAnyOrigin();
+
+        policy.AllowAnyMethod().AllowAnyHeader();
+    });
+});
+
+// 🧩 Register Application, Infrastructure, and Persistence layers
+builder.Services.AddApplicationServices();
+builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services.AddPersistenceServices(builder.Configuration);
+// ✅ Register MediatR for CQRS handlers
+// ✅ Register MediatR for CQRS handlers
+builder.Services.AddMediatR(cfg =>
+{
+    cfg.RegisterServicesFromAssemblies(
+        typeof(CreateEntityCommand<,,>).Assembly,
+        typeof(ListEntitiesQueryHandler<,>).Assembly
+    );
+});
+
+// ✅ Explicitly register open generic handler
+builder.Services.AddTransient<
+    IRequestHandler<
+        ListEntitiesQuery<CPPA.Domain.Entities.Consumer.Consumer, CPPA.SharedKernel.DTOs.Consumers.ConsumerReadDto>,
+        PaginatedResult<CPPA.SharedKernel.DTOs.Consumers.ConsumerReadDto>
+>,
+    ListEntitiesQueryHandler<CPPA.Domain.Entities.Consumer.Consumer, CPPA.SharedKernel.DTOs.Consumers.ConsumerReadDto>
+>();
+
+builder.Services.AddTransient<
+    IRequestHandler<
+        ListEntitiesQuery<DataBroker, DataBrokerReadDto>,
+        PaginatedResult<DataBrokerReadDto>
+    >,
+    ListEntitiesQueryHandler<DataBroker, DataBrokerReadDto>
+>();
+
+
+// 🔁 AutoMapper
+builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+
+// 🔐 Recaptcha Settings
+builder.Services.Configure<RecaptchaSettings>(builder.Configuration.GetSection("Recaptcha"));
+
+// 🔄 Redis Caching
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration.GetConnectionString("Redis");
+});
+
+var app = builder.Build();
+
+// 🌐 Swagger UI in development
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v2/swagger.json", "CPPA Drop REST API V2");
+    });
+}
+
+// 🌍 Middleware pipeline
+app.UseHttpsRedirection();
+app.UseMiddleware<GlobalExceptionMiddleware>();
+app.UseCors("CorsPolicy");
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+
+app.Run();
