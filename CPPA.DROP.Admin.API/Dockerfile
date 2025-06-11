@@ -15,7 +15,7 @@ ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
  
 # Copy solution and class library projects
-COPY CPPA.sln ./
+#COPY CPPA.sln ./
 COPY CPPA.Domain/CPPA.Domain.csproj CPPA.Domain/
 COPY CPPA.Persistence/CPPA.Persistence.csproj CPPA.Persistence/
 COPY CPPA.Infrastructure/CPPA.Infrastructure.csproj CPPA.Infrastructure/
