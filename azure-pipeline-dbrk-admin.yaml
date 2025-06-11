@@ -22,17 +22,17 @@ steps:
 
 - task: AzureCLI@2
   displayName: 'BuildValidation:AdminApi'
-  condition: eq(variables['Build.Reason'], 'PullRequest')
+#  condition: eq(variables['Build.Reason'], 'PullRequest')
   inputs:
     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
     scriptType: 'bash'
     scriptLocation: 'inlineScript'
     inlineScript: |
-      docker build -f ./CPPA.DROP.Admin.API/Dockerfile -t cppadrop.azurecr.io/dbrkwebv2:validation$(tag) .
+      docker build -f ./CPPA.DROP.Admin.API/Dockerfile -t cppadrop.azurecr.io/dbrkwebv2:validation$(tag) . -verbose
 
 - task: AzureCLI@2
   displayName: 'Build:DEVdbrkAdmin'
-  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
+#  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
   inputs:
     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
     scriptType: 'bash'
