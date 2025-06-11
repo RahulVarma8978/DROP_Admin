@@ -28,11 +28,14 @@ COPY . .
 WORKDIR /src/CPPA.DROP.Admin.UI
  
 # Publish with optimized static content
-RUN dotnet publish "CPPA.DROP.Admin.UI.csproj" \
-    -c $BUILD_CONFIGURATION \
-    -o /app/publish \
-    -p:PublishProfile=FolderProfile
-    #/p:UseAppHost=false
+# RUN dotnet publish "CPPA.DROP.Admin.UI.csproj" \
+#     -c $BUILD_CONFIGURATION \
+#     -o /app/publish \
+#     -p:PublishProfile=FolderProfile
+#     /p:UseAppHost=false
+
+
+RUN dotnet publish "CPPA.DROP.Admin.UI.csproj" -c $BUILD_CONFIGURATION -o /app/publish -p:PublishProfile=FolderProfile
  
 # Stage 3: Final runtime image
 FROM base AS final
