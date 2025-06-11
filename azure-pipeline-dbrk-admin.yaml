@@ -19,17 +19,18 @@ variables:
   tag: '$(Build.BuildId)'
 
 steps:
+#### Below is for only pipeline build check, no deployment
+# - task: AzureCLI@2
+#   displayName: 'BuildValidation:AdminApi'
+# #  condition: eq(variables['Build.Reason'], 'PullRequest')
+#   inputs:
+#     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+#     scriptType: 'bash'
+#     scriptLocation: 'inlineScript'
+#     inlineScript: |
+#       docker build --progress=plain -f ./CPPA.DROP.Admin.API/Dockerfile -t cppadrop.azurecr.io/dbrkwebv2:validation$(tag) .
 
-- task: AzureCLI@2
-  displayName: 'BuildValidation:AdminApi'
-#  condition: eq(variables['Build.Reason'], 'PullRequest')
-  inputs:
-    azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
-    scriptType: 'bash'
-    scriptLocation: 'inlineScript'
-    inlineScript: |
-      docker build --progress=plain -f ./CPPA.DROP.Admin.API/Dockerfile -t cppadrop.azurecr.io/dbrkwebv2:validation$(tag) .
-
+#### Below is for build and deployment
 - task: AzureCLI@2
   displayName: 'Build:DEVdbrkAdmin'
 #  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
@@ -38,7 +39,8 @@ steps:
     scriptType: 'bash'
     scriptLocation: 'inlineScript'
     inlineScript: |
-      docker build -f ./CPPA.DROP.Admin.API/Dockerfile -t cppadrop.azurecr.io/dbrkweb:dev$(tag) .
+      docker build --progress=plain -f ./CPPA.DROP.Admin.API/Dockerfile -t cppadrop.azurecr.io/dbrkwebv2:validation$(tag) .
+      docker image inspect cppadrop.azurecr.io/dbrkweb:dev$(tag)
       az acr login -n cppadrop
       docker push cppadrop.azurecr.io/dbrkwebv2:dev$(tag)
 
