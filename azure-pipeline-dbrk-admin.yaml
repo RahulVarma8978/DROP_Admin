@@ -28,8 +28,7 @@ steps:
     scriptType: 'bash'
     scriptLocation: 'inlineScript'
     inlineScript: |
-      C:\Users\shanthan.madadi\source\repos\CPPADropV2\CPPA.DROP.Admin.API
-      docker build -f ./CPPA.DROP.Admin.API/Dockerfile -t cppadrop.azurecr.io/dbrkweb:validation$(tag) .
+      docker build -f ./CPPA.DROP.Admin.API/Dockerfile -t cppadrop.azurecr.io/dbrkwebv2:validation$(tag) .
 
 - task: AzureCLI@2
   displayName: 'Build:DEVdbrkAdmin'
@@ -41,7 +40,7 @@ steps:
     inlineScript: |
       docker build -f ./CPPA.DROP.Admin.API/Dockerfile -t cppadrop.azurecr.io/dbrkweb:dev$(tag) .
       az acr login -n cppadrop
-      docker push cppadrop.azurecr.io/dbrkweb:dev$(tag)
+      docker push cppadrop.azurecr.io/dbrkwebv2:dev$(tag)
 
 # - task: AzureContainerApps@1
 #   displayName: 'Deploy:DEV'
