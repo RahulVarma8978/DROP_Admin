@@ -31,7 +31,7 @@ WORKDIR /src/CPPA.DROP.Admin.UI
 RUN dotnet publish "CPPA.DROP.Admin.UI.csproj" \
     -c $BUILD_CONFIGURATION \
     -o /app/publish \
-    /p:UseAppHost=false
+    #/p:UseAppHost=false
  
 # Stage 3: Final runtime image
 FROM base AS final
