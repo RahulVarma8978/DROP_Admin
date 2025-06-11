@@ -27,7 +27,7 @@ COPY CPPA.SharedKernel/CPPA.SharedKernel.csproj CPPA.SharedKernel/
 COPY CPPA.DROP.Admin.API/CPPA.DROP.Admin.API.csproj CPPA.DROP.Admin.API/
  
 # Restore all projects
-RUN dotnet restore CPPA.sln
+# RUN dotnet restore CPPA.sln
  
 # Copy full source and build
 COPY . .
