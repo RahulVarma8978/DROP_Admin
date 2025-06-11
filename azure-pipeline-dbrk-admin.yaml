@@ -28,7 +28,7 @@ steps:
     scriptType: 'bash'
     scriptLocation: 'inlineScript'
     inlineScript: |
-      docker build -f ./CPPA.DROP.Admin.API/Dockerfile -t cppadrop.azurecr.io/dbrkwebv2:validation$(tag) . -verbose
+      docker build --progress=plain -f ./CPPA.DROP.Admin.API/Dockerfile -t cppadrop.azurecr.io/dbrkwebv2:validation$(tag) .
 
 - task: AzureCLI@2
   displayName: 'Build:DEVdbrkAdmin'
