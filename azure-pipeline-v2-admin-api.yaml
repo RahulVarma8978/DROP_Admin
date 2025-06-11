@@ -39,19 +39,19 @@ steps:
     scriptType: 'bash'
     scriptLocation: 'inlineScript'
     inlineScript: |
-      docker build --progress=plain -f ./CPPA.DROP.Admin.API/Dockerfile -t cppadrop.azurecr.io/dbrkwebv2:validation$(tag) .
-      docker image inspect cppadrop.azurecr.io/dbrkwebv2:validation$(tag)
+      docker build --progress=plain -f ./CPPA.DROP.Admin.API/Dockerfile -t cppadrop.azurecr.io/v2admin-ui:validation$(tag) .
+      docker image inspect cppadrop.azurecr.io/v2admin-ui:validation$(tag)
       az acr login -n cppadrop
-      docker push cppadrop.azurecr.io/dbrkwebv2:validation$(tag)
+      docker push cppadrop.azurecr.io/v2admin-ui:validation$(tag)
 
 - task: AzureContainerApps@1
   displayName: 'Deploy:DEV'
   # condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
   inputs:
     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
-    containerAppName: 'aca-drop-dbrk-api-dev'
+    containerAppName: 'aca-drop-dbrk-web-dev'
     resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
-    imageToDeploy: 'cppadrop.azurecr.io/dbrkwebv2:validation$(tag)'
+    imageToDeploy: 'cppadrop.azurecr.io/v2admin-ui:validation$(tag)'
 
 # - task: AzureCLI@2
 #   displayName: 'Build:TEST'
