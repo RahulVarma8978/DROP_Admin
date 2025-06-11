@@ -39,7 +39,7 @@ steps:
     scriptType: 'bash'
     scriptLocation: 'inlineScript'
     inlineScript: |
-      docker build --progress=plain -f ./CPPA.DROP.Admin.API/Dockerfile -t cppadrop.azurecr.io/v2admin-ui:validation$(tag) .
+      docker build --progress=plain -f ./CPPA.DROP.Admin.UI/Dockerfile -t cppadrop.azurecr.io/v2admin-ui:validation$(tag) .
       docker image inspect cppadrop.azurecr.io/v2admin-ui:validation$(tag)
       az acr login -n cppadrop
       docker push cppadrop.azurecr.io/v2admin-ui:validation$(tag)
