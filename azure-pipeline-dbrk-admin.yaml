@@ -49,7 +49,7 @@ steps:
   # condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
   inputs:
     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
-    containerAppName: 'aca-drop-dbrk-web-dev'
+    containerAppName: 'aca-drop-dbrk-api-dev'
     resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
     imageToDeploy: 'cppadrop.azurecr.io/dbrkwebv2:validation$(tag)'
 
