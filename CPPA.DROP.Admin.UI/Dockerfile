@@ -1,33 +1,42 @@
-# Stage 1: Build UI (Client + optional server)
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build-ui
+# Stage 1: Base image for runtime
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+WORKDIR /app
+# Expose HTTP port 80 for Azure
+EXPOSE 8080
+ENV ASPNETCORE_URLS=http://+:8080
+ 
+# Stage 2: Build
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
  
-# Copy solution and all layer projects
+# Copy only project files first for layer caching
+COPY CPPA.DROP.Admin.UI/CPPA.DROP.Admin.UI.csproj CPPA.DROP.Admin.UI/
 COPY CPPA.Domain/CPPA.Domain.csproj CPPA.Domain/
 COPY CPPA.Persistence/CPPA.Persistence.csproj CPPA.Persistence/
 COPY CPPA.Infrastructure/CPPA.Infrastructure.csproj CPPA.Infrastructure/
 COPY CPPA.Application/CPPA.Application.csproj CPPA.Application/
 COPY CPPA.CrossCuttingConcerns/CPPA.CrossCuttingConcerns.csproj CPPA.CrossCuttingConcerns/
- 
-# Copy Admin UI project
-COPY CPPA.DROP.Admin.UI/CPPA.DROP.Admin.UI.csproj CPPA.DROP.Admin.UI/
-# Include any shared or kernel projects
 COPY CPPA.SharedKernel/CPPA.SharedKernel.csproj CPPA.SharedKernel/
+ 
+# Restore dependencies only for Admin UI (which pulls in all referenced layers)
+WORKDIR /src/CPPA.DROP.Admin.UI
+RUN dotnet restore "CPPA.DROP.Admin.UI.csproj"
  
 # Copy full source tree
 COPY . .
 WORKDIR /src/CPPA.DROP.Admin.UI
  
-# Publish the Blazor Admin UI
-RUN dotnet publish -c Release -o /app/publish /p:UseAppHost=false
+# Publish with optimized static content
+RUN dotnet publish "CPPA.DROP.Admin.UI.csproj" \
+    -c $BUILD_CONFIGURATION \
+    -o /app/publish \
+    /p:UseAppHost=false
  
-# Stage 2: Runtime
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime-ui
+# Stage 3: Final runtime image
+FROM base AS final
 WORKDIR /app
-COPY --from=build-ui /app/publish ./
+COPY --from=build /app/publish ./
  
-# Expose the HTTP port
-EXPOSE 8080
-ENV ASPNETCORE_URLS=http://+:8080
- 
+# Entry point for Blazor WASM Hosted UI
 ENTRYPOINT ["dotnet", "CPPA.DROP.Admin.UI.dll"]
