@@ -35,7 +35,7 @@ WORKDIR /src/CPPA.DROP.Admin.UI
 #     /p:UseAppHost=false
 
 
-RUN dotnet publish -v "CPPA.DROP.Admin.UI.csproj" -c $BUILD_CONFIGURATION -o /app/publish -p:PublishProfile=FolderProfile
+RUN dotnet publish -v d "CPPA.DROP.Admin.UI.csproj" -c $BUILD_CONFIGURATION -o /app/publish -p:PublishProfile=FolderProfile
  
 # Stage 3: Final runtime image
 FROM base AS final
