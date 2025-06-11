@@ -18,9 +18,7 @@ namespace CPPA.Persistence.Contexts.Factories
                 .Build();
 
             var optionsBuilder = new DbContextOptionsBuilder<CPPADbContext>();
-            //optionsBuilder.UseSqlServer(configuration.GetConnectionString("DefaultConnection"));
-            //optionsBuilder.UseSqlServer("Server=.;Database=CPPA;Integrated Security=true;TrustServerCertificate=True;");
-            optionsBuilder.UseSqlServer("Server=tcp:ds-cdt-ods-pub-cppa-drop-w-p-001.database.windows.net,1433;Initial Catalog=DB-CDT-ODS-PUB-DROP-W-NEW-APP-ARCH-D-001;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;Authentication='Active Directory Interactive';");
+            optionsBuilder.UseSqlServer(configuration.GetConnectionString("AzureDbConnection"));
 
             // Provide a dummy user for design-time
             var dummyUserService = new DummyCurrentUserService();
