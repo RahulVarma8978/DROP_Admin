@@ -13,8 +13,8 @@ WORKDIR /src
 # Copy only project files first for layer caching
 #### COPY CPPA.DROP.Admin.UI/CPPA.DROP.Admin.UI.csproj CPPA.DROP.Admin.UI/
 COPY CPPA.Domain/CPPA.Domain.csproj CPPA.Domain/
-COPY CPPA.Persistence/CPPA.Persistence.csproj CPPA.Persistence/
-COPY CPPA.Infrastructure/CPPA.Infrastructure.csproj CPPA.Infrastructure/
+# COPY CPPA.Persistence/CPPA.Persistence.csproj CPPA.Persistence/
+# COPY CPPA.Infrastructure/CPPA.Infrastructure.csproj CPPA.Infrastructure/
 # COPY CPPA.Application/CPPA.Application.csproj CPPA.Application/
 # COPY CPPA.CrossCuttingConcerns/CPPA.CrossCuttingConcerns.csproj CPPA.CrossCuttingConcerns/
 COPY CPPA.SharedKernel/CPPA.SharedKernel.csproj CPPA.SharedKernel/
