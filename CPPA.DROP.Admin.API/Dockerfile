@@ -12,7 +12,8 @@ EXPOSE 8081
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["CPPA.DROP.Admin.API.csproj", "."]
+COPY ["../CPPADROPV2", "."]
+#COPY ["CPPA.DROP.Admin.API.csproj", "."]
 RUN dotnet restore "./CPPA.DROP.Admin.API.csproj"
 COPY . .
 WORKDIR "/src/."
