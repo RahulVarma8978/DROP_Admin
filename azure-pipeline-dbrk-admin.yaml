@@ -42,7 +42,7 @@ steps:
       docker build --progress=plain -f ./CPPA.DROP.Admin.API/Dockerfile -t cppadrop.azurecr.io/dbrkwebv2:validation$(tag) .
       docker image inspect cppadrop.azurecr.io/dbrkweb:dev$(tag)
       az acr login -n cppadrop
-      docker push cppadrop.azurecr.io/dbrkwebv2:dev$(tag)
+      docker push cppadrop.azurecr.io/dbrkwebv2:validation$(tag)
 
 # - task: AzureContainerApps@1
 #   displayName: 'Deploy:DEV'
