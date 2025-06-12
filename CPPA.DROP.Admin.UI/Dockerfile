@@ -1,34 +1,41 @@
-# Stage 1: Build UI (Client + optional server)
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build-ui
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
  
-# Copy project files for layer caching
-COPY CPPA.Domain/CPPA.Domain.csproj CPPA.Domain/
-COPY CPPA.Persistence/CPPA.Persistence.csproj CPPA.Persistence/
+# Copy only .csproj files for layer‐caching
+COPY CPPA.Domain/CPPA.Domain.csproj               CPPA.Domain/
+COPY CPPA.Persistence/CPPA.Persistence.csproj     CPPA.Persistence/
 COPY CPPA.Infrastructure/CPPA.Infrastructure.csproj CPPA.Infrastructure/
-COPY CPPA.Application/CPPA.Application.csproj CPPA.Application/
+COPY CPPA.Application/CPPA.Application.csproj     CPPA.Application/
 COPY CPPA.CrossCuttingConcerns/CPPA.CrossCuttingConcerns.csproj CPPA.CrossCuttingConcerns/
-COPY CPPA.SharedKernel/CPPA.SharedKernel.csproj CPPA.SharedKernel/
+COPY CPPA.SharedKernel/CPPA.SharedKernel.csproj   CPPA.SharedKernel/
 COPY CPPA.DROP.Admin.UI/CPPA.DROP.Admin.UI.csproj CPPA.DROP.Admin.UI/
  
-# Restore the Admin UI project (pulls in referenced layers)
+# Restore just the UI project (pulls in all layers via ProjectReference)
 WORKDIR /src/CPPA.DROP.Admin.UI
 RUN dotnet restore "CPPA.DROP.Admin.UI.csproj"
  
-# Copy full source tree
+# Copy full source and publish to /app/publish
 COPY . .
-WORKDIR /src/CPPA.DROP.Admin.UI
+RUN dotnet publish "CPPA.DROP.Admin.UI.csproj" \
+    -c Release \
+    -o /app/publish \
+    /p:UseAppHost=false
  
-# Publish the Blazor Admin UI
-RUN dotnet publish "CPPA.DROP.Admin.UI.csproj" -c Release -o /app/publish /p:UseAppHost=false
- 
-# Stage 2: Runtime
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime-ui
+# ---------- Stage 2: Serve static files with Nginx on port 8080 ----------
+FROM nginx:alpine AS runtime
 WORKDIR /app
-COPY --from=build-ui /app/publish ./
  
-# Expose the HTTP port
+# Remove default nginx content
+RUN rm -rf /usr/share/nginx/html/*
+ 
+# Copy custom nginx config to listen on 8080
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+ 
+# Copy published wwwroot into nginx
+COPY --from=build /app/publish/wwwroot /usr/share/nginx/html
+ 
+# Expose the container port
 EXPOSE 8080
-ENV ASPNETCORE_URLS=http://+:8080
  
-ENTRYPOINT ["dotnet", "CPPA.DROP.Admin.UI.dll"]
+# Start Nginx
+CMD ["nginx", "-g", "daemon off;"]
