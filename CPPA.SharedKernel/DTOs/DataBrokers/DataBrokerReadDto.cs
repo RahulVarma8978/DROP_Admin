@@ -35,7 +35,7 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public string PointOfContactFirstName { get; set; } = null!;
 
         [MaxLength(100)]
-        public string? PointOfContactMidddleName { get; set; }
+        public string? PointOfContactMiddleName { get; set; }
 
         [Required, MaxLength(100)]
         public string PointOfContactEmailAddress { get; set; } = null!;

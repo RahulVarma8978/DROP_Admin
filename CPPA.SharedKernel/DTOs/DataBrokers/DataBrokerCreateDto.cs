@@ -17,7 +17,7 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public string PrimaryAddressComments { get; set; } = null!;
         public string PointOfContactLastName { get; set; } = null!;
         public string PointOfContactFirstName { get; set; } = null!;
-        public string? PointOfContactMidddleName { get; set; }
+        public string? PointOfContactMiddleName { get; set; }
         public string PointOfContactEmailAddress { get; set; } = null!;
         public string PointOfContactPhoneNumber { get; set; } = null!;
         public Guid FinancialYearId { get; set; }
