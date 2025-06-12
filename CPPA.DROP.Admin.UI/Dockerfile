@@ -25,25 +25,24 @@ COPY CPPA.SharedKernel/CPPA.SharedKernel.csproj   CPPA.SharedKernel/
 COPY CPPA.DROP.Admin.UI/CPPA.DROP.Admin.UI.csproj CPPA.DROP.Admin.UI/
  
 # Restore just the UI project (pulls in all layers via ProjectReference)
-RUN dotnet restore "CPPA.DROP.Admin.UI/CPPA.DROP.Admin.UI.csproj"
-RUN dotnet restore "CPPA.Domain/CPPA.Domain.csproj"
-RUN dotnet restore "CPPA.Persistence/CPPA.Persistence.csproj"
-RUN dotnet restore "CPPA.Infrastructure/CPPA.Infrastructure.csproj"
-RUN dotnet restore "CPPA.Application/CPPA.Application.csproj"
-RUN dotnet restore "CPPA.CrossCuttingConcerns/CPPA.CrossCuttingConcerns.csproj"
-RUN dotnet restore "CPPA.SharedKernel/CPPA.SharedKernel.csproj"
-
+RUN dotnet restore "./CPPA.Domain/CPPA.Domain.csproj"
+RUN dotnet restore "./CPPA.Persistence/CPPA.Persistence.csproj"
+RUN dotnet restore "./CPPA.Infrastructure/CPPA.Infrastructure.csproj"
+RUN dotnet restore "./CPPA.Application/CPPA.Application.csproj"
+RUN dotnet restore "./CPPA.CrossCuttingConcerns/CPPA.CrossCuttingConcerns.csproj"
+RUN dotnet restore "./CPPA.SharedKernel/CPPA.SharedKernel.csproj"
+RUN dotnet restore "./CPPA.DROP.Admin.UI/CPPA.DROP.Admin.UI.csproj"
 COPY . .
 WORKDIR "/src/CPPA.DROP.Admin.UI"
 RUN dotnet build "./CPPA.DROP.Admin.UI.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 # This stage is used to publish the service project to be copied to the final stage
-FROM build AS publish
+# FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
 RUN dotnet publish "./CPPA.DROP.Admin.UI.csproj" -c $BUILD_CONFIGURATION -o /app/publish
 
 # This stage is used in production or when running from VS in regular mode (Default when not using the Debug configuration)
 FROM base AS final
 WORKDIR /app
-COPY --from=publish /app/publish .
+COPY --from=build /app/publish .
 ENTRYPOINT ["dotnet", "CPPA.DROP.Admin.UI.dll"]
