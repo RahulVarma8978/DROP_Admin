@@ -32,32 +32,32 @@ steps:
   #### Below is for build and deployment
   - task: AzureCLI@2
     displayName: 'Build:DEVdbrkAdmin'
-  #  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
     inputs:
       azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+      workingDirectory: '$(Build.SourcesDirectory)'
       scriptType: 'bash'
       scriptLocation: 'inlineScript'
       inlineScript: |
+        echo "Workspace layout:"
+        ls -R .
+
         registry=cppadrop.azurecr.io
         image=v2admin-ui:validation$(tag)
 
-        # Build the Admin UI image from the correctly-cased folder
         docker build --progress=plain \
-          -f ./CPPA.Drop.Admin/Dockerfile \
+          -f CPPA.Drop.Admin/Dockerfile \
           -t $registry/$image \
-          ./CPPA.Drop.Admin
+          CPPA.Drop.Admin
 
         docker image inspect $registry/$image
+
         az acr login -n cppadrop
         docker push $registry/$image
 
   - task: AzureContainerApps@1
     displayName: 'Deploy:DEV'
-  #  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
     inputs:
       azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
       containerAppName: 'aca-drop-dbrk-web-dev'
       resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
       imageToDeploy: 'cppadrop.azurecr.io/v2admin-ui:validation$(tag)'
-
-  # (Other stages commented out…)
