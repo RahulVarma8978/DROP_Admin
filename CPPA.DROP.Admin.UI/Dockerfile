@@ -1,35 +1,39 @@
-# Stage 1: Build UI (Client + optional server)
+# ---------- Stage 1: Build the Blazor WASM app ----------
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build-ui
 WORKDIR /src
  
-# Copy solution and all layer projects
+# Copy solution layers and UI csproj for efficient caching
 COPY CPPA.Domain/CPPA.Domain.csproj CPPA.Domain/
 COPY CPPA.Persistence/CPPA.Persistence.csproj CPPA.Persistence/
 COPY CPPA.Infrastructure/CPPA.Infrastructure.csproj CPPA.Infrastructure/
 COPY CPPA.Application/CPPA.Application.csproj CPPA.Application/
 COPY CPPA.CrossCuttingConcerns/CPPA.CrossCuttingConcerns.csproj CPPA.CrossCuttingConcerns/
- 
-# Copy Admin UI project
-COPY CPPA.DROP.Admin.UI/CPPA.DROP.Admin.UI.csproj CPPA.DROP.Admin.UI/
-# Include any shared or kernel projects
 COPY CPPA.SharedKernel/CPPA.SharedKernel.csproj CPPA.SharedKernel/
+COPY CPPA.DROP.Admin.UI/CPPA.DROP.Admin.UI.csproj CPPA.DROP.Admin.UI/
  
+# Restore UI project (pulls in referenced layers)
+WORKDIR /src/CPPA.DROP.Admin.UI
+RUN dotnet restore "CPPA.DROP.Admin.UI.csproj"
  
- 
-# Copy full source tree
+# Copy all source files
 COPY . .
 WORKDIR /src/CPPA.DROP.Admin.UI
  
-# Publish the Blazor Admin UI
-RUN dotnet publish -c Release -o /app/publish /p:UseAppHost=true
+# Publish static Blazor wwwroot
+RUN dotnet publish "CPPA.DROP.Admin.UI.csproj" \
+    -c Release \
+    -o /app/publish \
+    /p:UseAppHost=false
  
-# Stage 2: Runtime
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime-ui
-WORKDIR /app
-COPY --from=build-ui /app/publish ./
+# ---------- Stage 2: Serve static files with Nginx ----------
+FROM nginx:alpine AS runtime-ui
  
-# Expose the HTTP port
+# Remove default nginx content and add published wwwroot
+RUN rm -rf /usr/share/nginx/html/*
+COPY --from=build-ui /app/publish/wwwroot /usr/share/nginx/html
+ 
+# Optional SPA fallback (uncomment if needed)
+# COPY nginx.conf /etc/nginx/nginx.conf
+ 
 EXPOSE 8080
-ENV ASPNETCORE_URLS=http://+:8080
- 
-ENTRYPOINT ["dotnet", "CPPA.DROP.Admin.UI.dll"]
+CMD ["nginx", "-g", "daemon off;"]
