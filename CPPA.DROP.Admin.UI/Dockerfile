@@ -28,6 +28,7 @@ COPY . .
 RUN dotnet publish "CPPA.DROP.Admin.UI.csproj" \
     -c $BUILD_CONFIGURATION \
     -o /app/publish \
+    -v d \
     /p:UseAppHost=false
  
 # Stage 3: Final image
