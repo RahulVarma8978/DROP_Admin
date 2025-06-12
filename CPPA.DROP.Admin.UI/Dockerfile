@@ -21,7 +21,7 @@ COPY . .
 WORKDIR /src/CPPA.DROP.Admin.UI
  
 # Publish the Blazor Admin UI
-RUN dotnet publish -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish -c Release -o /app/publish /p:UseAppHost=true
  
 # Stage 2: Runtime
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime-ui
