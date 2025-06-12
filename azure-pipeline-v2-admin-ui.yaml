@@ -9,9 +9,6 @@ pr:
     include:
       - '*' 
 
-# variables:
-#   allowedBranches: 'development'  # List of branch names as a comma-separated string
-
 pool:
   vmImage: ubuntu-latest
 
@@ -19,57 +16,48 @@ variables:
   tag: '$(Build.BuildId)'
 
 steps:
-#### Below is for only pipeline build check, no deployment
-# - task: AzureCLI@2
-#   displayName: 'BuildValidation:AdminApi'
-# #  condition: eq(variables['Build.Reason'], 'PullRequest')
-#   inputs:
-#     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
-#     scriptType: 'bash'
-#     scriptLocation: 'inlineScript'
-#     inlineScript: |
-#       docker build --progress=plain -f ./CPPA.DROP.Admin.API/Dockerfile -t cppadrop.azurecr.io/dbrkwebv2:validation$(tag) .
+  #### Below is for only pipeline build check, no deployment
+  # - task: AzureCLI@2
+  #   displayName: 'BuildValidation:AdminApi'
+  #   inputs:
+  #     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+  #     scriptType: 'bash'
+  #     scriptLocation: 'inlineScript'
+  #     inlineScript: |
+  #       docker build --progress=plain \
+  #         -f ./CPPA.Drop.Admin.API/Dockerfile \
+  #         -t cppadrop.azurecr.io/dbrkwebv2:validation$(tag) \
+  #         ./CPPA.Drop.Admin.API
 
-#### Below is for build and deployment
-- task: AzureCLI@2
-  displayName: 'Build:DEVdbrkAdmin'
-#  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
-  inputs:
-    azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
-    scriptType: 'bash'
-    scriptLocation: 'inlineScript'
-    inlineScript: |
-      docker build --progress=plain -f ./CPPA.DROP.Admin/Dockerfile -t cppadrop.azurecr.io/v2admin-ui:validation$(tag) .
-      docker image inspect cppadrop.azurecr.io/v2admin-ui:validation$(tag)
-      az acr login -n cppadrop
-      docker push cppadrop.azurecr.io/v2admin-ui:validation$(tag)
+  #### Below is for build and deployment
+  - task: AzureCLI@2
+    displayName: 'Build:DEVdbrkAdmin'
+  #  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
+    inputs:
+      azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+      scriptType: 'bash'
+      scriptLocation: 'inlineScript'
+      inlineScript: |
+        registry=cppadrop.azurecr.io
+        image=v2admin-ui:validation$(tag)
 
-- task: AzureContainerApps@1
-  displayName: 'Deploy:DEV'
-  # condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
-  inputs:
-    azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
-    containerAppName: 'aca-drop-dbrk-web-dev'
-    resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
-    imageToDeploy: 'cppadrop.azurecr.io/v2admin-ui:validation$(tag)'
+        # Build the Admin UI image from the correctly-cased folder
+        docker build --progress=plain \
+          -f ./CPPA.Drop.Admin/Dockerfile \
+          -t $registry/$image \
+          ./CPPA.Drop.Admin
 
-# - task: AzureCLI@2
-#   displayName: 'Build:TEST'
-#   condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
-#   inputs:
-#     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
-#     scriptType: 'bash'
-#     scriptLocation: 'inlineScript'
-#     inlineScript: |
-#       docker build -f Dockerfile-dbrk-web -t cppadrop.azurecr.io/dbrkweb:test$(tag) .
-#       az acr login -n cppadrop
-#       docker push cppadrop.azurecr.io/dbrkweb:test$(tag)
+        docker image inspect $registry/$image
+        az acr login -n cppadrop
+        docker push $registry/$image
 
-# - task: AzureContainerApps@1
-#   displayName: 'Deploy:TEST'
-#   condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
-#   inputs:
-#     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
-#     containerAppName: 'aca-drop-dbrk-web-test'
-#     resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-T-001'
-#     imageToDeploy: 'cppadrop.azurecr.io/dbrkweb:test$(tag)'
+  - task: AzureContainerApps@1
+    displayName: 'Deploy:DEV'
+  #  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
+    inputs:
+      azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+      containerAppName: 'aca-drop-dbrk-web-dev'
+      resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
+      imageToDeploy: 'cppadrop.azurecr.io/v2admin-ui:validation$(tag)'
+
+  # (Other stages commented out…)
