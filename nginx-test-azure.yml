@@ -1,0 +1,55 @@
+trigger:
+  branches:
+    include:
+      - main
+      - DevOps-Main
+ 
+pr:
+  branches:
+    include:
+      - '*'
+ 
+pool:
+  vmImage: ubuntu-latest
+ 
+variables:
+  tag: '$(Build.BuildId)'
+  imageName: 'cppadrop.azurecr.io/v2admin-ui'
+  dockerfilePath: 'CPPA.DROP.Admin.UI/Dockerfile'
+ 
+steps:
+# 1. Install .NET 9 SDK (needed by dotnet restore/publish inside Docker)
+- task: UseDotNet@2
+  displayName: 'Install .NET SDK 9'
+  inputs:
+    packageType: 'sdk'
+    version: '9.0.x'
+ 
+# 2. Build & Push Docker image
+- task: AzureCLI@2
+  displayName: 'Build & Push Admin UI image'
+  inputs:
+    azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      # Login to ACR
+      az acr login -n cppadrop
+ 
+      # Build the container (restore & publish inside the Dockerfile)
+      docker build --progress=plain \
+        -f $(dockerfilePath) \
+        -t $(imageName):$(tag) \
+        .
+ 
+      # Push to ACR
+      docker push $(imageName):$(tag)
+ 
+# 3. Deploy to Azure Container Apps
+- task: AzureContainerApps@1
+  displayName: 'Deploy to DEV Container App'
+  inputs:
+    azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+    resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
+    containerAppName: 'aca-drop-dbrk-web-dev'
+    imageToDeploy: '$(imageName):$(tag)'
