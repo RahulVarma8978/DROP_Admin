@@ -24,24 +24,24 @@ variables:
  
 steps:
 # 1) PR validation: just build the image
-- task: AzureCLI@2
-  displayName: 'BuildValidation: Admin UI (PR)'
-  condition: eq(variables['Build.Reason'], 'PullRequest')
-  inputs:
-    azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
-    scriptType: bash
-    scriptLocation: inlineScript
-    inlineScript: |
-      docker build \
-        -f $(dockerfilePath) \
-        -t $(imageName):validation$(tag) \
-        .
+# - task: AzureCLI@2
+#   displayName: 'BuildValidation: Admin UI (PR)'
+#   condition: eq(variables['Build.Reason'], 'PullRequest')
+#   inputs:
+#     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+#     scriptType: bash
+#     scriptLocation: inlineScript
+#     inlineScript: |
+#       docker build \
+#         -f $(dockerfilePath) \
+#         -t $(imageName):validation$(tag) \
+#         .
  
 # 2) Build & Push on 'development'
 - task: AzureCLI@2
   displayName: 'Build & Push: DEV Admin UI'
-  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/development'),
-                 ne(variables['Build.Reason'], 'PullRequest'))
+  #condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/development'),
+  #                ne(variables['Build.Reason'], 'PullRequest'))
   inputs:
     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
     scriptType: bash
@@ -57,38 +57,38 @@ steps:
 # 3) Deploy to DEV Container App
 - task: AzureContainerApps@1
   displayName: 'Deploy: DEV Admin UI'
-  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/development'),
-                 ne(variables['Build.Reason'], 'PullRequest'))
+  # condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/development'),
+  #                ne(variables['Build.Reason'], 'PullRequest'))
   inputs:
     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
     resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
-    containerAppName: 'aca-drop-dbrk-admin-web-dev'
+    containerAppName: 'aca-drop-dbrk-web-dev'
     imageToDeploy: '$(imageName):dev$(tag)'
  
-# 4) Build & Push on 'test'
-- task: AzureCLI@2
-  displayName: 'Build & Push: TEST Admin UI'
-  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/test'),
-                 ne(variables['Build.Reason'], 'PullRequest'))
-  inputs:
-    azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
-    scriptType: bash
-    scriptLocation: inlineScript
-    inlineScript: |
-      az acr login -n cppadrop
-      docker build \
-        -f $(dockerfilePath) \
-        -t $(imageName):test$(tag) \
-        .
-      docker push $(imageName):test$(tag)
+# # 4) Build & Push on 'test'
+# - task: AzureCLI@2
+#   displayName: 'Build & Push: TEST Admin UI'
+#   condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/test'),
+#                  ne(variables['Build.Reason'], 'PullRequest'))
+#   inputs:
+#     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+#     scriptType: bash
+#     scriptLocation: inlineScript
+#     inlineScript: |
+#       az acr login -n cppadrop
+#       docker build \
+#         -f $(dockerfilePath) \
+#         -t $(imageName):test$(tag) \
+#         .
+#       docker push $(imageName):test$(tag)
  
-# 5) Deploy to TEST Container App
-- task: AzureContainerApps@1
-  displayName: 'Deploy: TEST Admin UI'
-  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/test'),
-                 ne(variables['Build.Reason'], 'PullRequest'))
-  inputs:
-    azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
-    resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-T-001'
-    containerAppName: 'aca-drop-dbrk-admin-web-test'
-    imageToDeploy: '$(imageName):test$(tag)'
+# # 5) Deploy to TEST Container App
+# - task: AzureContainerApps@1
+#   displayName: 'Deploy: TEST Admin UI'
+#   condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/test'),
+#                  ne(variables['Build.Reason'], 'PullRequest'))
+#   inputs:
+#     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+#     resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-T-001'
+#     containerAppName: 'aca-drop-dbrk-admin-web-test'
+#     imageToDeploy: '$(imageName):test$(tag)'
