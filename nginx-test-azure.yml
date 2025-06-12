@@ -1,8 +1,10 @@
 trigger:
   branches:
     include:
+      - development
+      - staging
       - main
-      - DevOps-Main
+      - test
  
 pr:
   branches:
@@ -13,43 +15,80 @@ pool:
   vmImage: ubuntu-latest
  
 variables:
+  # unique tag per build
   tag: '$(Build.BuildId)'
-  imageName: 'cppadrop.azurecr.io/v2admin-ui'
+  # your ACR path
+  imageName: 'cppadrop.azurecr.io/admin-ui'
+  # path to the Dockerfile
   dockerfilePath: 'CPPA.DROP.Admin.UI/Dockerfile'
  
 steps:
-# 1. Install .NET 9 SDK (needed by dotnet restore/publish inside Docker)
-- task: UseDotNet@2
-  displayName: 'Install .NET SDK 9'
-  inputs:
-    packageType: 'sdk'
-    version: '9.0.x'
- 
-# 2. Build & Push Docker image
+# 1) PR validation: just build the image
 - task: AzureCLI@2
-  displayName: 'Build & Push Admin UI image'
+  displayName: 'BuildValidation: Admin UI (PR)'
+  condition: eq(variables['Build.Reason'], 'PullRequest')
   inputs:
     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
     scriptType: bash
     scriptLocation: inlineScript
     inlineScript: |
-      # Login to ACR
-      az acr login -n cppadrop
- 
-      # Build the container (restore & publish inside the Dockerfile)
-      docker build --progress=plain \
+      docker build \
         -f $(dockerfilePath) \
-        -t $(imageName):$(tag) \
+        -t $(imageName):validation$(tag) \
         .
  
-      # Push to ACR
-      docker push $(imageName):$(tag)
+# 2) Build & Push on 'development'
+- task: AzureCLI@2
+  displayName: 'Build & Push: DEV Admin UI'
+  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/development'),
+                 ne(variables['Build.Reason'], 'PullRequest'))
+  inputs:
+    azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      az acr login -n cppadrop
+      docker build \
+        -f $(dockerfilePath) \
+        -t $(imageName):dev$(tag) \
+        .
+      docker push $(imageName):dev$(tag)
  
-# 3. Deploy to Azure Container Apps
+# 3) Deploy to DEV Container App
 - task: AzureContainerApps@1
-  displayName: 'Deploy to DEV Container App'
+  displayName: 'Deploy: DEV Admin UI'
+  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/development'),
+                 ne(variables['Build.Reason'], 'PullRequest'))
   inputs:
     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
     resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
-    containerAppName: 'aca-drop-dbrk-web-dev'
-    imageToDeploy: '$(imageName):$(tag)'
+    containerAppName: 'aca-drop-dbrk-admin-web-dev'
+    imageToDeploy: '$(imageName):dev$(tag)'
+ 
+# 4) Build & Push on 'test'
+- task: AzureCLI@2
+  displayName: 'Build & Push: TEST Admin UI'
+  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/test'),
+                 ne(variables['Build.Reason'], 'PullRequest'))
+  inputs:
+    azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      az acr login -n cppadrop
+      docker build \
+        -f $(dockerfilePath) \
+        -t $(imageName):test$(tag) \
+        .
+      docker push $(imageName):test$(tag)
+ 
+# 5) Deploy to TEST Container App
+- task: AzureContainerApps@1
+  displayName: 'Deploy: TEST Admin UI'
+  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/test'),
+                 ne(variables['Build.Reason'], 'PullRequest'))
+  inputs:
+    azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+    resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-T-001'
+    containerAppName: 'aca-drop-dbrk-admin-web-test'
+    imageToDeploy: '$(imageName):test$(tag)'
