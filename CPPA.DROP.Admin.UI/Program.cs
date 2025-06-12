@@ -1,4 +1,4 @@
-using CPPA.DROP.Admin.Components;
+using CPPA.DROP.Admin.UI.Components;
 using CPPA.DROP.Admin.UI.Services;
 using Microsoft.AspNetCore.Components;
 
