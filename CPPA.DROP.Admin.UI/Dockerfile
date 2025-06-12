@@ -25,13 +25,14 @@ COPY CPPA.SharedKernel/CPPA.SharedKernel.csproj   CPPA.SharedKernel/
 COPY CPPA.DROP.Admin.UI/CPPA.DROP.Admin.UI.csproj CPPA.DROP.Admin.UI/
  
 # Restore just the UI project (pulls in all layers via ProjectReference)
+RUN dotnet restore "CPPA.DROP.Admin.UI/CPPA.DROP.Admin.UI.csproj"
 RUN dotnet restore "CPPA.Domain/CPPA.Domain.csproj"
 RUN dotnet restore "CPPA.Persistence/CPPA.Persistence.csproj"
 RUN dotnet restore "CPPA.Infrastructure/CPPA.Infrastructure.csproj"
 RUN dotnet restore "CPPA.Application/CPPA.Application.csproj"
 RUN dotnet restore "CPPA.CrossCuttingConcerns/CPPA.CrossCuttingConcerns.csproj"
 RUN dotnet restore "CPPA.SharedKernel/CPPA.SharedKernel.csproj"
-RUN dotnet restore "CPPA.DROP.Admin.UI/CPPA.DROP.Admin.UI.csproj"
+
 COPY . .
 WORKDIR "/src/CPPA.DROP.Admin.UI"
 RUN dotnet build "./CPPA.DROP.Admin.UI.csproj" -c $BUILD_CONFIGURATION -o /app/build
