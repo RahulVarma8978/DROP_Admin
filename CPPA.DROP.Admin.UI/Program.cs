@@ -21,7 +21,8 @@ builder.Services.AddScoped<DropAdminApiCaller>(sp =>
 builder.Services.AddHttpClient(); // If you use HttpClient
 builder.Services.AddHttpClient("CppaDropAdminApiClient", client =>
 {
-    client.BaseAddress = new Uri("https://localhost:5001/");
+    //client.BaseAddress = new Uri("https://localhost:5001/");
+    client.BaseAddress = new Uri(builder.Configuration["Api:BaseUrl"] ?? "https://localhost:5001/");
 });
 
 
