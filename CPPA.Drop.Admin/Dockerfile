@@ -21,7 +21,7 @@ COPY CPPA.Infrastructure/CPPA.Infrastructure.csproj CPPA.Infrastructure/
 COPY CPPA.Application/CPPA.Application.csproj     CPPA.Application/
 COPY CPPA.CrossCuttingConcerns/CPPA.CrossCuttingConcerns.csproj CPPA.CrossCuttingConcerns/
 COPY CPPA.SharedKernel/CPPA.SharedKernel.csproj   CPPA.SharedKernel/
-COPY CPPA.DROP.Admin/CPPA.DROP.Admin.UI.csproj CPPA.DROP.Admin/
+COPY CPPA.Drop.Admin/CPPA.DROP.Admin.UI.csproj CPPA.Drop.Admin/
  
 # Restore just the UI project (pulls in all layers via ProjectReference)
 RUN dotnet restore "./CPPA.Domain/CPPA.Domain.csproj"
@@ -30,9 +30,9 @@ RUN dotnet restore "./CPPA.Infrastructure/CPPA.Infrastructure.csproj"
 RUN dotnet restore "./CPPA.Application/CPPA.Application.csproj"
 RUN dotnet restore "./CPPA.CrossCuttingConcerns/CPPA.CrossCuttingConcerns.csproj"
 RUN dotnet restore "./CPPA.SharedKernel/CPPA.SharedKernel.csproj"
-RUN dotnet restore "./CPPA.DROP.Admin/CPPA.DROP.Admin.UI.csproj"
+RUN dotnet restore "./CPPA.Drop.Admin/CPPA.DROP.Admin.UI.csproj"
 COPY . .
-WORKDIR "/src/CPPA.DROP.Admin"
+WORKDIR "/src/CPPA.Drop.Admin"
 RUN dotnet build "./CPPA.DROP.Admin.UI.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 # This stage is used to publish the service project to be copied to the final stage
