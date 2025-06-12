@@ -25,7 +25,7 @@ namespace CPPA.Persistence.Contexts.SeedData
                     PrimaryAddressComments = "Main office, building A",
                     PointOfContactLastName = "Smith",
                     PointOfContactFirstName = "John",
-                    PointOfContactMidddleName = "M", // Corrected typo
+                    PointOfContactMiddleName = "M", // Corrected typo
                     PointOfContactEmailAddress = "john.smith@test.com",
                     PointOfContactPhoneNumber = "+1-800-765-4321",
                     FinancialYearId = Guid.Parse("8d3b8e3f-91d7-4c92-b764-58d307c74f17"),
@@ -45,7 +45,7 @@ namespace CPPA.Persistence.Contexts.SeedData
                      PrimaryAddressComments = "Main office, building A",
                      PointOfContactLastName = "Tony",
                      PointOfContactFirstName = "Luke",
-                     PointOfContactMidddleName = "", 
+                     PointOfContactMiddleName = "", 
                      PointOfContactEmailAddress = "tony.luke@test.com",
                      PointOfContactPhoneNumber = "+1-916-765-4321",
                      FinancialYearId = Guid.Parse("AA1D3C92-BB8E-4BC7-B8DE-F5414E2A2B35"),

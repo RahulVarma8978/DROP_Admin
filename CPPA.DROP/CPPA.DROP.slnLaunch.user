@@ -3,11 +3,11 @@
     "Name": "New Profile",
     "Projects": [
       {
-        "Path": "..\\CPPA.DROP.Admin.API\\CPPA.DROP.Admin.API.csproj",
+        "Path": "..\\CPPA.Drop.Admin\\CPPA.DROP.Admin.csproj",
         "Action": "Start"
       },
       {
-        "Path": "..\\CPPA.DROP.Admin.UI\\CPPA.DROP.Admin.UI.csproj",
+        "Path": "..\\CPPA.DROP.Admin.API\\CPPA.DROP.Admin.API.csproj",
         "Action": "Start"
       }
     ]

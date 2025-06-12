@@ -38,7 +38,7 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         public string PointOfContactFirstName { get; set; } = null!;
 
         [StringLength(100)]
-        public string? PointOfContactMidddleName { get; set; }
+        public string? PointOfContactMiddleName { get; set; }
 
         [StringLength(100)]
         public string PointOfContactEmailAddress { get; set; } = null!;

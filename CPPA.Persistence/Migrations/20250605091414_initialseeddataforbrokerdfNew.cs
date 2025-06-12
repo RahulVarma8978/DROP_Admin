@@ -330,7 +330,7 @@ namespace CPPA.Persistence.Migrations
                     PrimaryAddressComments = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     PointOfContactLastName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     PointOfContactFirstName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    PointOfContactMidddleName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    PointOfContactMiddleName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     PointOfContactEmailAddress = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     PointOfContactPhoneNumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     FinancialYearId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
@@ -646,7 +646,7 @@ namespace CPPA.Persistence.Migrations
             migrationBuilder.InsertData(
                 schema: "dbo",
                 table: "DataBrokers",
-                columns: new[] { "id", "Address", "BusinessName", "CreatedAt", "CreatedBy", "FinancialYearId", "LookUpTypeId", "OrganizationName", "PointOfContactEmailAddress", "PointOfContactFirstName", "PointOfContactLastName", "PointOfContactMidddleName", "PointOfContactPhoneNumber", "PrimaryAddressComments", "PrimaryEmailAddress", "PrimaryPhoneNumber", "PrimaryWebSite", "StatusCodeId", "UpdatedAt", "UpdatedBy" },
+                columns: new[] { "id", "Address", "BusinessName", "CreatedAt", "CreatedBy", "FinancialYearId", "LookUpTypeId", "OrganizationName", "PointOfContactEmailAddress", "PointOfContactFirstName", "PointOfContactLastName", "PointOfContactMiddleName", "PointOfContactPhoneNumber", "PrimaryAddressComments", "PrimaryEmailAddress", "PrimaryPhoneNumber", "PrimaryWebSite", "StatusCodeId", "UpdatedAt", "UpdatedBy" },
                 values: new object[] { new Guid("9c2b17c1-ff9e-4f79-a43d-9823c1f4a88e"), "1234 Tech Street, Silicon Valley, CA 94043", "Global Tech Solutions LLC", new DateTime(2025, 6, 5, 0, 0, 0, 0, DateTimeKind.Utc), "System", new Guid("8d3b8e3f-91d7-4c92-b764-58d307c74f17"), null, "Global Tech Solutions", "john.smith@test.com", "John", "Smith", "M", "+1-800-765-4321", "Main office, building A", "contact@test.com", "+1-800-123-4567", "https://www.globaltechsolutions.com", new Guid("943df76d-d5ed-4238-bfa4-f068f0346c26"), null, null });
 
             migrationBuilder.CreateIndex(

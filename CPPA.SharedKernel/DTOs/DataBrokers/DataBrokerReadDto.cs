@@ -66,6 +66,8 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         [MaxLength(200)]
         public string? UpdatedBy { get; set; }
         public DateTime? UpdatedAt { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public string CreatedBy { get; set; }
         public Guid? StateCodeId { get; set; }
         public Guid? CountryCodeId { get; set; }
 
@@ -239,6 +241,7 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public string Name { get; set; } = null!;
         [MaxLength(255)]
         public string? Description { get; set; }
+        public byte[] RowVersion { get; set; } = null!;
         public int Order { get; set; }
         public bool IsActive { get; set; }
     }

@@ -1,0 +1,87 @@
+﻿@page "/databrokers"
+@* @attribute [Authorize(Policy = "DropAdmins")] *@
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using CPPA.DROP.Admin.UI.Services
+@using CPPA.DROP.Admin.UI.Services.Databroker.Models
+@inject DropAdminApiCaller DropAdminApiCaller
+@inject NavigationManager Navigation
+@inject IHttpClientFactory HttpClientFactory
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<h3>Data Brokers</h3>
+
+@if (dataBrokers == null || !dataBrokers.Any())
+{
+    <div class="alert alert-info">No Data Brokers found.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead class="thead-dark">
+            <tr>
+                <th>Databroker Name</th>
+                <th>Status</th>
+                <th>Registration Complete</th>
+                <th>Payment Complete</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var data in pagedDataBrokers)
+            {
+                <tr>
+                    <td>
+                        <a href="/databrokersnapshot/@data.Id">@data.OrganizationName</a>
+                    </td>
+                    <td>@data.Status</td>
+                    <td>@data.AddedAt.ToString("dd-MM-yyyy")</td>
+                    <td>@data.AddedAt.ToString("dd-MM-yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @* <nav> *@
+    @*     <ul class="pagination"> *@
+    @*         @for (int i = 1; i <= TotalPages; i++) *@
+    @*         { *@
+    @*             <li class="page-item @(i == currentPage ? "active" : "")"> *@
+    @*                 <button class="page-link" @onclick="@(() => ChangePage(i))">@i</button> *@
+    @*             </li> *@
+    @*         } *@
+    @*     </ul> *@
+    @* </nav> *@
+}
+
+@code {
+    private List<DatabrokerGridResponse> dataBrokers = new();
+    private List<DatabrokerGridResponse> pagedDataBrokers = new();
+    private int pageSize = 10;
+    private int currentPage = 1;
+    private int TotalPages => (int)Math.Ceiling((double)dataBrokers.Count / pageSize);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var response = await DropAdminApiCaller.GetDataBrokersAsync();
+        if (response != null)
+        {
+            dataBrokers = response.Items;
+            ApplyPagination();
+        }
+    }
+
+    private void ApplyPagination()
+    {
+        pagedDataBrokers = dataBrokers
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+    }
+
+    private void ChangePage(int pageNumber)
+    {
+        currentPage = pageNumber;
+        ApplyPagination();
+    }
+}

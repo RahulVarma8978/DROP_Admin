@@ -381,7 +381,7 @@ namespace CPPA.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<string>("PointOfContactMidddleName")
+                    b.Property<string>("PointOfContactMiddleName")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -446,7 +446,7 @@ namespace CPPA.Persistence.Migrations
                             PointOfContactEmailAddress = "john.smith@test.com",
                             PointOfContactFirstName = "John",
                             PointOfContactLastName = "Smith",
-                            PointOfContactMidddleName = "M",
+                            PointOfContactMiddleName = "M",
                             PointOfContactPhoneNumber = "+1-800-765-4321",
                             PrimaryAddressComments = "Main office, building A",
                             PrimaryEmailAddress = "contact@test.com",
@@ -466,7 +466,7 @@ namespace CPPA.Persistence.Migrations
                             PointOfContactEmailAddress = "tony.luke@test.com",
                             PointOfContactFirstName = "Luke",
                             PointOfContactLastName = "Tony",
-                            PointOfContactMidddleName = "",
+                            PointOfContactMiddleName = "",
                             PointOfContactPhoneNumber = "+1-916-765-4321",
                             PrimaryAddressComments = "Main office, building A",
                             PrimaryEmailAddress = "reachout@test.com",

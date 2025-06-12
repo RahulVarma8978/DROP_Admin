@@ -1,0 +1,19 @@
+﻿@using CPPA.SharedKernel.DTOs.DataBrokers
+@inherits ComponentBase
+
+@if (DataBroker is not null)
+{
+    <div class="card mb-3">
+        <div class="card-header">Requests ✅</div>
+        <div class="card-body">
+            <p><strong>API Key:</strong> @DataBroker.Id</p>
+            <p><strong>Last download:</strong> N/A</p>
+            <p><strong>Last upload:</strong> N/A</p>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public DataBrokerReadDto DataBroker { get; set; } = default!;
+}

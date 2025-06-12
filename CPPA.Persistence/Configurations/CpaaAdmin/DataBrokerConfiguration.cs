@@ -46,7 +46,7 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
                 .IsRequired()
                 .HasMaxLength(100);
 
-            builder.Property(x => x.PointOfContactMidddleName)
+            builder.Property(x => x.PointOfContactMiddleName)
                 .HasMaxLength(100);
 
             builder.Property(x => x.PointOfContactEmailAddress)
