@@ -12,8 +12,4 @@
     <Folder Include="Helpers\" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\CPPA.Domain\CPPA.Domain.csproj" />
-  </ItemGroup>
-
 </Project>
