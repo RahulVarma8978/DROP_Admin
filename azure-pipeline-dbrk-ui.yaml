@@ -63,35 +63,63 @@ steps:
 
         # push
         docker push $(imageName):dev$(tag)
- 
-  # 3) Deploy to DEV Container App
-  - task: AzureContainerApps@1
-    displayName: 'Deploy: DEV Dbrk UI'
-    # condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/development'),
-    #                ne(variables['Build.Reason'], 'PullRequest'))
+ # original deployment file 
+  # # 3) Deploy to DEV Container App
+  # - task: AzureContainerApps@1
+  #   displayName: 'Deploy: DEV Dbrk UI'
+  #   # condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/development'),
+  #   #                ne(variables['Build.Reason'], 'PullRequest'))
+  #   inputs:
+  #     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+  #     resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
+  #     containerAppName: 'aca-drop-dbrk-admin-web-dev'
+  #     imageToDeploy: '$(imageName):dev$(tag)'
+
+
+  # Side car container build and deploy
+  # - task: AzureCLI@2
+  #   displayName: 'Build:DEV Sidecar'
+  #   inputs:
+  #       azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+  #       scriptType: 'bash'
+  #       scriptLocation: 'inlineScript'
+  #       inlineScript: |
+  #         docker build --progress=plain -f ./Devops/Dockerfile -t cppadrop.azurecr.io/dbrk-sidecar:validation$(tag) .
+  #         docker image inspect cppadrop.azurecr.io/dbrk-sidecar:validation$(tag)
+  #         az acr login -n cppadrop
+  #         docker push cppadrop.azurecr.io/dbrk-sidecar:validation$(tag)
+
+  # - task: AzureContainerApps@1
+  #   displayName: 'Deploy:DEV Sidecar'
+  #   inputs:
+  #       azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+  #       containerAppName: 'aca-drop-dbrk-admin-web-dev'
+  #       resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
+  #       imageToDeploy: 'cppadrop.azurecr.io/dbrk-sidecar:validation$(tag)'
+  # (Repeat similar Build/Deploy steps for test, staging, main as needed…)
+  # Note: The current pipeline builds and deploys both the main app and the sidecar image,
+  # but the AzureContainerApps@1 task only updates the container app with a single image at a time.
+  # To deploy both images together as part of the same container app revision, you need to specify both images in the deployment.
+
+  # Example: Deploy both containers in a single revision using Azure CLI
+  - task: AzureCLI@2
+    displayName: 'Deploy: DEV Dbrk UI + Sidecar (multi-container)'
     inputs:
       azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
-      resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
-      containerAppName: 'aca-drop-dbrk-admin-web-dev'
-      imageToDeploy: '$(imageName):dev$(tag)'
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        az containerapp update \
+          --name aca-drop-dbrk-admin-web-dev \
+          --resource-group RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001 \
+          --image $(imageName):dev$(tag) \
+          --container-name dbrk-ui \
+          --set-env-vars ENV=dev
 
-  - task: AzureCLI@2
-    displayName: 'Build:DEV Sidecar'
-    inputs:
-        azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
-        scriptType: 'bash'
-        scriptLocation: 'inlineScript'
-        inlineScript: |
-          docker build --progress=plain -f ./Devops/Dockerfile -t cppadrop.azurecr.io/dbrk-sidecar:validation$(tag) .
-          docker image inspect cppadrop.azurecr.io/dbrk-sidecar:validation$(tag)
-          az acr login -n cppadrop
-          docker push cppadrop.azurecr.io/dbrk-sidecar:validation$(tag)
+        az containerapp container set \
+          --name aca-drop-dbrk-admin-web-dev \
+          --resource-group RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001 \
+          --container-name dbrk-sidecar \
+          --image cppadrop.azurecr.io/dbrk-sidecar:validation$(tag)
 
-  - task: AzureContainerApps@1
-    displayName: 'Deploy:DEV Sidecar'
-    inputs:
-        azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
-        containerAppName: 'aca-drop-dbrk-admin-web-dev'
-        resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
-        imageToDeploy: 'cppadrop.azurecr.io/dbrk-sidecar:validation$(tag)'
-  # (Repeat similar Build/Deploy steps for test, staging, main as needed…)
+  # Alternatively, use a containerapp yaml template to define both containers and deploy with az containerapp update --yaml <file>
