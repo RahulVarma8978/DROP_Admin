@@ -74,4 +74,24 @@ steps:
       resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
       containerAppName: 'aca-drop-dbrk-admin-web-dev'
       imageToDeploy: '$(imageName):dev$(tag)'
+
+  - task: AzureCLI@2
+    displayName: 'Build:DEV Sidecar'
+    inputs:
+        azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+        scriptType: 'bash'
+        scriptLocation: 'inlineScript'
+        inlineScript: |
+          docker build --progress=plain -f ./Devops/Dockerfile -t cppadrop.azurecr.io/dbrk-sidecar:validation$(tag) .
+          docker image inspect cppadrop.azurecr.io/dbrk-sidecar:validation$(tag)
+          az acr login -n cppadrop
+          docker push cppadrop.azurecr.io/dbrk-sidecar:validation$(tag)
+
+  - task: AzureContainerApps@1
+    displayName: 'Deploy:DEV Sidecar'
+    inputs:
+        azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+        containerAppName: 'aca-drop-dbrk-admin-web-dev'
+        resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
+        imageToDeploy: 'cppadrop.azurecr.io/dbrk-sidecar:validation$(tag)'
   # (Repeat similar Build/Deploy steps for test, staging, main as needed…)
