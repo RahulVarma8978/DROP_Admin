@@ -1,8 +1,9 @@
 trigger:
   branches:
     include:
-      - main
-      - DevOps-Main
+      # - main
+      # - DevOps-Main
+      - docker-branch-6-11-2025
       
 pr:
   branches:
