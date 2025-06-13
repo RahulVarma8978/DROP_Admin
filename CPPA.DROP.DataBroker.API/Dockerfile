@@ -27,7 +27,7 @@ COPY CPPA.SharedKernel/CPPA.SharedKernel.csproj CPPA.SharedKernel/
 COPY CPPA.DROP.DataBroker.API/CPPA.DROP.DataBroker.API.csproj CPPA.DROP.DataBroker.API/
 
 COPY . .
-WORKDIR /src/CPPA.DROP.Admin.API
+WORKDIR /src/CPPA.DROP.DataBroker.API
 RUN dotnet build "CPPA.DROP.DataBroker.API.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 # Publish without a platform-specific app host
