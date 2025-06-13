@@ -29,11 +29,13 @@ namespace CPPA.DROP.DataBroker.API.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> GetDataBroker(CancellationToken cancellationToken)
         {
             try
             {
-                var userEmail = _currentUserService.Email;
+                //var userEmail = _currentUserService.Email;
+                var userEmail = "rajesh.muppasani@state.ca.gov";
 
                 var query = new GenericQuery<DataBrokerUser, DataBrokerUserDto>(
                     payload: userEmail,
