@@ -13,8 +13,6 @@ namespace CPPA.ApplicationMetadata.Mappings
             CreateMap<LookUpCode, LookUpCodeDto>()
       .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.CodeName)) 
       .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description));
-            CreateMap<DataBrokerUser, DataBrokerUserDto>();
-            CreateMap<DataBrokerKey, DataBrokerKeyDto>();
           
             CreateMap<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto>();
           
@@ -38,6 +36,15 @@ namespace CPPA.ApplicationMetadata.Mappings
                     dest.UploadDate = src.UpdatedAt;
                     dest.LastActive = src.UpdatedAt;
                 });
+				
+				
+			CreateMap<DataBrokerDto, DataBroker>().ReverseMap();
+            CreateMap<DataBrokerUserDto, DataBrokerUser>().ReverseMap();
+            CreateMap<DataBrokerKeyDto, DataBrokerKey>().ReverseMap();
+            CreateMap<DataBrokerQuestionDto, DataBrokerQuestion>().ReverseMap();
+            CreateMap<DataBrokerQuestionAnswerDto, DataBrokerQuestionAnswer>().ReverseMap();
+            CreateMap<PaymentDto, Payment>().ReverseMap();
+            CreateMap<FinancialYearDto, FinancialYear>().ReverseMap();
         }
     }
 }

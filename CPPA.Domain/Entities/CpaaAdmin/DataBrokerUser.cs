@@ -14,6 +14,7 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         [Key]
         public Guid Id { get; set; }
 
+        [Required]
         public Guid DatabrokerId { get; set; }
 
         [StringLength(50)]

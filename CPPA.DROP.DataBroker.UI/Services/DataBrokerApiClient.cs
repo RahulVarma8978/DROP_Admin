@@ -1,0 +1,50 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using CPPA.SharedKernel.DTOs.DataBrokers;
+
+namespace CPPA.DROP.DataBroker.UI.Services
+{
+    public class DataBrokerApiClient
+    {
+        private readonly IHttpClientFactory _httpClientFactory;
+
+        public DataBrokerApiClient(IHttpClientFactory httpClientFactory)
+        {
+            _httpClientFactory = httpClientFactory;
+        }
+
+        public async Task<DataBrokerUserDto> GetDataBrokerUserAsync()
+        {
+            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            var response = await client.GetAsync($"api/databroker");
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadAsStringAsync();
+
+                if (string.IsNullOrEmpty(result))
+                {
+                    return null;
+                }
+                else
+                {
+                    return await response.Content.ReadFromJsonAsync<DataBrokerUserDto>();
+                }
+            }
+            throw new HttpRequestException($"Error fetching data broker");
+        }
+
+        public async Task<Guid> CreateDataBrokerUserAsync(DataBrokerUserDto dataBrokerUserDto)
+        {
+            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            var response = await client.PostAsJsonAsync("api/databroker", dataBrokerUserDto);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<Guid>();
+            }
+            throw new HttpRequestException($"Error creating data broker user: {response.ReasonPhrase}");
+        }
+    }
+}

@@ -3,13 +3,17 @@ using MediatR;
 
 namespace CPPA.Application.Common.CQRS
 {
-    public class GenericQuery<TResult> : IRequest<TResult>, IQuery<TResult>
+    public class GenericQuery<TEntity, TDto> : IRequest<TDto>, IQuery<TEntity>
     {
-        public object Payload { get; set; }
+        public object Payload { get; }
+        public string IncludeProperties { get; } // comma-separated list of includes
+        public string QueryField { get; }        // e.g., "Email"
 
-        public GenericQuery(object payload)
+        public GenericQuery(object payload, string queryField = "Id", string includeProperties = "")
         {
             Payload = payload;
+            QueryField = queryField;
+            IncludeProperties = includeProperties;
         }
     }
 }

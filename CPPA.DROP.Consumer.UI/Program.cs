@@ -13,7 +13,7 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 // Configure OIDC Authentication
 builder.Services.AddOidcAuthentication(options =>
 {
-    options.ProviderOptions.Authority = "https://dev.auth.cdt.cargrgr.gorfv";
+    options.ProviderOptions.Authority = "https://dev.auth.cdt.ca.gov";
     options.ProviderOptions.ClientId = "7e39e4f2-bce2-4f87-8503-94cb43027245";
     options.ProviderOptions.ResponseType = "code";
     options.ProviderOptions.RedirectUri = "https://localhost:7235/authentication/login-callback";

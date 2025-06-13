@@ -1,0 +1,70 @@
+﻿@page "/Dashboard"
+@using BlazorBootstrap
+@using CPPA.DROP.DataBroker.UI.Services
+@rendermode InteractiveServer
+@attribute [Authorize()]
+
+@inject DataBrokerApiClient DataBorkerApiClient
+@inject AppState AppState
+@inject NavigationManager Navigation
+@inject SpinnerService SpinnerService
+
+<PageTitle>Data Broker Dashboard</PageTitle>
+
+<div class="container">
+    @if (AppState.DataBrokerUser != null)
+    {
+        <h3 class="mb-4 text-center">DROP data broker dashboard</h3>
+        @* <h1 class="mb-2">@broker.OrganizationName</h1>
+
+        <div >
+            <div>
+                <RegistrationComponent  Broker="broker"/>
+            </div>
+
+            <div>
+                <RequestsComponent BrokerId="brokerId" Broker="broker"/>
+            </div>
+            <div>
+                <AccountInformationComponent BrokerId="brokerId"/>
+            </div>
+            <div>
+                <BillingSummaryComponent BrokerId="brokerId" Broker="broker"/>
+            </div>
+        </div> *@
+    }
+</div>
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            SpinnerService.Show();
+
+            try
+            {
+                var currentUser = await DataBorkerApiClient.GetDataBrokerUserAsync();
+
+                if (currentUser == null)
+                {
+                    Navigation.NavigateTo("/Register");
+                    return;
+                }
+                else
+                {
+                    AppState.DataBrokerUser = currentUser;
+                }
+            }
+            catch (Exception ex)
+            {
+                Navigation.NavigateTo("/error");
+            }
+            finally
+            {
+                SpinnerService.Hide();
+                StateHasChanged();
+            }
+        }
+    }
+}

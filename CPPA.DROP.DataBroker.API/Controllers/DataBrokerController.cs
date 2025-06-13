@@ -1,0 +1,101 @@
+﻿using Azure.Core;
+using CPPA.Application.Common.CQRS;
+using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.SharedKernel.DTOs.Consumers;
+using CPPA.SharedKernel.DTOs.DataBrokers;
+using CPPA.SharedKernel.Interfaces;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+
+namespace CPPA.DROP.DataBroker.API.Controllers
+{
+    [Authorize]
+    [ApiController]
+    [Route("api/[controller]")]
+    public class DataBrokerController : ControllerBase
+    {
+        private readonly IMediator _mediator;
+        private readonly ICurrentUserService _currentUserService;
+        private readonly ILogger<DataBrokerController> _logger;
+
+        public DataBrokerController(IMediator mediator, ICurrentUserService currentUserService, ILogger<DataBrokerController> logger)
+        {
+            _mediator = mediator;
+            _currentUserService = currentUserService;
+            _logger = logger;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetDataBroker(CancellationToken cancellationToken)
+        {
+            try
+            {
+                var userEmail = _currentUserService.Email;
+
+                var query = new GenericQuery<DataBrokerUser, DataBrokerUserDto>(
+                    payload: userEmail,
+                    queryField: "LoginEmail",
+                    includeProperties: "Databroker"
+                );
+
+                var userDto = await _mediator.Send(query, cancellationToken);
+                return Ok(userDto);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"DataBroker Get failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateDataBrokerUser([FromBody] DataBrokerUserDto dataBrokerUserDto, CancellationToken cancellationToken)
+        {
+            if (dataBrokerUserDto == null)
+            {
+                return BadRequest(new { errorMessage = "Data Broker User DTO cannot be null." });
+            }
+            try
+            {
+                //check if DataBroker with same EIN/TIN already registered
+                var existingQuery = new GenericQuery<DataBrokerUser, DataBrokerUserDto>(
+                    payload: dataBrokerUserDto.OrganizationEinTin,
+                    queryField: "OrganizationEinTin",
+                    includeProperties: "Databroker"
+                );
+
+                dataBrokerUserDto.Databroker.Address = JsonConvert.SerializeObject(dataBrokerUserDto.Databroker.AddressFields);
+
+                var existingUserDto = await _mediator.Send(existingQuery, cancellationToken);
+                if (existingUserDto != null)
+                {
+                    //link the existing DataBroker to the new DataBrokerUser
+                    dataBrokerUserDto.DatabrokerId = existingUserDto.DatabrokerId;
+                    dataBrokerUserDto.Databroker = null; // Clear DataBroker to avoid duplication
+
+                    var command = new CreateEntityCommand<DataBrokerUser, DataBrokerUserDto, Guid>(dataBrokerUserDto);
+                    var result = await _mediator.Send(command, cancellationToken);
+                    return Ok(result);
+                }
+                else
+                {
+                    //create a new DataBroker and link it to the DataBrokerUser
+                    dataBrokerUserDto.Databroker.StatusCodeId = DataBrokerStatusIds.PendingApproval;
+                    dataBrokerUserDto.Databroker.FinancialYearId = new Guid("AA1D3C92-BB8E-4BC7-B8DE-F5414E2A2B35"); //TODO: this line is hardcoded for now, need to remove after removing the column from DB
+
+                    var command = new CreateEntityCommand<DataBrokerUser, DataBrokerUserDto, Guid>(dataBrokerUserDto);
+                    var result = await _mediator.Send(command, cancellationToken);
+                    return Ok(result);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"DataBroker Create failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
+    }
+}
