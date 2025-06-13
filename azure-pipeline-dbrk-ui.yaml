@@ -113,7 +113,7 @@ steps:
         cat <<EOF > containerapp-multicontainer.yaml
         location: eastus
         properties:
-          environmentId: /subscriptions/$(AZURE_SUBSCRIPTION_ID)/resourceGroups/RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001/providers/Microsoft.App/managedEnvironments/aca-drop-dbrk-admin-web-dev-env
+          environmentId: /subscriptions/5cbc415d-5945-465d-8da0-df6e380326b9/resourceGroups/RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001/providers/Microsoft.App/managedEnvironments/aca-environment-cdt-ods-drop-pub-w-d-001
           configuration:
             ingress:
               external: true
