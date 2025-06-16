@@ -22,8 +22,41 @@ namespace CPPA.Persistence.Repositories
             _includeProvider = serviceProvider.GetService<IIncludeProvider<T>>();
         }
 
-        public async Task<T?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
-            => await _dbSet.FindAsync(new object[] { id }, cancellationToken);
+        public async Task<T?> GetByIdAsync(
+    Guid id,
+    CancellationToken cancellationToken = default, Expression<Func<T, object>>[]? includes = null)
+
+        {
+            IQueryable<T> query = _dbSet.AsNoTracking();
+
+            // Apply includes from the provider (if available)
+            if (_includeProvider != null)
+            {
+                foreach (var include in _includeProvider.GetIncludes())
+                {
+                    query = query.Include(include);
+                }
+            }
+
+            // Apply method-level includes
+            if (includes != null && includes.Any())
+            {
+                foreach (var include in includes)
+                {
+                    query = query.Include(include);
+                }
+            }
+
+            // For primary key lookup with includes, we need to use FirstOrDefault
+            // because FindAsync doesn't work with IQueryable
+            var keyProperty = _context.Model.FindEntityType(typeof(T))?.FindPrimaryKey()?.Properties[0];
+            if (keyProperty == null)
+                throw new InvalidOperationException($"Entity {typeof(T).Name} has no primary key defined.");
+
+            return await query.FirstOrDefaultAsync(
+                e => EF.Property<Guid>(e, keyProperty.Name) == id,
+                cancellationToken);
+        }
 
         public Task<IQueryable<T>> GetQueryable(string includeProperties = "")
         {
@@ -113,10 +146,11 @@ namespace CPPA.Persistence.Repositories
         }
 
 
-        public Task UpdateAsync(T entity, CancellationToken cancellationToken = default)
+        public async Task UpdateAsync(T entity, CancellationToken cancellationToken = default)
         {
             _dbSet.Update(entity);
-            return Task.CompletedTask;
+            await _context.SaveChangesAsync(cancellationToken);
+            return;
         }
 
         public Task DeleteAsync(T entity, CancellationToken cancellationToken = default)

@@ -120,21 +120,63 @@ builder.Services.AddMediatR(cfg =>
 // ✅ Explicitly register open generic handler
 builder.Services.AddTransient<
     IRequestHandler<
-        ListEntitiesQuery<CPPA.Domain.Entities.Consumer.Consumer, CPPA.SharedKernel.DTOs.Consumers.ConsumerReadDto>,
-        PaginatedResult<CPPA.SharedKernel.DTOs.Consumers.ConsumerReadDto>
->,
-    ListEntitiesQueryHandler<CPPA.Domain.Entities.Consumer.Consumer, CPPA.SharedKernel.DTOs.Consumers.ConsumerReadDto>
->();
-
-builder.Services.AddTransient<
-    IRequestHandler<
         ListEntitiesQuery<DataBroker, DataBrokerReadDto>,
         PaginatedResult<DataBrokerReadDto>
     >,
     ListEntitiesQueryHandler<DataBroker, DataBrokerReadDto>
 >();
+builder.Services.AddTransient<
+    IRequestHandler<
+        GetEntityByIdQuery<DataBroker, DataBrokerReadDto>,
+        DataBrokerReadDto
+    >,
+    GetEntityByIdQueryHandler<DataBroker, DataBrokerReadDto>
+>();
 
+builder.Services.AddTransient<
+    IRequestHandler<
+        UpdateEntityCommand<DataBroker, DataBrokerProfileUpdateDto>,
+        Unit
+    >,
+    UpdateEntityCommandHandler<DataBroker, DataBrokerProfileUpdateDto>
+>();
 
+builder.Services.AddTransient<
+    IRequestHandler<
+        UpdateEntityCommand<DataBroker, DataBrokerReadDto>,
+        Unit
+    >,
+    UpdateEntityCommandHandler<DataBroker, DataBrokerReadDto>
+>();
+
+builder.Services.AddTransient<
+    IRequestHandler<
+        UpdateEntityCommand<LookUpCode, DataBrokerStatusUpdateDto>,
+        Unit
+    >,
+    UpdateEntityCommandHandler<LookUpCode, DataBrokerStatusUpdateDto>
+>();
+builder.Services.AddTransient<
+    IRequestHandler<
+        GetEntityByIdQuery<CommunicationTemplate, CommunicationTemplateReadDto>,
+        CommunicationTemplateReadDto
+    >,
+    GetEntityByIdQueryHandler<CommunicationTemplate, CommunicationTemplateReadDto>
+>();
+builder.Services.AddTransient<
+    IRequestHandler<
+        ListEntitiesQuery<LookUpCode, LookUpCodeReadDto>,
+        PaginatedResult<LookUpCodeReadDto>
+    >,
+    ListEntitiesQueryHandler<LookUpCode, LookUpCodeReadDto>
+>();
+builder.Services.AddTransient<
+    IRequestHandler<
+        ListEntitiesQuery<CommunicationTemplate, CommunicationTemplateReadDto>,
+        PaginatedResult<CommunicationTemplateReadDto>
+    >,
+    ListEntitiesQueryHandler<CommunicationTemplate, CommunicationTemplateReadDto>
+>();
 // 🔁 AutoMapper
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
