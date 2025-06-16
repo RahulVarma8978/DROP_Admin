@@ -7,6 +7,9 @@ using CPPA.Application.Validators.Consumers;
 using CPPA.Application.Common.CQRS;
 using CPPA.Domain.Entities.Consumer;
 using CPPA.SharedKernel.DTOs.Consumers;
+using CPPA.Application.Validators.DataBrokers;
+using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.SharedKernel.DTOs.DataBrokers;
 
 namespace CPPA.Application.DependencyInjection
 {
@@ -16,6 +19,10 @@ namespace CPPA.Application.DependencyInjection
         {
             services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()));
             services.AddScoped<IRequestHandler<CreateEntityCommand<Consumer, ConsumerCreateDto, Guid>, Guid>, CreateEntityCommandHandler<Consumer, ConsumerCreateDto, Guid>>();
+            services.AddScoped<IRequestHandler<CreateEntityCommand<DataBroker, DataBrokerDto, Guid>, Guid>, CreateEntityCommandHandler<DataBroker, DataBrokerDto, Guid>>();
+            services.AddScoped<IRequestHandler<CreateEntityCommand<DataBrokerUser, DataBrokerUserDto, Guid>, Guid>, CreateEntityCommandHandler<DataBrokerUser, DataBrokerUserDto, Guid>>();
+
+            services.AddScoped<IRequestHandler<GenericQuery<DataBrokerUser, DataBrokerUserDto>, DataBrokerUserDto>, GenericQueryHandler<DataBrokerUser, DataBrokerUserDto>>();
 
 
             // Register all validators in the same assembly as your DTO validators
@@ -25,6 +32,13 @@ namespace CPPA.Application.DependencyInjection
             services.AddValidatorsFromAssemblyContaining<ConsumerDeviceDtoValidator>();
             services.AddValidatorsFromAssemblyContaining<ConsumerNameDtoValidator>();
             services.AddValidatorsFromAssemblyContaining<ConsumerZipCodeDtoValidator>();
+
+            services.AddValidatorsFromAssemblyContaining<DataBrokerQuestionAnswerDtoValidator>();
+            services.AddValidatorsFromAssemblyContaining<DataBrokerDtoValidator>();
+            services.AddValidatorsFromAssemblyContaining<DataBrokerKeyDtoValidator>();
+            services.AddValidatorsFromAssemblyContaining<DataBrokerQuestionDtoValidator>();
+            services.AddValidatorsFromAssemblyContaining<DataBrokerUserDtoValidator>();
+            services.AddValidatorsFromAssemblyContaining<PaymentDtoValidator>();
 
             services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 

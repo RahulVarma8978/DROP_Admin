@@ -58,6 +58,17 @@ namespace CPPA.Persistence.Repositories
                 cancellationToken);
         }
 
+        public Task<IQueryable<T>> GetQueryable(string includeProperties = "")
+        {
+            IQueryable<T> query = _context.Set<T>();
+
+            foreach (var includeProperty in includeProperties.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                query = query.Include(includeProperty.Trim());
+            }
+
+            return Task.FromResult(query);
+        }
         public async Task<IEnumerable<T>> ListAsync(CancellationToken cancellationToken = default)
         {
             IQueryable<T> query = _dbSet;

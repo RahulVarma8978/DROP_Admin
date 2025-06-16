@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>8ddbbc88-07ea-4d75-8674-3dc18e6d0856</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+	  <PackageReference Include="Azure.Extensions.AspNetCore.DataProtection.Blobs" Version="1.5.0" />
+	  <PackageReference Include="Azure.Extensions.AspNetCore.DataProtection.Keys" Version="1.6.0" />
+	  <PackageReference Include="Azure.Security.KeyVault.Secrets" Version="4.7.0" />
+	  <PackageReference Include="Blazor.Bootstrap" Version="3.3.1" />
+	  <PackageReference Include="Blazored.FluentValidation" Version="2.2.0" />
+	  <PackageReference Include="FluentValidation" Version="12.0.0" />
+	  <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.0.0" />
+	  <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="9.0.5" />
+	  <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="9.0.3" />
+	  <PackageReference Include="Microsoft.AspNetCore.DataProtection" Version="9.0.5" />
+	  <PackageReference Include="Microsoft.AspNetCore.DataProtection.Abstractions" Version="9.0.5" />
+	  <PackageReference Include="Microsoft.AspNetCore.DataProtection.StackExchangeRedis" Version="9.0.5" />
+	  <PackageReference Include="Microsoft.Azure.ActiveDirectory.GraphClient" Version="2.1.1" />
+	  <PackageReference Include="Microsoft.Azure.SignalR" Version="1.30.3" />
+	  <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="9.0.5" />
+	  <PackageReference Include="Microsoft.Extensions.Http" Version="9.0.5" />
+	  <PackageReference Include="Microsoft.Graph" Version="5.80.0" />
+	  <PackageReference Include="Microsoft.Identity.Web" Version="3.9.3" />
+	  <PackageReference Include="Microsoft.Identity.Web.GraphServiceClient" Version="3.9.3" />
+	  <PackageReference Include="Microsoft.Identity.Web.TokenCache" Version="3.9.3" />
+	  <PackageReference Include="Microsoft.Identity.Web.UI" Version="3.9.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CPPA.Application\CPPA.Application.csproj" />
+    <ProjectReference Include="..\CPPA.Infrastructure\CPPA.Infrastructure.csproj" />
+    <ProjectReference Include="..\CPPA.SharedKernel\CPPA.SharedKernel.csproj" />
+  </ItemGroup>
+
+</Project>

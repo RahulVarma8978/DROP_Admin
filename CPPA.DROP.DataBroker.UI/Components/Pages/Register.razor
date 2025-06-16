@@ -1,0 +1,285 @@
+﻿@page "/Register"
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using CPPA.SharedKernel.Interfaces;
+@using Blazored.FluentValidation;
+@using BlazorBootstrap
+
+@rendermode InteractiveServer
+@attribute [Authorize()]
+
+@inject ICurrentUserService CurrentUserService
+@inject DataBrokerApiClient DataBorkerApiClient
+@inject NavigationManager NavigationManager
+
+<PageTitle>Data Broker Register</PageTitle>
+
+<div class="container">
+
+    @if (!ContentLoading)
+    {
+        <div class="d-flex justify-content-left">
+            <EditForm EditContext="editContext" OnValidSubmit="HandleValidSubmit">
+                <FluentValidationValidator />
+
+                <ValidationSummary />
+
+                <h3 class="text-center mb-4">Create a DROP account</h3>
+                <h6 class="text-danger mb-2">* Required sections</h6>
+
+                <h4 class="mb-3">Organization information</h4>
+
+                <div class="form-group mb-3">
+                    <label>Organization name <span class="text-danger">*</span></label>
+                    <InputText class="form-control" @bind-Value="registrationModel.Databroker.OrganizationName" />
+                    <ValidationMessage For="@(() => registrationModel.Databroker.OrganizationName)" />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label>Doing business as (DBA)</label>
+                    <InputText class="form-control" @bind-Value="registrationModel.Databroker.BusinessName" />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label>
+                        Organization EIN, TIN <span class="text-danger">*</span>
+
+                    </label>
+                    <Tooltip Title="EIN (Employer Identification Number) is a unique 9-digit number assigned to a business entity by the IRS. TIN (Taxpayer Identification Number) refers to any taxpayer identification number used for tax purposes." role="button">
+                        <Icon Name="IconName.InfoCircle"></Icon>
+                    </Tooltip>
+                    <InputText class="form-control" @bind-Value="registrationModel.OrganizationEinTin"
+                    onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+                    onpaste="return !event.clipboardData.getData('Text').match(/[^0-9]/)"
+                    maxlength="9" />
+                    <ValidationMessage For="@(() => registrationModel.OrganizationEinTin)" />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label>Organization email <span class="text-danger">*</span></label>
+                    <InputText class="form-control" @bind-Value="registrationModel.Databroker.PrimaryEmailAddress" />
+                    <ValidationMessage For="@(() => registrationModel.Databroker.PrimaryEmailAddress)" />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label>Primary phone number</label>
+                    <InputText class="form-control" inputmode="numeric" @bind-Value="registrationModel.Databroker.PrimaryPhoneNumber"
+                    @oninput="OnPrimaryPhoneInput"
+                    onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+                    onpaste="return !event.clipboardData.getData('Text').match(/[^0-9]/)" maxlength="10" />
+                    <ValidationMessage For="@(() => registrationModel.Databroker.PrimaryPhoneNumber)" />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label>Country <span class="text-danger">*</span></label>
+                    <InputSelect class="form-control" @bind-Value="registrationModel.Databroker.AddressFields.Country">
+                        @foreach (var country in Countries)
+                        {
+                            <option value="@country">@country</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="@(() => registrationModel.Databroker.AddressFields.Country)" />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label>Street address <span class="text-danger">*</span></label>
+                    <InputText class="form-control" @bind-Value="registrationModel.Databroker.AddressFields.Street" />
+                    <ValidationMessage For="@(() => registrationModel.Databroker.AddressFields.Street)" />
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col">
+                        <label>City <span class="text-danger">*</span></label>
+                        <InputText class="form-control" @bind-Value="registrationModel.Databroker.AddressFields.City" />
+                        <ValidationMessage For="@(() => registrationModel.Databroker.AddressFields.City)" />
+                    </div>
+                    <div class="col">
+                        <label>State <span class="text-danger">*</span></label>
+                        <InputSelect class="form-control" @bind-Value="registrationModel.Databroker.AddressFields.State">
+                            <option value="" disabled selected>Select State</option>
+                            @foreach (var state in States)
+                            {
+                                <option value="@state">@state</option>
+                            }
+                        </InputSelect>
+                    </div>
+                    <div class="col">
+                        <label>ZIP <span class="text-danger">*</span></label>
+                        <InputText class="form-control" @bind-Value="registrationModel.Databroker.AddressFields.ZipCode"
+                        onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || event.key === '-'"
+                        onpaste="return !event.clipboardData.getData('Text').match(/[^0-9]/)" maxlength="10" />
+                        <ValidationMessage For="@(() => registrationModel.Databroker.AddressFields.ZipCode)" />
+                    </div>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label>Website URL <span class="text-danger">*</span></label>
+                    <InputText class="form-control" @bind-Value="registrationModel.Databroker.PrimaryWebSite" />
+                    <ValidationMessage For="@(() => registrationModel.Databroker.PrimaryWebSite)" />
+                </div>
+
+                <h4 class="mb-3">Contact information</h4>
+                <div class="mb-3">
+                    <label>Point of contact's name <span class="text-danger">*</span></label>
+                    <div class="row">
+                        <div class="col">
+                            <InputText class="form-control" @bind-Value="registrationModel.Databroker.PointOfContactLastName" placeholder="Last" />
+                            <ValidationMessage For="@(() => registrationModel.Databroker.PointOfContactLastName)" />
+                        </div>
+                        <div class="col">
+                            <InputText class="form-control" @bind-Value="registrationModel.Databroker.PointOfContactFirstName" placeholder="First" />
+                            <ValidationMessage For="@(() => registrationModel.Databroker.PointOfContactFirstName)" />
+                        </div>
+                        <div class="col">
+                            <InputText class="form-control" @bind-Value="registrationModel.Databroker.PointOfContactMiddleName" placeholder="Middle (optional)" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label>Point of contact's email <span class="text-danger">*</span></label>
+                    <InputText class="form-control" @bind-Value="registrationModel.Databroker.PointOfContactEmailAddress" readonly="@IsContactEmailSameAsOrg" />
+                    <ValidationMessage For="@(() => registrationModel.Databroker.PointOfContactEmailAddress)" />
+                    <div class="form-check mt-1">
+                        <InputCheckbox class="form-check-input" @bind-Value="IsContactEmailSameAsOrg"
+                                       disabled="@(string.IsNullOrWhiteSpace(registrationModel.Databroker.PrimaryEmailAddress))" />
+                        <label class="form-check-label">Same as organization email</label>
+                    </div>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label>Contact phone number <span class="text-danger">*</span></label>
+                    <InputText class="form-control" @bind-Value="registrationModel.Databroker.PointOfContactPhoneNumber" readonly="@IsContactPhoneSameAsOrg"
+                               maxlength="10"
+                    onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+                    onpaste="return !event.clipboardData.getData('Text').match(/[^0-9]/)" />
+                    <ValidationMessage For="@(() => registrationModel.Databroker.PointOfContactPhoneNumber)" />
+                    <div class="form-check mt-1">
+                        <InputCheckbox class="form-check-input" @bind-Value="IsContactPhoneSameAsOrg"
+                                       disabled="@(string.IsNullOrWhiteSpace(registrationModel.Databroker.PrimaryPhoneNumber))" />
+                        <label class="form-check-label">Same as organization phone number</label>
+                    </div>
+                </div>
+
+                <div class="text-center mb-3">
+                    <button class="btn btn-primary"
+                            type="submit"
+                            disabled="@(!editContext.IsModified() || editContext.GetValidationMessages().Any())">
+                        Create Account
+                    </button>
+                </div>
+            </EditForm>
+        </div>
+    }
+
+</div>
+
+@code {
+    private DataBrokerUserDto registrationModel = new();
+
+    private EditContext? editContext;
+    private bool isContactEmailSameAsOrg;
+    private bool isContactPhoneSameAsOrg;
+
+    private List<string> States = new List<string> { "CA" };
+    private List<string> Countries = new List<string> { "United States" };
+
+    private bool ContentLoading = true;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            registrationModel.Databroker = new DataBrokerDto
+            {
+                AddressFields = new DataBrokerAddressDto
+                {
+                    Country = "United States",
+					State = "CA"
+                },
+				PrimaryAddressComments = string.Empty,
+            };
+
+            editContext = new EditContext(registrationModel);
+            //isFormValid = ValidateSilently();
+
+            registrationModel.LoginEmail = CurrentUserService?.Email ?? string.Empty;
+            ContentLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void OnPrimaryEmailInput(ChangeEventArgs e)
+    {
+        var newValue = e.Value?.ToString() ?? string.Empty;
+        registrationModel.Databroker.PrimaryEmailAddress = newValue;
+        if (string.IsNullOrWhiteSpace(newValue))
+        {
+            IsContactEmailSameAsOrg = false;
+            registrationModel.Databroker.PointOfContactEmailAddress = string.Empty;
+        }
+        else if (IsContactEmailSameAsOrg)
+        {
+            registrationModel.Databroker.PointOfContactEmailAddress = newValue;
+        }
+    }
+
+    private void OnPrimaryPhoneInput(ChangeEventArgs e)
+    {
+        var newValue = e.Value?.ToString() ?? string.Empty;
+        registrationModel.Databroker.PrimaryPhoneNumber = newValue;
+        if (string.IsNullOrWhiteSpace(newValue))
+        {
+            IsContactPhoneSameAsOrg = false;
+            registrationModel.Databroker.PointOfContactPhoneNumber = string.Empty;
+        }
+        else if (IsContactPhoneSameAsOrg)
+        {
+            registrationModel.Databroker.PointOfContactPhoneNumber = newValue;
+        }
+    }
+
+    private bool IsContactEmailSameAsOrg
+    {
+        get => isContactEmailSameAsOrg;
+        set
+        {
+            if (isContactEmailSameAsOrg != value)
+            {
+                isContactEmailSameAsOrg = value;
+                registrationModel.Databroker.PointOfContactEmailAddress = value ? registrationModel.Databroker.PrimaryEmailAddress : string.Empty;
+                editContext.NotifyFieldChanged(FieldIdentifier.Create(() => registrationModel.Databroker.PointOfContactEmailAddress));
+            }
+        }
+    }
+
+    private bool IsContactPhoneSameAsOrg
+    {
+        get => isContactPhoneSameAsOrg;
+        set
+        {
+            if (isContactPhoneSameAsOrg != value)
+            {
+                isContactPhoneSameAsOrg = value;
+                registrationModel.Databroker.PointOfContactPhoneNumber = value ? registrationModel.Databroker.PrimaryPhoneNumber : string.Empty;
+                editContext.NotifyFieldChanged(FieldIdentifier.Create(() => registrationModel.Databroker.PointOfContactPhoneNumber));
+            }
+        }
+    }
+
+    private async void HandleValidSubmit()
+    {
+        var response = await DataBorkerApiClient.CreateDataBrokerUserAsync(registrationModel);
+
+        if (response == Guid.Empty)
+        {
+            // Navigate to the success page
+            NavigationManager.NavigateTo("/error");
+        }
+        else
+        {
+            // Handle error
+            // Show error message to the user
+            NavigationManager.NavigateTo("/success");
+        }
+    }
+}

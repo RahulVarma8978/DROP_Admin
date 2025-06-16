@@ -1,0 +1,19 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace CPPA.SharedKernel.DTOs.DataBrokers
+{
+    public class DataBrokerQuestionAnswerDto
+    {
+        public Guid Id { get; set; }
+        public Guid DataBrokerId { get; set; }
+        public Guid QuestionId { get; set; }
+        public string QuestionAnswers { get; set; }
+        public Guid StatusCodeId { get; set; }
+        public string Comments { get; set; }
+        public DateTime AddedAt { get; set; }
+    }
+}

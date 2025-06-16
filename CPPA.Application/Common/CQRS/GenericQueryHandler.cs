@@ -2,29 +2,42 @@
 using AutoMapper;
 using MediatR;
 using CPPA.SharedKernel.Interfaces;
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
 
 namespace CPPA.Application.Common.CQRS
 {
-    public class GenericQueryHandler<TResult> : QueryHandler<GenericQuery<TResult>, TResult>
+    public class GenericQueryHandler<TEntity, TDto> : QueryHandler<GenericQuery<TEntity, TDto>, TDto>
+            where TEntity : class // Add this constraint
+            where TDto : class
     {
-        private readonly IGenericRepository<object> _repository;
+        private readonly IGenericRepository<TEntity> _repository;
         private readonly IMapper _mapper;
 
-        public GenericQueryHandler(IGenericRepository<object> repository, IMapper mapper)
+        public GenericQueryHandler(IGenericRepository<TEntity> repository, IMapper mapper)
         {
             _repository = repository;
             _mapper = mapper;
         }
 
-        public override async Task<TResult> Handle(GenericQuery<TResult> request, CancellationToken cancellationToken)
+        public override async Task<TDto> Handle(GenericQuery<TEntity, TDto> request, CancellationToken cancellationToken)
         {
-            // Query by Id (assuming Id is part of Payload)
-            // You can customize this based on how your GenericQuery is designed
-            var entity = await _repository.GetByIdAsync((Guid)request.Payload, cancellationToken);
+            var entityType = typeof(TEntity);
 
-            var dto = _mapper.Map<TResult>(entity);
+            var entities = await _repository.GetQueryable(includeProperties: request.IncludeProperties);
 
-            return dto;
+            var parameter = Expression.Parameter(entityType, "x");
+            var property = Expression.Property(parameter, request.QueryField);
+            var constant = Expression.Constant(request.Payload);
+            var equality = Expression.Equal(property, Expression.Convert(constant, property.Type));
+            var lambda = Expression.Lambda<Func<TEntity, bool>>(equality, parameter);
+
+            var entity = await entities.FirstOrDefaultAsync(lambda, cancellationToken);
+
+            if (entity == null)
+                return default;
+
+            return _mapper.Map<TDto>(entity);
         }
     }
 }

@@ -1,0 +1,99 @@
+﻿@page "/"
+@attribute [AllowAnonymous]
+
+@rendermode InteractiveServer
+
+@inject NavigationManager NavigationManager
+
+<PageTitle>@PageTitle</PageTitle>
+
+<HeadContent>
+
+    <!-- HTML Meta Tags -->
+    <meta name="Title" content="@Title" />
+    <meta name="Description" content="@Description" />
+    <link href="@PageUrl" rel="canonical">
+    <meta name="Keywords" content="@Keywords">
+
+    <!-- Facebook Meta Tags -->
+    <meta property="og:title" content="@Title">
+    <meta property="og:url" content="@PageUrl">
+    <meta property="og:description" content="@Description">
+
+    <!-- Twitter Meta Tags -->
+    <meta name="twitter:title" content="@Title">
+    <meta property="twitter:url" content="@PageUrl">
+    <meta name="twitter:description" content="@Description">
+
+
+</HeadContent>
+
+<div class="container">
+    <div class="text-left">
+        <h1>DROP access terms and conditions</h1>
+    </div>
+
+    <div>
+        <p>
+            By accessing and using the Data Broker Delete Request and Opt-Out Platform (DROP), you agree to the following terms and conditions, in accordance with California Senate Bill 362 (Delete Act) and applicable state regulations:
+            Authorized Use
+        </p>
+        <p>
+            <strong>1. Authorized Use:</strong> Access is restricted to registered data brokers, their authorized representatives, and relevant CPPA staff. You may only use this platform to process and respond to consumer deletion requests and maintain your broker registration.
+        </p>
+        <p>
+            <strong>2. Data Privacy and Handling:</strong> You will not receive raw consumer personal information. All data provided through DROP is hashed and must be used solely to match and fulfill deletion requests. Attempting to reverse-engineer, dehash, or misuse this information is strictly prohibited.
+        </p>
+        <p>
+            <strong>3. Timely Compliance:</strong> You are required to respond to each data element in a deletion request within 45 days. Acceptable statuses include: Deleted, Not Found, Exempt, or Opt-Out. Failure to meet deadlines may result in enforcement actions.
+        </p>
+        <p>
+            <strong>4. Registration and Fees:</strong> Annual registration and fee payments must be completed through the platform. Non-compliance with payment deadlines may result in removal from the public registry.
+        </p>
+        <p>
+            <strong>5. System Monitoring:</strong> All actions taken on this platform are logged. The CPPA may review, audit, or investigate broker activities to ensure compliance.
+        </p>
+        <p>
+            <strong>6. Security Obligations:</strong> You are responsible for securing your login credentials. Unauthorized access or use of another entity’s account is a violation of these terms.
+        </p>
+        <p>
+            <strong>7. Modifications:</strong> The CPPA reserves the right to update these terms at any time. Continued use of the platform constitutes acceptance of any changes.
+        </p>
+        <p>
+            <strong>8. Governing Law:</strong> These terms are governed by the laws of the State of California. Disputes arising from the use of this platform are subject to the jurisdiction of California courts.
+        </p>
+    </div>
+    <div class="form-check mb-3 mt-3">
+        <input type="checkbox"
+               @bind="isTermsAccepted"
+               id="termsCheckbox"
+               class="form-check-input mt-1" />
+        <label for="termsCheckbox" class="form-check-label ms-2">
+            I accept the terms and conditions
+        </label>
+    </div>
+    <div class="row text-left mt-3">
+        <div class="text-left">
+            <button class="btn btn-primary" disabled="@(isTermsAccepted == false)" @onclick="Registration">Continue</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string PageTitle = "Terms And Conditions | California Privacy Protection Agency Drop Application";
+    private string Title = "Terms And Conditions";
+    private string Description = "Learn about California’s Privacy Protection Drop Application.";
+    private string PageUrl = "";
+    private string Keywords = "California, government, CPPA, Drop, Terms";
+
+    private bool isTermsAccepted = false;
+
+    private async Task Registration()
+    {
+        if (isTermsAccepted)
+        {
+            NavigationManager.NavigateTo("/Dashboard");
+        }
+    }
+
+}

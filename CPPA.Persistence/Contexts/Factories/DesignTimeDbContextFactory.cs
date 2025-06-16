@@ -32,6 +32,8 @@ namespace CPPA.Persistence.Contexts.Factories
             public string? UserName => "design-user";
             public IEnumerable<string> Roles => Enumerable.Empty<string>();
             public string? UserType => "System";
+
+            public string? Email => "design-user@gmail.com";
         }
     }
 }

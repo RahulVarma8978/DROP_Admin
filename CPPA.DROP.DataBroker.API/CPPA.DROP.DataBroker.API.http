@@ -1,0 +1,6 @@
+@CPPA.DROP.DataBroker.API_HostAddress = http://localhost:5181
+
+GET {{CPPA.DROP.DataBroker.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

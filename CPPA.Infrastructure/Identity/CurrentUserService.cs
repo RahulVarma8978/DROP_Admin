@@ -28,5 +28,9 @@ namespace CPPA.Infrastructure.Identity
 
         public string? UserType =>
             _httpContextAccessor.HttpContext?.User?.FindFirstValue("user_type") ?? "Unknown";
+
+        public string? Email =>
+            _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.Email) ??
+            _httpContextAccessor.HttpContext?.User?.FindFirstValue("preferred_username");
     }
 }

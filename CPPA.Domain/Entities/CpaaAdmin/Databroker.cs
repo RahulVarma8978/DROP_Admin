@@ -46,7 +46,7 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         [StringLength(20)]
         public string PointOfContactPhoneNumber { get; set; } = null!;
 
-        public Guid FinancialYearId { get; set; }
+        public Guid? FinancialYearId { get; set; }
 
         public Guid StatusCodeId { get; set; }       
 
@@ -68,5 +68,18 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         [ForeignKey("StatusCodeId")]
         public virtual LookUpCode StatusCode { get; set; } = null!;
 
+    }
+
+    public class DataBrokerStatusIds
+    {
+        public static readonly Guid Active = new Guid("0d892679-8be0-4284-ae0e-a1c3db945694");
+        public static readonly Guid Inactive = new Guid("a598d98e-0200-4939-acfb-339b34b7ea35");
+        public static readonly Guid PendingApproval = new Guid("d9bad653-4943-4800-ac5e-a984ef8fdf6e");
+        public static readonly Guid PendingRegistration = new Guid("943df76d-d5ed-4238-bfa4-f068f0346c26");
+        public static readonly Guid PendingPayment = new Guid("b512a2c3-3a95-49ee-90e0-8e89314e4ace");
+        public static readonly Guid Suspended = new Guid("a4d82879-e4f1-4dad-b23f-6e8c6aeb57bd");
+        public static readonly Guid Registered = new Guid("603bec57-f00e-4204-869d-8a8a17f2c975");
+        public static readonly Guid Paid = new Guid("5c39d248-1442-433e-aba2-527f393e2eec");
+        public static readonly Guid Approved = new Guid("508aaa20-c5c1-41a0-81eb-bf98ae1b62f0");
     }
 }

@@ -1,5 +1,7 @@
 ﻿using CPPA.Domain.Entities.Consumer;
+using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.Persistence.Contexts;
+using CPPA.Persistence.IncludeProviders;
 using CPPA.Persistence.Repositories;
 using CPPA.SharedKernel.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +19,7 @@ namespace CPPA.Persistence.DependencyInjection
 
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             services.AddScoped<IIncludeProvider<Consumer>, ConsumerIncludeProvider>();
+            services.AddScoped<IIncludeProvider<DataBrokerUser>, DataBrokerUserIncludeProvider>();
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             return services;
