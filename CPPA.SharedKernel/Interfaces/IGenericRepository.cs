@@ -6,7 +6,10 @@ namespace CPPA.SharedKernel.Interfaces
 {
     public interface IGenericRepository<T> where T : class
     {
-        Task<T?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+        Task<T?> GetByIdAsync(
+            Guid id,
+             CancellationToken cancellationToken = default,
+            Expression<Func<T, object>>[]? includes = null);
         Task<IEnumerable<T>> ListAsync(CancellationToken cancellationToken = default);
         Task<PaginatedResult<T>> ListAsync(
          int pageNumber,

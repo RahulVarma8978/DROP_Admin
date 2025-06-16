@@ -14,23 +14,38 @@ namespace CPPA.Infrastructure.Notifications
 
         public AzureNotificationService(IConfiguration configuration)
         {
-            var connectionString = configuration.GetConnectionString("AzureCommunicationServicesEmail");
+            var connectionString = configuration["AzureCommunicationServices:ConnectionString"];
             _senderEmail = configuration["AzureCommunicationServices:SenderEmail"];
 
             _emailClient = new EmailClient(connectionString);
         }
 
-        public async Task SendEmailAsync(string to, string subject, string body)
+        public async Task SendEmailAsync(string to, string subject, string body, bool isHtml = false)
         {
-            var emailContent = new EmailContent(subject)
+            if (isHtml)
             {
-                PlainText = body
-            };
+                var emailContent = new EmailContent(subject)
+                {
+                    Html = body
+                };
 
-            var emailMessage = new EmailMessage(_senderEmail, to, emailContent);
+                var emailMessage = new EmailMessage(_senderEmail, to, emailContent);
 
-            await _emailClient.SendAsync(WaitUntil.Completed, emailMessage);
+                await _emailClient.SendAsync(WaitUntil.Completed, emailMessage);
+            }
+            else
+            {
+                var emailContent = new EmailContent(subject)
+                {
+                    PlainText = body
+                };
+
+                var emailMessage = new EmailMessage(_senderEmail, to, emailContent);
+
+                await _emailClient.SendAsync(WaitUntil.Completed, emailMessage);
+            }
         }
+
 
         public Task SendSmsAsync(string toPhoneNumber, string message)
         {

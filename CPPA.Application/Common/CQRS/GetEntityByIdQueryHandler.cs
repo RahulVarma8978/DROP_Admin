@@ -4,7 +4,8 @@ using MediatR;
 
 namespace CPPA.Application.Common.CQRS
 {
-    public class GetEntityByIdQueryHandler<TEntity, TDto> : QueryHandler<GetEntityByIdQuery<TEntity, TDto>, TDto>
+    public class GetEntityByIdQueryHandler<TEntity, TDto>
+        : IRequestHandler<GetEntityByIdQuery<TEntity, TDto>, TDto>
         where TEntity : class
         where TDto : class
     {
@@ -17,15 +18,19 @@ namespace CPPA.Application.Common.CQRS
             _mapper = mapper;
         }
 
-        public override async Task<TDto> Handle(GetEntityByIdQuery<TEntity, TDto> request, CancellationToken cancellationToken)
+        public async Task<TDto> Handle(
+            GetEntityByIdQuery<TEntity, TDto> request,
+            CancellationToken cancellationToken)
         {
-            var entity = await _repository.GetByIdAsync(request.Id, cancellationToken);
+            var entity = await _repository.GetByIdAsync(
+                request.Id,
+                cancellationToken,
+                request.Includes);
 
             if (entity == null)
                 throw new Exception($"{typeof(TEntity).Name} with Id {request.Id} not found.");
 
-            var dto = _mapper.Map<TDto>(entity);
-            return dto;
+            return _mapper.Map<TDto>(entity);
         }
     }
 }

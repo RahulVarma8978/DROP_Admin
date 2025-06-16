@@ -1,4 +1,5 @@
 ﻿@page "/basicprofile/{id:guid}"
+@using CPPA.DROP.Admin.UI.Components.Databroker
 @using CPPA.SharedKernel.DTOs.DataBrokers
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
@@ -6,6 +7,9 @@
 @using CPPA.DROP.Admin.UI.Services.Databroker.Models
 @inject DropAdminApiCaller DropAdminApiCaller
 @inject NavigationManager Navigation
+
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+
 
 @if (isLoading)
 {

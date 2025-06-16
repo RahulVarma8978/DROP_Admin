@@ -17,7 +17,74 @@ namespace CPPA.ApplicationMetadata.Mappings
             CreateMap<DataBrokerKey, DataBrokerKeyDto>();
           
             CreateMap<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto>();
-          
+
+            //Update
+            // For updating profile from client
+            CreateMap<DataBrokerProfileUpdateDto, DataBroker>()
+     .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
+     .ForMember(dest => dest.OrganizationName, opt => opt.MapFrom(src => src.OrganizationName))
+     .ForMember(dest => dest.BusinessName, opt => opt.MapFrom(src => src.BusinessName))
+     .ForMember(dest => dest.PrimaryWebSite, opt => opt.MapFrom(src => src.PrimaryWebSite))
+     .ForMember(dest => dest.Address, opt => opt.MapFrom(src => src.Address))
+     .ForMember(dest => dest.PrimaryEmailAddress, opt => opt.MapFrom(src => src.PrimaryEmailAddress))
+     .ForMember(dest => dest.PrimaryPhoneNumber, opt => opt.MapFrom(src => src.PrimaryPhoneNumber))
+     .ForMember(dest => dest.PrimaryAddressComments, opt => opt.MapFrom(src => src.PrimaryAddressComments))
+     .ForMember(dest => dest.PointOfContactFirstName, opt => opt.MapFrom(src => src.PointOfContactFirstName))
+     .ForMember(dest => dest.PointOfContactLastName, opt => opt.MapFrom(src => src.PointOfContactLastName))
+     .ForMember(dest => dest.PointOfContactMiddleName, opt => opt.MapFrom(src => src.PointOfContactMiddleName))
+     .ForMember(dest => dest.PointOfContactEmailAddress, opt => opt.MapFrom(src => src.PointOfContactEmailAddress))
+     .ForMember(dest => dest.PointOfContactPhoneNumber, opt => opt.MapFrom(src => src.PointOfContactPhoneNumber))
+     .ForMember(dest => dest.FinancialYearId, opt => opt.MapFrom(src => src.FinancialYearId))
+     .ForMember(dest => dest.StatusCodeId, opt => opt.MapFrom(src => src.StatusCodeId))
+     .ForMember(dest => dest.UpdatedBy, opt => opt.MapFrom(src => src.UpdatedBy))
+     .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => src.UpdatedAt)) // Use src.UpdatedAt
+     .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt))
+     .ForMember(dest => dest.CreatedBy, opt => opt.MapFrom(src => src.CreatedBy))
+     .ForMember(dest => dest.RowVersion, opt => opt.MapFrom(src => src.RowVersion))
+     .ForMember(dest => dest.DataBrokerKeys, opt => opt.Ignore()) // Ignore navigation property
+     .ForMember(dest => dest.FinancialYear, opt => opt.Ignore()) // Ignore navigation property
+     .ForMember(dest => dest.StatusCode, opt => opt.Ignore()) // Ignore navigation property
+     .ForAllMembers(opts => opts.Condition((src, dest, srcMember, destMember) =>
+         srcMember != null || // Allow non-null values
+         opts.DestinationMember.Name == "BusinessName" || // Allow null for optional fields
+         opts.DestinationMember.Name == "Address" ||
+         opts.DestinationMember.Name == "PrimaryPhoneNumber" ||
+         opts.DestinationMember.Name == "PointOfContactMiddleName" ||
+         opts.DestinationMember.Name == "UpdatedBy"));
+
+
+            CreateMap<DataBrokerReadDto, DataBroker>()
+  .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
+  .ForMember(dest => dest.OrganizationName, opt => opt.MapFrom(src => src.OrganizationName))
+  .ForMember(dest => dest.BusinessName, opt => opt.MapFrom(src => src.BusinessName))
+  .ForMember(dest => dest.PrimaryWebSite, opt => opt.MapFrom(src => src.PrimaryWebSite))
+  .ForMember(dest => dest.Address, opt => opt.MapFrom(src => src.Address))
+  .ForMember(dest => dest.PrimaryEmailAddress, opt => opt.MapFrom(src => src.PrimaryEmailAddress))
+  .ForMember(dest => dest.PrimaryPhoneNumber, opt => opt.MapFrom(src => src.PrimaryPhoneNumber))
+  .ForMember(dest => dest.PrimaryAddressComments, opt => opt.MapFrom(src => src.PrimaryAddressComments))
+  .ForMember(dest => dest.PointOfContactFirstName, opt => opt.MapFrom(src => src.PointOfContactFirstName))
+  .ForMember(dest => dest.PointOfContactLastName, opt => opt.MapFrom(src => src.PointOfContactLastName))
+  .ForMember(dest => dest.PointOfContactMiddleName, opt => opt.MapFrom(src => src.PointOfContactMiddleName))
+  .ForMember(dest => dest.PointOfContactEmailAddress, opt => opt.MapFrom(src => src.PointOfContactEmailAddress))
+  .ForMember(dest => dest.PointOfContactPhoneNumber, opt => opt.MapFrom(src => src.PointOfContactPhoneNumber))
+  .ForMember(dest => dest.FinancialYearId, opt => opt.MapFrom(src => src.FinancialYearId))
+  .ForMember(dest => dest.StatusCodeId, opt => opt.MapFrom(src => src.StatusCodeId))
+  .ForMember(dest => dest.UpdatedBy, opt => opt.MapFrom(src => src.UpdatedBy))
+  .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => src.UpdatedAt)) // Use src.UpdatedAt
+  .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt))
+  .ForMember(dest => dest.CreatedBy, opt => opt.MapFrom(src => src.CreatedBy))
+  .ForMember(dest => dest.RowVersion, opt => opt.MapFrom(src => src.RowVersion))
+  .ForMember(dest => dest.DataBrokerKeys, opt => opt.Ignore()) // Ignore navigation property
+  .ForMember(dest => dest.FinancialYear, opt => opt.Ignore()) // Ignore navigation property
+  .ForMember(dest => dest.StatusCode, opt => opt.Ignore()) // Ignore navigation property
+  .ForAllMembers(opts => opts.Condition((src, dest, srcMember, destMember) =>
+      srcMember != null || // Allow non-null values
+      opts.DestinationMember.Name == "BusinessName" || // Allow null for optional fields
+      opts.DestinationMember.Name == "Address" ||
+      opts.DestinationMember.Name == "PrimaryPhoneNumber" ||
+      opts.DestinationMember.Name == "PointOfContactMiddleName" ||
+      opts.DestinationMember.Name == "UpdatedBy"));
+
 
             CreateMap<DataBroker, DataBrokerReadDto>()
                 .ForMember(dest => dest.FinancialYear, opt => opt.MapFrom(src => src.FinancialYear))
@@ -38,6 +105,25 @@ namespace CPPA.ApplicationMetadata.Mappings
                     dest.UploadDate = src.UpdatedAt;
                     dest.LastActive = src.UpdatedAt;
                 });
+
+            //Update only status
+            CreateMap<DataBrokerStatusUpdateDto, LookUpCode>()
+     .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id)) // Map LookUpCode.Id
+     .ForMember(dest => dest.CodeName, opt => opt.MapFrom(src => src.NewCodeName)) // Update CodeName
+     .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(_ => DateTime.UtcNow))
+     .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+
+            //Template Mapper
+            CreateMap<CommunicationTemplate, CommunicationTemplateReadDto>()
+               .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
+               .ForMember(dest => dest.TemplateName, opt => opt.MapFrom(src => src.TemplateName))
+               .ForMember(dest => dest.Subject, opt => opt.MapFrom(src => src.Subject))
+               .ForMember(dest => dest.Body, opt => opt.MapFrom(src => src.Body))
+               .ForMember(dest => dest.StatusCodeId, opt => opt.MapFrom(src => src.StatusCodeId))
+               .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive))
+               .ForMember(dest => dest.RowVersion, opt => opt.MapFrom(src => src.RowVersion));
+        //
+            CreateMap<LookUpCode, LookUpCodeReadDto>();
         }
     }
 }
