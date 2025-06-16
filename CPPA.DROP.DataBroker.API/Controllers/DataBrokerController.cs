@@ -29,7 +29,6 @@ namespace CPPA.DROP.DataBroker.API.Controllers
         }
 
         [HttpGet]
-        [AllowAnonymous]
         public async Task<IActionResult> GetDataBroker(CancellationToken cancellationToken)
         {
             try
