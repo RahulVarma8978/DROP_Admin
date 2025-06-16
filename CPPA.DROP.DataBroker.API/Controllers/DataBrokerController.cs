@@ -34,8 +34,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
         {
             try
             {
-                //var userEmail = _currentUserService.Email;
-                var userEmail = "rajesh.muppasani@state.ca.gov";
+                var userEmail = _currentUserService.Email;
 
                 var query = new GenericQuery<DataBrokerUser, DataBrokerUserDto>(
                     payload: userEmail,
