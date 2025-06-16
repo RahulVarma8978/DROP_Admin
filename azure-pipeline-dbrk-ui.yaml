@@ -24,7 +24,7 @@ variables:
   dockerfilePath: 'CPPA.DROP.DataBroker.UI/Dockerfile'
  
 steps:
-  # 1) PR validation: just build the image (optional) yes
+  # 1) PR validation: just build the image (optional) yes s
   # - task: AzureCLI@2
   #   displayName: 'BuildValidation: Admin UI (PR)'
   #   condition: eq(variables['Build.Reason'], 'PullRequest')
