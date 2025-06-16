@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace CPPA.DROP.DataBroker.API.Controllers
 {
     [ApiController]
+    [AllowAnonymous]
     [Route("[controller]")]
     public class WeatherForecastController : ControllerBase
     {

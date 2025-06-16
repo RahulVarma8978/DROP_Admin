@@ -122,6 +122,9 @@ namespace CPPA.ApplicationMetadata.Mappings
                .ForMember(dest => dest.RowVersion, opt => opt.MapFrom(src => src.RowVersion));
         //
             CreateMap<LookUpCode, LookUpCodeReadDto>();
+
+            CreateMap<DataBroker, DataBrokerDto>().ReverseMap();
+            CreateMap<DataBrokerUser, DataBrokerUserDto>().ReverseMap();
         }
     }
 }
