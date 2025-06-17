@@ -5,7 +5,7 @@ trigger:
       # - staging
       # - main
       # - test
-      - docker-branch-6-11-2025
+      - Dashboard
  
 pr:
   branches:
