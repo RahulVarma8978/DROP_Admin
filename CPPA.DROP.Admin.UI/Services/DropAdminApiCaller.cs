@@ -25,7 +25,7 @@ namespace CPPA.DROP.Admin.UI.Services
                 PageNumber = pageNumber,
                 PageSize = pageSize
             };
-            return await sendRequestAsync<DataBrokerListRequestDto, DataBrokerListResponseDto>(HttpMethod.Post, url, requestDto);
+            return await sendRequestAsync<DataBrokerListRequestDto, DataBrokerListResponseDto>(HttpMethod.Get, url, requestDto);
         }
 
         public async Task<DataBrokerSnapshotDto?> GetDataBrokerSnapshotAsync(Guid dataBrokerId)

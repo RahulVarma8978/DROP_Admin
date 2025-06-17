@@ -32,9 +32,9 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
             _configuration = configuration;
         }
 
-        [HttpPost("getlist")]
+        [HttpGet("getlist")]
         public async Task<IActionResult> GetDataBrokers(
-     [FromBody] DataBrokerListRequestDto request,
+     [FromQuery] DataBrokerListRequestDto request,
      CancellationToken cancellationToken = default)
         {
             // Create the includes array first
