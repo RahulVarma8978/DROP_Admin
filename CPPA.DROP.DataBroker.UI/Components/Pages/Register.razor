@@ -174,7 +174,7 @@
 </div>
 
 @code {
-    private DataBrokerUserDto registrationModel = new();
+    private DataBrokerUserCreateDto registrationModel = new();
 
     private EditContext? editContext;
     private bool isContactEmailSameAsOrg;
@@ -189,7 +189,7 @@
     {
         if (firstRender)
         {
-            registrationModel.Databroker = new DataBrokerDto
+            registrationModel.Databroker = new DataBrokerCreateDto
             {
                 AddressFields = new DataBrokerAddressDto
                 {

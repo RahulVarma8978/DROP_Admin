@@ -105,7 +105,7 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
                     PaymentStatus = "Not paid", // you may adjust this based on actual logic
                     PaymentAmount = 0,          // same here, pull from PaymentDetails if needed
                     RegistrationDate = dataBroker.RegistrationDate ?? dataBroker.AddedAt,
-                    PaymentDate = DateTime.UtcNow, // or extract from payment records
+                    PaymentDate = DateTime.Now, // or extract from payment records
                     LastActive = dataBroker.UpdatedAt,
                     DownloadDate = dataBroker.UpdatedAt,
                     UploadDate = dataBroker.UpdatedAt
@@ -199,7 +199,7 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
                         { "OrganizationName", dataBroker.OrganizationName },
                         { "BusinessName", dataBroker.BusinessName },
                         { "PrimaryWebSite", dataBroker.PrimaryWebSite },
-                        { "PrimaryStateCodeId", Convert.ToString(dataBroker.StateCodeId) ?? string.Empty },
+                        //{ "PrimaryStateCodeId", Convert.ToString(dataBroker.StateCodeId) ?? string.Empty },
                         { "PrimaryEmailAddress", dataBroker.PrimaryEmailAddress },
                         { "PrimaryPhoneNumber", dataBroker.PrimaryPhoneNumber },
                         { "PrimaryAddressComments", dataBroker.PrimaryAddressComments },

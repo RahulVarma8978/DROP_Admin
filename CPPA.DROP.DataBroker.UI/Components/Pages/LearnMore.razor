@@ -1,0 +1,17 @@
+﻿@page "/LearnMore"
+@rendermode InteractiveServer
+@inject NavigationManager NavigationManager
+
+<h5 class="mb-3">Awaiting account verification:</h5>
+<h6 class="mb-3">
+    Your account has been created, but before you register and begin using the DROP application CPPA will verify your account. You will be notified
+    when verification process is complete
+</h6>
+<button class="btn btn-secondary" @onclick="close">Close</button>
+
+@code {
+    private async Task close()
+    {
+        NavigationManager.NavigateTo("/Dashboard");
+    }
+}

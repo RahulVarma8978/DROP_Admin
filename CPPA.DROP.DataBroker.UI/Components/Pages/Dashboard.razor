@@ -1,6 +1,8 @@
 ﻿@page "/Dashboard"
 @using BlazorBootstrap
 @using CPPA.DROP.DataBroker.UI.Services
+@using CPPA.DROP.DataBroker.UI.Components.Dashboard;
+
 @rendermode InteractiveServer
 @attribute [Authorize()]
 
@@ -15,14 +17,18 @@
     @if (AppState.DataBrokerUser != null)
     {
         <h3 class="mb-4 text-center">DROP data broker dashboard</h3>
-        @* <h1 class="mb-2">@broker.OrganizationName</h1>
+        <h1 class="mb-2">@AppState.DataBrokerUser.Databroker.OrganizationName</h1>
 
         <div >
-            <div>
-                <RegistrationComponent  Broker="broker"/>
+            <div class="mb-4">
+                <RegistrationComponent  Broker="AppState.DataBrokerUser.Databroker"/>
             </div>
 
-            <div>
+            <div class="mb-4">
+                <RequestsComponent Broker="AppState.DataBrokerUser.Databroker" />
+            </div>
+
+            @* <div>
                 <RequestsComponent BrokerId="brokerId" Broker="broker"/>
             </div>
             <div>
@@ -30,8 +36,8 @@
             </div>
             <div>
                 <BillingSummaryComponent BrokerId="brokerId" Broker="broker"/>
-            </div>
-        </div> *@
+            </div> *@
+        </div>
     }
 </div>
 
