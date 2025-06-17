@@ -46,7 +46,7 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         [StringLength(20)]
         public string PointOfContactPhoneNumber { get; set; } = null!;
 
-        public Guid? FinancialYearId { get; set; }
+        public Guid FinancialYearId { get; set; }
 
         public Guid StatusCodeId { get; set; }       
 

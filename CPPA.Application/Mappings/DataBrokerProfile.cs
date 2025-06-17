@@ -13,6 +13,8 @@ namespace CPPA.ApplicationMetadata.Mappings
             CreateMap<LookUpCode, LookUpCodeDto>()
       .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.CodeName)) 
       .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description));
+            CreateMap<DataBrokerUser, DataBrokerUserDto>();
+            CreateMap<DataBrokerKey, DataBrokerKeyDto>();
           
             CreateMap<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto>();
 

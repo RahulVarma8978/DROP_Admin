@@ -58,3 +58,5 @@ nunit-*.xml
 /CPPA.DROP/.vs/CPPA.DROP/FileContentIndex
 /CPPA.DROP.Consumer.API/.vs
 /CPPA.DROP.Admin.API/.vs
+/CPPA.DROP/.vs
+/CPPA.DROP.slnLaunch.user

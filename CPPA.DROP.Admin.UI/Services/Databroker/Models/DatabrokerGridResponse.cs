@@ -72,24 +72,9 @@ namespace CPPA.DROP.Admin.UI.Services.Databroker.Models
         public DateTime EndDate { get; set; }
         public DateTime DueDate { get; set; }
         public decimal Amount { get; set; }
-    }
+    }   
 
-    public class LookUpCodeDto
-    {
-        public Guid Id { get; set; }
-        public Guid StatusTypeId { get; set; }
-        public string Name { get; set; } = null!;
-        public string? Description { get; set; }
-        public int Order { get; set; }
-        public bool IsActive { get; set; }
-    }
-
-    public class LookUpTypeDto
-    {
-        public Guid Id { get; set; }
-        public string Name { get; set; } = null!;
-        public bool IsActive { get; set; }
-    }
+   
 
     public class StateCodeDto
     {
@@ -105,14 +90,14 @@ namespace CPPA.DROP.Admin.UI.Services.Databroker.Models
         public string CountryAbbreviation { get; set; } = null!;
     }
 
-    public class DataBrokerUserDto
-    {
-        public Guid Id { get; set; }
-        public Guid DatabrokerId { get; set; }
-        public string OrganizationEinTin { get; set; } = null!;
-        public string LoginEmail { get; set; } = null!;
-        public string? Password { get; set; }
-    }
+    //public class DataBrokerUserDto
+    //{
+    //    public Guid Id { get; set; }
+    //    public Guid DatabrokerId { get; set; }
+    //    public string OrganizationEinTin { get; set; } = null!;
+    //    public string LoginEmail { get; set; } = null!;
+    //    public string? Password { get; set; }
+    //}
 
     public class DataBrokerKeyDto
     {

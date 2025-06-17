@@ -199,7 +199,7 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
                         { "OrganizationName", dataBroker.OrganizationName },
                         { "BusinessName", dataBroker.BusinessName },
                         { "PrimaryWebSite", dataBroker.PrimaryWebSite },
-                        { "PrimaryStateCodeId", Convert.ToString(dataBroker.StateCodeId) ?? string.Empty },
+                    { "PrimaryStateCodeId", Convert.ToString(dataBroker.StateCodeId) ?? string.Empty },
                         { "PrimaryEmailAddress", dataBroker.PrimaryEmailAddress },
                         { "PrimaryPhoneNumber", dataBroker.PrimaryPhoneNumber },
                         { "PrimaryAddressComments", dataBroker.PrimaryAddressComments },
