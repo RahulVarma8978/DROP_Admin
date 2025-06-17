@@ -3,7 +3,8 @@ trigger:
     include:
       # - main
       # - DevOps-Main
-      - docker-branch-6-11-2025
+      # - docker-branch-6-11-2025
+      - Dashboard
       
 pr:
   branches:
@@ -53,6 +54,9 @@ steps:
     containerAppName: 'aca-drop-dbrk-admin-api-dev'
     resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
     imageToDeploy: 'cppadrop.azurecr.io/dbrkwebv2:validation$(tag)'
+
+
+
 
 # - task: AzureCLI@2
 #   displayName: 'Build:TEST'
