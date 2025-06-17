@@ -1,0 +1,29 @@
+﻿.status-warning {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background-color: #ff9800;
+    color: white;
+    font-style: normal;
+    font-weight: bold;
+}
+
+.info-label {
+    color: #020101;
+    font-weight: bold;
+}
+
+.info-value {
+    font-weight: bold;
+}
+
+.date-label {
+    color: #020101;
+}
+
+.date-value {
+    color: #43a047;
+}

@@ -1,4 +1,5 @@
-﻿using Azure.Core;
+﻿using System.Linq.Expressions;
+using Azure.Core;
 using CPPA.Application.Common.CQRS;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.SharedKernel.DTOs.Consumers;
@@ -28,8 +29,8 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             _logger = logger;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetDataBroker(CancellationToken cancellationToken)
+        [HttpGet("user")]
+        public async Task<IActionResult> GetDataBrokerUser(CancellationToken cancellationToken)
         {
             try
             {
@@ -37,11 +38,27 @@ namespace CPPA.DROP.DataBroker.API.Controllers
 
                 var query = new GenericQuery<DataBrokerUser, DataBrokerUserDto>(
                     payload: userEmail,
-                    queryField: "LoginEmail",
-                    includeProperties: "Databroker"
+                    queryField: "LoginEmail"
+                    //includeProperties: "Databroker,DataBrokerKeys,DataBrokerPaymentDetails,DataBrokerPaymentMethodDetails"
                 );
 
                 var userDto = await _mediator.Send(query, cancellationToken);
+
+                if (userDto != null) 
+                {
+                    Expression<Func<CPPA.Domain.Entities.CpaaAdmin.DataBroker, object>>[] includes =
+                    {
+                        e => e.FinancialYear,
+                        e => e.StatusCode,
+                        e => e.DataBrokerKeys,
+                        e => e.DatabrokerPayments,
+                        e => e.DataBrokerQuestionAnswers,
+                    };
+
+                    var query2 = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerDto>(userDto.DatabrokerId, includes);
+                    userDto.Databroker = await _mediator.Send(query2, cancellationToken);
+                }
+
                 return Ok(userDto);
             }
             catch (Exception ex)
@@ -51,8 +68,34 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             }
         }
 
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetDataBroker(Guid id, CancellationToken cancellationToken)
+        {
+            try
+            {
+                Expression<Func<CPPA.Domain.Entities.CpaaAdmin.DataBroker, object>>[] includes =
+                {
+                    e => e.FinancialYear,
+                    e => e.StatusCode,
+                    e => e.DataBrokerKeys,
+                    e => e.DatabrokerPayments,
+                    e => e.DataBrokerQuestionAnswers,
+                };
+
+                var query = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerDto>(id, includes);
+                var dataBrokerDto = await _mediator.Send(query, cancellationToken);
+
+                return Ok(dataBrokerDto);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"DataBroker Get failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
+
         [HttpPost]
-        public async Task<IActionResult> CreateDataBrokerUser([FromBody] DataBrokerUserDto dataBrokerUserDto, CancellationToken cancellationToken)
+        public async Task<IActionResult> CreateDataBrokerUser([FromBody] DataBrokerUserCreateDto dataBrokerUserDto, CancellationToken cancellationToken)
         {
             if (dataBrokerUserDto == null)
             {
@@ -76,7 +119,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                     dataBrokerUserDto.DatabrokerId = existingUserDto.DatabrokerId;
                     dataBrokerUserDto.Databroker = null; // Clear DataBroker to avoid duplication
 
-                    var command = new CreateEntityCommand<DataBrokerUser, DataBrokerUserDto, Guid>(dataBrokerUserDto);
+                    var command = new CreateEntityCommand<DataBrokerUser, DataBrokerUserCreateDto, Guid>(dataBrokerUserDto);
                     var result = await _mediator.Send(command, cancellationToken);
                     return Ok(result);
                 }
@@ -86,7 +129,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                     dataBrokerUserDto.Databroker.StatusCodeId = DataBrokerStatusIds.PendingApproval;
                     dataBrokerUserDto.Databroker.FinancialYearId = new Guid("AA1D3C92-BB8E-4BC7-B8DE-F5414E2A2B35"); //TODO: this line is hardcoded for now, need to remove after removing the column from DB
 
-                    var command = new CreateEntityCommand<DataBrokerUser, DataBrokerUserDto, Guid>(dataBrokerUserDto);
+                    var command = new CreateEntityCommand<DataBrokerUser, DataBrokerUserCreateDto, Guid>(dataBrokerUserDto);
                     var result = await _mediator.Send(command, cancellationToken);
                     return Ok(result);
                 }

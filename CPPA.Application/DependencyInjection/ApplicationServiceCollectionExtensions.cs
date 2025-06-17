@@ -19,11 +19,11 @@ namespace CPPA.Application.DependencyInjection
         {
             services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()));
             services.AddScoped<IRequestHandler<CreateEntityCommand<Consumer, ConsumerCreateDto, Guid>, Guid>, CreateEntityCommandHandler<Consumer, ConsumerCreateDto, Guid>>();
-            services.AddScoped<IRequestHandler<CreateEntityCommand<DataBroker, DataBrokerDto, Guid>, Guid>, CreateEntityCommandHandler<DataBroker, DataBrokerDto, Guid>>();
-            services.AddScoped<IRequestHandler<CreateEntityCommand<DataBrokerUser, DataBrokerUserDto, Guid>, Guid>, CreateEntityCommandHandler<DataBrokerUser, DataBrokerUserDto, Guid>>();
+            services.AddScoped<IRequestHandler<CreateEntityCommand<DataBroker, DataBrokerCreateDto, Guid>, Guid>, CreateEntityCommandHandler<DataBroker, DataBrokerCreateDto, Guid>>();
+            services.AddScoped<IRequestHandler<CreateEntityCommand<DataBrokerUser, DataBrokerUserCreateDto, Guid>, Guid>, CreateEntityCommandHandler<DataBrokerUser, DataBrokerUserCreateDto, Guid>>();
 
             services.AddScoped<IRequestHandler<GenericQuery<DataBrokerUser, DataBrokerUserDto>, DataBrokerUserDto>, GenericQueryHandler<DataBrokerUser, DataBrokerUserDto>>();
-
+            services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBroker, DataBrokerDto>, DataBrokerDto>, GetEntityByIdQueryHandler<DataBroker, DataBrokerDto>>();
 
             // Register all validators in the same assembly as your DTO validators
             services.AddValidatorsFromAssemblyContaining<ConsumerCreateDtoValidator>();

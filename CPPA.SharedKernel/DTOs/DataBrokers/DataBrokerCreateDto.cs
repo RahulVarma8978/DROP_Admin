@@ -22,5 +22,7 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public string PointOfContactPhoneNumber { get; set; } = null!;
         public Guid FinancialYearId { get; set; }
         public Guid StatusCodeId { get; set; }
+
+        public DataBrokerAddressDto AddressFields { get; set; }
     }
 }

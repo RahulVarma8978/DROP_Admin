@@ -68,6 +68,7 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         [ForeignKey("StatusCodeId")]
         public virtual LookUpCode StatusCode { get; set; } = null!;
 
+        public DateTime? RegistrationDate { get; set; }
     }
 
     public class DataBrokerStatusIds

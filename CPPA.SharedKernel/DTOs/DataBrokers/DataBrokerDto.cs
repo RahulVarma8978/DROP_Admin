@@ -25,6 +25,13 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public string PointOfContactPhoneNumber { get; set; }
         public Guid FinancialYearId { get; set; }
         public Guid StatusCodeId { get; set; }
+        public DateTime? RegistrationDate { get; set; }
+
+        public virtual List<DataBrokerKeyDto> DataBrokerKeys { get; set; } = new List<DataBrokerKeyDto>();
+        public virtual List<DataBrokerPaymentDto> DataBrokerPayments { get; set; } = new List<DataBrokerPaymentDto>();
+        public virtual List<DataBrokerQuestionAnswerDto> DataBrokerQuestionAnswers { get; set; } = new List<DataBrokerQuestionAnswerDto>();
+
+        public virtual LookUpCodeDto StatusCode { get; set; } = null!;
 
         //Adddress will be converted to JSON string and stored in Address column
         public DataBrokerAddressDto AddressFields { get; set; }

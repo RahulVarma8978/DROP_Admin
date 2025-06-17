@@ -1,0 +1,109 @@
+﻿@attribute [Authorize()]
+
+@using CPPA.Domain.Entities.CpaaAdmin
+@using CPPA.SharedKernel.DTOs.DataBrokers;
+
+@inject NavigationManager Navigation
+
+<div class="card p-3">
+    @if (Broker != null)
+    {
+        @* Status Banners *@
+        @if (Broker.StatusCodeId == DataBrokerStatusIds.PendingApproval && !Broker.RegistrationDate.HasValue)
+        {
+            <div class="banner pending-approval">
+                <div class="banner-content">
+                    <i class="banner-icon">!</i>
+                    <span>
+                        Awaiting account verification. <a class="banner-link" @onclick="LearnMore">Learn more</a>
+                    </span>
+                </div>
+            </div>
+        }
+        else if ((Broker.StatusCodeId == DataBrokerStatusIds.Approved || Broker.StatusCodeId == DataBrokerStatusIds.PendingRegistration) && !Broker.RegistrationDate.HasValue)
+        {
+            <div class="banner annual-registration">
+                <div class="banner-content">
+                    <i class="banner-icon">!</i>
+                    <span>Annual registration due 01/31/@DateTime.Now.Year <a class="banner-link" @onclick="Registration">Complete now</a></span>
+                </div>
+            </div>
+        }
+        else if (Broker.StatusCodeId == DataBrokerStatusIds.Registered || Broker.StatusCodeId == DataBrokerStatusIds.PendingPayment 
+            && Broker.DataBrokerPayments.Count == 0)
+        {
+            <div class="banner access-fee">
+                <div class="banner-content">
+                    <i class="banner-icon">!</i>
+                    <span>Access fee due 01/31/@DateTime.Now.Year <a class="banner-link" @onclick="Payment">Complete now</a></span>
+                </div>
+            </div>
+        }
+
+        @* Registration Status Section *@
+        @if (Broker.StatusCodeId != DataBrokerStatusIds.PendingApproval || Broker.RegistrationDate.HasValue)
+        {
+            @if (Broker.StatusCodeId == DataBrokerStatusIds.Registered 
+            || Broker.StatusCodeId == DataBrokerStatusIds.PendingPayment
+            || Broker.StatusCodeId == DataBrokerStatusIds.Paid || Broker.StatusCodeId == DataBrokerStatusIds.Active || Broker.RegistrationDate.HasValue)
+            {
+                <h2>Registration ✅</h2>
+            }
+            else
+            {
+                <h2>Registration <i class="status-warning">!</i></h2>
+            }
+
+            <div class="section-info">
+                <span class="info-label">Date: </span>
+                <span class="@GetDateClass()">@FormatRegistrationDate()</span>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="error-message">Unable to load registration information</div>
+    }
+</div>
+
+@code {
+
+    [Parameter]
+    public DataBrokerDto Broker { get; set; }
+
+    private DateTime? registrationDate;
+
+    private async Task Registration()
+    {
+        Navigation.NavigateTo("/AnnualRegistration");
+    }
+
+    private async Task LearnMore()
+    {
+        Navigation.NavigateTo("/LearnMore");
+    }
+
+    private async Task Payment()
+    {
+        Navigation.NavigateTo("/PayAnnualFee");
+    }
+
+    private string FormatRegistrationDate()
+    {
+        if (Broker.StatusCodeId == DataBrokerStatusIds.Registered
+            || Broker.StatusCodeId == DataBrokerStatusIds.Paid
+            || Broker.RegistrationDate.HasValue)
+        {
+            return Broker.RegistrationDate.Value.ToString("MM/dd/yyyy");
+        }
+        return "00/00/0000";
+    }
+
+    private string GetDateClass()
+    {
+        return Broker.StatusCodeId == DataBrokerStatusIds.Registered
+            || Broker.StatusCodeId == DataBrokerStatusIds.Paid || Broker.RegistrationDate.HasValue
+        ? "date-value-registered"
+        : "date-value-pending";
+    }
+}

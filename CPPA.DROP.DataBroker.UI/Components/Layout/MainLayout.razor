@@ -1,19 +1,34 @@
 ﻿@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Web
+@inject NavigationManager NavigationManager
 
 <div class="page">
     <div class="sidebar">
-        <NavMenu />
+        <AuthorizeView>
+            <Authorized>
+                <NavMenu />
+             </Authorized>
+            <NotAuthorized>
+				<NonAuthNavMenu />
+            </NotAuthorized>
+        </AuthorizeView>
     </div>
 
     <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
-
+        <AuthorizeView>
+            <Authorized>
+                <div class="top-row px-4">
+                    <button @onclick="Logout">Logout</button>
+                </div>
+            </Authorized>
+            <NotAuthorized>
+            </NotAuthorized>
+        </AuthorizeView>
         <article class="content px-4">
-            <GlobalSpinner />
             @Body
         </article>
+
     </main>
 </div>
 
@@ -22,3 +37,13 @@
     <a href="." class="reload">Reload</a>
     <span class="dismiss">🗙</span>
 </div>
+
+<GlobalSpinner />
+
+@code
+{
+    void Logout()
+    {
+        NavigationManager.NavigateTo("/logout", true, true);
+    }
+}

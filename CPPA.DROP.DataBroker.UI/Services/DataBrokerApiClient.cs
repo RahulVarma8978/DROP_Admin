@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 
 namespace CPPA.DROP.DataBroker.UI.Services
@@ -19,7 +20,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
         public async Task<DataBrokerUserDto> GetDataBrokerUserAsync()
         {
             var client = _httpClientFactory.CreateClient("DataBrokerApi");
-            var response = await client.GetAsync($"api/databroker");
+            var response = await client.GetAsync($"api/databroker/user");
             if (response.IsSuccessStatusCode)
             {
                 var result = await response.Content.ReadAsStringAsync();
@@ -36,9 +37,10 @@ namespace CPPA.DROP.DataBroker.UI.Services
             throw new HttpRequestException($"Error fetching data broker");
         }
 
-        public async Task<Guid> CreateDataBrokerUserAsync(DataBrokerUserDto dataBrokerUserDto)
+        public async Task<Guid> CreateDataBrokerUserAsync(DataBrokerUserCreateDto dataBrokerUserDto)
         {
             var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            dataBrokerUserDto.Databroker.StatusCodeId = DataBrokerStatusIds.PendingApproval;
             var response = await client.PostAsJsonAsync("api/databroker", dataBrokerUserDto);
             if (response.IsSuccessStatusCode)
             {

@@ -125,6 +125,8 @@ namespace CPPA.ApplicationMetadata.Mappings
 
             CreateMap<DataBroker, DataBrokerDto>().ReverseMap();
             CreateMap<DataBrokerUser, DataBrokerUserDto>().ReverseMap();
+            CreateMap<DataBrokerCreateDto, DataBroker>();
+            CreateMap<DataBrokerUserCreateDto, DataBrokerUser>();
         }
     }
 }
