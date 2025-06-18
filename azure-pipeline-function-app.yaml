@@ -44,7 +44,7 @@ steps:
       docker build --progress=plain -f ./CPPA.DROP.Admin.Azure.Functions/Dockerfile -t cppadrop.azurecr.io/functionapp-dev:tag$(tag) .
       docker image inspect cppadrop.azurecr.io/functionapp-dev:tag$(tag)
       az acr login -n cppadrop
-      docker push cppadrop.azurecr.io/dbrkwebv2:tag$(tag)
+      docker push cppadrop.azurecr.io/functionapp-dev:tag$(tag)
 
 # - task: AzureContainerApps@1
 #   displayName: 'Deploy:DEV'
