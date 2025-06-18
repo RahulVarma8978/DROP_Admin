@@ -28,6 +28,9 @@ COPY --from=publish /app/publish .
 ENV AzureWebJobsScriptRoot=/home/site/wwwroot \
     AzureFunctionsJobHost__Logging__Console__IsEnabled=true
 
+    # (Optional) Set entrypoint explicitly
+ENTRYPOINT [ "/azure-functions-host/Microsoft.Azure.Functions.JobHost" ]
+
 
 # # new   dockerfile
 # # Base image with Azure Functions host and .NET 8 support
