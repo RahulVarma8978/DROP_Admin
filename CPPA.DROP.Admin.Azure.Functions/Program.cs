@@ -25,7 +25,7 @@ var host = new HostBuilder()
     .ConfigureServices((context, services) =>
     {
         // ✅ Now reads from user secrets or appsettings.json
-        var connStr = context.Configuration.GetConnectionString("DefaultConnection");
+        var connStr = context.Configuration.GetConnectionString("AzureDbConnection");
         var config = context.Configuration;
 
         services.AddTransient<INotificationService, AzureNotificationService>();

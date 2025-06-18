@@ -45,7 +45,7 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
 
         [Required, MaxLength(20)]
         public string PointOfContactPhoneNumber { get; set; } = null!;
-
+        public DateTime? RegistrationDate { get; set; }
         public Guid FinancialYearId { get; set; }
         public Guid StatusCodeId { get; set; }
         public Guid LookUpTypeId { get; set; }

@@ -65,6 +65,7 @@ builder.Services.AddSwaggerGen(c =>
 });
 builder.Services.AddDbContext<CPPADbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("AzureDbConnection")));
+
 builder.Services.AddControllers().AddJsonOptions(options =>
 {
     options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
@@ -177,6 +178,24 @@ builder.Services.AddTransient<
     >,
     ListEntitiesQueryHandler<CommunicationTemplate, CommunicationTemplateReadDto>
 >();
+
+builder.Services.AddTransient<
+    IRequestHandler<
+        UpdateEntityCommand<CommunicationTemplate, CommunicationTemplateReadDto>,
+        Unit
+    >,
+    UpdateEntityCommandHandler<CommunicationTemplate, CommunicationTemplateReadDto>
+>();
+
+builder.Services.AddTransient<
+    IRequestHandler<
+        GetEntityByIdQuery<CommunicationTemplate, CommunicationTemplateReadDto>,
+        CommunicationTemplateReadDto
+    >,
+    GetEntityByIdQueryHandler<CommunicationTemplate, CommunicationTemplateReadDto>
+>();
+
+
 // 🔁 AutoMapper
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 

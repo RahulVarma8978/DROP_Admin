@@ -1,0 +1,106 @@
+﻿@page "/communicationtemplate/{id:guid}"
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using CPPA.DROP.Admin.UI.Services
+@using System.Globalization
+@inject DropAdminApiCaller DropAdminApiCaller
+@inject NavigationManager Navigation
+
+<h3>Communication Template</h3>
+
+@if (IsLoading)
+{
+    <p>Loading...</p>
+}
+else
+{
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div class="alert alert-success">
+            @successMessage
+        </div>
+    }
+
+   <EditForm Model="Template" OnValidSubmit="HandleValidSubmit" FormName="CommunicationTemplateForm">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="card">
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Type:</label>
+                    <div>Email</div> <!-- Static, as shown in screenshot -->
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Title</label>
+                    <InputText @bind-Value="Template.TemplateName" class="form-control" />
+                    <ValidationMessage For="@(() => Template.TemplateName)" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Subject</label>
+                    <InputText @bind-Value="Template.Subject" class="form-control" />
+                    <ValidationMessage For="@(() => Template.Subject)" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Body</label>
+                    <InputTextArea @bind-Value="Template.Body" class="form-control" rows="8" />
+                </div>
+
+                @* <div class="mb-3"> *@
+                @*     <label class="form-label fw-bold">Condition:</label> *@
+                @*     <div>@StatusDisplayName</div> *@
+                @* </div> *@
+
+                <div class="text-muted mb-3">
+                    Last updated: <strong>@Template.UpdatedAt.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture)</strong>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Update</button>
+            </div>
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public Guid id { get; set; }
+
+    private CommunicationTemplateUpdateDto Template = new();
+    private bool IsLoading = true;
+    private string successMessage;
+    private string StatusDisplayName = "N/A";
+    protected override async Task OnInitializedAsync()
+    {
+        var template = await DropAdminApiCaller.GetCommunicationTemplateAsync(id);
+        if (template != null)
+        {
+            Template = new CommunicationTemplateUpdateDto
+                {
+                    Id = template.Id,
+                    TemplateName = template.TemplateName,
+                    Subject = template.Subject,
+                    Body = template.Body,
+                    StatusCodeId = template.StatusCodeId,
+                    IsActive = template.IsActive,
+                    RowVersion = template.RowVersion,
+                    UpdatedBy = "Admin",
+                    UpdatedAt = template.UpdatedAt
+                };
+            StatusDisplayName = template.StatusCode?.Name ?? "N/A";
+        }
+
+        IsLoading = false;
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        var success = await DropAdminApiCaller.UpdateCommunicationTemplateAsync(id, Template);
+        successMessage = success
+            ? "Template updated successfully!"
+            : "Failed to update template.";
+
+        StateHasChanged();
+    }
+}
