@@ -1,0 +1,387 @@
+﻿@attribute [Authorize()]
+
+@using CPPA.SharedKernel.DTOs.DataBrokers;
+@using Newtonsoft.Json
+@using Blazored.FluentValidation;
+@using BlazorBootstrap
+
+@inject NavigationManager NavigationManager
+@inject DataBrokerApiClient DataBorkerApiClient
+@inject SpinnerService Spinner
+
+<div class="card pb-3">
+    @if (Broker != null)
+    {
+        <div class="d-flex align-items-center">
+            <h2 class="m-lg-3">Account information </h2>
+        </div>
+        @if (isEditing)
+        {
+            <EditForm EditContext="editContext" OnValidSubmit="HandleValidSubmit">
+                <FluentValidationValidator />
+
+                @* <ValidationSummary /> *@
+
+                <h6 class="text-danger mb-2 m-lg-3">* Required sections</h6>
+                <div class="row mb-3">
+                    <div class="col m-lg-3">
+                        <label>Organization name <span class="text-danger">*</span></label>
+                        <InputText class="form-control" @bind-Value="registrationModel.OrganizationName" />
+                        <ValidationMessage For="@(() => registrationModel.OrganizationName)" />
+                    </div>
+
+                    <div class="col m-lg-3">
+                        <label>Doing business as (DBA)</label>
+                        <InputText class="form-control" @bind-Value="registrationModel.BusinessName" />
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col m-lg-3">
+                        <label>Point of contact <span class="text-danger">*</span></label>
+                        <div class="row">
+                            <div class="col">
+                                <InputText class="form-control" @bind-Value="registrationModel.PointOfContactLastName" placeholder="Last" />
+                                <ValidationMessage For="@(() => registrationModel.PointOfContactLastName)" />
+                            </div>
+                            <div class="col">
+                                <InputText class="form-control" @bind-Value="registrationModel.PointOfContactFirstName" placeholder="First" />
+                                <ValidationMessage For="@(() => registrationModel.PointOfContactFirstName)" />
+                            </div>
+                            <div class="col">
+                                <InputText class="form-control" @bind-Value="registrationModel.PointOfContactMiddleName" placeholder="Middle (optional)" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col m-lg-3">
+                        <label>Organization email <span class="text-danger">*</span></label>
+                        <InputText class="form-control" @bind-Value="registrationModel.PrimaryEmailAddress"
+                        @oninput="OnPrimaryEmailInput" />
+                        <ValidationMessage For="@(() => registrationModel.PrimaryEmailAddress)" />
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col m-lg-3">
+                        <label>Point of contact phone number <span class="text-danger">*</span></label>
+                        <InputText class="form-control" @bind-Value="registrationModel.PointOfContactPhoneNumber" maxlength="10"
+                        onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+                        onpaste="return !event.clipboardData.getData('Text').match(/[^0-9]/)" />
+                        <ValidationMessage For="@(() => registrationModel.PointOfContactPhoneNumber)" />
+                    </div>
+                    <div class="col m-lg-3">
+                        <label>Point of contact's email <span class="text-danger">*</span></label>
+                        <InputText class="form-control" @bind-Value="registrationModel.PointOfContactEmailAddress" readonly="@IsContactEmailSameAsOrg" />
+                        <ValidationMessage For="@(() => registrationModel.PointOfContactEmailAddress)" />
+                        <div class="form-check mt-1">
+                            <InputCheckbox class="form-check-input" @bind-Value="IsContactEmailSameAsOrg"
+                            disabled="@(string.IsNullOrWhiteSpace(registrationModel.PrimaryEmailAddress))" />
+                            <label class="form-check-label">Same as organization email</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col m-lg-3">
+                        <label>Street address <span class="text-danger">*</span></label>
+                        <InputText class="form-control" @bind-Value="registrationModel.AddressFields.Street" />
+                        <ValidationMessage For="@(() => registrationModel.AddressFields.Street)" />
+                    </div>
+                    <div class="col m-lg-3">
+                        <label>Website URL <span class="text-danger">*</span></label>
+                        <InputText class="form-control" @bind-Value="registrationModel.PrimaryWebSite" />
+                        <ValidationMessage For="@(() => registrationModel.PrimaryWebSite)" />
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col row">
+                        <div class="col m-lg-3">
+                            <label>City <span class="text-danger">*</span></label>
+                            <InputText class="form-control" @bind-Value="registrationModel.AddressFields.City" />
+                            <ValidationMessage For="@(() => registrationModel.AddressFields.City)" />
+                        </div>
+                        <div class="col m-lg-3">
+                            <label>State <span class="text-danger">*</span></label>
+                            <InputSelect class="form-control" @bind-Value="registrationModel.AddressFields.State">
+                                <option value="" disabled selected>Select State</option>
+                                @foreach (var state in States)
+                                {
+                                    <option value="@state">@state</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="col m-lg-3">
+                            <label>ZIP <span class="text-danger">*</span></label>
+                            <InputText class="form-control" @bind-Value="registrationModel.AddressFields.ZipCode"
+                            onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || event.key === '-'"
+                            onpaste="return !event.clipboardData.getData('Text').match(/[^0-9]/)" maxlength="10" />
+                            <ValidationMessage For="@(() => registrationModel.AddressFields.ZipCode)" />
+                        </div>
+                    </div>
+                    <div class="col">
+                    </div>
+                </div>
+
+                <div class="mt-2 d-flex gap-2 m-lg-3">
+                    <button class="btn btn-primary"
+                    type="button"
+                    disabled="@(!IsFormValid || isSaving)"
+                    @onclick="HandleValidSubmit">
+                        @if (isSaving)
+                        {
+                            <span>Saving...</span>
+                        }
+                        else
+                        {
+                            <span>Save</span>
+                        }
+                    </button>
+                    <button class="btn btn-outline-secondary" type="button" @onclick="ToggleEdit">
+                        Cancel
+                    </button>
+                </div>
+            </EditForm>
+        }
+        else
+        {
+            <div class="row mb-2">
+                <div class="col-md-4">
+                    <div class="mb-3 m-lg-3">
+                        <div><strong>Organization name</strong></div>
+                        <div>@Broker.OrganizationName</div>
+                    </div>
+
+                    <div class="mb-3 m-lg-3">
+                        <div><strong>Point of contact</strong></div>
+                        <div>@FormatName()</div>
+                    </div>
+
+                    <div class="mb-3 m-lg-3">
+                        <div><strong>Point of contact phone number</strong></div>
+                        <div>@Broker.PointOfContactPhoneNumber</div>
+                    </div>
+
+                    <div class="mb-2 m-lg-3">
+                        <div><strong>Organization address</strong></div>
+                        <div>@Broker.AddressFields.Street</div>
+                        <div>@Broker.AddressFields.City, @Broker.AddressFields.State @Broker.AddressFields.ZipCode</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="mb-3 m-lg-3">
+                        <div><strong>Doing Business As (DBA)</strong></div>
+                        <div>@Broker.BusinessName</div>
+                    </div>
+
+                    <div class="mb-3 m-lg-3">
+                        <div><strong>Point of contact email</strong></div>
+                        <div>@Broker.PointOfContactEmailAddress</div>
+                    </div>
+
+                    <div class="mb-3 m-lg-3">
+                        <div><strong>Organization email</strong></div>
+                        <div>@Broker.PrimaryEmailAddress</div>
+                    </div>
+
+                    <div class="mb-2 m-lg-3">
+                        <div><strong>Organization website</strong></div>
+                        <div>@Broker.PrimaryWebSite</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-2 m-lg-3">
+                <button class="btn btn-outline-primary" @onclick="ToggleEdit">Update Information</button>
+                <span class="text-success">@successMessage</span>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter]
+    public DataBrokerDto Broker { get; set; }
+
+    private List<string> States = new List<string> { "CA" };
+    private List<string> Countries = new List<string> { "United States" };
+
+    private bool isSaving = false;
+    private bool isEditing = false;
+
+    private EditContext editContext;
+    private DataBrokerDto registrationModel = new();
+
+    private bool IsFormValid => editContext?.Validate() == true;
+    private bool isContactEmailSameAsOrg = false;
+    private bool isContactPhoneSameAsOrg = false;
+    private string successMessage;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            registrationModel = new DataBrokerDto
+            {
+                PrimaryAddressComments = string.Empty,
+            };
+
+            editContext = new EditContext(registrationModel);
+            StateHasChanged();
+        }
+    }
+
+    private void InitializeModel()
+    {
+        registrationModel = Broker;
+
+        editContext = new EditContext(registrationModel);
+
+        isContactEmailSameAsOrg =
+            !string.IsNullOrWhiteSpace(registrationModel.PrimaryEmailAddress) &&
+            registrationModel.PrimaryEmailAddress == registrationModel.PointOfContactEmailAddress;
+
+        isContactPhoneSameAsOrg =
+            !string.IsNullOrWhiteSpace(registrationModel.PrimaryPhoneNumber) &&
+            registrationModel.PrimaryPhoneNumber == registrationModel.PointOfContactPhoneNumber;
+    }
+
+    private string FormatName()
+    {
+        if (Broker == null) return "";
+
+        var middleInitial = !string.IsNullOrWhiteSpace(Broker.PointOfContactMiddleName)
+            ? $" {Broker.PointOfContactMiddleName}"
+            : "";
+
+        return $"{Broker.PointOfContactLastName}, {Broker.PointOfContactFirstName}{middleInitial}";
+    }
+
+    private void ToggleEdit()
+    {
+        isEditing = !isEditing;
+
+        if (isEditing)
+        {
+            InitializeModel();
+        }
+        else
+        {
+            successMessage = null;
+        }
+    }
+
+    private bool IsContactEmailSameAsOrg
+    {
+        get => isContactEmailSameAsOrg;
+        set
+        {
+            if (isContactEmailSameAsOrg != value)
+            {
+                isContactEmailSameAsOrg = value;
+                if (value && !string.IsNullOrWhiteSpace(registrationModel.PrimaryEmailAddress))
+                {
+                    registrationModel.PointOfContactEmailAddress = registrationModel.PrimaryEmailAddress;
+                }
+                editContext.NotifyFieldChanged(FieldIdentifier.Create(() => registrationModel.PointOfContactEmailAddress));
+            }
+        }
+    }
+
+    private bool IsContactPhoneSameAsOrg
+    {
+        get => isContactPhoneSameAsOrg;
+        set
+        {
+            if (isContactPhoneSameAsOrg != value)
+            {
+                isContactPhoneSameAsOrg = value;
+                if (value && !string.IsNullOrWhiteSpace(registrationModel.PrimaryPhoneNumber))
+                {
+                    registrationModel.PointOfContactPhoneNumber = registrationModel.PrimaryPhoneNumber;
+                }
+                editContext.NotifyFieldChanged(FieldIdentifier.Create(() => registrationModel.PointOfContactPhoneNumber));
+            }
+        }
+    }
+
+    private void OnPrimaryEmailInput(ChangeEventArgs e)
+    {
+        var newValue = e.Value?.ToString() ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(newValue))
+        {
+            IsContactEmailSameAsOrg = false;
+            registrationModel.PointOfContactEmailAddress = string.Empty;
+        }
+        else if (IsContactEmailSameAsOrg)
+        {
+            registrationModel.PointOfContactEmailAddress = newValue;
+        }
+    }
+
+    private void OnPrimaryPhoneInput(ChangeEventArgs e)
+    {
+        var newValue = e.Value?.ToString() ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(newValue))
+        {
+            IsContactPhoneSameAsOrg = false;
+            registrationModel.PointOfContactPhoneNumber = string.Empty;
+        }
+        else if (IsContactPhoneSameAsOrg)
+        {
+            registrationModel.PointOfContactPhoneNumber = newValue;
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        isSaving = true;
+        Spinner.Show();
+        try
+        {
+            var updateModel = new DataBrokerUpdateDto
+                {
+                    Id = registrationModel.Id,
+                    Address = registrationModel.Address,
+                    AddressFields = registrationModel.AddressFields,
+                    BusinessName = registrationModel.BusinessName,
+                    FinancialYearId = registrationModel.FinancialYearId,
+                    OrganizationName = registrationModel.OrganizationName,
+                    PointOfContactEmailAddress = registrationModel.PointOfContactEmailAddress,
+                    PointOfContactFirstName = registrationModel.PointOfContactFirstName,
+                    PointOfContactLastName = registrationModel.PointOfContactLastName,
+                    PointOfContactMiddleName = registrationModel.PointOfContactMiddleName,
+                    PointOfContactPhoneNumber = registrationModel.PointOfContactPhoneNumber,
+                    PrimaryAddressComments = registrationModel.PrimaryAddressComments,
+                    PrimaryEmailAddress = registrationModel.PrimaryEmailAddress,
+                    PrimaryPhoneNumber = registrationModel.PrimaryPhoneNumber,
+                    PrimaryWebSite = registrationModel.PrimaryWebSite,
+                    StatusCodeId = registrationModel.StatusCodeId,
+                    CreatedAt = registrationModel.CreatedAt,
+                    CreatedBy = registrationModel.CreatedBy
+                };
+            var response = await DataBorkerApiClient.UpdateDataBrokerAsync(updateModel);
+            if (!response)
+            {
+                successMessage = "Error updating profile. Please try again.";
+            }
+            else
+            {
+                successMessage = "Profile updated successfully!";
+            }
+        }
+        catch (Exception ex)
+        {
+            successMessage = "Error updating profile. Please try again.";
+        }
+        finally
+        {
+            isSaving = false;
+            isEditing = false;
+            Spinner.Hide();
+            StateHasChanged();
+        }
+    }
+}

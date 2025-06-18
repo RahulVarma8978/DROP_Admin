@@ -18,9 +18,7 @@
     <main>
         <AuthorizeView>
             <Authorized>
-                <div class="top-row px-4">
-                    <button @onclick="Logout">Logout</button>
-                </div>
+                <Header />
             </Authorized>
             <NotAuthorized>
             </NotAuthorized>
@@ -42,8 +40,5 @@
 
 @code
 {
-    void Logout()
-    {
-        NavigationManager.NavigateTo("/logout", true, true);
-    }
+    
 }

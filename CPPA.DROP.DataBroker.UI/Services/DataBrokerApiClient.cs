@@ -41,10 +41,21 @@ namespace CPPA.DROP.DataBroker.UI.Services
         {
             var client = _httpClientFactory.CreateClient("DataBrokerApi");
             dataBrokerUserDto.Databroker.StatusCodeId = DataBrokerStatusIds.PendingApproval;
-            var response = await client.PostAsJsonAsync("api/databroker", dataBrokerUserDto);
+            var response = await client.PostAsJsonAsync("api/databroker/user", dataBrokerUserDto);
             if (response.IsSuccessStatusCode)
             {
                 return await response.Content.ReadFromJsonAsync<Guid>();
+            }
+            throw new HttpRequestException($"Error creating data broker user: {response.ReasonPhrase}");
+        }
+
+        public async Task<bool> UpdateDataBrokerAsync(DataBrokerUpdateDto dataBrokerDto)
+        {
+            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            var response = await client.PutAsJsonAsync("api/databroker", dataBrokerDto);
+            if (response.IsSuccessStatusCode)
+            {
+                return true;
             }
             throw new HttpRequestException($"Error creating data broker user: {response.ReasonPhrase}");
         }

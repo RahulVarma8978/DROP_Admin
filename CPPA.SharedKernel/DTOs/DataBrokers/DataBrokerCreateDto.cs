@@ -25,4 +25,27 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
 
         public DataBrokerAddressDto AddressFields { get; set; }
     }
+
+    public class DataBrokerUpdateDto
+    {
+        public Guid Id { get; set; }
+        public string OrganizationName { get; set; } = null!;
+        public string? BusinessName { get; set; }
+        public string PrimaryWebSite { get; set; } = null!;
+        public string? Address { get; set; }
+        public string PrimaryEmailAddress { get; set; } = null!;
+        public string? PrimaryPhoneNumber { get; set; }
+        public string PrimaryAddressComments { get; set; } = null!;
+        public string PointOfContactLastName { get; set; } = null!;
+        public string PointOfContactFirstName { get; set; } = null!;
+        public string? PointOfContactMiddleName { get; set; }
+        public string PointOfContactEmailAddress { get; set; } = null!;
+        public string PointOfContactPhoneNumber { get; set; } = null!;
+        public Guid FinancialYearId { get; set; }
+        public Guid StatusCodeId { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public string? CreatedBy { get; set; }
+
+        public DataBrokerAddressDto AddressFields { get; set; }
+    }
 }

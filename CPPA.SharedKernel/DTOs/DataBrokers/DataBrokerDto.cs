@@ -27,6 +27,9 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public Guid StatusCodeId { get; set; }
         public DateTime? RegistrationDate { get; set; }
 
+        public DateTime CreatedAt { get; set; }
+        public string? CreatedBy { get; set; }
+
         public virtual List<DataBrokerKeyDto> DataBrokerKeys { get; set; } = new List<DataBrokerKeyDto>();
         public virtual List<DataBrokerPaymentDto> DataBrokerPayments { get; set; } = new List<DataBrokerPaymentDto>();
         public virtual List<DataBrokerQuestionAnswerDto> DataBrokerQuestionAnswers { get; set; } = new List<DataBrokerQuestionAnswerDto>();

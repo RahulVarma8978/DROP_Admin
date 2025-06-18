@@ -1,4 +1,6 @@
-﻿@using CPPA.Domain.Entities.CpaaAdmin
+﻿@attribute [Authorize()]
+
+@using CPPA.Domain.Entities.CpaaAdmin
 @using CPPA.SharedKernel.DTOs.DataBrokers;
 
 @inject NavigationManager NavigationManager

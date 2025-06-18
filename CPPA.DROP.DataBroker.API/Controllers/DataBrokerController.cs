@@ -94,7 +94,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             }
         }
 
-        [HttpPost]
+        [HttpPost("user")]
         public async Task<IActionResult> CreateDataBrokerUser([FromBody] DataBrokerUserCreateDto dataBrokerUserDto, CancellationToken cancellationToken)
         {
             if (dataBrokerUserDto == null)
@@ -133,6 +133,26 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                     var result = await _mediator.Send(command, cancellationToken);
                     return Ok(result);
                 }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"DataBroker Create failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
+
+        [HttpPut]
+        public async Task<IActionResult> UpdateDataBroker([FromBody] DataBrokerUpdateDto dataBrokerDto, CancellationToken cancellationToken)
+        {
+            if (dataBrokerDto == null)
+            {
+                return BadRequest(new { errorMessage = "Data Broker DTO cannot be null." });
+            }
+            try
+            {
+                var command = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerUpdateDto>(dataBrokerDto);
+                var response = await _mediator.Send(command, cancellationToken);
+                return Ok(response);
             }
             catch (Exception ex)
             {

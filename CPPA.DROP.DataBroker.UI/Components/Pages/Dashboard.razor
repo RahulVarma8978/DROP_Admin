@@ -2,6 +2,8 @@
 @using BlazorBootstrap
 @using CPPA.DROP.DataBroker.UI.Services
 @using CPPA.DROP.DataBroker.UI.Components.Dashboard;
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using Newtonsoft.Json
 
 @rendermode InteractiveServer
 @attribute [Authorize()]
@@ -28,12 +30,11 @@
                 <RequestsComponent Broker="AppState.DataBrokerUser.Databroker" />
             </div>
 
-            @* <div>
-                <RequestsComponent BrokerId="brokerId" Broker="broker"/>
+            <div class="mb-4">
+                <AccountInformationComponent Broker="AppState.DataBrokerUser.Databroker" />
             </div>
-            <div>
-                <AccountInformationComponent BrokerId="brokerId"/>
-            </div>
+
+            @* 
             <div>
                 <BillingSummaryComponent BrokerId="brokerId" Broker="broker"/>
             </div> *@
@@ -60,6 +61,7 @@
                 else
                 {
                     AppState.DataBrokerUser = currentUser;
+                    AppState.DataBrokerUser.Databroker.AddressFields = JsonConvert.DeserializeObject<DataBrokerAddressDto>(currentUser.Databroker.Address);
                 }
             }
             catch (Exception ex)
