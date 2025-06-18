@@ -36,6 +36,7 @@ namespace CPPA.Persistence.Contexts
         public DbSet<LookUpType> LookUpTypes { get; set; }
         public DbSet<Notes> Notes { get; set; }
         public DbSet<DatabrokerPayment> DatabrokerPayments { get; set; }
+        public DbSet<CppaUser> CppaUsers { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "CPPA.DROP.Admin.Azure.Functions": {
+      "commandName": "Project",
+      "commandLineArgs": "--port 7129"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker",
+      "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}",
+      "containerRunArguments": "--init",
+      "httpPort": 34633,
+      "useSSL": false
+    }
+  }
+}

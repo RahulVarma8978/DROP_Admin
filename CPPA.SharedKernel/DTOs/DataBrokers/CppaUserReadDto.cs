@@ -7,13 +7,17 @@ using System.Threading.Tasks;
 
 namespace CPPA.SharedKernel.DTOs.DataBrokers
 {
-    internal class CppaUserDto
+    public class CppaUserReadDto
     {
         public Guid Id { get; set; }
-        public string FirstName { get; set; } = null!; 
+        [Required, MaxLength(100)]
+        public string FirstName { get; set; } = null!;
+        [Required, MaxLength(100)]
         public string LastName { get; set; } = null!;
+        [Required, MaxLength(100)]
         public string RoleName { get; set; } = null!;
         public Guid StatusCodeId { get; set; }
+        public byte[]? RowVersion { get; set; }
         public string AddedBy { get; set; } = null!;
         public DateTime AddedAt { get; set; }
         public string? UpdatedBy { get; set; }
