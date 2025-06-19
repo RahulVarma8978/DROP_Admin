@@ -1,0 +1,119 @@
+﻿@using CPPA.SharedKernel.DTOs.DataBrokers;
+
+@inject NavigationManager NavigationManager
+@inject DataBrokerApiClient DataBorkerApiClient
+@inject SpinnerService Spinner
+
+<div class="card p-3">
+    <div class="d-flex justify-content-between">
+        <h2>
+            Billing
+            @if (Snapshot?.PaymentAmount == 0)
+            {
+                <span>✅</span>
+            }
+            else
+            {
+                <span><i class="status-warning">!</i></span>
+            }
+        </h2>
+    </div>
+
+    <div class="mt-2">
+        <strong>Current balance:</strong> <span class="ms-2 @(Snapshot?.PaymentAmount == 0 ? "balance-value" : "")">
+            @($"${Snapshot?.PaymentAmount:0.00}")
+        </span>
+        <span class="ms-4"><strong>Due date:</strong> @Snapshot?.PaymentDueDate?.ToString("MM/dd/yyyy")</span>
+    </div>
+    <div class="mt-2">
+        <strong>Last payment:</strong> @($"${Snapshot?.LastPayment:0.00}")
+        <span class="ms-4"><strong>Date:</strong> @Snapshot?.LastPaymentDate?.ToString("MM/dd/yyyy")</span>
+    </div>
+    <div><strong>Type:</strong> @Snapshot?.LastPaymentMethod</div>
+    <div>
+        <strong>Receipt ID#:</strong> @Snapshot?.LastPaymentReceiptNumber
+        <button type="button" class="btn btn-link fs-4 fw-bold p-0 text-dark shadow-none">
+            &#10515;
+        </button>
+    </div>
+    <br />
+    <div class="mt-2">
+        <button class="btn btn-outline-primary" @onclick="TogglePaymentHistory">
+            @(showPaymentHistory ? "Hide Payment history" : "Payment history")
+        </button>
+    </div>
+    @if (showPaymentHistory)
+    {
+        <hr />
+        <h5>Payment History</h5>
+
+        @if (Broker?.DataBrokerPayments?.Count > 0)
+        {
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Amount</th>
+                        <th>Payment Method</th>
+                        <th>Payment Status</th>
+                        <th>Payment Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in Broker?.DataBrokerPayments)
+                    {
+                        <tr>
+                            <td>@entry.Amount</td>
+                            <td>Credit Card</td>
+                            <td>@entry.PaymentStatus</td>
+                            <td>@entry.PaymentDate.ToString("MM/dd/yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div>No payment history available.</div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter]
+    public DataBrokerDto Broker { get; set; }
+
+    [Parameter]
+    public DataBrokerSnapshotDto Snapshot { get; set; }
+
+    private bool showPaymentHistory = false;
+    //private bool isLoading = true;
+
+    // protected override async Task OnAfterRenderAsync(bool firstRender)
+    // {
+    //     if (firstRender)
+    //     {
+    //         Spinner.Show();
+
+    //         try
+    //         {
+    //             dataBrokerSnapshotDto = await DataBorkerApiClient.GetDataBrokerSnapshotAsync(Broker.Id);
+    //         }
+    //         catch (Exception ex)
+    //         {
+    //             Console.WriteLine($"Error loading snapshot data: {ex.Message}");
+    //         }
+    //         finally
+    //         {
+    //             Spinner.Hide();
+    //             StateHasChanged();
+    //         }
+
+    //     }
+    // }
+
+    private async Task TogglePaymentHistory()
+    {
+        showPaymentHistory = !showPaymentHistory;
+        StateHasChanged();
+    }
+}

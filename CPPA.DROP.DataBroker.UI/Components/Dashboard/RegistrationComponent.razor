@@ -9,7 +9,7 @@
     @if (Broker != null)
     {
         @* Status Banners *@
-        @if (Broker.StatusCodeId == DataBrokerStatusIds.PendingApproval && !Broker.RegistrationDate.HasValue)
+        @if (Broker.StatusCodeId == DataBrokerStatusIds.PendingApproval)
         {
             <div class="banner pending-approval">
                 <div class="banner-content">
@@ -20,32 +20,32 @@
                 </div>
             </div>
         }
-        else if ((Broker.StatusCodeId == DataBrokerStatusIds.Approved || Broker.StatusCodeId == DataBrokerStatusIds.PendingRegistration) && !Broker.RegistrationDate.HasValue)
+        else if (Broker.StatusCodeId == DataBrokerStatusIds.Approved && !Snapshot.AnnualRegistrationComplete)
         {
             <div class="banner annual-registration">
                 <div class="banner-content">
                     <i class="banner-icon">!</i>
-                    <span>Annual registration due 01/31/@DateTime.Now.Year <a class="banner-link" @onclick="Registration">Complete now</a></span>
+                    <span>Annual registration due @Snapshot.PaymentDueDate?.ToString("MM/dd/yyyy") <a class="banner-link" @onclick="Registration">Complete now</a></span>
                 </div>
             </div>
         }
-        else if (Broker.StatusCodeId == DataBrokerStatusIds.Registered || Broker.StatusCodeId == DataBrokerStatusIds.PendingPayment 
-            && Broker.DataBrokerPayments.Count == 0)
+        else if (Broker.StatusCodeId == DataBrokerStatusIds.Registered || Broker.StatusCodeId == DataBrokerStatusIds.PendingPayment
+            || Snapshot?.PaymentAmount > 0)
         {
             <div class="banner access-fee">
                 <div class="banner-content">
                     <i class="banner-icon">!</i>
-                    <span>Access fee due 01/31/@DateTime.Now.Year <a class="banner-link" @onclick="Payment">Complete now</a></span>
+                    <span>Access fee due @Snapshot.PaymentDueDate?.ToString("MM/dd/yyyy") <a class="banner-link" @onclick="Payment">Complete now</a></span>
                 </div>
             </div>
         }
 
         @* Registration Status Section *@
-        @if (Broker.StatusCodeId != DataBrokerStatusIds.PendingApproval || Broker.RegistrationDate.HasValue)
+        @if (Broker.StatusCodeId != DataBrokerStatusIds.PendingApproval)
         {
-            @if (Broker.StatusCodeId == DataBrokerStatusIds.Registered 
+            @if (Broker.StatusCodeId == DataBrokerStatusIds.Registered || Broker.StatusCodeId == DataBrokerStatusIds.Approved
             || Broker.StatusCodeId == DataBrokerStatusIds.PendingPayment
-            || Broker.StatusCodeId == DataBrokerStatusIds.Paid || Broker.StatusCodeId == DataBrokerStatusIds.Active || Broker.RegistrationDate.HasValue)
+            || Broker.StatusCodeId == DataBrokerStatusIds.Paid || Broker.StatusCodeId == DataBrokerStatusIds.Active)
             {
                 <h2>Registration ✅</h2>
             }
@@ -71,7 +71,8 @@
     [Parameter]
     public DataBrokerDto Broker { get; set; }
 
-    private DateTime? registrationDate;
+    [Parameter]
+    public DataBrokerSnapshotDto Snapshot { get; set; }
 
     private async Task Registration()
     {

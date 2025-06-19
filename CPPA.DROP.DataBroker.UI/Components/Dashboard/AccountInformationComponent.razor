@@ -342,39 +342,40 @@
         try
         {
             var updateModel = new DataBrokerUpdateDto
-                {
-                    Id = registrationModel.Id,
-                    Address = registrationModel.Address,
-                    AddressFields = registrationModel.AddressFields,
-                    BusinessName = registrationModel.BusinessName,
-                    FinancialYearId = registrationModel.FinancialYearId,
-                    OrganizationName = registrationModel.OrganizationName,
-                    PointOfContactEmailAddress = registrationModel.PointOfContactEmailAddress,
-                    PointOfContactFirstName = registrationModel.PointOfContactFirstName,
-                    PointOfContactLastName = registrationModel.PointOfContactLastName,
-                    PointOfContactMiddleName = registrationModel.PointOfContactMiddleName,
-                    PointOfContactPhoneNumber = registrationModel.PointOfContactPhoneNumber,
-                    PrimaryAddressComments = registrationModel.PrimaryAddressComments,
-                    PrimaryEmailAddress = registrationModel.PrimaryEmailAddress,
-                    PrimaryPhoneNumber = registrationModel.PrimaryPhoneNumber,
-                    PrimaryWebSite = registrationModel.PrimaryWebSite,
-                    StatusCodeId = registrationModel.StatusCodeId,
-                    CreatedAt = registrationModel.CreatedAt,
-                    CreatedBy = registrationModel.CreatedBy
-                };
+            {
+                Id = registrationModel.Id,
+                Address = registrationModel.Address,
+                AddressFields = registrationModel.AddressFields,
+                BusinessName = registrationModel.BusinessName,
+                FinancialYearId = registrationModel.FinancialYearId,
+                OrganizationName = registrationModel.OrganizationName,
+                PointOfContactEmailAddress = registrationModel.PointOfContactEmailAddress,
+                PointOfContactFirstName = registrationModel.PointOfContactFirstName,
+                PointOfContactLastName = registrationModel.PointOfContactLastName,
+                PointOfContactMiddleName = registrationModel.PointOfContactMiddleName,
+                PointOfContactPhoneNumber = registrationModel.PointOfContactPhoneNumber,
+                PrimaryAddressComments = registrationModel.PrimaryAddressComments,
+                PrimaryEmailAddress = registrationModel.PrimaryEmailAddress,
+                PrimaryPhoneNumber = registrationModel.PrimaryPhoneNumber,
+                PrimaryWebSite = registrationModel.PrimaryWebSite,
+                StatusCodeId = registrationModel.StatusCodeId,
+                CreatedAt = registrationModel.CreatedAt,
+                CreatedBy = registrationModel.CreatedBy
+            };
+
             var response = await DataBorkerApiClient.UpdateDataBrokerAsync(updateModel);
             if (!response)
             {
-                successMessage = "Error updating profile. Please try again.";
+                successMessage = "Error updating databroker. Please try again.";
             }
             else
             {
-                successMessage = "Profile updated successfully!";
+                successMessage = "Databroker updated successfully!";
             }
         }
         catch (Exception ex)
         {
-            successMessage = "Error updating profile. Please try again.";
+            successMessage = "Error updating databroker. Please try again.";
         }
         finally
         {

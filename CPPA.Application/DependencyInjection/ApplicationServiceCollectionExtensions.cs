@@ -10,6 +10,7 @@ using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.Application.Validators.DataBrokers;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.SharedKernel.DTOs.DataBrokers;
+using CPPA.Application.Common.CQRS.DataBroker;
 
 namespace CPPA.Application.DependencyInjection
 {

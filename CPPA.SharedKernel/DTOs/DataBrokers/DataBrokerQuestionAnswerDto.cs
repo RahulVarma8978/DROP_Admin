@@ -15,5 +15,9 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public Guid StatusCodeId { get; set; }
         public string Comments { get; set; }
         public DateTime AddedAt { get; set; }
+
+        public virtual FinancialYearDto FinancialYear { get; set; }
+
+        public virtual LookUpCodeDto StatusCode { get; set; } = null!;
     }
 }

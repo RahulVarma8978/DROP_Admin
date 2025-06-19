@@ -59,5 +59,25 @@ namespace CPPA.DROP.DataBroker.UI.Services
             }
             throw new HttpRequestException($"Error creating data broker user: {response.ReasonPhrase}");
         }
+
+        public async Task<DataBrokerSnapshotDto> GetDataBrokerSnapshotAsync(Guid id)
+        {
+            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            var response = await client.GetAsync($"api/databroker/snapshot/{id}");
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadAsStringAsync();
+
+                if (string.IsNullOrEmpty(result))
+                {
+                    return null;
+                }
+                else
+                {
+                    return await response.Content.ReadFromJsonAsync<DataBrokerSnapshotDto>();
+                }
+            }
+            throw new HttpRequestException($"Error fetching data broker");
+        }
     }
 }

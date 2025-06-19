@@ -52,7 +52,7 @@ namespace CPPA.Application.Common.CQRS
                 PaymentStatus = "Not paid",
                 PaymentAmount =  0,
                 RegistrationDate = DateTime.UtcNow,
-                PaymentDate = DateTime.UtcNow,
+                PaymentDueDate = DateTime.UtcNow,
                 LastActive = dataBroker.UpdatedAt,
                 DownloadDate = dataBroker.UpdatedAt,
                 UploadDate = dataBroker.UpdatedAt

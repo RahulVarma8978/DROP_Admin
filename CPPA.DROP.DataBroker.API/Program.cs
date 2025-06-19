@@ -15,6 +15,7 @@ using Microsoft.OpenApi.Models;
 using CPPA.Application.DependencyInjection;
 using CPPA.Persistence.DependencyInjection;
 using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.Application.Common.CQRS.DataBroker;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -111,7 +112,8 @@ builder.Services.AddMediatR(cfg =>
     cfg.RegisterServicesFromAssemblies(
         typeof(CreateEntityCommand<,,>).Assembly,
         typeof(ListEntitiesQueryHandler<,>).Assembly,
-        typeof(GenericQueryHandler<,>).Assembly
+        typeof(GenericQueryHandler<,>).Assembly,
+        typeof(DataBrokerSnapshotQueryHandler).Assembly
     );
 });
 

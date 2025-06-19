@@ -1,6 +1,7 @@
 ﻿using System.Linq.Expressions;
 using Azure.Core;
 using CPPA.Application.Common.CQRS;
+using CPPA.Application.Common.CQRS.DataBroker;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
@@ -36,10 +37,13 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             {
                 var userEmail = _currentUserService.Email;
 
+                var predicates = new List<Expression<Func<DataBrokerUser, bool>>>
+                {
+                    u => u.LoginEmail == userEmail
+                };
+
                 var query = new GenericQuery<DataBrokerUser, DataBrokerUserDto>(
-                    payload: userEmail,
-                    queryField: "LoginEmail"
-                    //includeProperties: "Databroker,DataBrokerKeys,DataBrokerPaymentDetails,DataBrokerPaymentMethodDetails"
+                    predicates: predicates
                 );
 
                 var userDto = await _mediator.Send(query, cancellationToken);
@@ -75,7 +79,6 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             {
                 Expression<Func<CPPA.Domain.Entities.CpaaAdmin.DataBroker, object>>[] includes =
                 {
-                    e => e.FinancialYear,
                     e => e.StatusCode,
                     e => e.DataBrokerKeys,
                     e => e.DatabrokerPayments,
@@ -103,12 +106,18 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             }
             try
             {
+                var predicates = new List<Expression<Func<DataBrokerUser, bool>>>
+                {
+                    u => u.OrganizationEinTin == dataBrokerUserDto.OrganizationEinTin
+                };
+
+                var includes = new List<Expression<Func<DataBrokerUser, object>>>
+                {
+                    u => u.Databroker,
+                };
+
                 //check if DataBroker with same EIN/TIN already registered
-                var existingQuery = new GenericQuery<DataBrokerUser, DataBrokerUserDto>(
-                    payload: dataBrokerUserDto.OrganizationEinTin,
-                    queryField: "OrganizationEinTin",
-                    includeProperties: "Databroker"
-                );
+                var existingQuery = new GenericQuery<DataBrokerUser, DataBrokerUserDto>(predicates, includes);
 
                 dataBrokerUserDto.Databroker.Address = JsonConvert.SerializeObject(dataBrokerUserDto.Databroker.AddressFields);
 
@@ -128,6 +137,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                     //create a new DataBroker and link it to the DataBrokerUser
                     dataBrokerUserDto.Databroker.StatusCodeId = DataBrokerStatusIds.PendingApproval;
                     dataBrokerUserDto.Databroker.FinancialYearId = new Guid("AA1D3C92-BB8E-4BC7-B8DE-F5414E2A2B35"); //TODO: this line is hardcoded for now, need to remove after removing the column from DB
+                    dataBrokerUserDto.Databroker.RegistrationDate = DateTime.Now.Date;
 
                     var command = new CreateEntityCommand<DataBrokerUser, DataBrokerUserCreateDto, Guid>(dataBrokerUserDto);
                     var result = await _mediator.Send(command, cancellationToken);
@@ -160,5 +170,45 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 return BadRequest(new { errorMessage = ex.Message });
             }
         }
+
+        [HttpGet("snapshot/{id}")]
+        public async Task<IActionResult> DataBrokerSnapshot(Guid id, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                //Expression<Func<CPPA.Domain.Entities.CpaaAdmin.DataBroker, object>>[] includes =
+                //{
+                //    e => e.StatusCode,
+                //    e => e.DataBrokerQuestionAnswers,
+                //    e => e.DataBrokerKeys,
+                //    e => e.DatabrokerPayments
+                //};
+
+                //var query = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerDto>(id, includes);
+                //var dataBroker = await _mediator.Send(query, cancellationToken);
+
+                //if (dataBroker == null)
+                //{
+                //    return NotFound();
+                //}
+
+                //var finYearQuery = new ListEntitiesQuery<FinancialYear, FinancialYearDto>(
+                //    pageNumber: 1,
+                //    pageSize: 100,
+                //    filters: null,
+                //    includes: null);
+
+                var query = new DataBrokerSnapshotQuery(id);
+                var result = await _mediator.Send(query, cancellationToken);
+
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError($"DataBroker Snapshot failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
+
     }
 }

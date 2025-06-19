@@ -1,0 +1,110 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Threading.Tasks;
+using AutoMapper;
+using CPPA.SharedKernel.DTOs.DataBrokers;
+using CPPA.SharedKernel.Interfaces;
+using CPPA.SharedKernel.Results;
+using MediatR;
+
+namespace CPPA.Application.Common.CQRS.DataBroker
+{
+    public class DataBrokerSnapshotQueryHandler : IRequestHandler<DataBrokerSnapshotQuery, DataBrokerSnapshotDto>
+    {
+        private readonly IGenericRepository<CPPA.Domain.Entities.CpaaAdmin.DataBroker> _dataBrokerRepository;
+        private readonly IGenericRepository<CPPA.Domain.Entities.CpaaAdmin.FinancialYear> _financialYearRepository;
+        private readonly IMapper _mapper;
+
+        public DataBrokerSnapshotQueryHandler(
+            IGenericRepository<CPPA.Domain.Entities.CpaaAdmin.DataBroker> dataBrokerRepository,
+            IGenericRepository<CPPA.Domain.Entities.CpaaAdmin.FinancialYear> financialYearRepository,
+            IMapper mapper)
+        {
+            _dataBrokerRepository = dataBrokerRepository;
+            _financialYearRepository = financialYearRepository;
+            _mapper = mapper;
+        }
+
+        public async Task<DataBrokerSnapshotDto> Handle(
+            DataBrokerSnapshotQuery request,
+            CancellationToken cancellationToken)
+        {
+            Expression<Func<CPPA.Domain.Entities.CpaaAdmin.DataBroker, object>>[] includes =
+            {
+                e => e.StatusCode,
+                e => e.DataBrokerQuestionAnswers,
+                e => e.DataBrokerKeys,
+                e => e.DatabrokerPayments,
+                e => e.FinancialYear
+            };
+
+            var entity = await _dataBrokerRepository.GetByIdAsync(
+                request.BrokerId,
+                cancellationToken, includes
+                );
+
+            if (entity == null)
+                throw new Exception($"{typeof(CPPA.Domain.Entities.CpaaAdmin.DataBroker).Name} with Id {request.BrokerId} not found.");
+
+            var finYears = await _financialYearRepository.ListAsync(cancellationToken);
+
+            if (finYears == null)
+                throw new Exception($"Financial Years not found.");
+
+            //calculate balance fee amount
+            var regDate = entity.RegistrationDate ?? entity.CreatedAt;
+            decimal totalAmount = 0;
+            decimal totalPaid = 0;
+
+            //Step 1 - get the prorated fee for the registered year
+            var firstYearAmount = finYears.FirstOrDefault(x => x.Year == regDate.Year)?.Amount;
+            if(firstYearAmount == null)
+                throw new Exception($"Financial Year not found for year {regDate.Year}.");
+
+            totalAmount += (firstYearAmount.Value / 12) * (12 - regDate.Month - 1);
+
+            //Step 2 - calculate the balance for remaining years
+            var payUntilYear = DateTime.Now.Month == 12 ? DateTime.Now.Year + 1 : DateTime.Now.Year;
+            totalAmount += finYears.Where(x => x.Year > regDate.Year && x.Year <= payUntilYear).Sum(x => x.Amount);
+
+            //Step 3 - calculate the fee already paid
+            if(entity.DatabrokerPayments.Count > 0)
+                totalPaid += entity.DatabrokerPayments.Sum(x => x.Amount ?? 0);
+
+            var balance = totalAmount - totalPaid;
+
+            //Find Due date
+            var dueDateFinYear = finYears.Where(x => x.Year == payUntilYear || x.Year == DateTime.Now.Year)
+                .OrderByDescending(x => x.Year)
+                .FirstOrDefault();
+
+            if(dueDateFinYear == null)
+                throw new Exception($"Due Date could not be determined for Data broker {request.BrokerId}.");
+
+            var currentYear = finYears.FirstOrDefault(x => x.Year == DateTime.Now.Year);
+            var annualRegistration = entity.DataBrokerQuestionAnswers.FirstOrDefault(x => x.FinancialYearId == currentYear.Id);
+            var lastPayment = entity.DatabrokerPayments.OrderByDescending(x => x.FinancialYear).FirstOrDefault();
+            var dataBrokerSnapshot = new DataBrokerSnapshotDto
+            {
+                AccountStatus = entity.StatusCode.CodeName,
+                AccountStatusId = entity.StatusCodeId,
+                AnnualRegistrationComplete = annualRegistration != null,
+                AnnualRegistrationDate = annualRegistration?.CreatedAt,
+                DownloadDate = entity.UpdatedAt, //TODO: change to actual download date
+                UploadDate = entity.UpdatedAt, //TODO: change to actual upload date
+                RegistrationDate = entity.RegistrationDate,
+                PaymentAmount = balance,
+                PaymentDueDate = dueDateFinYear.DueDate,
+                LastPaymentDate = lastPayment?.CreatedAt,
+                LastPayment = lastPayment?.Amount,
+                LastPaymentMethod = "Credit Card", //TODO: change to actual payment method
+                LastPaymentReceiptNumber = "345984598"
+            };
+
+            return dataBrokerSnapshot;
+        }
+    }
+}
