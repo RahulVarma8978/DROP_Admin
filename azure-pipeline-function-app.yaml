@@ -6,7 +6,7 @@ trigger:
       # - docker-branch-6-11-2025
       - users/rajesh/working-version-with-docker
 
-  variables:
+variables:
   # dockerRegistryServiceConnection: 'ACR-SERVICE-CONNECTION-NAME'
   imageRepository: 'func-drop-dev'
   containerRegistry: 'cppadrop.azurecr.io'
@@ -15,8 +15,7 @@ trigger:
   azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
   functionAppName: 'func-drop-dev'
   resourceGroupName: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
-  tag: '$(Build.BuildId)'
-      
+
 pr:
   branches:
     include:
@@ -24,36 +23,36 @@ pr:
 
 pool:
   vmImage: ubuntu-latest  
-  
+
 steps:
-# No steps defined yet. Add build/test/deploy steps below.
-#### Below is for build and deployment
-- task: AzureCLI@2
-  displayName: 'Build:FunctionApp'
-#  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
-  inputs:
-    azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
-    scriptType: 'bash'
-    scriptLocation: 'inlineScript'
-    inlineScript: |
-      docker build --progress=plain -f ./CPPA.DROP.Admin.Azure.Functions/Dockerfile -t cppadrop.azurecr.io/functionapp-dev:tag$(tag) .
-      docker image inspect cppadrop.azurecr.io/functionapp-dev:tag$(tag)
-      az acr login -n cppadrop
-      docker push cppadrop.azurecr.io/functionapp-dev:tag$(tag)
+  # No steps defined yet. Add build/test/deploy steps below.
+  #### Below is for build and deployment
+  - task: AzureCLI@2
+    displayName: 'Build:FunctionApp'
+    #  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
+    inputs:
+      azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+      scriptType: 'bash'
+      scriptLocation: 'inlineScript'
+      inlineScript: |
+        docker build --progress=plain -f ./CPPA.DROP.Admin.Azure.Functions/Dockerfile -t cppadrop.azurecr.io/functionapp-dev:$(tag) .
+        docker image inspect cppadrop.azurecr.io/functionapp-dev:$(tag)
+        az acr login -n cppadrop
+        docker push cppadrop.azurecr.io/functionapp-dev:$(tag)
 
-- task: AzureCLI@2
-  displayName: Update Function App with New Container Image
-  inputs:
-    azureSubscription: $(azureSubscription)
-    scriptType: bash
-    scriptLocation: inlineScript
-    inlineScript: |
-          az functionapp config container set \
-            --name $(functionAppName) \
-            --resource-group $(resourceGroupName) \
-            --docker-custom-image-name $(containerRegistry)/$(imageRepository):$(tag)
+  - task: AzureCLI@2
+    displayName: Update Function App with New Container Image
+    inputs:
+      azureSubscription: $(azureSubscription)
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        az functionapp config container set \
+          --name $(functionAppName) \
+          --resource-group $(resourceGroupName) \
+          --docker-custom-image-name $(containerRegistry)/$(imageRepository):$(tag)
 
-          az functionapp restart \
-            --name $(functionAppName) \
-            --resource-group $(resourceGroupName)
+        az functionapp restart \
+          --name $(functionAppName) \
+          --resource-group $(resourceGroupName)
 
