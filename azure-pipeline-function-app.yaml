@@ -47,10 +47,8 @@ steps:
       scriptType: bash
       scriptLocation: inlineScript
       inlineScript: |
-        echo "🚀 🚀  Setting up ontainer image..."
-        az acr update -n cppadrop --admin-enabled true
-        az acr credential show --name cppadrop
-        az acr show --name cppadrop --query id --output tsv
+        echo "🚀 🚀  Setting up Container image..."
+      
         az functionapp config container set \
           --name $(functionAppName) \
           --resource-group $(resourceGroupName) \
