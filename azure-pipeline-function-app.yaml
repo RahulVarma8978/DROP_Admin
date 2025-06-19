@@ -57,7 +57,24 @@ steps:
           --image $(containerRegistry)/$(imageRepository):$(tag)
           --docker-registry-server-url ""
 
-        az functionapp restart \
-          --name $(functionAppName) \
-          --resource-group $(resourceGroupName)
+        echo "✅ Container image set successfully."
+       
+
+        echo "⏳ Waiting 60 seconds before restarting Function App..."
+        sleep 60
+
+        echo "🔄 Stopping Function App.."
+        az functionapp stop \
+        --name <function-app-name> \
+        --resource-group <rg-name>
+
+        echo "⏳ Waiting 60 seconds before starting Function App..."
+        sleep 60
+
+        echo "✅ Function App start triggered."
+        az functionapp start \
+        --name <function-app-name> \
+        --resource-group <rg-name>
+
+        echo "🔄 Started Function App successfully"
 
