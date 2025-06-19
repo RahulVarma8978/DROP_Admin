@@ -47,7 +47,7 @@ steps:
       scriptType: bash
       scriptLocation: inlineScript
       inlineScript: |
-        
+        echo "🚀 🚀  Setting up ontainer image..."
         az acr update -n cppadrop --admin-enabled true
         az acr credential show --name cppadrop
         az acr show --name cppadrop --query id --output tsv
@@ -65,16 +65,18 @@ steps:
 
         echo "🔄 Stopping Function App.."
         az functionapp stop \
-        --name <function-app-name> \
-        --resource-group <rg-name>
+          --name $(functionAppName) \
+          --resource-group $(resourceGroupName)
+
+        echo "✅  Stopped Function App successfully"
 
         echo "⏳ Waiting 60 seconds before starting Function App..."
         sleep 60
 
-        echo "✅ Function App start triggered."
+        echo "🎯 🎯 Launching Function App."
         az functionapp start \
-        --name <function-app-name> \
-        --resource-group <rg-name>
+          --name $(functionAppName) \
+          --resource-group $(resourceGroupName) \
 
-        echo "🔄 Started Function App successfully"
+        echo "✅  Started Function App successfully"
 
