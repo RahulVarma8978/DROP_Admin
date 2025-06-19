@@ -8,7 +8,7 @@ trigger:
 
 variables:
   # dockerRegistryServiceConnection: 'ACR-SERVICE-CONNECTION-NAME'
-  imageRepository: 'func-drop-dev'
+  imageRepository: 'functionapp-dev'
   containerRegistry: 'cppadrop.azurecr.io'
   dockerfilePath: './CPPA.DROP.Admin.Azure.Functions/Dockerfile'
   tag: '$(Build.BuildId)'
