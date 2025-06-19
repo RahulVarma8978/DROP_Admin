@@ -50,7 +50,7 @@ steps:
         az functionapp config container set \
           --name $(functionAppName) \
           --resource-group $(resourceGroupName) \
-          --docker-custom-image-name $(containerRegistry)/$(imageRepository):$(tag)
+          --image $(containerRegistry)/$(imageRepository):$(tag)
 
         az functionapp restart \
           --name $(functionAppName) \
