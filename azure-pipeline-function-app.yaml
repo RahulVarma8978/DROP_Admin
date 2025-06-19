@@ -47,8 +47,9 @@ steps:
       scriptType: bash
       scriptLocation: inlineScript
       inlineScript: |
+        
+        az acr update -n cppadrop --admin-enabled true
         az acr credential show --name cppadrop
-        az acr update -n cppadrop --admin-enabled false
         az acr show --name cppadrop --query id --output tsv
         az functionapp config container set \
           --name $(functionAppName) \
