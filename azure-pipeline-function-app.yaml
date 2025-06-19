@@ -55,6 +55,7 @@ steps:
           --name $(functionAppName) \
           --resource-group $(resourceGroupName) \
           --image $(containerRegistry)/$(imageRepository):$(tag)
+          --docker-registry-server-url ""
 
         az functionapp restart \
           --name $(functionAppName) \
