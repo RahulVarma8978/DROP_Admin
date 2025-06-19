@@ -61,10 +61,30 @@ else
 		</div>
 
 		<!-- Status Info -->
-		<div class="alert alert-secondary">
-			<strong>Data Broker Status:</strong> @(dataBroker.StatusCode?.Name ?? "N/A") <br />
-			<strong>Date:</strong> @(dataBroker.AddedAt.ToString("MM/dd/yyyy"))
+		<div class="d-flex justify-content-between align-items-center mb-2">
+			<div>
+				<strong class="mb-3"></strong> @(dataBroker.OrganizationName ?? "N/A") <br />
+				<h5 class="mb-3">Registration <span class="text-success">✅</span></h5>
+				<small class="text-muted mb-3">
+					Date: <span class="text-success fw-bold">
+						@(
+													dataBroker.RegistrationDate.HasValue
+													? dataBroker.RegistrationDate.Value.ToString("MM/dd/yyyy")
+													: "N/A")
+					</span>
+				</small>
+			</div>
+			<div>
+				<a href="#" class="text-decoration-underline text-dark fw-semibold">Edit registration<br />form</a>
+			</div>
 		</div>
+		<div class="row mb-4">
+			<div class="col-12">
+				<strong class="mb-3">Data Broker Status:</strong> @(dataBroker.StatusCode?.Name ?? "N/A") <br />
+			</div>
+		</div>
+
+
 
 		<Requests DataBroker="dataBroker" />
 		<AccountInformation DataBroker="dataBroker" OnUpdate="UpdateInformation" />

@@ -119,6 +119,7 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public string? UpdatedBy { get; set; }
         public DateTime? UpdatedAt { get; set; }
         public byte[] RowVersion { get; set; } = null!;
+        public DataBrokerReadDto? DataBroker { get; set; } // Added navigation property to DataBroker
     }
 
     public class DataBrokerKeyDto

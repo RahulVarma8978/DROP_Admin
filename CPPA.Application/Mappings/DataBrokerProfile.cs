@@ -35,6 +35,7 @@ namespace CPPA.ApplicationMetadata.Mappings
      .ForMember(dest => dest.PointOfContactEmailAddress, opt => opt.MapFrom(src => src.PointOfContactEmailAddress))
      .ForMember(dest => dest.PointOfContactPhoneNumber, opt => opt.MapFrom(src => src.PointOfContactPhoneNumber))
      .ForMember(dest => dest.FinancialYearId, opt => opt.MapFrom(src => src.FinancialYearId))
+          .ForMember(dest => dest.RegistrationDate, opt => opt.MapFrom(src => src.RegistrationDate))
      .ForMember(dest => dest.StatusCodeId, opt => opt.MapFrom(src => src.StatusCodeId))
      .ForMember(dest => dest.UpdatedBy, opt => opt.MapFrom(src => src.UpdatedBy))
      .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => src.UpdatedAt)) // Use src.UpdatedAt
@@ -72,6 +73,7 @@ namespace CPPA.ApplicationMetadata.Mappings
   .ForMember(dest => dest.UpdatedBy, opt => opt.MapFrom(src => src.UpdatedBy))
   .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => src.UpdatedAt)) // Use src.UpdatedAt
   .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt))
+  .ForMember(dest => dest.RegistrationDate, opt => opt.MapFrom(src => src.RegistrationDate))
   .ForMember(dest => dest.CreatedBy, opt => opt.MapFrom(src => src.CreatedBy))
   .ForMember(dest => dest.RowVersion, opt => opt.MapFrom(src => src.RowVersion))
   .ForMember(dest => dest.DataBrokerKeys, opt => opt.Ignore()) // Ignore navigation property
@@ -122,7 +124,17 @@ namespace CPPA.ApplicationMetadata.Mappings
                .ForMember(dest => dest.StatusCodeId, opt => opt.MapFrom(src => src.StatusCodeId))
                .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive))
                .ForMember(dest => dest.RowVersion, opt => opt.MapFrom(src => src.RowVersion));
-        //
+
+
+            CreateMap<CommunicationTemplateReadDto, CommunicationTemplate>()
+            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
+            .ForMember(dest => dest.TemplateName, opt => opt.MapFrom(src => src.TemplateName))
+            .ForMember(dest => dest.Subject, opt => opt.MapFrom(src => src.Subject))
+            .ForMember(dest => dest.Body, opt => opt.MapFrom(src => src.Body))
+            .ForMember(dest => dest.StatusCodeId, opt => opt.MapFrom(src => src.StatusCodeId))
+            .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive))
+            .ForMember(dest => dest.RowVersion, opt => opt.MapFrom(src => src.RowVersion));
+            //
             CreateMap<LookUpCode, LookUpCodeReadDto>();
         }
     }

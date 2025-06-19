@@ -50,6 +50,8 @@ namespace CPPA.Domain.Entities.CpaaAdmin
 
         public Guid StatusCodeId { get; set; }       
 
+        // New Property: RegistrationDate
+        public DateTime? RegistrationDate { get; set; }
         public byte[] RowVersion { get; set; } = null!;
 
         public virtual ICollection<DataBrokerKey> DataBrokerKeys { get; set; } = new List<DataBrokerKey>();

@@ -1,6 +1,47 @@
 ﻿@page "/fees"
 @rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
-<PageTitle>Fees and Communications</PageTitle>
-<h3>Fees and Communications</h3>
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using CPPA.DROP.Admin.UI.Services
+@inject DropAdminApiCaller DropAdminApiCaller
+@inject NavigationManager Navigation
+
+<h3>Communication Templates</h3>
+
+@if (templates == null || !templates.Any())
+{
+    <p>Loading...</p>
+    @if (templates != null && !templates.Any())
+    {
+        <div class="alert alert-info">No communication templates found.</div>
+    }
+}
+else
+{
+    <div class="communication-templates-list">
+        @foreach (var template in templates)
+        {
+            <div>
+                <a href="/communicationtemplate/@template.Id">@template.TemplateName</a>
+            </div>
+        }
+    </div>
+}
+
+
+@code {
+    private List<CommunicationTemplateReadDto> templates = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var response = await DropAdminApiCaller.GetCommunicationTemplatesAsync();
+        if (response != null && response.Items != null)
+        {
+            // Only add templates if the name is not null or empty, to match the image's visible links
+            templates = response.Items
+                                .Where(t => !string.IsNullOrEmpty(t.TemplateName))
+                                .ToList();
+        }
+    }
+}
 
 

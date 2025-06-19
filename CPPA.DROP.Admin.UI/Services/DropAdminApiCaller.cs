@@ -52,8 +52,29 @@ namespace CPPA.DROP.Admin.UI.Services
             return true;
         }
 
+        public async Task<CommunicationTemplateListResponseDto?> GetCommunicationTemplatesAsync(int pageNumber = 1, int pageSize = 10)
+        {
+            var url = "api/CommunicationTemplate/getlist";
+            var requestDto = new CommunicationTemplateListRequestDto
+            {
+                PageNumber = pageNumber,
+                PageSize = pageSize
+            };
+            return await sendRequestAsync<CommunicationTemplateListRequestDto, CommunicationTemplateListResponseDto>(HttpMethod.Get, url, requestDto);
+        }
 
+        public async Task<CommunicationTemplateReadDto?> GetCommunicationTemplateAsync(Guid id)
+        {
+            var url = $"api/CommunicationTemplate/{id}";
+            return await sendRequestAsync<object, CommunicationTemplateReadDto>(HttpMethod.Get, url, null);
+        }
 
+        public async Task<bool> UpdateCommunicationTemplateAsync(Guid id, CommunicationTemplateUpdateDto dto)
+        {
+            var url = "api/CommunicationTemplate/update";
+           var req = await sendRequestAsync<CommunicationTemplateUpdateDto, object>(HttpMethod.Put, url, dto);
+            return true;
+        }
 
     }
 }

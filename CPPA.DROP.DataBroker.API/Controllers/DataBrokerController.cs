@@ -65,18 +65,18 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 //check if DataBroker with same EIN/TIN already registered
                 var existingQuery = new GenericQuery<DataBrokerUser, DataBrokerUserDto>(
                     payload: dataBrokerUserDto.OrganizationEinTin,
-                    queryField: "OrganizationEinTin",
-                    includeProperties: "Databroker"
+                    queryField: "OrganizationEinTin"
+                   // includeProperties: "Databroker"
                 );
 
-                dataBrokerUserDto.Databroker.Address = JsonConvert.SerializeObject(dataBrokerUserDto.Databroker.AddressFields);
+               // dataBrokerUserDto.Databroker.Address = JsonConvert.SerializeObject(dataBrokerUserDto.Databroker.AddressFields);
 
                 var existingUserDto = await _mediator.Send(existingQuery, cancellationToken);
                 if (existingUserDto != null)
                 {
                     //link the existing DataBroker to the new DataBrokerUser
                     dataBrokerUserDto.DatabrokerId = existingUserDto.DatabrokerId;
-                    dataBrokerUserDto.Databroker = null; // Clear DataBroker to avoid duplication
+                  //  dataBrokerUserDto.Databroker = null; // Clear DataBroker to avoid duplication
 
                     var command = new CreateEntityCommand<DataBrokerUser, DataBrokerUserDto, Guid>(dataBrokerUserDto);
                     var result = await _mediator.Send(command, cancellationToken);
@@ -85,8 +85,8 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 else
                 {
                     //create a new DataBroker and link it to the DataBrokerUser
-                    dataBrokerUserDto.Databroker.StatusCodeId = DataBrokerStatusIds.PendingApproval;
-                    dataBrokerUserDto.Databroker.FinancialYearId = new Guid("AA1D3C92-BB8E-4BC7-B8DE-F5414E2A2B35"); //TODO: this line is hardcoded for now, need to remove after removing the column from DB
+                   /// dataBrokerUserDto.Databroker.StatusCodeId = DataBrokerStatusIds.PendingApproval;
+                   // dataBrokerUserDto.Databroker.FinancialYearId = new Guid("AA1D3C92-BB8E-4BC7-B8DE-F5414E2A2B35"); //TODO: this line is hardcoded for now, need to remove after removing the column from DB
 
                     var command = new CreateEntityCommand<DataBrokerUser, DataBrokerUserDto, Guid>(dataBrokerUserDto);
                     var result = await _mediator.Send(command, cancellationToken);

@@ -104,7 +104,7 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
                     RegistrationStatus = dataBroker.StatusCode?.Description ?? string.Empty,
                     PaymentStatus = "Not paid", // you may adjust this based on actual logic
                     PaymentAmount = 0,          // same here, pull from PaymentDetails if needed
-                    RegistrationDate = dataBroker.RegistrationDate ?? dataBroker.AddedAt,
+                    RegistrationDate = dataBroker.RegistrationDate,
                     PaymentDate = DateTime.UtcNow, // or extract from payment records
                     LastActive = dataBroker.UpdatedAt,
                     DownloadDate = dataBroker.UpdatedAt,
