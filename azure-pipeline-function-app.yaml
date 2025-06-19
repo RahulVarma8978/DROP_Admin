@@ -15,6 +15,7 @@ trigger:
   azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
   functionAppName: 'func-drop-dev'
   resourceGroupName: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
+  tag: '$(Build.BuildId)'
       
 pr:
   branches:
@@ -25,10 +26,7 @@ pr:
 #   allowedBranches: 'development'  # List of branch names as a comma-separated string
 
 pool:
-  vmImage: ubuntu-latest
-
-variables:
-  tag: '$(Build.BuildId)'
+  vmImage: ubuntu-latest  
 
 steps:
 #### Below is for only pipeline build check, no deployment
