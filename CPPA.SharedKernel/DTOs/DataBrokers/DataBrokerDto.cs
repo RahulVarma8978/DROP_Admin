@@ -31,7 +31,7 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public string? CreatedBy { get; set; }
 
         public virtual List<DataBrokerKeyDto> DataBrokerKeys { get; set; } = new List<DataBrokerKeyDto>();
-        public virtual List<DataBrokerPaymentDto> DataBrokerPayments { get; set; } = new List<DataBrokerPaymentDto>();
+        public virtual List<DatabrokerPaymentDto> DatabrokerPayments { get; set; } = new List<DatabrokerPaymentDto>();
         public virtual List<DataBrokerQuestionAnswerDto> DataBrokerQuestionAnswers { get; set; } = new List<DataBrokerQuestionAnswerDto>();
 
         public virtual LookUpCodeDto StatusCode { get; set; } = null!;

@@ -47,7 +47,7 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         public virtual ICollection<DropRequest> DropRequests { get; set; } = new List<DropRequest>();
 
 
-        public virtual ICollection<DatabrokerPayment> DatabrokerPayments { get; set; } = new List<DatabrokerPayment>();
+        //public virtual ICollection<DatabrokerPayment> DatabrokerPayments { get; set; } = new List<DatabrokerPayment>();
 
         [ForeignKey("StatusTypeId")]
         public virtual LookUpType StatusType { get; set; } = null!;

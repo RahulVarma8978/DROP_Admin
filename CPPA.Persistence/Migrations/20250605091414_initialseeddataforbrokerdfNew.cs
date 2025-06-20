@@ -41,7 +41,7 @@ namespace CPPA.Persistence.Migrations
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     QuestionsYear = table.Column<int>(type: "int", nullable: false),
                     QuestionText = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    QuestionType = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    QuestionTypeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     HasParentQuestion = table.Column<bool>(type: "bit", nullable: false),
                     IsRequired = table.Column<bool>(type: "bit", nullable: false),
                     ParentQuestionId = table.Column<int>(type: "int", nullable: true),
@@ -49,15 +49,28 @@ namespace CPPA.Persistence.Migrations
                     ConditionValue = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     PageNumber = table.Column<int>(type: "int", nullable: false),
                     Orderby = table.Column<int>(type: "int", nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "varbinary(max)", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(200)", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(200)", nullable: true),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_DataBrokerQuestions", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Question_Question_ParentQuestionId",
+                        column: x => x.ParentQuestionId,
+                        principalTable: "DataBrokerQuestions",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_DataBrokerQuestions_LookUpCode_QuestionTypeId",
+                        column: x => x.QuestionTypeId,
+                        principalSchema: "dbo",
+                        principalTable: "LookUpCode",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(

@@ -11,9 +11,9 @@ namespace CPPA.ApplicationMetadata.Mappings
             CreateMap<FinancialYear, FinancialYearDto>();
             CreateMap<LookUpCode, LookUpCodeDto>();
             CreateMap<LookUpCode, LookUpCodeDto>()
-      .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.CodeName)) 
+      .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.CodeName))
       .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description));
-          
+
             CreateMap<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto>();
 
             //Update
@@ -96,7 +96,7 @@ namespace CPPA.ApplicationMetadata.Mappings
             // Add this mapping if you want to keep using AutoMapper
             CreateMap<DataBroker, DataBrokerSnapshotDto>()
                 .ForMember(dest => dest.AccountStatus, opt => opt.MapFrom(src => src.StatusCode.Description))
-                .ForMember(dest => dest.RegistrationStatus, opt => opt.MapFrom(src => src.StatusCode.Description))               
+                .ForMember(dest => dest.RegistrationStatus, opt => opt.MapFrom(src => src.StatusCode.Description))
                 .AfterMap((src, dest) =>
                 {
                     dest.DownloadDate = src.UpdatedAt;
@@ -120,7 +120,7 @@ namespace CPPA.ApplicationMetadata.Mappings
                .ForMember(dest => dest.StatusCodeId, opt => opt.MapFrom(src => src.StatusCodeId))
                .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive))
                .ForMember(dest => dest.RowVersion, opt => opt.MapFrom(src => src.RowVersion));
-        //
+            //
             CreateMap<LookUpCode, LookUpCodeReadDto>();
 
             CreateMap<DataBroker, DataBrokerDto>().ReverseMap();
@@ -128,6 +128,10 @@ namespace CPPA.ApplicationMetadata.Mappings
             CreateMap<DataBrokerCreateDto, DataBroker>();
             CreateMap<DataBrokerUserCreateDto, DataBrokerUser>();
             CreateMap<DataBrokerUpdateDto, DataBroker>();
+
+            CreateMap<DataBrokerQuestion, DataBrokerQuestionDto>().ReverseMap();
+            CreateMap<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>().ReverseMap();
+            CreateMap<DatabrokerPayment, DatabrokerPaymentDto>().ReverseMap();
         }
     }
 }

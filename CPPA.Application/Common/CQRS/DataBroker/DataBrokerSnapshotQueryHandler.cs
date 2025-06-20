@@ -9,6 +9,7 @@ using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Interfaces;
 using CPPA.SharedKernel.Results;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace CPPA.Application.Common.CQRS.DataBroker
 {
@@ -32,19 +33,17 @@ namespace CPPA.Application.Common.CQRS.DataBroker
             DataBrokerSnapshotQuery request,
             CancellationToken cancellationToken)
         {
-            Expression<Func<CPPA.Domain.Entities.CpaaAdmin.DataBroker, object>>[] includes =
-            {
-                e => e.StatusCode,
-                e => e.DataBrokerQuestionAnswers,
-                e => e.DataBrokerKeys,
-                e => e.DatabrokerPayments,
-                e => e.FinancialYear
-            };
+            var dbQuery = await _dataBrokerRepository.GetQueryable();
+            dbQuery = dbQuery.Include(e => e.StatusCode)
+                .Include(e => e.DataBrokerQuestionAnswers)
+                    .ThenInclude(e => e.Question)
+                        .ThenInclude(e => e.FinancialYear)
+                .Include(e => e.DataBrokerKeys)
+                .Include(e => e.DatabrokerPayments)
+                    .ThenInclude(e => e.PaymentType)
+                .Include(e => e.FinancialYear);
 
-            var entity = await _dataBrokerRepository.GetByIdAsync(
-                request.BrokerId,
-                cancellationToken, includes
-                );
+            var entity = await dbQuery.FirstOrDefaultAsync();
 
             if (entity == null)
                 throw new Exception($"{typeof(CPPA.Domain.Entities.CpaaAdmin.DataBroker).Name} with Id {request.BrokerId} not found.");
@@ -85,7 +84,7 @@ namespace CPPA.Application.Common.CQRS.DataBroker
                 throw new Exception($"Due Date could not be determined for Data broker {request.BrokerId}.");
 
             var currentYear = finYears.FirstOrDefault(x => x.Year == DateTime.Now.Year);
-            var annualRegistration = entity.DataBrokerQuestionAnswers.FirstOrDefault(x => x.FinancialYearId == currentYear.Id);
+            var annualRegistration = entity.DataBrokerQuestionAnswers.FirstOrDefault(x => x.Question.FinancialYearId == currentYear.Id);
             var lastPayment = entity.DatabrokerPayments.OrderByDescending(x => x.FinancialYear).FirstOrDefault();
             var dataBrokerSnapshot = new DataBrokerSnapshotDto
             {
@@ -100,8 +99,8 @@ namespace CPPA.Application.Common.CQRS.DataBroker
                 PaymentDueDate = dueDateFinYear.DueDate,
                 LastPaymentDate = lastPayment?.CreatedAt,
                 LastPayment = lastPayment?.Amount,
-                LastPaymentMethod = "Credit Card", //TODO: change to actual payment method
-                LastPaymentReceiptNumber = "345984598"
+                LastPaymentMethod = lastPayment?.PaymentType?.CodeName ?? "",
+                LastPaymentReceiptNumber = lastPayment?.ReceiptNumber ?? ""
             };
 
             return dataBrokerSnapshot;

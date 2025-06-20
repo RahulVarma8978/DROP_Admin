@@ -12,6 +12,8 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         [Column("id")]
         public Guid Id { get; set; }
 
+        public Guid? ParentDatabrokerId { get; set; }
+
         [StringLength(500)]
         public string OrganizationName { get; set; } = null!;
 
@@ -69,6 +71,14 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         public virtual LookUpCode StatusCode { get; set; } = null!;
 
         public DateTime? RegistrationDate { get; set; }
+
+        [ForeignKey("ParentDatabrokerId")]
+        [InverseProperty("InverseParentDatabroker")]
+        public virtual DataBroker? ParentDatabroker { get; set; }
+
+
+        [InverseProperty("ParentDatabroker")]
+        public virtual ICollection<DataBroker> InverseParentDatabroker { get; set; } = new List<DataBroker>();
     }
 
     public class DataBrokerStatusIds

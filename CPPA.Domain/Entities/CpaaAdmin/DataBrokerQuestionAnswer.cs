@@ -23,8 +23,6 @@ namespace CPPA.Domain.Entities.CpaaAdmin
 
         public Guid StatusCodeId { get; set; }
 
-        public Guid FinancialYearId { get; set; }
-
         public string Comments { get; set; } = null!;       
 
         public byte[] RowVersion { get; set; } = null!;
@@ -40,8 +38,5 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         [ForeignKey("StatusCodeId")]
         [InverseProperty("DataBrokerQuestionAnswers")]
         public virtual LookUpCode StatusCode { get; set; } = null!;
-
-        [ForeignKey("FinancialYearId")]
-        public virtual FinancialYear FinancialYear { get; set; } = null!;
     }
 }

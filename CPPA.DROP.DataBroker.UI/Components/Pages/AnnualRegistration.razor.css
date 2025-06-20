@@ -1,0 +1,65 @@
+﻿.stepper-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    gap: 0;
+}
+
+.step-container {
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.step-circle {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: lightgray;
+    color: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+}
+
+    .step-circle.active {
+        background-color: white;
+        border-color: lightgray;
+        border: solid;
+        border-width: thin;
+    }
+
+    .step-circle.completed {
+        background-color: green;
+        color: white;
+    }
+
+.step-line {
+    height: 3px;
+    background-color: lightgray;
+    width: 40px;
+    margin: 0 -2px;
+    z-index: 1;
+}
+
+    .step-line.completed {
+        background-color: green;
+    }
+
+.step-labels {
+    display: flex;
+    justify-content: center;
+    gap: 50px;
+    margin-bottom: 2rem;
+}
+
+.step-label {
+    width: 76px;
+    text-align: center;
+    font-size: 0.85rem;
+}

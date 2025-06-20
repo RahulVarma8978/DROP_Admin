@@ -27,7 +27,7 @@ namespace CPPA.Persistence.Migrations
                 {
                     { new Guid("10ab5f4f-85c4-4c95-bbbc-f249d446dcb6"), "Checkbox", new DateTime(2025, 5, 23, 9, 33, 55, 157, DateTimeKind.Unspecified), "System", null, true, 1, new Guid("3066b52b-82d7-4445-a3cf-9c3d42ef4fde"), null, null },
                     { new Guid("1b7bea06-dd3b-4683-8415-652533bd6596"), "Textbox", new DateTime(2025, 5, 23, 9, 33, 55, 157, DateTimeKind.Unspecified), "System", null, true, 7, new Guid("3066b52b-82d7-4445-a3cf-9c3d42ef4fde"), null, null },
-                    { new Guid("4331ecef-3bc2-4979-a1a3-c9d2e7c2bf02"), "Lable", new DateTime(2025, 5, 23, 9, 33, 55, 157, DateTimeKind.Unspecified), "System", null, true, 4, new Guid("3066b52b-82d7-4445-a3cf-9c3d42ef4fde"), null, null },
+                    { new Guid("4331ecef-3bc2-4979-a1a3-c9d2e7c2bf02"), "Label", new DateTime(2025, 5, 23, 9, 33, 55, 157, DateTimeKind.Unspecified), "System", null, true, 4, new Guid("3066b52b-82d7-4445-a3cf-9c3d42ef4fde"), null, null },
                     { new Guid("452d8697-4e15-47e8-a1b1-a838cffd0b0e"), "Textarea", new DateTime(2025, 5, 23, 9, 33, 55, 157, DateTimeKind.Unspecified), "System", null, true, 6, new Guid("3066b52b-82d7-4445-a3cf-9c3d42ef4fde"), null, null },
                     { new Guid("7c0f9113-0d8e-48e6-a5b1-6cfd9d2c1d06"), "Hyperlink", new DateTime(2025, 5, 23, 9, 33, 55, 157, DateTimeKind.Unspecified), "System", null, true, 3, new Guid("3066b52b-82d7-4445-a3cf-9c3d42ef4fde"), null, null },
                     { new Guid("8babf7d6-482c-4b6e-8387-d54a1f048415"), "Date", new DateTime(2025, 5, 23, 9, 33, 55, 157, DateTimeKind.Unspecified), "System", null, true, 2, new Guid("3066b52b-82d7-4445-a3cf-9c3d42ef4fde"), null, null },

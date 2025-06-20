@@ -13,11 +13,6 @@ namespace CPPA.Application.Validators.DataBrokers
     {
         public DataBrokerQuestionDtoValidator()
         {
-            RuleFor(x => x.QuestionsYear)
-                .NotEmpty().WithMessage("Questions Year is required.")
-                .Equal(DateTime.Now.Year).WithMessage($"Questions Year must be current year {DateTime.Now.Year}.");
-
-
             RuleFor(x => x.QuestionText)
                 .NotEmpty().WithMessage("Question Text is required.");
             // NVARCHAR(MAX) - no length validation unless business rule

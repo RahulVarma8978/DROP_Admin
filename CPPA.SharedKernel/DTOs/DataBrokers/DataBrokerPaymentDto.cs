@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace CPPA.SharedKernel.DTOs.DataBrokers
 {
-    public class DataBrokerPaymentDto
+    public class DatabrokerPaymentDto
     {
         public Guid Id { get; set; }
 
@@ -26,8 +26,12 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
 
         public byte[] RowVersion { get; set; } = null!;
 
+        public string? ReceiptNumber { get; set; }
+
         public virtual FinancialYearDto FinancialYear { get; set; } = null!;
 
         public virtual LookUpCodeDto PaymentStatus { get; set; } = null!;
+
+        public virtual LookUpCodeDto PaymentType { get; set; } = null!;
     }
 }

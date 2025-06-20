@@ -47,7 +47,7 @@
         <hr />
         <h5>Payment History</h5>
 
-        @if (Broker?.DataBrokerPayments?.Count > 0)
+        @if (Broker?.DatabrokerPayments?.Count > 0)
         {
             <table class="table table-bordered table-striped">
                 <thead>
@@ -59,7 +59,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var entry in Broker?.DataBrokerPayments)
+                    @foreach (var entry in Broker?.DatabrokerPayments)
                     {
                         <tr>
                             <td>@entry.Amount</td>

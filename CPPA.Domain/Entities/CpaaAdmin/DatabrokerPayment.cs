@@ -31,14 +31,21 @@ namespace CPPA.Domain.Entities.CpaaAdmin
 
         public byte[] RowVersion { get; set; } = null!;
 
+        public string? ReceiptNumber { get; set; }
+
         [ForeignKey("DatabrokerId")]
+        [InverseProperty("DatabrokerPayments")]
         public virtual DataBroker Databroker { get; set; } = null!;
 
         [ForeignKey("FinancialYearId")]
+        [InverseProperty("DatabrokerPayments")]
         public virtual FinancialYear FinancialYear { get; set; } = null!;
 
         [ForeignKey("PaymentStatusId")]
         public virtual LookUpCode PaymentStatus { get; set; } = null!;
+
+        [ForeignKey("PaymentTypeId")]
+        public virtual LookUpCode PaymentType { get; set; } = null!;
     }
 
     public class DataBrokerPaymentStatusIds

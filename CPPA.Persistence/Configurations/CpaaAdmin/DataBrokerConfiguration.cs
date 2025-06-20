@@ -71,14 +71,10 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
             builder.Property(x => x.UpdatedAt)
                 .HasColumnType("datetime");
 
-            //builder.Property(x => x.RowVersion)
-            //    .IsRequired()
-            //    .HasColumnType("rowversion");
-
             builder.Property(x => x.RowVersion)
-    .IsRequired()
-    .HasColumnType("rowversion")
-    .ValueGeneratedOnAddOrUpdate();
+            .IsRequired()
+            .HasColumnType("rowversion")
+            .ValueGeneratedOnAddOrUpdate();
 
             // Relationships
             //builder.HasOne(x => x.FinancialYear)
