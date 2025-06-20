@@ -176,28 +176,6 @@ namespace CPPA.DROP.DataBroker.API.Controllers
         {
             try
             {
-                //Expression<Func<CPPA.Domain.Entities.CpaaAdmin.DataBroker, object>>[] includes =
-                //{
-                //    e => e.StatusCode,
-                //    e => e.DataBrokerQuestionAnswers,
-                //    e => e.DataBrokerKeys,
-                //    e => e.DatabrokerPayments
-                //};
-
-                //var query = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerDto>(id, includes);
-                //var dataBroker = await _mediator.Send(query, cancellationToken);
-
-                //if (dataBroker == null)
-                //{
-                //    return NotFound();
-                //}
-
-                //var finYearQuery = new ListEntitiesQuery<FinancialYear, FinancialYearDto>(
-                //    pageNumber: 1,
-                //    pageSize: 100,
-                //    filters: null,
-                //    includes: null);
-
                 var query = new DataBrokerSnapshotQuery(id);
                 var result = await _mediator.Send(query, cancellationToken);
 

@@ -43,7 +43,7 @@ namespace CPPA.Application.Common.CQRS.DataBroker
                     .ThenInclude(e => e.PaymentType)
                 .Include(e => e.FinancialYear);
 
-            var entity = await dbQuery.FirstOrDefaultAsync();
+            var entity = await dbQuery.Where(x => x.Id == request.BrokerId).FirstOrDefaultAsync();
 
             if (entity == null)
                 throw new Exception($"{typeof(CPPA.Domain.Entities.CpaaAdmin.DataBroker).Name} with Id {request.BrokerId} not found.");
