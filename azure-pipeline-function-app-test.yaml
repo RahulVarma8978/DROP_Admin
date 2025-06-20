@@ -1,0 +1,80 @@
+trigger:
+  branches:
+    include:
+      # - main
+      # - DevOps-Main
+      # - docker-branch-6-11-2025
+      - users/rajesh/working-version-with-docker
+
+variables:
+  # dockerRegistryServiceConnection: 'ACR-SERVICE-CONNECTION-NAME'
+  imageRepository: 'functionapp-test'
+  containerRegistry: 'cppadrop.azurecr.io'
+  dockerfilePath: './CPPA.DROP.Admin.Azure.Functions/Dockerfile'
+  tag: '$(Build.BuildId)'
+  azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+  functionAppName: 'func-drop-test'
+  resourceGroupName: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-T-001'
+
+pr:
+  branches:
+    include:
+      - '*' 
+
+pool:
+  vmImage: ubuntu-latest  
+
+steps:
+  # No steps defined yet. Add build/test/deploy steps below.
+  #### Below is for build and deployment
+  - task: AzureCLI@2
+    displayName: 'Build:FunctionApp'
+    #  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
+    inputs:
+      azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+      scriptType: 'bash'
+      scriptLocation: 'inlineScript'
+      inlineScript: |
+        docker build --progress=plain -f ./CPPA.DROP.Admin.Azure.Functions/Dockerfile -t $(containerRegistry)/$(imageRepository):$(tag) .
+        docker image inspect $(containerRegistry)/$(imageRepository):$(tag)
+        az acr login -n cppadrop
+        docker push $(containerRegistry)/$(imageRepository):$(tag)
+
+  - task: AzureCLI@2
+    displayName: Update Function App with New Container Image
+    inputs:
+      azureSubscription: $(azureSubscription)
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        echo "🚀 🚀  Setting up Container image..."
+      
+        az functionapp config container set \
+          --name $(functionAppName) \
+          --resource-group $(resourceGroupName) \
+          --image $(containerRegistry)/$(imageRepository):$(tag)
+          --docker-registry-server-url ""
+
+        echo "✅ Container image set successfully."
+       
+
+        echo "⏳ Waiting 60 seconds before restarting Function App..."
+        sleep 60
+
+        echo "🔄 Stopping Function App.."
+        az functionapp stop \
+          --name $(functionAppName) \
+          --resource-group $(resourceGroupName)
+
+        echo "✅  Stopped Function App successfully"
+
+        echo "⏳ Waiting 60 seconds before starting Function App..."
+        sleep 60
+
+        echo "🎯 🎯 Launching Function App."
+        az functionapp start \
+          --name $(functionAppName) \
+          --resource-group $(resourceGroupName) \
+
+        echo "✅  Started Function App successfully"
+
