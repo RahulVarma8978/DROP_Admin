@@ -47,6 +47,19 @@ steps:
       scriptType: bash
       scriptLocation: inlineScript
       inlineScript: |
+        # echo "🔧 🔧  Setting up Function App settings..."
+
+        # az functionapp config appsettings set \
+        # --name $(functionAppName) \
+        # --resource-group $(resourceGroupName) \
+        # --settings \
+          
+        #   ConnectionStrings__AzureDbConnection="$(ConnectionStrings__AzureDbConnection)" \
+        #   AzureCommunicationServices__FromPhoneNumber="$(AzureCommunicationServices__FromPhoneNumber)" \
+        #   AzureCommunicationServices__SenderEmail="$(AzureCommunicationServices__SenderEmail)" \
+        #   AzureCommunicationServices__ConnectionString="$(AzureCommunicationServices__ConnectionString)" \
+        #   APP_ENVIRONMENT=test \
+
         echo "🚀 🚀  Setting up Container image..."
       
         az functionapp config container set \
