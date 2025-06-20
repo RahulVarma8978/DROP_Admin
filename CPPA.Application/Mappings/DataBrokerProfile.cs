@@ -126,14 +126,14 @@ namespace CPPA.ApplicationMetadata.Mappings
                .ForMember(dest => dest.RowVersion, opt => opt.MapFrom(src => src.RowVersion));
 
 
-            CreateMap<CommunicationTemplateReadDto, CommunicationTemplate>()
-            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
-            .ForMember(dest => dest.TemplateName, opt => opt.MapFrom(src => src.TemplateName))
-            .ForMember(dest => dest.Subject, opt => opt.MapFrom(src => src.Subject))
-            .ForMember(dest => dest.Body, opt => opt.MapFrom(src => src.Body))
-            .ForMember(dest => dest.StatusCodeId, opt => opt.MapFrom(src => src.StatusCodeId))
-            .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive))
-            .ForMember(dest => dest.RowVersion, opt => opt.MapFrom(src => src.RowVersion));
+            //CreateMap<CommunicationTemplateReadDto, CommunicationTemplate>()
+            //.ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
+            //.ForMember(dest => dest.TemplateName, opt => opt.MapFrom(src => src.TemplateName))
+            //.ForMember(dest => dest.Subject, opt => opt.MapFrom(src => src.Subject))
+            //.ForMember(dest => dest.Body, opt => opt.MapFrom(src => src.Body))
+            //.ForMember(dest => dest.StatusCodeId, opt => opt.MapFrom(src => src.StatusCodeId))
+            //.ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive))
+            //.ForMember(dest => dest.RowVersion, opt => opt.MapFrom(src => src.RowVersion));
             //
             CreateMap<LookUpCode, LookUpCodeReadDto>();
         }

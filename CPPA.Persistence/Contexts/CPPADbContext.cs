@@ -49,6 +49,7 @@ namespace CPPA.Persistence.Contexts
             LookUpCodeSeedData.Seed(modelBuilder.Entity<LookUpCode>());
             FinancialYearSeedData.Seed(modelBuilder.Entity<FinancialYear>());
             DatabrokerSeedData.Seed(modelBuilder.Entity<DataBroker>());
+            CommunicationTemplatesSeedData.Seed(modelBuilder.Entity<CommunicationTemplate>());
         }
 
         public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
