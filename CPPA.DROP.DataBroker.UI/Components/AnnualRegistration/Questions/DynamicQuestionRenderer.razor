@@ -1,0 +1,95 @@
+﻿@using CPPA.Domain.Entities.CpaaAdmin
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using Microsoft.AspNetCore.Components.Forms
+@using System.Linq.Expressions
+
+@inject IServiceProvider ServiceProvider
+
+@if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.Textbox || Question.QuestionTypeId == DataBrokerQuestionTypeIds.Hyperlink)
+{
+    <TextQuestion Label="@Question.QuestionText" Value="FieldValue" IsRequired="@Question.IsRequired"
+                  Placeholder="@(Question.QuestionTypeId == DataBrokerQuestionTypeIds.Hyperlink ? "Enter URL" : null)" 
+        ValueChanged="OnValueChanged" />
+}
+else if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.Textarea)
+{
+    <TextAreaQuestion Label="@Question.QuestionText" Value="FieldValue" IsRequired="@Question.IsRequired" ValueChanged="OnValueChanged" />
+}
+else if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.Number)
+{
+    <NumberQuestion Label="@Question.QuestionText" Value="FieldValue" IsRequired="@Question.IsRequired" ValueChanged="OnValueChanged" />
+}
+else if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.Date)
+{
+    <DateQuestion Label="@Question.QuestionText" Value="FieldValue" IsRequired="@Question.IsRequired" ValueChanged="OnValueChanged" />
+}
+else if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.Checkbox)
+{
+    <CheckboxQuestion Label="@Question.QuestionText" Value="FieldValue" IsRequired="@Question.IsRequired" ValueChanged="OnValueChanged" />
+}
+else
+{
+    <div>@((MarkupString)Question.QuestionText)</div>
+}
+
+@if (Question.QuestionTypeId != DataBrokerQuestionTypeIds.Label)
+{
+    <DynamicValidationMessage FieldName="@Question.PropertyName" />
+}
+
+@code {
+    [Parameter] public DataBrokerQuestionDto Question { get; set; }
+    [CascadingParameter] public EditContext EditContext { get; set; }
+
+    [Parameter] public EventCallback<DataBrokerQuestionDto> ValueChanged { get; set; }
+
+    private Dictionary<string, object> Answers => (Dictionary<string, object>)EditContext.Model;
+
+    private object FieldValue
+    {
+        get => Answers.TryGetValue(Question.PropertyName, out var value) ? value : GetDefaultValue();
+        set
+        {
+            Answers[Question.PropertyName] = value;
+            EditContext.NotifyFieldChanged(new FieldIdentifier(EditContext.Model, Question.PropertyName));
+        }
+    }
+
+    private object GetDefaultValue()
+    {
+        if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.Checkbox)
+        {
+            return false;
+        }
+        else if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.Number)
+        {
+            return (int?)null;
+        }
+        else if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.Date)
+        {
+            return (DateTime?)null;
+        }
+        else
+        {
+			return string.Empty;
+        }
+    }
+
+    private Task OnValueChanged(object value)
+    {
+        Question.PropertyValue = value;
+        return ValueChanged.InvokeAsync(Question);
+    }
+
+    private Expression<Func<object>> FieldExpression =>
+        Expression.Lambda<Func<object>>(
+            Expression.Convert(
+                Expression.Property(
+                    Expression.Constant(Answers),
+                    "Item",
+                    Expression.Constant(Question.PropertyName)
+                ),
+                typeof(object)
+            )
+        );
+}

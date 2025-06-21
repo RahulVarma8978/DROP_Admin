@@ -1,0 +1,49 @@
+﻿@inherits AnnualRegistrationStepBaseComponent
+@using CPPA.DROP.DataBroker.UI.Components.AnnualRegistration.Questions
+
+@inject AppState AppState
+@inject NavigationManager NavigationManager
+
+<h4>Final Steps</h4>
+<div class="mb-3">
+	<QuestionsComponent @ref="questionsComponent" Questions="@Questions" Answers="@Answers" />
+	<div class="row my-3">
+		@if (AppState.DataBrokerSnapshot.PaymentStatus == "Paid")
+		{
+			<label class="payment-success">Payment Submitted <span class="ca-gov-icon-check-mark"></span></label>
+		}
+		else
+		{
+			<label>Registration payment</label>
+			<p>
+				To complete the registration process you must pay the registration fee.
+				If you are unable to pay by credit card there are <u>alternative methods of payment</u> you can provide.
+			</p>
+			<button class="btn btn-primary w-25 mb-3"
+					type="button" @onclick="PayNow">
+				Pay now
+			</button>
+		}
+	</div>
+</div>
+
+<style>
+	.payment-success
+	{
+		color: green;
+	}
+</style>
+
+@code {
+
+	private async Task PayNow()
+	{
+		var isValid = ValidateQuestions();
+		if (isValid.HasValue && isValid.Value)
+		{
+			NavigationManager.NavigateTo("/PayAnnualFee");
+		}
+
+		await Task.CompletedTask;
+	}
+}

@@ -25,6 +25,16 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
 
         public virtual FinancialYearDto FinancialYear { get; set; } = null!;
 
-        public virtual DataBrokerQuestionDto ParentQuestion { get; set; } = null!;
+        //public virtual DataBrokerQuestionDto ParentQuestion { get; set; } = null!;
+
+        public virtual List<DataBrokerQuestionDto> ChildQuestions { get; set; } = new List<DataBrokerQuestionDto>();
+
+
+
+        //Added these for creating dynamic questions on Annual Registration wizard
+        public string PropertyName { get; set; }
+        public string ParentPropertyName { get; set; }
+        public string ExpectedParentValue { get; set; }
+        public object PropertyValue { get; set; }
     }
 }

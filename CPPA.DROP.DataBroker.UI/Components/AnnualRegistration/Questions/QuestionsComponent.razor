@@ -1,0 +1,218 @@
+﻿@using Blazored.FluentValidation
+@using CPPA.DROP.DataBroker.UI.Helpers
+@using CPPA.Domain.Entities.CpaaAdmin
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using FluentValidation
+@using FluentValidation.Results
+@using Microsoft.AspNetCore.Components.Forms
+
+<EditForm EditContext="@EditContext">
+    <FluentValidationValidator DisableAssemblyScanning="true" />
+
+    @foreach (var question in Questions)
+    {
+        <div class="my-3">
+            <DynamicQuestionRenderer Question="question" ValueChanged="OnValueChanged" />
+        </div>
+
+        @if (question.ChildQuestions != null && question.ChildQuestions.Count > 0)
+        {
+            @if (question.Condition == ConditionGroup || question.Condition == ConditionSum)
+            {
+                <div class="d-flex w-100">
+                    @foreach (var childQuestion in question.ChildQuestions)
+                    {
+                        <div class="flex-fill p-2">
+                            <DynamicQuestionRenderer Question="childQuestion" ValueChanged="OnValueChanged" />
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                @foreach (var childQuestion in question.ChildQuestions)
+                {
+                    <DynamicQuestionRenderer Question="childQuestion" ValueChanged="OnValueChanged" />
+                }
+            }
+        }
+    }
+
+</EditForm>
+
+@if (ResultMessage != null)
+{
+    <div class="alert alert-info mt-3">@ResultMessage</div>
+}
+
+@code {
+    private EditContext EditContext;
+    private string ResultMessage;
+
+    [Parameter]
+    public List<DataBrokerQuestionDto> Questions { get; set; }
+
+    [Parameter]
+    public Dictionary<string, object> Answers { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OnValidationChanged { get; set; }
+
+    private const string ConditionGroup = "group";
+    private const string ConditionSum = "sum";
+
+    protected override void OnInitialized()
+    {
+        EditContext = new EditContext(Answers);
+        var validator = new FormAnswersValidator(Questions);
+        EditContext.SetFluentValidator(validator);
+    }
+
+    private Task OnValueChanged(DataBrokerQuestionDto question)
+    {
+        if (question.ParentQuestionId.HasValue)
+        {
+            var parentIndex = Questions.FindIndex(q => q.Id == question.ParentQuestionId);
+            var childIndex = Questions[parentIndex].ChildQuestions.FindIndex(q => q.Id == question.Id);
+            Questions[parentIndex].ChildQuestions[childIndex].PropertyValue = question.PropertyValue;
+        }
+        else
+        {
+            var index = Questions.FindIndex(q => q.Id == question.Id);
+            Questions[index].PropertyValue = question.PropertyValue;
+        }
+        Answers[question.PropertyName] = question.PropertyValue;
+        return Task.CompletedTask;
+    }
+
+    public bool ValidateForm()
+    {
+        bool isValid = EditContext.Validate();
+        if (!isValid)
+        {
+            ResultMessage = "Please correct the errors above.";
+        }
+
+        //OnValidationChanged.InvokeAsync(isValid);
+        return isValid;
+    }
+
+    public class FormAnswersValidator : AbstractValidator<Dictionary<string, object>>
+    {
+        public FormAnswersValidator(List<DataBrokerQuestionDto> questions)
+        {
+            foreach (var question in questions)
+            {
+                //Rule for Question
+                CreateRequiredRule(question);
+
+                //Rule for Children
+                foreach (var childQuestion in question.ChildQuestions)
+                {
+                    CreateRequiredRule(childQuestion);
+                }
+
+                if (question.ChildQuestions.Any() && question.Condition == ConditionSum)
+                {
+                    RuleFor(dict => dict)
+                        .Custom((dict, context) =>
+                        {
+                            var sum = question.ChildQuestions
+                                    .Select(child => {
+                                        dict.TryGetValue(child.PropertyName, out var value);
+                                        return value switch
+                                        {
+                                            int i => i,
+                                            string s when int.TryParse(s, out var result) => result,
+                                            _ => 0
+                                        };
+                                    })
+                                    .Sum();
+
+							dict.TryGetValue(question.PropertyName, out var parentValue);
+							int parentValueInt = parentValue switch
+							{
+								int i => i,
+								string s when int.TryParse(s, out var result) => result,
+								_ => 0
+							};
+
+                            if (parentValueInt != sum)
+                            {
+                                context.AddFailure(new ValidationFailure(question.PropertyName, $"The fields do not add up to the total please adjust to match, or explain the discrepancy at the end of the form"));
+                            }
+                        });
+                }
+            }
+        }
+
+        private void CreateRequiredRule(DataBrokerQuestionDto question)
+        {
+
+            if (!question.IsRequired || string.IsNullOrWhiteSpace(question.PropertyName))
+				return;
+
+            var key = question.PropertyName;
+
+            RuleFor(dict => dict)
+                .Custom((dict, context) =>
+                {
+                    bool isValid = true;
+
+                    if (!dict.TryGetValue(key, out var value))
+                    {
+                        isValid = false;
+                    }
+
+                    if (question.QuestionTypeId == DataBrokerQuestionTypeIds.Checkbox)
+                    {
+                        if (!(value is bool b && b) && !(value is string s && bool.TryParse(s, out var parsed) && parsed))
+                        {
+                            isValid = false;
+                        }
+                    }
+                    else if (question.QuestionTypeId == DataBrokerQuestionTypeIds.Number)
+                    {
+                        if (!(value is int i && i != 0) && !(value is string s && int.TryParse(s, out var parsed) && parsed != 0))
+                        {
+                            isValid = false;
+                        }
+                    }
+                    else if (question.QuestionTypeId == DataBrokerQuestionTypeIds.Date)
+                    {
+                        if (!(value is DateTime dt && dt != default) && !(value is string s && DateTime.TryParse(s, out var parsed) && parsed != default))
+                        {
+                            isValid = false;
+                        }
+                    }
+                    else
+                    {
+                        if (value == null || string.IsNullOrWhiteSpace(value.ToString()))
+                        {
+                            isValid = false;
+                        }
+                    }
+
+                    if (!isValid)
+                    {
+                        context.AddFailure(new ValidationFailure(key, GetErrorMessage(question)));
+                    }
+
+				    if (question.QuestionTypeId == DataBrokerQuestionTypeIds.Hyperlink)
+				    {
+					    if (value is string s && !string.IsNullOrWhiteSpace(s) && !Uri.IsWellFormedUriString(s, UriKind.Absolute))
+					    {
+						    context.AddFailure(new ValidationFailure(key, "Invalid URL format."));
+					    }
+				    }
+                });
+        }
+
+        private string GetErrorMessage(DataBrokerQuestionDto question)
+        {
+            return question.QuestionTypeId == DataBrokerQuestionTypeIds.Checkbox
+                ? "Field must be checked."
+                : "Field is required.";
+        }
+    }
+}

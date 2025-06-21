@@ -1,0 +1,35 @@
+﻿@page "/annualregistrationsuccess"
+@attribute [Authorize()]
+@rendermode InteractiveServer
+
+@inject IJSRuntime JS
+@inject NavigationManager NavigationManager
+
+<PageTitle>@PageTitle</PageTitle>
+
+<div class="container">
+
+    <div class="text-left">
+        <h1>Registration Complete</h1>
+    </div>
+
+    <div>
+        <p>
+            Your registration form and payment have been submitted.
+        </p>
+    </div>
+    <div class="row text-left mt-3">
+        <div class="text-left">
+            <button class="btn btn-primary" @onclick="ReturnHome">Return Home</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string PageTitle = "Annual Registration Success";
+
+    private async Task ReturnHome()
+    {
+        NavigationManager.NavigateTo("/");
+    }
+}

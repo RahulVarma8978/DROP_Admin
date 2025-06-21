@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.SharedKernel.DTOs.DataBrokers;
+using Newtonsoft.Json;
 
 namespace CPPA.DROP.DataBroker.UI.Services
 {
@@ -77,7 +78,60 @@ namespace CPPA.DROP.DataBroker.UI.Services
                     return await response.Content.ReadFromJsonAsync<DataBrokerSnapshotDto>();
                 }
             }
+            throw new HttpRequestException($"Error fetching data broker questions");
+        }
+
+        public async Task<List<DataBrokerQuestionDto>> GetAnnualRegistrationQuestionsAsync()
+        {
+            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            var response = await client.GetAsync($"api/databroker/annualregistrationquestions");
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadAsStringAsync();
+
+                if (string.IsNullOrEmpty(result))
+                {
+                    return null;
+                }
+                else
+                {
+                    var questions = JsonConvert.DeserializeObject<List<DataBrokerQuestionDto>>(result);
+
+                    return questions.OrderBy(x => x.PageNumber).ThenBy(x => x.Orderby.Value).ToList();
+                }
+            }
             throw new HttpRequestException($"Error fetching data broker");
+        }
+
+        public async Task<List<DataBrokerQuestionAnswerDto>> GetAnnualRegistrationAnswersAsync(Guid id)
+        {
+            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            var response = await client.GetAsync($"api/databroker/annualregistrationanswers/{id}");
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadAsStringAsync();
+
+                if (string.IsNullOrEmpty(result))
+                {
+                    return null;
+                }
+                else
+                {
+                    return await response.Content.ReadFromJsonAsync<List<DataBrokerQuestionAnswerDto>>();
+                }
+            }
+            throw new HttpRequestException($"Error fetching data broker answers");
+        }
+
+        public async Task<bool> SaveAnnualRegistrationAnswersAsync(List<DataBrokerQuestionAnswerDto> answers)
+        {
+            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            var response = await client.PostAsJsonAsync("api/databroker/annualregistrationanswers", answers);
+            if (response.IsSuccessStatusCode)
+            {
+                return true;
+            }
+            throw new HttpRequestException($"Error saving data broker question answers: {response.ReasonPhrase}");
         }
     }
 }

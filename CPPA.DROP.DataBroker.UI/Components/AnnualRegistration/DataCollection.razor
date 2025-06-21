@@ -1,0 +1,8 @@
+﻿@inherits AnnualRegistrationStepBaseComponent
+@using CPPA.DROP.DataBroker.UI.Components.AnnualRegistration.Questions
+
+<h4>Data Collection</h4>
+
+<div class="mb-3">
+    <QuestionsComponent @ref="questionsComponent" Questions="@Questions" Answers="@Answers" />
+</div>

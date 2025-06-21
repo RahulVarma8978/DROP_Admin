@@ -1,0 +1,49 @@
+﻿<div class="form-check">
+    <label class="form-check-label question-checkbox">
+        <InputCheckbox @bind-Value="BoundValue" class="form-check-input" />
+        @* <ValidationMessage For="@(() => BoundValue)" /> *@
+        @if (IsRequired)
+        {
+            <span class="text-danger me-2">*</span>
+        }
+        @((MarkupString)Label)
+    </label>
+</div>
+
+<style>
+    .question-checkbox {
+        font-size: unset !important;
+        font-weight: unset !important;
+    }
+
+    .form-check-input[type=checkbox] {
+        border-color: black;
+    }
+</style>
+
+@code {
+    [Parameter]
+    public object Value { get; set; }
+
+    [Parameter]
+    public string Label { get; set; }
+
+    [Parameter]
+    public bool IsRequired { get; set; }
+
+    [Parameter]
+    public EventCallback<object> ValueChanged { get; set; }
+
+    private bool BoundValue
+    {
+        get
+        {
+            if (Value is bool b)
+                return b;
+            if (Value is string s && bool.TryParse(s, out var parsed))
+                return parsed;
+            return false;
+        }
+        set => ValueChanged.InvokeAsync(value);
+    }
+}

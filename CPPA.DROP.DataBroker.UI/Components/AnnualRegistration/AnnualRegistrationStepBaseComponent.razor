@@ -1,0 +1,95 @@
+﻿@using System.ComponentModel.DataAnnotations
+@using CPPA.Domain.Entities.CpaaAdmin
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using CPPA.DROP.DataBroker.UI.Components.AnnualRegistration.Questions
+@using System.Linq.Expressions
+
+@inject DataBrokerApiClient DataBrokerApiClient
+@inject NavigationManager Navigation
+@inject AppState AppState
+
+@code {
+	//[Parameter] public AnnualRegistrationModel Data { get; set; }
+
+	protected QuestionsComponent questionsComponent;
+
+	protected List<DataBrokerQuestionDto> Questions = new();
+	protected Dictionary<string, object> Answers = new();
+
+	protected override async void OnInitialized()
+	{
+		Questions = AppState.DatabrokerQuestions.Where(x => x.PageNumber == AppState.CurrentStep).ToList();
+		for (int i = 0; i < Questions.Count; i++)
+		{
+			Questions[i].PropertyName = $"Q_{Questions[i].Id}";
+			Answers[Questions[i].PropertyName] = GetValue(Questions[i]);
+
+			for (int j = 0; j < Questions[i].ChildQuestions.Count; j++)
+			{
+				Questions[i].ChildQuestions[j].PropertyName = $"Q_{Questions[i].ChildQuestions[j].Id}";
+				Answers[Questions[i].ChildQuestions[j].PropertyName] = GetValue(Questions[i].ChildQuestions[j]);
+				Questions[i].ChildQuestions[j].ParentPropertyName = Questions[i].PropertyName;
+			}
+		}
+		StateHasChanged();
+	}
+
+	public bool? ValidateQuestions()
+	{
+		var result = questionsComponent?.ValidateForm();
+
+		//set the answers
+		foreach (var answer in Answers)
+		{
+			var questionId = Guid.Parse(answer.Key.Split('_')[1]);
+			var index = AppState.DatabrokerQuestionAnswers.FindIndex(a => a.QuestionId == questionId);
+			var answerValue = answer.Value != null ? answer.Value.ToString() : "";
+
+			if (index >= 0)
+			{
+				AppState.DatabrokerQuestionAnswers[index].QuestionAnswers = answerValue;
+				if (!string.IsNullOrEmpty(answerValue))
+				{
+					AppState.DatabrokerQuestionAnswers[index].StatusCodeId = DataBrokerQuestionAnswerStatusIds.Answered;
+				}
+			}
+			else
+			{
+				AppState.DatabrokerQuestionAnswers.Add(new DataBrokerQuestionAnswerDto
+				{
+					QuestionId = questionId,
+					QuestionAnswers = answerValue,
+						StatusCodeId = string.IsNullOrEmpty(answerValue) ? DataBrokerQuestionAnswerStatusIds.NotAnswered : DataBrokerQuestionAnswerStatusIds.Answered
+				});
+			}
+		}
+
+		return result;
+	}
+
+	private object GetValue(DataBrokerQuestionDto question)
+	{
+		var answer = AppState.DatabrokerQuestionAnswers.FirstOrDefault(a => a.QuestionId == question.Id);
+		if (answer != null)
+		{
+			return answer.QuestionAnswers;
+		}
+
+		if (question.QuestionTypeId == DataBrokerQuestionTypeIds.Checkbox)
+		{
+			return false;
+		}
+		else if (question.QuestionTypeId == DataBrokerQuestionTypeIds.Number)
+		{
+			return (int?)null;
+		}
+		else if (question.QuestionTypeId == DataBrokerQuestionTypeIds.Date)
+		{
+			return (DateTime?)null;
+		}
+		else
+		{
+			return string.Empty;
+		}
+	}
+}

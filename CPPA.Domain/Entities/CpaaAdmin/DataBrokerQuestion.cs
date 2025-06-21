@@ -48,7 +48,12 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         public virtual FinancialYear FinancialYear { get; set; } = null!;
 
         [ForeignKey("ParentQuestionId")]
+        [InverseProperty("ChildQuestions")]
         public virtual DataBrokerQuestion ParentQuestion { get; set; } = null!;
+
+
+        [InverseProperty("ParentQuestion")]
+        public virtual ICollection<DataBrokerQuestion> ChildQuestions { get; set; } = new List<DataBrokerQuestion>();
     }
 
     public class DataBrokerQuestionTypeIds

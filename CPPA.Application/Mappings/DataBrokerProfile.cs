@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using CPPA.Application.Mappings;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 
@@ -129,7 +130,11 @@ namespace CPPA.ApplicationMetadata.Mappings
             CreateMap<DataBrokerUserCreateDto, DataBrokerUser>();
             CreateMap<DataBrokerUpdateDto, DataBroker>();
 
-            CreateMap<DataBrokerQuestion, DataBrokerQuestionDto>().ReverseMap();
+            CreateMap<DataBrokerQuestion, DataBrokerQuestionDto>()
+                //.ForMember(dest => dest.ParentQuestion, opt => opt.MapFrom<LimitedDepthQuestionResolver>())
+                //.ForMember(dest => dest.ChildQuestions, opt => opt.MapFrom(src => src.ChildQuestions))
+                .ReverseMap();
+
             CreateMap<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>().ReverseMap();
             CreateMap<DatabrokerPayment, DatabrokerPaymentDto>().ReverseMap();
         }

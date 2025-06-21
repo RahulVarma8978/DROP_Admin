@@ -34,7 +34,7 @@
                 <AccountInformationComponent Broker="AppState.DataBrokerUser.Databroker" />
             </div>
 
-            
+
             <div>
                 <BillingSummaryComponent Broker="AppState.DataBrokerUser.Databroker" Snapshot="AppState.DataBrokerSnapshot" />
             </div>
@@ -51,19 +51,16 @@
 
             try
             {
-                var currentUser = await DataBorkerApiClient.GetDataBrokerUserAsync();
+                if (AppState.DataBrokerUser == null)
+                    await AppState.LoadDatabroker(DataBorkerApiClient);
 
-                if (currentUser == null)
+                if (AppState.DataBrokerSnapshot == null)
+                    await AppState.LoadDataBrokerSnapshot(DataBorkerApiClient);
+
+                if (AppState.DataBrokerUser == null)
                 {
                     Navigation.NavigateTo("/Register");
                     return;
-                }
-                else
-                {
-                    AppState.DataBrokerUser = currentUser;
-                    AppState.DataBrokerUser.Databroker.AddressFields = JsonConvert.DeserializeObject<DataBrokerAddressDto>(currentUser.Databroker.Address);
-
-                    AppState.DataBrokerSnapshot = await DataBorkerApiClient.GetDataBrokerSnapshotAsync(currentUser.DatabrokerId);
                 }
             }
             catch (Exception ex)

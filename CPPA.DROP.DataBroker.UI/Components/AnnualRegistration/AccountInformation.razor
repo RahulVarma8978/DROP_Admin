@@ -1,0 +1,16 @@
+﻿@using CPPA.DROP.DataBroker.UI.Components.AnnualRegistration.Questions
+@using CPPA.DROP.DataBroker.UI.Components.Dashboard
+@inherits AnnualRegistrationStepBaseComponent
+@inject AppState AppState
+
+@* <p class="my-3">Instructions and information</p>
+<h4>Account Information</h4>
+<p>Confirm your information</p> *@
+
+<div class="mb-3">
+	<AccountInformationComponent Broker="@AppState.DataBrokerUser.Databroker" />
+</div>
+
+<div class="mb-3">
+	<QuestionsComponent @ref="questionsComponent" Questions="@Questions" Answers="@Answers" />
+</div>

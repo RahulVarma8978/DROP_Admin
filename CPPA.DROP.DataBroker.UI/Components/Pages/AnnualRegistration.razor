@@ -1,14 +1,334 @@
 ﻿@page "/AnnualRegistration"
 @attribute [Authorize()]
+@rendermode InteractiveServer
+
+@using System.ComponentModel.DataAnnotations
+@using CPPA.Domain.Entities.CpaaAdmin
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using Microsoft.Graph
+@using CPPA.DROP.DataBroker.UI.Components.AnnualRegistration
+
+@inject DataBrokerApiClient DataBrokerApiClient
+@inject GraphServiceClient GraphClient
+@inject NavigationManager NavigationManager
+@inject AppState AppState
+@inject SpinnerService SpinnerService
+
 
 <div class="text-left">
 	<h2>Annual Registration Form</h2>
-	</div>
+</div>
 
-	<!-- Stepper UI -->
-	
+<!-- Stepper UI -->
+<div class="stepper-wrapper">
+	@for (int i = 1; i <= TotalSteps; i++)
+	{
+		<div class="step-container">
+			@if (i > 1)
+			{
+				<div class="step-line @(GetLineClass(i - 1))"></div>
+			}
+
+			<div class="step-circle @(GetStepClass(i))">
+				@if (i < AppState.CurrentStep)
+				{
+					<span>&#10003;</span> @* check mark *@
+				}
+				else if (i == AppState.CurrentStep)
+				{
+					<span>@i</span>
+				}
+				else
+				{
+					<span></span>
+				}
+			</div>
+		</div>
+	}
+</div>
+
+<!-- Step Labels -->
+@* <div class="step-labels">
+	@foreach (var label in StepLabels)
+	{
+		<div class="step-label">@label</div>
+	}
+</div> *@
+
+<!-- Wizard Form -->
+<EditForm Model="AppState" OnValidSubmit="Finish">
+	<DataAnnotationsValidator />
+
+	@if (AppState.DatabrokerQuestions.Count > 0)
+	{
+		@if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.AccountInformation)
+		{
+			<AccountInformation @ref="accountInfo" />
+		}
+		else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.DataCollection)
+		{
+			<DataCollection @ref="dataCollection" />
+		}
+		else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.RequestInformation1)
+		{
+			<RequestInformation1 @ref="requestInfo1" />
+		}
+		else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.RequestInformation2)
+		{
+			<RequestInformation2 @ref="requestInfo2" />
+		}
+		else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.RequestInformation3)
+		{
+			<RequestInformation3 @ref="requestInfo3" />
+		}
+		else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.RequestInformation4)
+		{
+			<RequestInformation4 @ref="requestInfo4" />
+		}
+		else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.RequestInformation5)
+		{
+			<RequestInformation5 @ref="requestInfo5" />
+		}
+		else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.FinalSteps)
+		{
+			<FinalSteps @ref="finalSteps" />
+		}
+	}
+
+	<div class="mt-4">
+		@if (AppState.CurrentStep > 1)
+		{
+			<button class="btn btn-secondary me-2" type="button" @onclick="Previous">Back</button>
+		}
+		@if (AppState.CurrentStep < TotalSteps)
+		{
+			<button class="btn btn-primary" type="button" @onclick="Next">Next</button>
+		}
+		else
+		{
+			<button class="btn btn-success" type="submit">Submit registration</button>
+		}
+	</div>
+</EditForm>
 
 @code {
-	//private AnnualRegistrationModel WizardData = new();
+	//private int CurrentStep = 1;
+	private int TotalSteps => 8;
 
+	private AccountInformation accountInfo;
+	private DataCollection dataCollection;
+	private RequestInformation1 requestInfo1;
+	private RequestInformation2 requestInfo2;
+	private RequestInformation3 requestInfo3;
+	private RequestInformation4 requestInfo4;
+	private RequestInformation5 requestInfo5;
+	private FinalSteps finalSteps;
+
+	private string[] StepLabels = new[] { "Account Information", "Data Collection", 
+		"Request Information", "Request Information", "Request Information", "Request Information", "Request Information",
+
+	};
+
+	private bool isFormValid = true;
+
+	private void Next()
+	{
+		ValidateCurrentStep();
+
+		if (isFormValid && AppState.CurrentStep < TotalSteps)
+			AppState.CurrentStep++;
+	}
+
+	private void Previous()
+	{
+		if (AppState.CurrentStep > 1)
+			AppState.CurrentStep--;
+	}
+
+	private async void Finish()
+	{
+		ValidateCurrentStep();
+
+		if(isFormValid)
+		{
+			try
+			{
+				SpinnerService.Show();
+
+				//Submit Annual Registration
+				var response = await DataBrokerApiClient.SaveAnnualRegistrationAnswersAsync(AppState.DatabrokerQuestionAnswers);
+
+				//FormDataService.AnnualRegistrationModel = null;
+
+				if (response)
+				{
+					await AppState.LoadAnnualRegistrationQuestions(DataBrokerApiClient);
+					await AppState.LoadAnnualRegistrationAnswers(DataBrokerApiClient);
+
+					//reset to first step
+					AppState.CurrentStep = 1;
+
+					// Navigate to the success page
+					NavigationManager.NavigateTo("/annualregistrationsuccess");
+				}
+				else
+				{
+					// Handle error
+					// Show error message to the user
+					NavigationManager.NavigateTo("/error");
+				}
+			}
+			catch(Exception ex)
+			{
+				NavigationManager.NavigateTo("/error");
+			}
+			finally
+			{
+				SpinnerService.Hide();
+			}
+		}
+	}
+
+	private void ValidateCurrentStep()
+	{
+		switch (AppState.CurrentStep)
+		{
+			case (int)AnnualRegistrationStepEnum.AccountInformation:
+				isFormValid = accountInfo.ValidateQuestions() ?? false;
+				break;
+			case (int)AnnualRegistrationStepEnum.DataCollection:
+				isFormValid = dataCollection.ValidateQuestions() ?? false;
+				break;
+			case (int)AnnualRegistrationStepEnum.RequestInformation1:
+				isFormValid = requestInfo1.ValidateQuestions() ?? false;
+				break;
+			case (int)AnnualRegistrationStepEnum.RequestInformation2:
+				isFormValid = requestInfo2.ValidateQuestions() ?? false;
+				break;
+			case (int)AnnualRegistrationStepEnum.RequestInformation3:
+				isFormValid = requestInfo3.ValidateQuestions() ?? false;
+				break;
+			case (int)AnnualRegistrationStepEnum.RequestInformation4:
+				isFormValid = requestInfo4.ValidateQuestions() ?? false;
+				break;
+			case (int)AnnualRegistrationStepEnum.RequestInformation5:
+				isFormValid = requestInfo5.ValidateQuestions() ?? false;
+				break;
+			case (int)AnnualRegistrationStepEnum.FinalSteps:
+				isFormValid = finalSteps.ValidateQuestions() ?? false;
+				break;
+		}
+	}
+
+	private string GetStepClass(int step)
+	{
+		if (step < AppState.CurrentStep) return "completed";
+		if (step == AppState.CurrentStep) return "active";
+		return "";
+	}
+
+	private string GetLineClass(int stepBeforeLine)
+	{
+		return stepBeforeLine < AppState.CurrentStep ? "completed" : "";
+	}
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender)
+		{
+			SpinnerService.Show();
+
+			try
+			{
+				if (AppState.DatabrokerQuestions == null || AppState.DatabrokerQuestions.Count == 0
+				|| AppState.DatabrokerQuestionAnswers == null || AppState.DatabrokerQuestionAnswers.Count ==0)
+				{
+					await AppState.LoadAnnualRegistrationQuestions(DataBrokerApiClient);
+					await AppState.LoadAnnualRegistrationAnswers(DataBrokerApiClient);
+				}
+
+				if (AppState.DatabrokerQuestionAnswers == null || AppState.DatabrokerQuestionAnswers.Count == 0)
+				{
+					InitializeDefaultAnswers();
+				}
+			}
+			catch (Exception ex)
+			{
+				NavigationManager.NavigateTo("/error");
+			}
+			finally
+			{
+				SpinnerService.Hide();
+				StateHasChanged();
+			}
+		}
+	}
+
+	// private async Task LoadDatabrokerQuestions()
+	// {
+
+	// 	AppState.DatabrokerQuestions = await DataBrokerApiClient.GetAnnualRegistrationQuestionsAsync();
+
+	// 	if()
+
+	// 	AppState.DatabrokerQuestionAnswers = await DataBrokerApiClient.GetAnnualRegistrationAnswersAsync(AppState.DataBrokerUser.DatabrokerId);
+
+	// 	if (AppState.DatabrokerQuestionAnswers == null || AppState.DatabrokerQuestionAnswers.Count == 0)
+	// 	{
+	// 		InitializeDefaultAnswers();
+	// 	}
+	// }
+
+	private void InitializeDefaultAnswers()
+	{
+		foreach (var question in AppState.DatabrokerQuestions)
+		{
+			AppState.DatabrokerQuestionAnswers.Add(new DataBrokerQuestionAnswerDto
+				{
+					DataBrokerId = AppState.DataBrokerUser.DatabrokerId,
+					CreatedBy = $"{AppState.DataBrokerUser.LoginEmail}",
+					CreatedAt = DateTime.Now,
+					QuestionId = question.Id,
+					QuestionAnswers = GetDefaultAnswerForQuestion(question),
+					Comments = "",
+					StatusCodeId = DataBrokerQuestionAnswerStatusIds.NotAnswered
+				});
+
+			foreach (var childQuestion in question.ChildQuestions)
+			{
+				AppState.DatabrokerQuestionAnswers.Add(new DataBrokerQuestionAnswerDto
+					{
+						DataBrokerId = AppState.DataBrokerUser.DatabrokerId,
+						CreatedBy = $"{AppState.DataBrokerUser.LoginEmail}",
+						CreatedAt = DateTime.Now,
+						QuestionId = childQuestion.Id,
+						QuestionAnswers = GetDefaultAnswerForQuestion(childQuestion),
+						Comments = "",
+						StatusCodeId = DataBrokerQuestionAnswerStatusIds.NotAnswered
+					});
+			}
+		}
+	}
+
+	private string GetDefaultAnswerForQuestion(DataBrokerQuestionDto question)
+	{
+		if(question.QuestionTypeId == DataBrokerQuestionTypeIds.Checkbox)
+		{
+			return "false";
+		}
+
+		return "";
+	}
+
+	public enum AnnualRegistrationStepEnum
+	{
+		AccountInformation = 1,
+		DataCollection = 2,
+		RequestInformation1 = 3,
+		RequestInformation2 = 4,
+		RequestInformation3 = 5,
+		RequestInformation4 = 6,
+		RequestInformation5 = 7,
+		FinalSteps = 8
+	}
 }

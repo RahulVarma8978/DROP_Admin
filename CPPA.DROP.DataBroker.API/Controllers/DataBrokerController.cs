@@ -1,10 +1,13 @@
 ﻿using System.Linq.Expressions;
+using System.Threading;
 using Azure.Core;
 using CPPA.Application.Common.CQRS;
 using CPPA.Application.Common.CQRS.DataBroker;
+using CPPA.Application.Common.Results;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
+using CPPA.SharedKernel.Filtering;
 using CPPA.SharedKernel.Interfaces;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -188,5 +191,133 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             }
         }
 
+        [HttpGet("annualregistrationquestions")]
+        public async Task<IActionResult> GetAnnualRegistrationQuestions(CancellationToken cancellationToken = default)
+        {
+            //var userEmail = _currentUserService.Email;
+
+            //var predicates = new List<Expression<Func<DataBrokerQuestion, bool>>>
+            //    {
+            //        u => !u.HasParentQuestion,
+            //        u => u.FinancialYear.Year == DateTime.Now.Year
+            //    };
+            //var includes = new List<Expression<Func<DataBrokerQuestion, object>>>
+            //    {
+            //        u => u.ChildQuestions,
+            //    };
+
+            var yearQuery = new GenericQuery<FinancialYear, FinancialYearDto>(
+                predicates: new List<Expression<Func<FinancialYear, bool>>>
+                {
+                    u => u.Year == DateTime.Now.Year
+                }
+            );
+
+            var finYearDto = await _mediator.Send(yearQuery, cancellationToken);
+
+            var filters = new List<FilterCondition>
+            {
+                new FilterCondition
+                {
+                    PropertyName = "HasParentQuestion",
+                    Operator = FilterOperator.Equals,
+                    Value = false,
+                    LogicalConnector = "AND"
+                },
+                new FilterCondition
+                {
+                    PropertyName = "FinancialYearId",
+                    Operator = FilterOperator.Equals,
+                    Value = finYearDto.Id,
+                }
+            };
+
+            Expression<Func<DataBrokerQuestion, object>>[] includes =
+            {
+                e => e.ChildQuestions,
+            };
+
+            var query = new ListEntitiesQuery<DataBrokerQuestion, DataBrokerQuestionDto>(
+                pageNumber: 1,
+                pageSize: 100,
+                filters: filters,
+                includes: includes);
+
+            var result = await _mediator.Send(query, cancellationToken);
+
+            return Ok(result.Items);
+        }
+
+        [HttpGet("annualregistrationanswers/{id}")]
+        public async Task<IActionResult> GetAnnualRegistrationAnswers(Guid id, CancellationToken cancellationToken = default)
+        {
+            var yearQuery = new GenericQuery<FinancialYear, FinancialYearDto>(
+                predicates: new List<Expression<Func<FinancialYear, bool>>>
+                {
+                    u => u.Year == DateTime.Now.Year
+                }
+            );
+
+            var finYearDto = await _mediator.Send(yearQuery, cancellationToken);
+
+            var filters = new List<FilterCondition>
+            {
+                new FilterCondition
+                {
+                    PropertyName = "DataBrokerId",
+                    Operator = FilterOperator.Equals,
+                    Value = id,
+                    LogicalConnector = "AND"
+                },
+                new FilterCondition
+                {
+                    PropertyName = "FinancialYearId",
+                    Operator = FilterOperator.Equals,
+                    Value = finYearDto.Id,
+                }
+            };
+
+            var query = new ListEntitiesQuery<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>(
+                pageNumber: 1,
+                pageSize: 100,
+                filters: filters);
+
+            var result = await _mediator.Send(query, cancellationToken);
+
+            return Ok(result.Items);
+        }
+
+        [HttpPost("annualregistrationanswers")]
+        public async Task<IActionResult> SaveAnnualRegistrationAnswers([FromBody] List<DataBrokerQuestionAnswerDto> answers, CancellationToken cancellationToken = default)
+        {
+            if (answers == null || answers.Count == 0)
+            {
+                return BadRequest(new { errorMessage = "No answers found." });
+            }
+
+            try
+            {
+                foreach (var answer in answers)
+                {
+                    if (Guid.Empty == answer.Id)
+                    {
+                        var command = new CreateEntityCommand<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto, Guid>(answer);
+                        var result = await _mediator.Send(command, cancellationToken);
+                    }
+                    else
+                    {
+                        var command = new UpdateEntityCommand<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>(answer);
+                        var result = await _mediator.Send(command, cancellationToken);
+                    }
+                }
+
+                return Ok(true);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"DataBroker Create failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
     }
 }
