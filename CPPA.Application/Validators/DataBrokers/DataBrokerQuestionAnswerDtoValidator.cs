@@ -20,7 +20,7 @@ namespace CPPA.Application.Validators.DataBrokers
                 .NotEmpty().WithMessage("Question ID is required.");
 
             RuleFor(x => x.QuestionAnswers)
-                .NotEmpty().WithMessage("Question Answer is required.")
+                //.NotEmpty().WithMessage("Question Answer is required.")
                 .MaximumLength(500).WithMessage("Question Answer cannot exceed 500 characters.");
 
             RuleFor(x => x.StatusCodeId)

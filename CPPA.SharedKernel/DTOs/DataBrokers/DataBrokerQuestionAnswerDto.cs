@@ -17,6 +17,8 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public DateTime CreatedAt { get; set; }
         public string CreatedBy { get; set; }
 
+        public byte[]? RowVersion { get; set; }
+
         //public virtual FinancialYearDto FinancialYear { get; set; }
 
         //public virtual LookUpCodeDto StatusCode { get; set; } = null!;
