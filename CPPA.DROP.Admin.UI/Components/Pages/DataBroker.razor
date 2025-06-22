@@ -1,5 +1,5 @@
 ﻿@page "/databrokers"
-@* @attribute [Authorize(Policy = "DropAdmins")] *@
+ @* @attribute [Authorize(Policy = "DropAdmins")]  *@
 @using CPPA.SharedKernel.DTOs.DataBrokers
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
@@ -9,6 +9,7 @@
 @inject NavigationManager Navigation
 @inject IHttpClientFactory HttpClientFactory
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@attribute [Authorize()]
 
 <h3>Data Brokers</h3>
 

@@ -1,5 +1,6 @@
 ﻿using CPPA.Application.Common.CQRS;
 using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.Infrastructure.Identity;
 using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Interfaces;
@@ -16,20 +17,21 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [AllowAnonymous]
     public class DataBrokerController : ControllerBase
     {
         private readonly IMediator _mediator;
         private readonly ILogger<DataBrokerController> _logger;
         private INotificationService _notificationService;
         private readonly IConfiguration _configuration;
+        private readonly ICurrentUserService _currentUserService;
 
-        public DataBrokerController(IMediator mediator, ILogger<DataBrokerController> logger, INotificationService notificationService, IConfiguration configuration)
+        public DataBrokerController(IMediator mediator, ILogger<DataBrokerController> logger, INotificationService notificationService, IConfiguration configuration, ICurrentUserService currentUserService)
         {
             _mediator = mediator;
             _logger = logger;
             _notificationService = notificationService;
             _configuration = configuration;
+            _currentUserService = currentUserService;
         }
 
         [HttpGet("getlist")]
@@ -49,16 +51,24 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
             var query = new ListEntitiesQuery<DataBroker, DataBrokerReadDto>(
                 pageNumber: request.PageNumber,
                 pageSize: request.PageSize,
-                filters: null, 
-                includes: includes); 
+                filters: null,
+                includes: includes);
 
             var result = await _mediator.Send(query, cancellationToken);
             return Ok(result);
         }
 
+        //[Authorize(Roles = "Roesl,Role2")]
+
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
         {
+            //code to read current user role
+            var userEmail = _currentUserService.Email;
+            var predicates = new List<Expression<Func<DataBrokerUser, bool>>>
+                {
+                    u => u.LoginEmail == userEmail
+                };
             Expression<Func<DataBroker, object>>[] includes =
           {
                 e => e.FinancialYear,

@@ -1,9 +1,30 @@
+using Azure.Identity;
 using CPPA.DROP.Admin.UI.Components;
+using CPPA.DROP.Admin.UI.Identity;
 using CPPA.DROP.Admin.UI.Services;
+using CPPA.DROP.DataBroker.UI.Identity;
+using CPPA.Infrastructure.Identity;
+using CPPA.SharedKernel.Interfaces;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Server;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Graph;
+using Microsoft.Identity.Web;
+using Microsoft.Kiota.Abstractions.Authentication;
+using Microsoft.Kiota.Http.HttpClientLibrary;
 
 var builder = WebApplication.CreateBuilder(args);
+
+if (!builder.Environment.IsDevelopment())
+{
+
+    builder.Services.AddDataProtection()
+        .PersistKeysToFileSystem(new DirectoryInfo(builder.Configuration.GetValue<string>("FileMountPoint")))
+        .ProtectKeysWithAzureKeyVault(new Uri(builder.Configuration.GetValue<string>("DataProtectionKeyUrl")),
+                                      new DefaultAzureCredential())
+        .SetApplicationName("CppaDropAdmin");
+}
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
@@ -20,6 +41,21 @@ builder.Services.AddScoped<DropAdminApiCaller>(sp =>
 
 // Register typed HTTP client with access token injection
 builder.Services.AddHttpClient(); // If you use HttpClient
+if (!builder.Environment.IsDevelopment())
+{
+    builder.Services.AddDistributedMemoryCache();  //This won't be sufficient in LB situations
+
+    builder.Services.AddSignalR().AddAzureSignalR(options =>
+    {
+        options.ConnectionString = builder.Configuration.GetValue<string>("AzureSignalrConnectionString");
+    });
+
+    builder.Services.AddStackExchangeRedisCache(options =>
+    {
+        options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
+        options.InstanceName = "AdminCache_";
+    });
+}
   builder.Services.AddCors(options =>
     {
         options.AddPolicy("AllowAll", policy =>
@@ -35,14 +71,94 @@ builder.Services.AddHttpClient("CppaDropAdminApiClient", client =>
     client.BaseAddress = new Uri(builder.Configuration["Api:BaseUrl"] ?? "https://localhost:5001/");
 });
 
+builder.Services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
+    .AddMicrosoftIdentityWebApp(options =>
+    {
+        builder.Configuration.GetSection("AzureAd").Bind(options);
+        options.Authority = $"{builder.Configuration["AzureAd:Instance"]}{builder.Configuration["AzureAd:Domain"]}/{builder.Configuration["AzureAd:SignUpSignInPolicyId"]}/v2.0";
+        options.Events = new OpenIdConnectEvents
+        {
+            OnTokenValidated = context =>
+            {
+                var claims = context.Principal?.Claims;
+                if (claims?.Any(c => c.Type == "acr" && c.Value.Contains("urn:microsoft:cae")) == true)
+                {
+                    Console.WriteLine("CAE-capable token validated.");
+                }
+                return Task.CompletedTask;
+            },
+            OnUserInformationReceived = context =>
+            {
+                var claims = context.Principal?.Claims;
+                if (claims?.Any(c => c.Type == "acr" && c.Value.Contains("urn:microsoft:cae")) == true)
+                {
+                    Console.WriteLine("CAE-capable token received.");
+                }
+                return Task.CompletedTask;
+            },
+            OnRemoteFailure = context =>
+            {
+                context.Response.Redirect("/useraccountsetup");
+                context.HandleResponse();
+                return Task.CompletedTask;
+            },
+            OnAuthenticationFailed = context =>
+            {
+                context.Response.Redirect("/Error");
+                context.HandleResponse();
+                return Task.CompletedTask;
+            },
+            OnAccessDenied = context =>
+            {
+                context.Response.Redirect("/AccessDenied");
+                context.HandleResponse();
+                return Task.CompletedTask;
+            }
+        };
+    })
+    .EnableTokenAcquisitionToCallDownstreamApi(new[] { builder.Configuration["Api:Scopes"] })
+    .AddMicrosoftGraph(builder.Configuration.GetSection("DownstreamApi"))
+    .AddDistributedTokenCaches();
+
+builder.Services.AddAuthorization(options =>
+{
+    var adminOrDataBrokerArray = new[] { builder.Configuration.GetValue<string>("DropAdminGroupClaim"), builder.Configuration.GetValue<string>("DropDataBrokerGroupClaim") };
+    options.AddPolicy("DropAdmins", policy => policy.RequireClaim("groups", builder.Configuration.GetValue<string>("DropAdminGroupClaim")));
+    options.AddPolicy("DropDataBrokers", policy => policy.RequireClaim("groups", builder.Configuration.GetValue<string>("DropDataBrokerGroupClaim")));
+});
+
+// Add the GraphUserService to the DI container
+builder.Services.AddScoped<GraphUserService>();
+
+var graphScopes = builder.Configuration.GetValue<string>("DownstreamApi:Scopes")?.Split(' ');
+builder.Services.AddScoped<IAuthenticationProvider>(sp =>
+{
+    var tokenAcquisition = sp.GetRequiredService<ITokenAcquisition>();
+    TokenProvider tokenProvider = new TokenProvider(tokenAcquisition);
+    tokenProvider.graphScopes = graphScopes;
+    return new BaseBearerTokenAuthenticationProvider(tokenProvider);
+});
+
+// GraphServiceClient with delegated permissions
+builder.Services.AddScoped<GraphServiceClient>(sp =>
+{
+    var authProvider = sp.GetRequiredService<IAuthenticationProvider>();
+    var httpClient = new HttpClient
+    {
+        BaseAddress = new Uri("https://graph.microsoft.com/v1.0/")
+    };
+    var requestAdapter = new HttpClientRequestAdapter(authProvider, httpClient: httpClient);
+    return new GraphServiceClient(requestAdapter);
+});
 
 // Provide default HttpClient using authorized one
 builder.Services.AddScoped(sp =>
     sp.GetRequiredService<IHttpClientFactory>().CreateClient("CPPAAPI"));
 
 builder.Services.AddBlazorBootstrap();
-
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 var app = builder.Build();
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -55,9 +171,11 @@ if (!app.Environment.IsDevelopment())
 
 
 app.UseHttpsRedirection();
-
+app.UseCookiePolicy();
 app.UseStaticFiles();
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseAntiforgery();
 
 app.MapStaticAssets();

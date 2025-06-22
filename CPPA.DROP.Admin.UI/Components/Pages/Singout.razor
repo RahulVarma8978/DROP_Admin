@@ -1,0 +1,27 @@
+﻿@page "/Signout"
+@attribute [AllowAnonymous]
+
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.OpenIdConnect
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+
+@inject NavigationManager NavigationManager
+@* @inject ITokenAcquisition TokenAcquisition *@
+@inject IHttpContextAccessor HttpContextAccessor
+<h1>You 've logged out</h1>
+
+@code
+{
+    protected override async Task OnInitializedAsync()
+    {
+        var httpContext = HttpContextAccessor.HttpContext;
+        if (httpContext != null)
+        {
+            await httpContext.SignOutAsync("Cookies");
+            await httpContext.SignOutAsync(OpenIdConnectDefaults.AuthenticationScheme);
+            //,new AuthenticationProperties {RedirectUri = "/"});
+        }
+
+    }
+}
