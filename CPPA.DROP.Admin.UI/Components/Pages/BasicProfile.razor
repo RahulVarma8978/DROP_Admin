@@ -58,7 +58,8 @@ else
 					<button class="btn btn-primary w-100" @onclick="ApproveAsync">Approve account</button>
 				</div>
 				<div class="col-md-3 mb-2">
-					<button class="btn btn-primary w-100" @onclick="NavigateToDatabrokerRegistration">Registration form</button>
+					@* <button class="btn btn-primary w-100" @onclick="NavigateToDatabrokerRegistration">Registration form</button> *@
+					<a class="btn btn-primary w-100" href="/DatabrokerRegistration/@id">Registration form</a>
 				</div>
 				<div class="col-md-3 mb-2">
 					<button class="btn btn-primary w-100" @onclick="DeactivateAsync">Deactivate account</button>
@@ -145,7 +146,7 @@ else
 	private async Task UpdateInformation()
 	{
 		if (dataBroker == null) return;
-
+		
 		try
 		{
 			var profileUpdate = new DataBrokerProfileUpdateDto
@@ -234,6 +235,6 @@ else
 		}
 	}
 
-	private void NavigateToDatabrokerRegistration() => Navigation.NavigateTo("/DatabrokerRegistration/1");
+	private void NavigateToDatabrokerRegistration() => Navigation.NavigateTo("/DatabrokerRegistration/@id");
 	private void NotesRedirect() => Navigation.NavigateTo("/Notes");
 }
