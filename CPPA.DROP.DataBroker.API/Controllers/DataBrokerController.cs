@@ -33,14 +33,12 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             _logger = logger;
         }
 
-        [AllowAnonymous]
         [HttpGet("user")]
         public async Task<IActionResult> GetDataBrokerUser(CancellationToken cancellationToken)
         {
             try
             {
                 var userEmail = _currentUserService.Email;
-                userEmail = "rajesh.muppasani@state.ca.gov";
 
                 var predicates = new List<Expression<Func<DataBrokerUser, bool>>>
                 {
