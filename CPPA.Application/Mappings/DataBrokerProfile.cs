@@ -2,6 +2,7 @@
 using CPPA.Application.Mappings;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.SharedKernel.DTOs.DataBrokers;
+using Newtonsoft.Json;
 
 namespace CPPA.ApplicationMetadata.Mappings
 {
@@ -126,7 +127,8 @@ namespace CPPA.ApplicationMetadata.Mappings
 
             CreateMap<DataBroker, DataBrokerDto>().ReverseMap();
             CreateMap<DataBrokerUser, DataBrokerUserDto>().ReverseMap();
-            CreateMap<DataBrokerCreateDto, DataBroker>();
+            CreateMap<DataBrokerCreateDto, DataBroker>()
+                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.AddressFields)));
             CreateMap<DataBrokerUserCreateDto, DataBrokerUser>();
             CreateMap<DataBrokerUpdateDto, DataBroker>();
 
