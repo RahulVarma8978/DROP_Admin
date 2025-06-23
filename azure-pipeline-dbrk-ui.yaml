@@ -75,6 +75,17 @@ steps:
       containerAppName: 'aca-drop-dbrk-admin-web-dev'
       imageToDeploy: '$(imageName):dev$(tag)'
 
+ # original deployment file 
+  # 3) Deploy to TEST Container App
+  - task: AzureContainerApps@1
+    displayName: 'Deploy: TEST Dbrk UI'
+    # condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/development'),
+    #                ne(variables['Build.Reason'], 'PullRequest'))
+    inputs:
+      azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+      resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-T-001'
+      containerAppName: 'aca-drop-dbrk-admin-web-test'
+      imageToDeploy: '$(imageName):dev$(tag)'
 
   # # Side car container build and deploy
   # - task: AzureCLI@2

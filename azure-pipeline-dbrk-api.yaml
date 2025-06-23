@@ -55,7 +55,14 @@ steps:
     resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
     imageToDeploy: 'cppadrop.azurecr.io/dbrkwebv2:validation$(tag)'
 
-
+- task: AzureContainerApps@1
+  displayName: 'Deploy:TEST'
+  # condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
+  inputs:
+    azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+    containerAppName: 'aca-drop-dbrk-admin-api-test'
+    resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-T-001'
+    imageToDeploy: 'cppadrop.azurecr.io/dbrkwebv2:validation$(tag)'
 
 
 # - task: AzureCLI@2
