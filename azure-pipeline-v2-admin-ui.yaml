@@ -74,3 +74,17 @@ steps:
       containerAppName: 'aca-drop-dbrk-web-dev'
       imageToDeploy: '$(imageName):dev$(tag)'
   # (Repeat similar Build/Deploy steps for test, staging, main as needed…)
+
+    # 4) Deploy to Test Container App
+  - task: AzureContainerApps@1
+    displayName: 'Deploy: Test Admin UI'
+    # condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/development'),
+    #                ne(variables['Build.Reason'], 'PullRequest'))
+    inputs:
+      azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+      resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-T-001'
+      containerAppName: 'aca-drop-dbrk-web-test'
+      imageToDeploy: '$(imageName):dev$(tag)'
+  # (Repeat similar Build/Deploy steps for test, staging, main as needed…)
+
+  
