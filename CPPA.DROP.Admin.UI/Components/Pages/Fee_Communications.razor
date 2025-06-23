@@ -1,9 +1,14 @@
 ﻿@page "/fees"
+@attribute [Authorize(Policy = "ReadAccess")]
 @rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
 @using CPPA.SharedKernel.DTOs.DataBrokers
 @using CPPA.DROP.Admin.UI.Services
 @inject DropAdminApiCaller DropAdminApiCaller
 @inject NavigationManager Navigation
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IAuthorizationService AuthorizationService
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
 <h3>Communication Templates</h3>
 
@@ -18,12 +23,14 @@
 else
 {
     <div class="communication-templates-list">
-        @foreach (var template in templates)
-        {
-            <div>
-                <a href="/communicationtemplate/@template.Id">@template.TemplateName</a>
-            </div>
-        }
+
+            @foreach (var template in templates)
+            {
+                <div>
+                    <a href="/communicationtemplate/@template.Id">@template.TemplateName</a>
+                </div>
+            }
+       
     </div>
 }
 
@@ -31,8 +38,11 @@ else
 @code {
     private List<CommunicationTemplateReadDto> templates = new();
 
+
     protected override async Task OnInitializedAsync()
     {
+       
+
         var response = await DropAdminApiCaller.GetCommunicationTemplatesAsync();
         if (response != null && response.Items != null)
         {

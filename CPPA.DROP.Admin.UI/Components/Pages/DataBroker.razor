@@ -1,5 +1,5 @@
 ﻿@page "/databrokers"
- @* @attribute [Authorize(Policy = "DropAdmins")]  *@
+@attribute [Authorize(Policy = "ReadAccess")]
 @using CPPA.SharedKernel.DTOs.DataBrokers
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
@@ -9,9 +9,10 @@
 @inject NavigationManager Navigation
 @inject IHttpClientFactory HttpClientFactory
 @inject AuthenticationStateProvider AuthenticationStateProvider
-@attribute [Authorize()]
+
 
 <h3>Data Brokers</h3>
+
 
 @if (dataBrokers == null || !dataBrokers.Any())
 {
@@ -36,8 +37,8 @@ else
                         <a href="/databrokersnapshot/@data.Id">@data.OrganizationName</a>
                     </td>
                     <td>@data.Status</td>
-                    <td>@data.AddedAt.ToString("dd-MM-yyyy")</td>
-                    <td>@data.AddedAt.ToString("dd-MM-yyyy")</td>
+                    <td>@data.RegistrationDate?.ToString("dd-MM-yyyy")</td>
+                    <td></td>
                 </tr>
             }
         </tbody>
@@ -65,6 +66,8 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+
+
         var response = await DropAdminApiCaller.GetDataBrokersAsync();
         if (response != null)
         {

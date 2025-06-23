@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Server;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.Options;
 using Microsoft.Graph;
 using Microsoft.Identity.Web;
 using Microsoft.Kiota.Abstractions.Authentication;
@@ -56,15 +57,15 @@ if (!builder.Environment.IsDevelopment())
         options.InstanceName = "AdminCache_";
     });
 }
-  builder.Services.AddCors(options =>
-    {
-        options.AddPolicy("AllowAll", policy =>
-        {
-            policy.AllowAnyOrigin()
-                  .AllowAnyMethod()
-                  .AllowAnyHeader();
-        });
-    });
+builder.Services.AddCors(options =>
+  {
+      options.AddPolicy("AllowAll", policy =>
+      {
+          policy.AllowAnyOrigin()
+                .AllowAnyMethod()
+                .AllowAnyHeader();
+      });
+  });
 builder.Services.AddHttpClient("CppaDropAdminApiClient", client =>
 {
     //client.BaseAddress = new Uri("https://localhost:5001/");
@@ -120,15 +121,29 @@ builder.Services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
     .AddMicrosoftGraph(builder.Configuration.GetSection("DownstreamApi"))
     .AddDistributedTokenCaches();
 
+
+var adminGroup = builder.Configuration.GetValue<string>("DropAdminGroupClaim");
+var dataBrokerGroup = builder.Configuration.GetValue<string>("DropDataBrokerGroupClaim");
+var dropEnforcementTeamGroup = builder.Configuration.GetValue<string>("DropEnforcementTeamClaim");
+
+
+
+
 builder.Services.AddAuthorization(options =>
 {
     var adminOrDataBrokerArray = new[] { builder.Configuration.GetValue<string>("DropAdminGroupClaim"), builder.Configuration.GetValue<string>("DropDataBrokerGroupClaim") };
     options.AddPolicy("DropAdmins", policy => policy.RequireClaim("groups", builder.Configuration.GetValue<string>("DropAdminGroupClaim")));
     options.AddPolicy("DropDataBrokers", policy => policy.RequireClaim("groups", builder.Configuration.GetValue<string>("DropDataBrokerGroupClaim")));
+    options.AddPolicy("DropEnforcementTeam", policy => policy.RequireClaim("groups", builder.Configuration.GetValue<string>("DropEnforcementTeamClaim")));
+
+    options.AddPolicy("ReadAccess", policy => policy.RequireClaim("groups", adminGroup, dataBrokerGroup, dropEnforcementTeamGroup));
+
+    options.AddPolicy("WriteAccess", policy => policy.RequireClaim("groups", adminGroup, dataBrokerGroup));
 });
 
 // Add the GraphUserService to the DI container
 builder.Services.AddScoped<GraphUserService>();
+builder.Services.AddScoped<GraphUserServices>();
 
 var graphScopes = builder.Configuration.GetValue<string>("DownstreamApi:Scopes")?.Split(' ');
 builder.Services.AddScoped<IAuthenticationProvider>(sp =>
@@ -177,6 +192,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
+
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()

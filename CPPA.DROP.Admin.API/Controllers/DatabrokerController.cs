@@ -23,16 +23,16 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
         private readonly ILogger<DataBrokerController> _logger;
         private INotificationService _notificationService;
         private readonly IConfiguration _configuration;
-        private readonly ICurrentUserService _currentUserService;
 
-        public DataBrokerController(IMediator mediator, ILogger<DataBrokerController> logger, INotificationService notificationService, IConfiguration configuration, ICurrentUserService currentUserService)
+        public DataBrokerController(IMediator mediator, ILogger<DataBrokerController> logger, INotificationService notificationService, IConfiguration configuration)
         {
             _mediator = mediator;
             _logger = logger;
             _notificationService = notificationService;
             _configuration = configuration;
-            _currentUserService = currentUserService;
+            //_currentUserService = currentUserService;
         }
+
 
         [HttpGet("getlist")]
         public async Task<IActionResult> GetDataBrokers(
@@ -58,17 +58,9 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
             return Ok(result);
         }
 
-        //[Authorize(Roles = "Roesl,Role2")]
-
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
         {
-            //code to read current user role
-            var userEmail = _currentUserService.Email;
-            var predicates = new List<Expression<Func<DataBrokerUser, bool>>>
-                {
-                    u => u.LoginEmail == userEmail
-                };
             Expression<Func<DataBroker, object>>[] includes =
           {
                 e => e.FinancialYear,
@@ -115,7 +107,7 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
                     PaymentStatus = "Not paid", // you may adjust this based on actual logic
                     PaymentAmount = 0,          // same here, pull from PaymentDetails if needed
                     RegistrationDate = dataBroker.RegistrationDate,
-                    PaymentDate = DateTime.UtcNow, // or extract from payment records
+                    //PaymentDate = DateTime.UtcNow, // or extract from payment records
                     LastActive = dataBroker.UpdatedAt,
                     DownloadDate = dataBroker.UpdatedAt,
                     UploadDate = dataBroker.UpdatedAt
