@@ -1,10 +1,11 @@
 trigger:
   branches:
     include:
-      - development
-      - staging
-      - main
-      - test
+      # - development
+      # - staging
+      # - main
+      # - test
+      - user/rajesh/working-version-with-SSO
  
 pr:
   branches:
