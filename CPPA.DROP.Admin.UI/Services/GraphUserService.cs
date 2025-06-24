@@ -1,4 +1,5 @@
 ﻿using Azure.Identity;
+using CPPA.SharedKernel.DTOs.DataBrokers;
 using Microsoft.Graph;
 using Microsoft.Graph.Models;
 
@@ -273,5 +274,60 @@ namespace CPPA.DROP.Admin.UI.Services
                 throw;
             }
         }
+
+        public async Task<List<UserGroupInfoDto>> GetAllUsersWithGroupsAsync()
+        {
+            var result = new List<UserGroupInfoDto>();
+            try
+            {
+                var usersResponse = await _graphClient.Users.GetAsync(config =>
+                {
+                    config.QueryParameters.Select = new[] { "id", "displayName", "identities", "creationType" };
+                });
+                if (usersResponse?.Value != null)
+                {
+                    foreach (var user in usersResponse.Value)
+                    {
+                        var userInfo = new UserGroupInfoDto
+                        {
+                            UserId = user.Id,
+                            DisplayName = user.DisplayName,
+                            CreationType = user.CreationType,
+                            Email = user.Identities?.FirstOrDefault(i=> i.SignInType=="emailAddress")?.IssuerAssignedId ?? "N/A"
+                        };
+                        try
+                        {
+                            var memberOf = await _graphClient.Users[user.Id].MemberOf.GetAsync();
+                            if (memberOf?.Value != null)
+                            {
+                                foreach (var directoryObject in memberOf.Value)
+                                {
+                                    if (directoryObject is Group group)
+                                    {
+                                        userInfo.Groups.Add(new GroupInfoDto
+                                        {
+                                            GroupId = group.Id,
+                                            DisplayName = group.DisplayName
+                                        });
+                                    }
+                                }
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"Failed to get groups for user {user.DisplayName}: {ex.Message}");
+                        }
+                        result.Add(userInfo);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error fetching users with groups: {ex.Message}");
+            }
+            return result;
+        }
+
+
     }
 }

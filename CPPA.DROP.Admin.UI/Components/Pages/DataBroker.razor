@@ -11,8 +11,16 @@
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
 
-<h3>Data Brokers</h3>
-
+<h2>Welcome to CPPA Admin DataBroker</h2>
+<div class="container mt-4">
+    <!-- Breadcrumbs -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">DataBroker</li>
+        </ol>
+    </nav>
+</div>
 
 @if (dataBrokers == null || !dataBrokers.Any())
 {

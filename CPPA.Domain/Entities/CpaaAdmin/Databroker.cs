@@ -70,6 +70,9 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         [ForeignKey("StatusCodeId")]
         public virtual LookUpCode StatusCode { get; set; } = null!;
 
+        [ForeignKey("ParentDatabrokerId")]
+        public Guid? ParentDatabrokerId { get; set; }
+
     }
 
     public class DataBrokerStatusIds

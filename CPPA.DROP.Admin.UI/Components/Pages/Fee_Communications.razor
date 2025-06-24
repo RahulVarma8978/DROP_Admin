@@ -10,7 +10,17 @@
 @inject IAuthorizationService AuthorizationService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
-<h3>Communication Templates</h3>
+
+<h2>Welcome to CPPA Admin Communication Templates</h2>
+<div class="container mt-4">
+    <!-- Breadcrumbs -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Communication Templates</li>
+        </ol>
+    </nav>
+</div>
 
 @if (templates == null || !templates.Any())
 {
@@ -33,7 +43,6 @@ else
        
     </div>
 }
-
 
 @code {
     private List<CommunicationTemplateReadDto> templates = new();

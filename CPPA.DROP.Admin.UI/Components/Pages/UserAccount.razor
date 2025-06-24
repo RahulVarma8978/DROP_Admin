@@ -1,13 +1,22 @@
 ﻿@page "/useraccount"
 @using CPPA.DROP.Admin.UI.Services
 @using System.ComponentModel.DataAnnotations
+@using CPPA.SharedKernel.DTOs.DataBrokers
 @inject GraphUserServices GraphUserService
 @inject NavigationManager NavigationManager
 @rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
 @attribute [Authorize(Policy = "WriteAccess")]
 
-<PageTitle>User Account Setup | California Privacy Protection Agency Drop Application</PageTitle>
-
+<h2>Welcome to CPPA Admin Accounts</h2>
+<div class="container mt-4">
+    <!-- Breadcrumbs -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Accounts</li>
+        </ol>
+    </nav>
+</div>
 <div class="container">
 
     <EditForm Model="@newUser" OnValidSubmit="InviteUser">
@@ -71,12 +80,105 @@
     }
 </div>
 
+@if (pagedUsers?.Any() == true)
+{
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>User Name</th>
+                <th>Email</th>
+                <th>Groups</th>
+                <th>Creation Type</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in pagedUsers)
+            {
+                <tr>
+                    <td>@user.DisplayName</td>
+                    <td>@user.Email</td>
+                    <td>
+                        @if (user.Groups?.Any() == true)
+                        {
+                            <ul class="mb-0">
+                                @foreach (var group in user.Groups)
+                                {
+                                    <li>@group.DisplayName</li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <em>No groups assigned</em>
+                        }
+                    </td>
+                    <td>@user.CreationType</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="d-flex justify-content-between align-items-center">
+        <button class="btn btn-secondary" @onclick="PreviousPage" disabled="@IsFirstPage">Previous</button>
+        <span>Page @currentPage of @totalPages</span>
+        <button class="btn btn-secondary" @onclick="NextPage" disabled="@IsLastPage">Next</button>
+    </div>
+}
+else
+{
+    <p>No users found.</p>
+}
+
+
+
+
+
 @code {
     private string PageTitle = "User Account Setup | California Privacy Protection Agency Drop Application";
     private NewUserModel newUser = new();
     private string? createdUserId;
     private string? roleAssignmentMessage;
     private List<string> roles = new() { "Admin", "Enforcement Staff", "General Staff" };
+    private List<UserGroupInfoDto>? userLists = new();
+    private List<UserGroupInfoDto> pagedUsers = new();
+    private int currentPage = 1;
+    private int pageSize = 10;
+    private int totalPages => (int)Math.Ceiling((double)(userLists?.Count ?? 0) / pageSize);
+    private bool IsFirstPage => currentPage == 1;
+    private bool IsLastPage => currentPage == totalPages;
+
+    protected override async Task OnInitializedAsync()
+    {
+        userLists = await GraphUserService.GetAllUsersWithGroupsAsync();
+        UpdatePagedUsers();
+    }
+
+    private void UpdatePagedUsers()
+    {
+        if (userLists == null) return;
+        pagedUsers = userLists
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < totalPages)
+        {
+            currentPage++;
+            UpdatePagedUsers();
+        }
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+            UpdatePagedUsers();
+        }
+    }
 
     private async Task InviteUser()
     {
