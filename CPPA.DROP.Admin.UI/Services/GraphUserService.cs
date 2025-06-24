@@ -275,6 +275,7 @@ namespace CPPA.DROP.Admin.UI.Services
             }
         }
 
+        //Added
         public async Task<List<UserGroupInfoDto>> GetAllUsersWithGroupsAsync()
         {
             var result = new List<UserGroupInfoDto>();
