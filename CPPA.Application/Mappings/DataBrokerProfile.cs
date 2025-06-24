@@ -37,6 +37,7 @@ namespace CPPA.ApplicationMetadata.Mappings
      .ForMember(dest => dest.FinancialYearId, opt => opt.MapFrom(src => src.FinancialYearId))
           .ForMember(dest => dest.RegistrationDate, opt => opt.MapFrom(src => src.RegistrationDate))
      .ForMember(dest => dest.StatusCodeId, opt => opt.MapFrom(src => src.StatusCodeId))
+     .ForMember(dest => dest.ParentDatabrokerId, opt => opt.MapFrom(src => src.ParentDatabrokerId))
      .ForMember(dest => dest.UpdatedBy, opt => opt.MapFrom(src => src.UpdatedBy))
      .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => src.UpdatedAt)) // Use src.UpdatedAt
      .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt))

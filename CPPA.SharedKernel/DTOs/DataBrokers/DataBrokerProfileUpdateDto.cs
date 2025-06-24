@@ -49,6 +49,7 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public Guid FinancialYearId { get; set; }
         public Guid StatusCodeId { get; set; }
         public Guid LookUpTypeId { get; set; }
+        public Guid? ParentDatabrokerId { get; set; }
 
         [MaxLength(200)]
         public string? UpdatedBy { get; set; }
