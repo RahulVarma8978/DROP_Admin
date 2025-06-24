@@ -1,9 +1,16 @@
-using System.IdentityModel.Tokens.Jwt;
 using CPPA.Application.Common.CQRS;
+using CPPA.Application.Common.CQRS.DataBroker;
+using CPPA.Application.DependencyInjection;
 using CPPA.CrossCutting.Middleware;
 using CPPA.CrossCuttingConcerns.Authorization;
+using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.Infrastructure.AzureBlobStorage;
+using CPPA.Infrastructure.AzureDataLakeStorage;
+using CPPA.Infrastructure.Messaging;
 using CPPA.Persistence.Contexts;
+using CPPA.Persistence.DependencyInjection;
 using CPPA.SharedKernel.DTOs.DataBrokers;
+using CPPA.SharedKernel.Interfaces;
 using CPPA.SharedKernel.Results;
 using CPPA.SharedKernel.Settings;
 using MediatR;
@@ -12,10 +19,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Web;
 using Microsoft.OpenApi.Models;
-using CPPA.Application.DependencyInjection;
-using CPPA.Persistence.DependencyInjection;
-using CPPA.Domain.Entities.CpaaAdmin;
-using CPPA.Application.Common.CQRS.DataBroker;
+using System.IdentityModel.Tokens.Jwt;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -123,6 +127,16 @@ builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
 // Recaptcha Settings
 builder.Services.Configure<RecaptchaSettings>(builder.Configuration.GetSection("Recaptcha"));
+
+// AzureServiceBus
+builder.Services.Configure<AzureServiceBusOptions>(builder.Configuration.GetSection("AzureServiceBus"));
+builder.Services.AddSingleton<IMessageBusService, AzureServiceBusService>();
+
+// ADLS
+builder.Services.Configure<AzureBlobStorageOptions>(builder.Configuration.GetSection("AzureDataLakeStorage"));
+//builder.Services.AddSingleton<IAzureDataLakeService, AzureBlobStorageService>();
+builder.Services.AddSingleton<ILogMessageHandler, AzureBlobLogHandler>();
+builder.Services.AddHostedService<ServiceBusLogSubscriber>();
 
 // Redis Caching
 builder.Services.AddStackExchangeRedisCache(options =>

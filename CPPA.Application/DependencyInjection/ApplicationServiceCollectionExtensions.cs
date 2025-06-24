@@ -35,6 +35,7 @@ namespace CPPA.Application.DependencyInjection
 
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBroker, DataBrokerDto>, DataBrokerDto>, GetEntityByIdQueryHandler<DataBroker, DataBrokerDto>>();
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBrokerKey, DataBrokerKeyDto>, DataBrokerKeyDto>, GetEntityByIdQueryHandler<DataBrokerKey, DataBrokerKeyDto>>();
+            services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>, DataBrokerQuestionAnswerDto>, GetEntityByIdQueryHandler<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>>();
 
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DataBrokerQuestion, DataBrokerQuestionDto>, PaginatedResult<DataBrokerQuestionDto>>, ListEntitiesQueryHandler<DataBrokerQuestion, DataBrokerQuestionDto>>();
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>, PaginatedResult<DataBrokerQuestionAnswerDto>>, ListEntitiesQueryHandler<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>>();

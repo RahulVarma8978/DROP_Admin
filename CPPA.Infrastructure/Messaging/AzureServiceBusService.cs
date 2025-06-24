@@ -1,53 +1,133 @@
 ﻿using Azure.Messaging.ServiceBus;
 using CPPA.SharedKernel.Interfaces;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
+using System.Text;
 using System.Text.Json;
 
 namespace CPPA.Infrastructure.Messaging
 {
-    public class AzureServiceBusService : IMessageBusService
+    public class AzureServiceBusService : IMessageBusService, IAsyncDisposable
     {
-        private readonly ServiceBusClient _serviceBusClient;
+        private readonly ServiceBusClient _client;
+        private readonly AzureServiceBusOptions _opts;
 
-        public AzureServiceBusService(IConfiguration configuration)
+        public AzureServiceBusService(IOptions<AzureServiceBusOptions> opts)
         {
-            var connectionString = configuration.GetConnectionString("AzureServiceBus");
-            _serviceBusClient = new ServiceBusClient(connectionString);
+            _opts = opts.Value;
+            _client = new ServiceBusClient(_opts.ConnectionString);
         }
 
         public async Task PublishAsync<T>(T message, string topicName)
         {
-            var sender = _serviceBusClient.CreateSender(topicName);
+            var sender = _client.CreateSender(topicName);
+            var body = JsonSerializer.Serialize(message);
+            await sender.SendMessageAsync(new ServiceBusMessage(body));
+        }
 
-            var messageBody = JsonSerializer.Serialize(message);
-            var serviceBusMessage = new ServiceBusMessage(messageBody);
+        public async Task PublishAsync<T>(string message, T payload, string topicName)
+        {
+            var envelope = new
+            {
+                Message = message,
+                Payload = payload,
+                TimestampUtc = DateTime.UtcNow
+            };
 
-            await sender.SendMessageAsync(serviceBusMessage);
+            var sender = _client.CreateSender(topicName);
+            var json = JsonSerializer.Serialize(envelope, new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+            });
+            var sbMsg = new ServiceBusMessage(Encoding.UTF8.GetBytes(json))
+            {
+                ContentType = "application/json"
+            };
+
+            await sender.SendMessageAsync(sbMsg);
+        }
+
+        /// <summary>
+        /// Publish both old and new payloads under a message type.
+        /// </summary>
+        public async Task PublishAsync<TOld, TNew>(
+            string messageType,
+            TOld oldPayload,
+            TNew newPayload,
+            string topicName)
+        {
+            var envelope = new
+            {
+                MessageType = messageType,
+                OldData = oldPayload,
+                NewData = newPayload,
+                Timestamp = DateTime.UtcNow
+            };
+
+            var sender = _client.CreateSender(topicName);
+            var body = JsonSerializer.Serialize(envelope, new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+            });
+            var sbMsg = new ServiceBusMessage(Encoding.UTF8.GetBytes(body))
+            {
+                ContentType = "application/json"
+            };
+
+            await sender.SendMessageAsync(sbMsg);
         }
 
         public async Task SubscribeAsync<T>(string topicName, Func<T, Task> handler)
         {
-            // NOTE: For production, you'd use ServiceBusProcessor instead for full Subscription
-            var processor = _serviceBusClient.CreateProcessor(topicName, subscriptionName: "default", new ServiceBusProcessorOptions());
+            var processor = _client.CreateProcessor(
+                topicName,
+                _opts.SubscriptionName,
+                new ServiceBusProcessorOptions
+                {
+                    MaxConcurrentCalls = _opts.MaxConcurrentCalls,
+                    AutoCompleteMessages = false
+                });
 
             processor.ProcessMessageAsync += async args =>
             {
-                var body = args.Message.Body.ToString();
-                var deserializedMessage = JsonSerializer.Deserialize<T>(body);
-                if (deserializedMessage != null)
+                // 1) Get the raw bytes & convert to string
+                var bytes = args.Message.Body.ToArray();
+                var payload = Encoding.UTF8.GetString(bytes);
+
+                T messageObj;
+
+                // 2) If T == string, just cast the raw payload
+                if (typeof(T) == typeof(string))
                 {
-                    await handler(deserializedMessage);
+                    // cast required because T may not actually be string at compile time
+                    messageObj = (T)(object)payload!;
                 }
-                await args.CompleteMessageAsync(args.Message);
+                else
+                {
+                    // 3) Otherwise deserialize JSON into T
+                    messageObj = JsonSerializer.Deserialize<T>(payload)!;
+                }
+
+                // 4) Invoke the handler
+                await handler(messageObj!);
+
+                // 5) Complete the message
+                await args.CompleteMessageAsync(args.Message, args.CancellationToken);
             };
 
             processor.ProcessErrorAsync += args =>
             {
-                // Log or handle error properly
+                // TODO: log args.Exception
                 return Task.CompletedTask;
             };
 
             await processor.StartProcessingAsync();
+        }
+
+
+        public async ValueTask DisposeAsync()
+        {
+            await _client.DisposeAsync();
         }
     }
 }

@@ -14,102 +14,103 @@
 @inject AppState AppState
 @inject SpinnerService SpinnerService
 
+<div class="container">
+	<div class="text-center">
+		<h2>Annual Registration Form</h2>
+	</div>
 
-<div class="text-left">
-	<h2>Annual Registration Form</h2>
-</div>
+	<!-- Stepper UI -->
+	<div class="stepper-wrapper">
+		@for (int i = 1; i <= TotalSteps; i++)
+		{
+			<div class="step-container">
+				@if (i > 1)
+				{
+					<div class="step-line @(GetLineClass(i - 1))"></div>
+				}
 
-<!-- Stepper UI -->
-<div class="stepper-wrapper">
-	@for (int i = 1; i <= TotalSteps; i++)
-	{
-		<div class="step-container">
-			@if (i > 1)
-			{
-				<div class="step-line @(GetLineClass(i - 1))"></div>
-			}
-
-			<div class="step-circle @(GetStepClass(i))">
-				@if (i < AppState.CurrentStep)
-				{
-					<span>&#10003;</span> @* check mark *@
-				}
-				else if (i == AppState.CurrentStep)
-				{
-					<span>@i</span>
-				}
-				else
-				{
-					<span></span>
-				}
+				<div class="step-circle @(GetStepClass(i))">
+					@if (i < AppState.CurrentStep)
+					{
+						<span>&#10003;</span> @* check mark *@
+					}
+					else if (i == AppState.CurrentStep)
+					{
+						<span>@i</span>
+					}
+					else
+					{
+						<span></span>
+					}
+				</div>
 			</div>
-		</div>
-	}
-</div>
-
-<!-- Step Labels -->
-@* <div class="step-labels">
-	@foreach (var label in StepLabels)
-	{
-		<div class="step-label">@label</div>
-	}
-</div> *@
-
-<!-- Wizard Form -->
-<EditForm Model="AppState" OnValidSubmit="Finish">
-	<DataAnnotationsValidator />
-
-	@if (AppState.DatabrokerQuestions.Count > 0)
-	{
-		@if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.AccountInformation)
-		{
-			<AccountInformation @ref="accountInfo" />
-		}
-		else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.DataCollection)
-		{
-			<DataCollection @ref="dataCollection" />
-		}
-		else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.RequestInformation1)
-		{
-			<RequestInformation1 @ref="requestInfo1" />
-		}
-		else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.RequestInformation2)
-		{
-			<RequestInformation2 @ref="requestInfo2" />
-		}
-		else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.RequestInformation3)
-		{
-			<RequestInformation3 @ref="requestInfo3" />
-		}
-		else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.RequestInformation4)
-		{
-			<RequestInformation4 @ref="requestInfo4" />
-		}
-		else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.RequestInformation5)
-		{
-			<RequestInformation5 @ref="requestInfo5" />
-		}
-		else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.FinalSteps)
-		{
-			<FinalSteps @ref="finalSteps" />
-		}
-	}
-
-	<div class="mt-4">
-		@if (AppState.CurrentStep > 1)
-		{
-			<button class="btn btn-secondary me-2" type="button" @onclick="Previous">Back</button>
-		}
-		@if (AppState.CurrentStep < TotalSteps)
-		{
-			<button class="btn btn-primary" type="button" @onclick="Next">Next</button>
-		}
-		else
-		{
-			<button class="btn btn-success" type="submit">Submit registration</button>
 		}
 	</div>
-</EditForm>
+
+	<!-- Step Labels -->
+	@* <div class="step-labels">
+		@foreach (var label in StepLabels)
+		{
+			<div class="step-label">@label</div>
+		}
+	</div> *@
+
+	<!-- Wizard Form -->
+	<EditForm Model="AppState">
+		<DataAnnotationsValidator />
+
+		@if (AppState.DatabrokerQuestions.Count > 0)
+		{
+			@if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.AccountInformation)
+			{
+				<AccountInformation @ref="accountInfo" />
+			}
+			else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.DataCollection)
+			{
+				<DataCollection @ref="dataCollection" />
+			}
+			else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.RequestInformation1)
+			{
+				<RequestInformation1 @ref="requestInfo1" />
+			}
+			else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.RequestInformation2)
+			{
+				<RequestInformation2 @ref="requestInfo2" />
+			}
+			else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.RequestInformation3)
+			{
+				<RequestInformation3 @ref="requestInfo3" />
+			}
+			else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.RequestInformation4)
+			{
+				<RequestInformation4 @ref="requestInfo4" />
+			}
+			else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.RequestInformation5)
+			{
+				<RequestInformation5 @ref="requestInfo5" />
+			}
+			else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.FinalSteps)
+			{
+				<FinalSteps @ref="finalSteps" />
+			}
+		}
+
+		<div class="mt-4">
+			@if (AppState.CurrentStep > 1)
+			{
+				<button class="btn btn-secondary me-2" type="button" @onclick="Previous">Back</button>
+			}
+			@if (AppState.CurrentStep < TotalSteps)
+			{
+				<button class="btn btn-primary" type="button" @onclick="Next">Next</button>
+			}
+			else
+			{
+				<button class="btn btn-success" @onclick="Finish">Submit registration</button>
+			}
+		</div>
+	</EditForm>
+</div>
 
 @code {
 	//private int CurrentStep = 1;
@@ -240,6 +241,12 @@
 
 			try
 			{
+				if (AppState.DataBrokerUser == null)
+                    await AppState.LoadDatabroker(DataBrokerApiClient);
+
+				if (AppState.DataBrokerSnapshot == null)
+                    await AppState.LoadDataBrokerSnapshot(DataBrokerApiClient);
+
 				if (AppState.DatabrokerQuestions == null || AppState.DatabrokerQuestions.Count == 0
 				|| AppState.DatabrokerQuestionAnswers == null || AppState.DatabrokerQuestionAnswers.Count ==0)
 				{

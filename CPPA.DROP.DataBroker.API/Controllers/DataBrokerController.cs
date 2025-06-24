@@ -1,10 +1,9 @@
-﻿using System.Linq.Expressions;
-using System.Threading;
-using Azure.Core;
+﻿using Azure.Core;
 using CPPA.Application.Common.CQRS;
 using CPPA.Application.Common.CQRS.DataBroker;
 using CPPA.Application.Common.Results;
 using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.Infrastructure.Messaging;
 using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Filtering;
@@ -12,7 +11,10 @@ using CPPA.SharedKernel.Interfaces;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
+using System.Linq.Expressions;
+using System.Threading;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace CPPA.DROP.DataBroker.API.Controllers
@@ -25,12 +27,17 @@ namespace CPPA.DROP.DataBroker.API.Controllers
         private readonly IMediator _mediator;
         private readonly ICurrentUserService _currentUserService;
         private readonly ILogger<DataBrokerController> _logger;
-
-        public DataBrokerController(IMediator mediator, ICurrentUserService currentUserService, ILogger<DataBrokerController> logger)
+        private readonly IMessageBusService _messageBusService;
+        private readonly AzureServiceBusOptions _azureServiceBusOptions;
+        private readonly string _actor;
+        public DataBrokerController(IMediator mediator, ICurrentUserService currentUserService, ILogger<DataBrokerController> logger, IMessageBusService messageBusService, IOptions<AzureServiceBusOptions> azureServiceBusOptions)
         {
             _mediator = mediator;
             _currentUserService = currentUserService;
             _logger = logger;
+            _messageBusService = messageBusService;
+            _azureServiceBusOptions = azureServiceBusOptions.Value;
+            _actor = $"{_currentUserService.UserId}:{_currentUserService.UserName}";
         }
 
         [HttpGet("user")]
@@ -66,6 +73,11 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                     userDto.Databroker = await _mediator.Send(query2, cancellationToken);
                 }
 
+                await _messageBusService.PublishAsync(
+                    message: $"DataBrokerUserFetched|{_actor}",
+                    payload: userDto,
+                    topicName: _azureServiceBusOptions.TopicName);
+
                 return Ok(userDto);
             }
             catch (Exception ex)
@@ -91,6 +103,11 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 var query = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerDto>(id, includes);
                 var dataBrokerDto = await _mediator.Send(query, cancellationToken);
 
+                await _messageBusService.PublishAsync(
+                    message: $"DataBrokerFetched|{_actor}",
+                    payload: dataBrokerDto,
+                    topicName: _azureServiceBusOptions.TopicName);
+
                 return Ok(dataBrokerDto);
             }
             catch (Exception ex)
@@ -103,6 +120,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
         [HttpPost("user")]
         public async Task<IActionResult> CreateDataBrokerUser([FromBody] DataBrokerUserCreateDto dataBrokerUserDto, CancellationToken cancellationToken)
         {
+            await _messageBusService.PublishAsync(dataBrokerUserDto, _azureServiceBusOptions.TopicName);
             if (dataBrokerUserDto == null)
             {
                 return BadRequest(new { errorMessage = "Data Broker User DTO cannot be null." });
@@ -133,6 +151,12 @@ namespace CPPA.DROP.DataBroker.API.Controllers
 
                     var command = new CreateEntityCommand<DataBrokerUser, DataBrokerUserCreateDto, Guid>(dataBrokerUserDto);
                     var result = await _mediator.Send(command, cancellationToken);
+
+                    await _messageBusService.PublishAsync(
+                    message: $"DataBrokerUserCreated|{_actor}",
+                    payload: dataBrokerUserDto,
+                    topicName: _azureServiceBusOptions.TopicName);
+
                     return Ok(result);
                 }
                 else
@@ -143,7 +167,14 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                     dataBrokerUserDto.Databroker.RegistrationDate = DateTime.Now.Date;
 
                     var command = new CreateEntityCommand<DataBrokerUser, DataBrokerUserCreateDto, Guid>(dataBrokerUserDto);
+
                     var result = await _mediator.Send(command, cancellationToken);
+
+                    await _messageBusService.PublishAsync(
+                    message: $"DataBrokerCreatedAndLinkedToUser|{_actor}",
+                    payload: dataBrokerUserDto,
+                    topicName: _azureServiceBusOptions.TopicName);
+
                     return Ok(result);
                 }
             }
@@ -163,8 +194,18 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             }
             try
             {
+                var query = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerDto>(dataBrokerDto.Id);
+                var dataBrokerBeforeUpdate = await _mediator.Send(query, cancellationToken);
+
                 var command = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerUpdateDto>(dataBrokerDto);
                 var response = await _mediator.Send(command, cancellationToken);
+
+                await _messageBusService.PublishAsync<DataBrokerDto, DataBrokerUpdateDto>(
+                    messageType: $"DataBrokerUpdated|{_actor}",
+                    oldPayload: dataBrokerBeforeUpdate,
+                    newPayload: dataBrokerDto,
+                    topicName: _azureServiceBusOptions.TopicName);
+
                 return Ok(response);
             }
             catch (Exception ex)
@@ -181,6 +222,11 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             {
                 var query = new DataBrokerSnapshotQuery(id);
                 var result = await _mediator.Send(query, cancellationToken);
+
+                await _messageBusService.PublishAsync(
+                    message: $"DataBrokerSnapshotFetched|{_actor}",
+                    payload: result,
+                    topicName: _azureServiceBusOptions.TopicName);
 
                 return Ok(result);
             }
@@ -245,6 +291,11 @@ namespace CPPA.DROP.DataBroker.API.Controllers
 
             var result = await _mediator.Send(query, cancellationToken);
 
+            await _messageBusService.PublishAsync(
+                message: $"AnnualRegistrationQuestionsFetched|{_actor}",
+                payload: result.Items,
+                topicName: _azureServiceBusOptions.TopicName);
+
             return Ok(result.Items);
         }
 
@@ -284,6 +335,11 @@ namespace CPPA.DROP.DataBroker.API.Controllers
 
             var result = await _mediator.Send(query, cancellationToken);
 
+            await _messageBusService.PublishAsync(
+                message: $"AnnualRegistrationAnswersFetched|{_actor}",
+                payload: result.Items,
+                topicName: _azureServiceBusOptions.TopicName);
+
             return Ok(result.Items);
         }
 
@@ -295,6 +351,8 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 return BadRequest(new { errorMessage = "No answers found." });
             }
 
+            List<DataBrokerQuestionAnswerDto> answersBeforeSave = new List<DataBrokerQuestionAnswerDto>();
+
             try
             {
                 foreach (var answer in answers)
@@ -303,13 +361,25 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                     {
                         var command = new CreateEntityCommand<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto, Guid>(answer);
                         var result = await _mediator.Send(command, cancellationToken);
+                        answersBeforeSave.Add(answer);
                     }
                     else
                     {
+                        var query = new GetEntityByIdQuery<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>(answer.Id);
+                        var answerBeforeUpdate = await _mediator.Send(query, cancellationToken);
+                        answersBeforeSave.Add(answerBeforeUpdate);
+
                         var command = new UpdateEntityCommand<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>(answer);
                         var result = await _mediator.Send(command, cancellationToken);
                     }
                 }
+
+                await _messageBusService.PublishAsync<List<DataBrokerQuestionAnswerDto>, List<DataBrokerQuestionAnswerDto>>(
+                    messageType: $"AnnualRegistrationAnswersFetched|{_actor}",
+                    oldPayload: answersBeforeSave,
+                    newPayload: answers,
+                    topicName: _azureServiceBusOptions.TopicName
+                    );
 
                 return Ok(true);
             }
