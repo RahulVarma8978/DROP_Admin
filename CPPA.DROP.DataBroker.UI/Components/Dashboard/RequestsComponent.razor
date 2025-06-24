@@ -89,7 +89,7 @@
 
     private async Task CreateApiKey()
     {
-        NavigationManager.NavigateTo($"/CreateApiKey/{Broker.Id}");
+        NavigationManager.NavigateTo($"/RequestKey");
     }
 
     private bool HasApiKey()
@@ -126,6 +126,6 @@
                                  p.FinancialYear.StartDate.Date <= DateTime.Now.Date && p.FinancialYear.EndDate.Date >= DateTime.Now.Date &&
                                  string.Equals(p.PaymentStatus.Name, "Paid", StringComparison.OrdinalIgnoreCase));
 
-        return (Broker.StatusCodeId == DataBrokerStatusIds.Paid) || hasPaidStatus;
+        return (Broker.StatusCodeId == DataBrokerStatusIds.Paid) || hasPaidStatus || true; //TODO: enabling RequestKey always, this needs to be removed when payment is implemented
     }
 }

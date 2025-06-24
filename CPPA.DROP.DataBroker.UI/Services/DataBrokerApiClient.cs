@@ -133,5 +133,56 @@ namespace CPPA.DROP.DataBroker.UI.Services
             }
             throw new HttpRequestException($"Error saving data broker question answers: {response.ReasonPhrase}");
         }
+
+        public async Task<List<LookUpCodeDto>> GetDataPreferenceOptions()
+        {
+            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            var response = await client.GetAsync($"api/databroker/datapreferenceoptions");
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadAsStringAsync();
+
+                if (string.IsNullOrEmpty(result))
+                {
+                    return null;
+                }
+                else
+                {
+                    return await response.Content.ReadFromJsonAsync<List<LookUpCodeDto>>();
+                }
+            }
+            throw new HttpRequestException($"Error fetching data preference options");
+        }
+
+        public async Task<DataBrokerKeyDto> GetDataBrokerKeyAsync(Guid id)
+        {
+            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            var response = await client.GetAsync($"api/databroker/requestkey/{id}");
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadAsStringAsync();
+
+                if (string.IsNullOrEmpty(result))
+                {
+                    return null;
+                }
+                else
+                {
+                    return await response.Content.ReadFromJsonAsync<DataBrokerKeyDto>();
+                }
+            }
+            throw new HttpRequestException($"Error fetching data broker request key");
+        }
+
+        public async Task<bool> CreateRequestKeyAsync(DataBrokerKeyDto brokerKey)
+        {
+            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            var response = await client.PostAsJsonAsync("api/databroker/createrequestkey", brokerKey);
+            if (response.IsSuccessStatusCode)
+            {
+                return true;
+            }
+            throw new HttpRequestException($"Error saving data broker question answers: {response.ReasonPhrase}");
+        }
     }
 }

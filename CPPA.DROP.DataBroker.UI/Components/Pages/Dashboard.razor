@@ -8,7 +8,7 @@
 @rendermode InteractiveServer
 @attribute [Authorize()]
 
-@inject DataBrokerApiClient DataBorkerApiClient
+@inject DataBrokerApiClient DataBrokerApiClient
 @inject AppState AppState
 @inject NavigationManager Navigation
 @inject SpinnerService SpinnerService
@@ -52,10 +52,10 @@
             try
             {
                 if (AppState.DataBrokerUser == null)
-                    await AppState.LoadDatabroker(DataBorkerApiClient);
+                    await AppState.LoadDatabroker(DataBrokerApiClient);
 
                 if (AppState.DataBrokerSnapshot == null)
-                    await AppState.LoadDataBrokerSnapshot(DataBorkerApiClient);
+                    await AppState.LoadDataBrokerSnapshot(DataBrokerApiClient);
 
                 if (AppState.DataBrokerUser == null)
                 {

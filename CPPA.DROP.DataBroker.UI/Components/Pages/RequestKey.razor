@@ -1,8 +1,188 @@
 ﻿@page "/RequestKey"
+@using CPPA.SharedKernel.DTOs.DataBrokers
 
 @rendermode InteractiveServer
 @attribute [Authorize()]
 
-@code {
+@inject DataBrokerApiClient DataBrokerApiClient
+@inject AppState AppState
+@inject NavigationManager Navigation
+@inject SpinnerService SpinnerService
 
+<div class="container">
+	<div class="card p-3">
+        <div class="text-center mb-2">
+            <h2>API Request Key</h2>
+        </div>
+        <div class="card p-5 mb-3 text-center">
+			<h5>Legal disclaimer about API lists</h5>
+		</div>
+		<div class="mb-3">
+			<h5 class="text-decoration-underline mb-3">Select the list you require added to your API:</h5>
+            <div class="mb-4">
+                @if (PreferenceOptions != null && PreferenceOptions.Any())
+                {
+                    @foreach (var option in PreferenceOptions.OrderBy(o => o.Order))
+                    {
+                        <div class="form-check api-option mb-3">
+                            <input class="form-check-input"
+                            type="checkbox"
+                            name="apiOption"
+                            id="option_@option.Id"
+                            value="@option.Id"
+                            checked="@(IsOptionSelected(option.Id))"
+                            @onchange="@((e) => OnSelectionChanged(e, option.Id))" />
+
+                            <label class="form-check-label ms-2 text-decoration-underline fw-normal"
+                            for="option_@option.Id">
+                                @option.Description
+                            </label>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+        <div class="form-check mb-4">
+            <input type="checkbox"
+            id="termsConfirm"
+            @bind="termsAgreed"
+            class="form-check-input mt-1" /> 
+            <label for="termsConfirm" class="form-check-label ms-2 label-light">
+                <span class="text-danger">*</span> I confirm I have read and agree to follow
+                the terms and conditions for list access and use
+            </label>
+        </div>
+        <div class="d-flex justify-content-between mb-4">
+            <button class="btn btn-primary" @onclick="CreateApiKey" disabled="@(DisableCreateKey())">
+                @(updateMode ? "Update API": "Create API")
+            </button>
+            <button class="btn btn-secondary" @onclick="GoToDashboard">
+                Go To Dashboard
+            </button>
+        </div>
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-danger mt-3">
+                @errorMessage
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(successMessage))
+        {
+            <div class="alert alert-success mt-3">
+                @successMessage
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<LookUpCodeDto> PreferenceOptions = new();
+
+    private DataBrokerKeyDto dataBrokerKey = new();
+
+    private bool termsAgreed = false;
+
+    private string successMessage = "";
+    private string errorMessage = "";
+
+    private bool updateMode = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            SpinnerService.Show();
+
+            try
+            {
+                if (AppState.DataBrokerUser == null)
+                    await AppState.LoadDatabroker(DataBrokerApiClient);
+
+                PreferenceOptions = await DataBrokerApiClient.GetDataPreferenceOptions();
+
+                var keyId = AppState?.DataBrokerUser?.Databroker?.DataBrokerKeys?.FirstOrDefault()?.Id;
+
+                if (keyId != null && keyId.HasValue)
+                {
+                    dataBrokerKey = await DataBrokerApiClient.GetDataBrokerKeyAsync(keyId.Value);
+                    updateMode = true;
+                }
+                else
+                {
+                    dataBrokerKey.DataBrokerId = AppState.DataBrokerUser.DatabrokerId;
+                    dataBrokerKey.DataBrokerKeyPreferences = new List<DataBrokerKeyPreferenceDto>();
+                    updateMode = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                Navigation.NavigateTo($"/error");
+            }
+            finally
+            {
+                SpinnerService.Hide();
+                StateHasChanged();
+            }
+        }
+    }
+
+    private bool DisableCreateKey()
+    {
+        return !termsAgreed || dataBrokerKey.DataBrokerKeyPreferences.Count == 0;
+    }
+
+    private bool IsOptionSelected(Guid preferenceId)
+    {
+        return dataBrokerKey.DataBrokerKeyPreferences.Any(x => x.DataPreferenceCodeId == preferenceId);
+    }
+
+    private void OnSelectionChanged(ChangeEventArgs e, Guid preferenceId)
+    {
+        bool isChecked = (bool)e.Value;
+
+        if(isChecked)
+        {
+            if (!IsOptionSelected(preferenceId))
+                dataBrokerKey.DataBrokerKeyPreferences.Add(new DataBrokerKeyPreferenceDto
+                    {
+                        DataBrokerKeyId = dataBrokerKey.Id,
+                        DataPreferenceCodeId = preferenceId
+                    });
+        }
+        else
+        {
+            dataBrokerKey.DataBrokerKeyPreferences.RemoveAll(x => x.DataPreferenceCodeId == preferenceId);
+        }
+    }
+
+    private async Task CreateApiKey()
+    {
+        SpinnerService.Show();
+
+        try
+        {
+            if(await DataBrokerApiClient.CreateRequestKeyAsync(dataBrokerKey))
+            {
+                successMessage = "API key was generated successfully!";
+                errorMessage = "";
+            }
+        }
+        catch (Exception ex)
+        {
+            successMessage = "";
+            errorMessage = "Failed to generate API key. Please try again.";
+            Navigation.NavigateTo($"/error");
+        }
+        finally
+        {
+            SpinnerService.Hide();
+            StateHasChanged();
+        }
+    }
+
+    private void GoToDashboard()
+    {
+        Navigation.NavigateTo("/Dashboard");
+    }
 }

@@ -319,5 +319,115 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 return BadRequest(new { errorMessage = ex.Message });
             }
         }
+
+        [AllowAnonymous]
+        [HttpGet("datapreferenceoptions")]
+        public async Task<IActionResult> GetDataPreferenceOptions(CancellationToken cancellationToken = default)
+        {
+
+            var filters = new List<FilterCondition>
+            {
+                new FilterCondition
+                {
+                    PropertyName = "StatusTypeId",
+                    Operator = FilterOperator.Equals,
+                    Value = LookUpTypeIds.DataPreferenceCode,
+                    LogicalConnector = ""
+                }
+            };
+
+            var query = new ListEntitiesQuery<LookUpCode, LookUpCodeDto>(
+                pageNumber: 1,
+                pageSize: 100,
+                filters: filters,
+                includes: null);
+
+            var result = await _mediator.Send(query, cancellationToken);
+
+            return Ok(result.Items);
+        }
+
+        [HttpGet("requestkey/{id}")]
+        public async Task<IActionResult> GetRequestKey(Guid id, CancellationToken cancellationToken = default)
+        {
+            Expression<Func<DataBrokerKey, object>>[] includes =
+                {
+                    e => e.DataBrokerKeyPreferences
+                };
+
+            var query = new GetEntityByIdQuery<DataBrokerKey, DataBrokerKeyDto>(id, includes);
+            var result = await _mediator.Send(query, cancellationToken);
+
+            return Ok(result);
+        }
+
+        [HttpPost("createrequestkey")]
+        public async Task<IActionResult> CreateRequestKey([FromBody] DataBrokerKeyCreateDto brokerKey, CancellationToken cancellationToken = default)
+        {
+            if (brokerKey == null || brokerKey.DataBrokerKeyPreferences.Count == 0)
+            {
+                return BadRequest(new { errorMessage = "No preferences found." });
+            }
+
+            try
+            {
+                if (Guid.Empty == brokerKey.Id)
+                {
+                    brokerKey.BrokerKey = Guid.NewGuid().ToString();
+                    brokerKey.StartDate = DateTime.Now.Date;
+                    brokerKey.EndDate = DateTime.Parse($"{DateTime.Now.Year}-12-31"); //Last day in year, TODO: need to update on renewal
+                    brokerKey.StatusCodeId = DataBrokerStatusIds.Approved; //TODO: Is there an approval process for this?
+
+                    var command = new CreateEntityCommand<DataBrokerKey, DataBrokerKeyCreateDto, Guid>(brokerKey);
+                    brokerKey.Id = await _mediator.Send(command, cancellationToken);
+                }
+                else
+                {
+
+                    //get existing keys
+                    Expression<Func<DataBrokerKey, object>>[] includes =
+                    {
+                        e => e.DataBrokerKeyPreferences
+                    };
+
+                    var query = new GetEntityByIdQuery<DataBrokerKey, DataBrokerKeyDto>(brokerKey.Id, includes);
+                    var result = await _mediator.Send(query, cancellationToken);
+
+                    if (result != null)
+                    {
+                        //insert selections
+                        foreach (var selected in brokerKey.DataBrokerKeyPreferences)
+                        {
+                            if (!result.DataBrokerKeyPreferences.Any(existing => existing.DataPreferenceCodeId == selected.DataPreferenceCodeId))
+                            {
+                                var command = new CreateEntityCommand<DataBrokerKeyPreference, DataBrokerKeyPreferenceDto, Guid>(selected);
+                                await _mediator.Send(command, cancellationToken);
+                            }
+                        }
+
+                        //delete unselected options
+                        foreach (var existing in result.DataBrokerKeyPreferences)
+                        {
+                            if (!brokerKey.DataBrokerKeyPreferences.Any(selected => selected.DataPreferenceCodeId == existing.DataPreferenceCodeId))
+                            {
+                                var command = new DeleteEntityCommand<DataBrokerKeyPreference>(existing.Id);
+                                await _mediator.Send(command, cancellationToken);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        return BadRequest();
+                    }
+                }
+
+                return Ok(true);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"DataBroker Create failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
     }
 }

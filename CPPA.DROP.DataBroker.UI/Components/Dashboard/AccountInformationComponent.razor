@@ -6,7 +6,7 @@
 @using BlazorBootstrap
 
 @inject NavigationManager NavigationManager
-@inject DataBrokerApiClient DataBorkerApiClient
+@inject DataBrokerApiClient DataBrokerApiClient
 @inject SpinnerService Spinner
 
 <div class="card pb-3">
@@ -363,7 +363,7 @@
                 CreatedBy = registrationModel.CreatedBy
             };
 
-            var response = await DataBorkerApiClient.UpdateDataBrokerAsync(updateModel);
+            var response = await DataBrokerApiClient.UpdateDataBrokerAsync(updateModel);
             if (!response)
             {
                 successMessage = "Error updating databroker. Please try again.";

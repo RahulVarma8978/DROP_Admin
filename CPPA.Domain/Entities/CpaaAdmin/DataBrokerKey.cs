@@ -31,5 +31,7 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         [ForeignKey("StatusCodeId")]
         [InverseProperty("DataBrokerKeys")]
         public virtual LookUpCode StatusCode { get; set; } = null!;
+
+        public virtual ICollection<DataBrokerKeyPreference> DataBrokerKeyPreferences { get; set; } = new List<DataBrokerKeyPreference>();
     }
 }

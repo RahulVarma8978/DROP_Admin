@@ -43,8 +43,8 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
                 .HasColumnType("datetime");
 
             builder.Property(x => x.RowVersion)
-                .IsRequired()
-                .HasColumnType("rowversion");
+                .IsRowVersion()
+                .IsConcurrencyToken();
 
             // Relationships
             builder.HasOne(x => x.DataBroker)
