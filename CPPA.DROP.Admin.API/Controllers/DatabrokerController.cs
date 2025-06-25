@@ -8,6 +8,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using System;
 using System.Linq.Expressions;
 using System.Threading;
@@ -250,6 +251,87 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
 
             return Ok(response);
         }
+
+        [HttpPost("create")]
+        public async Task<IActionResult> CreateDataBroker([FromBody] DataBrokerUserCreateDto dataBrokerUserDto, CancellationToken cancellationToken)
+        {
+            if (dataBrokerUserDto == null)
+            {
+                return BadRequest(new { errorMessage = "Data Broker User DTO cannot be null." });
+            }
+
+            try
+            {
+                // Serialize the address if not already string
+                if (dataBrokerUserDto.Databroker.Address != null)
+                {
+                    dataBrokerUserDto.Databroker.Address = JsonConvert.SerializeObject(dataBrokerUserDto.Databroker.Address);
+                }
+
+                // Check if a DataBrokerUser already exists for the EIN/TIN
+                var existingQuery = new GenericQuery<DataBrokerUser, DataBrokerUserDto>(
+                    dataBrokerUserDto.OrganizationEinTin,
+                    "OrganizationEinTin",
+                    "Databroker"
+                );
+
+                var existingUserDto = await _mediator.Send(existingQuery, cancellationToken);
+
+                if (existingUserDto != null)
+                {
+                    // Link to existing DataBroker
+                    dataBrokerUserDto.DatabrokerId = existingUserDto.DatabrokerId;
+                    dataBrokerUserDto.Databroker = null;
+
+                    var command = new CreateEntityCommand<DataBrokerUser, DataBrokerUserCreateDto, Guid>(dataBrokerUserDto);
+                    var result = await _mediator.Send(command, cancellationToken);
+                    return Ok(result);
+                }
+                else
+                {
+                    // Create new DataBroker first
+                    dataBrokerUserDto.DatabrokerId = Guid.NewGuid();
+
+                    dataBrokerUserDto.Databroker.StatusCodeId = DataBrokerStatusIds.PendingApproval;
+                    dataBrokerUserDto.Databroker.FinancialYearId = new Guid("AA1D3C92-BB8E-4BC7-B8DE-F5414E2A2B35");
+
+                    var command = new CreateEntityCommand<DataBrokerUser, DataBrokerUserCreateDto, Guid>(dataBrokerUserDto);
+                    var result = await _mediator.Send(command, cancellationToken);
+                    return Ok(result);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"DataBroker Create failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
+
+        [HttpPost("create-databroker")]
+        public async Task<IActionResult> CreateDataBrokerOnly([FromBody] DataBrokerCreateDto dataBrokerDto, CancellationToken cancellationToken)
+        {
+            if (dataBrokerDto == null)
+            {
+                return BadRequest(new { errorMessage = "Data Broker DTO cannot be null." });
+            }
+
+            try
+            {
+                dataBrokerDto.StatusCodeId = DataBrokerStatusIds.PendingApproval;
+                dataBrokerDto.FinancialYearId = new Guid("AA1D3C92-BB8E-4BC7-B8DE-F5414E2A2B35");
+
+                var createCommand = new CreateEntityCommand<DataBroker, DataBrokerCreateDto, Guid>(dataBrokerDto);
+                var result = await _mediator.Send(createCommand, cancellationToken);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"DataBroker creation failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
+
 
 
 

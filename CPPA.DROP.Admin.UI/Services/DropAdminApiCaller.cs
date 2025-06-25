@@ -1,6 +1,7 @@
 ﻿using CPPA.DROP.Admin.UI.Services.Databroker.Models;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using Microsoft.AspNetCore.Components;
+using System.Net.Http;
 
 namespace CPPA.DROP.Admin.UI.Services
 {
@@ -76,5 +77,23 @@ namespace CPPA.DROP.Admin.UI.Services
             return true;
         }
 
+        public async Task<DataBrokerUserDto?> CreateDataBrokerAsync(DataBrokerUserCreateDto dto)
+        {
+            var url = "api/Databroker/create";
+            return await sendRequestAsync<DataBrokerUserCreateDto, DataBrokerUserDto>(HttpMethod.Post, url, dto);
+        }
+
+
+        //public async Task<DataBrokerDto?> CreateDataBrokerAsync(DataBrokerCreateDto dto)
+        //{
+        //    var url = "api/Databroker/create-databroker";
+        //    return await sendRequestAsync<DataBrokerCreateDto, DataBrokerDto>(HttpMethod.Post, url, dto);
+        //}
+        public async Task<bool> CreateDataBrokerAsync(DataBrokerCreateDto dto)
+        {
+            var url = "api/DataBroker/create-databroker";
+            await sendRequestAsync<DataBrokerCreateDto, object>(HttpMethod.Post, url, dto);
+            return true;
+        }
     }
 }

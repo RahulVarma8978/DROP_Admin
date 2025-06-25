@@ -1,0 +1,196 @@
+﻿@page "/createdatabroker"
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using CPPA.DROP.Admin.UI.Services
+@inject DropAdminApiCaller DropAdminApiCaller
+@inject NavigationManager Navigation
+@using System.Text.Json
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+
+@if (isLoading)
+{
+    <div class="text-center mt-5">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container mt-4">
+        <!-- Breadcrumbs -->
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Create Data Broker</li>
+            </ol>
+        </nav>
+
+        <!-- Alert -->
+        @if (!string.IsNullOrEmpty(successMessage))
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @successMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @errorMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <!-- Form -->
+        <EditForm Model="@dataBroker" OnValidSubmit="@HandleSubmitAsync">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <h3>Organization Information</h3>
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Organization Name *</label>
+                    <InputText class="form-control" @bind-Value="dataBroker.OrganizationName" />
+                    <ValidationMessage For="@(() => dataBroker.OrganizationName)" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Doing Business As (DBA)</label>
+                    <InputText class="form-control" @bind-Value="dataBroker.BusinessName" />
+                    <ValidationMessage For="@(() => dataBroker.BusinessName)" />
+                </div>
+            </div>
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Primary Website *</label>
+                    <InputText class="form-control" @bind-Value="dataBroker.PrimaryWebSite" />
+                    <ValidationMessage For="@(() => dataBroker.PrimaryWebSite)" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Primary Email Address *</label>
+                    <InputText class="form-control" @bind-Value="dataBroker.PrimaryEmailAddress" />
+                    <ValidationMessage For="@(() => dataBroker.PrimaryEmailAddress)" />
+                </div>
+            </div>
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Primary Phone Number</label>
+                    <InputText class="form-control" @bind-Value="dataBroker.PrimaryPhoneNumber" />
+                    <ValidationMessage For="@(() => dataBroker.PrimaryPhoneNumber)" />
+                </div>
+            </div>
+           
+            <h3>Address Information</h3>
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <label class="form-label">Street Address *</label>
+                    <InputText class="form-control" @bind-Value="address.Street" />
+                    <ValidationMessage For="@(() => address.Street)" />
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">City *</label>
+                    <InputText class="form-control" @bind-Value="address.City" />
+                    <ValidationMessage For="@(() => address.City)" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">State *</label>
+                    <InputText class="form-control" @bind-Value="address.State" />
+                    <ValidationMessage For="@(() => address.State)" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">ZIP *</label>
+                    <InputText class="form-control" @bind-Value="address.Zip" />
+                    <ValidationMessage For="@(() => address.Zip)" />
+                </div>
+            </div>
+
+
+            <h3>Contact Information</h3>
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Point of Contact First Name *</label>
+                    <InputText class="form-control" @bind-Value="dataBroker.PointOfContactFirstName" />
+                    <ValidationMessage For="@(() => dataBroker.PointOfContactFirstName)" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Point of Contact Last Name *</label>
+                    <InputText class="form-control" @bind-Value="dataBroker.PointOfContactLastName" />
+                    <ValidationMessage For="@(() => dataBroker.PointOfContactLastName)" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Point of Contact Middle Name</label>
+                    <InputText class="form-control" @bind-Value="dataBroker.PointOfContactMiddleName" />
+                    <ValidationMessage For="@(() => dataBroker.PointOfContactMiddleName)" />
+                </div>
+            </div>
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Point of Contact Email Address *</label>
+                    <InputText class="form-control" @bind-Value="dataBroker.PointOfContactEmailAddress" />
+                    <ValidationMessage For="@(() => dataBroker.PointOfContactEmailAddress)" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Point of Contact Phone Number *</label>
+                    <InputText class="form-control" @bind-Value="dataBroker.PointOfContactPhoneNumber" />
+                    <ValidationMessage For="@(() => dataBroker.PointOfContactPhoneNumber)" />
+                </div>
+            </div>
+
+            <div class="text-end">
+                <button type="submit" class="btn btn-primary">Create Data Broker</button>
+                <a href="/" class="btn btn-outline-secondary ms-2">Cancel</a>
+            </div>
+        </EditForm>
+    </div>
+}
+
+@code {
+    private DataBrokerCreateDto dataBroker = new();
+    private AddressDto address = new();
+    private string successMessage = string.Empty;
+    private string errorMessage = string.Empty;
+    private bool isLoading = false;
+
+    private async Task HandleSubmitAsync()
+    {
+        isLoading = true;
+        successMessage = string.Empty;
+        errorMessage = string.Empty;
+
+        try
+        {
+            // Serialize the address object into a string for the API
+            dataBroker.Address = JsonSerializer.Serialize(address);
+            dataBroker.StatusCodeId = new Guid("A72350A4-E9A4-481C-9D7F-0C5673CBBF5C");
+            dataBroker.FinancialYearId = new Guid("AA1D3C92-BB8E-4BC7-B8DE-F5414E2A2B35");
+            dataBroker.PrimaryAddressComments = JsonSerializer.Serialize(address);
+            var result = await DropAdminApiCaller.CreateDataBrokerAsync(dataBroker);
+            if (result != null)
+            {
+                successMessage = "Data Broker created successfully!";
+                // Navigation.NavigateTo($"/basicprofile/{result.Id}");
+            }
+            else
+            {
+                errorMessage = "Failed to create Data Broker.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error creating Data Broker: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    public class AddressDto
+    {
+        public string Street { get; set; } = string.Empty;
+        public string City { get; set; } = string.Empty;
+        public string State { get; set; } = string.Empty;
+        public string Zip { get; set; } = string.Empty;
+    }
+}

@@ -195,6 +195,20 @@ builder.Services.AddTransient<
     GetEntityByIdQueryHandler<CommunicationTemplate, CommunicationTemplateReadDto>
 >();
 
+builder.Services.AddTransient<
+    IRequestHandler<GenericQuery<DataBrokerUser, DataBrokerUserDto>, DataBrokerUserDto>,
+    GenericQueryHandler<DataBrokerUser, DataBrokerUserDto>
+>();
+builder.Services.AddTransient<
+    IRequestHandler<CreateEntityCommand<DataBrokerUser, DataBrokerUserCreateDto, Guid>, Guid>,
+    CreateEntityCommandHandler<DataBrokerUser, DataBrokerUserCreateDto, Guid>
+>();
+
+builder.Services.AddTransient<
+    IRequestHandler<CreateEntityCommand<DataBroker, DataBrokerCreateDto, Guid>, Guid>,
+    CreateEntityCommandHandler<DataBroker, DataBrokerCreateDto, Guid>
+>();
+
 
 // 🔁 AutoMapper
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());

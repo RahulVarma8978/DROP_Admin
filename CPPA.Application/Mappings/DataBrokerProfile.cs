@@ -91,13 +91,13 @@ namespace CPPA.ApplicationMetadata.Mappings
 
 
             CreateMap<DataBroker, DataBrokerReadDto>()
-                .ForMember(dest => dest.FinancialYear, opt => opt.MapFrom(src => src.FinancialYear))
-                .ForMember(dest => dest.StatusCode, opt => opt.MapFrom(src => src.StatusCode))
-                //.ForMember(dest => dest.LookUpType, opt => opt.MapFrom(src => src.LookUpType))
-                .ForMember(dest => dest.DataBrokerUsers, opt => opt.MapFrom(src => src.DataBrokerUsers))
-                .ForMember(dest => dest.DataBrokerKeys, opt => opt.MapFrom(src => src.DataBrokerKeys))
-                .ForMember(dest => dest.AddedBy, opt => opt.MapFrom(src => src.CreatedBy))
-                .ForMember(dest => dest.AddedAt, opt => opt.MapFrom(src => src.CreatedAt));
+                //.ForMember(dest => dest.FinancialYear, opt => opt.MapFrom(src => src.FinancialYear))
+                //.ForMember(dest => dest.StatusCode, opt => opt.MapFrom(src => src.StatusCode))
+                ////.ForMember(dest => dest.LookUpType, opt => opt.MapFrom(src => src.LookUpType))
+                .ForMember(dest => dest.DataBrokerUsers, opt => opt.Ignore());
+                //.ForMember(dest => dest.DataBrokerKeys, opt => opt.MapFrom(src => src.DataBrokerKeys))
+                //.ForMember(dest => dest.AddedBy, opt => opt.MapFrom(src => src.CreatedBy))
+                //.ForMember(dest => dest.AddedAt, opt => opt.MapFrom(src => src.CreatedAt));
 
             // Add this mapping if you want to keep using AutoMapper
             CreateMap<DataBroker, DataBrokerSnapshotDto>()
@@ -127,6 +127,40 @@ namespace CPPA.ApplicationMetadata.Mappings
                .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive))
                .ForMember(dest => dest.RowVersion, opt => opt.MapFrom(src => src.RowVersion));
 
+            CreateMap<DataBrokerCreateDto, DataBroker>()
+             .ForMember(dest => dest.Id, opt => opt.Ignore()) // Ignore Id as it will be generated
+             .ForMember(dest => dest.OrganizationName, opt => opt.MapFrom(src => src.OrganizationName))
+             .ForMember(dest => dest.BusinessName, opt => opt.MapFrom(src => src.BusinessName))
+             .ForMember(dest => dest.PrimaryWebSite, opt => opt.MapFrom(src => src.PrimaryWebSite))
+             .ForMember(dest => dest.Address, opt => opt.MapFrom(src => src.Address))
+             .ForMember(dest => dest.PrimaryEmailAddress, opt => opt.MapFrom(src => src.PrimaryEmailAddress))
+             .ForMember(dest => dest.PrimaryPhoneNumber, opt => opt.MapFrom(src => src.PrimaryPhoneNumber))
+             .ForMember(dest => dest.PrimaryAddressComments, opt => opt.MapFrom(src => src.PrimaryAddressComments))
+             .ForMember(dest => dest.PointOfContactFirstName, opt => opt.MapFrom(src => src.PointOfContactFirstName))
+             .ForMember(dest => dest.PointOfContactLastName, opt => opt.MapFrom(src => src.PointOfContactLastName))
+             .ForMember(dest => dest.PointOfContactMiddleName, opt => opt.MapFrom(src => src.PointOfContactMiddleName))
+             .ForMember(dest => dest.PointOfContactEmailAddress, opt => opt.MapFrom(src => src.PointOfContactEmailAddress))
+             .ForMember(dest => dest.PointOfContactPhoneNumber, opt => opt.MapFrom(src => src.PointOfContactPhoneNumber))
+             .ForMember(dest => dest.FinancialYearId, opt => opt.MapFrom(src => src.FinancialYearId))
+             .ForMember(dest => dest.StatusCodeId, opt => opt.MapFrom(src => src.StatusCodeId))
+             .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(_ => DateTime.UtcNow))
+             .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(_ => DateTime.UtcNow))
+             .ForMember(dest => dest.DataBrokerUsers, opt => opt.Ignore())
+             .ForMember(dest => dest.DataBrokerKeys, opt => opt.Ignore())
+             .ForMember(dest => dest.DatabrokerPayments, opt => opt.Ignore())
+             .ForMember(dest => dest.DataBrokerQuestionAnswers, opt => opt.Ignore())
+             .ForMember(dest => dest.FinancialYear, opt => opt.Ignore())
+             .ForMember(dest => dest.StatusCode, opt => opt.Ignore());
+
+            // Update DataBrokerUserCreateDto to DataBrokerUser mapping
+            CreateMap<DataBrokerUserCreateDto, DataBrokerUser>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.LoginEmail, opt => opt.MapFrom(src => src.LoginEmail))
+                .ForMember(dest => dest.OrganizationEinTin, opt => opt.MapFrom(src => src.OrganizationEinTin))
+                .ForMember(dest => dest.DatabrokerId, opt => opt.MapFrom(src => src.DatabrokerId))
+                .ForMember(dest => dest.Databroker, opt => opt.MapFrom(src => src.Databroker)) // Map nested DataBrokerCreateDto to DataBroker
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(_ => DateTime.UtcNow))
+                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(_ => DateTime.UtcNow));
 
             //CreateMap<CommunicationTemplateReadDto, CommunicationTemplate>()
             //.ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))

@@ -102,25 +102,25 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public string CountryAbbreviation { get; set; } = null!;
     }
 
-    public class DataBrokerUserDto
-    {
-        public Guid Id { get; set; }
-        public Guid DatabrokerId { get; set; }
-        [Required, MaxLength(50)]
-        public string OrganizationEinTin { get; set; } = null!;
-        [Required, MaxLength(100)]
-        public string LoginEmail { get; set; } = null!;
-        [MaxLength(100)]
-        public string? Password { get; set; }
-        [Required, MaxLength(200)]
-        public string AddedBy { get; set; } = null!;
-        public DateTime AddedAt { get; set; }
-        [MaxLength(200)]
-        public string? UpdatedBy { get; set; }
-        public DateTime? UpdatedAt { get; set; }
-        public byte[] RowVersion { get; set; } = null!;
-        public DataBrokerReadDto? DataBroker { get; set; } // Added navigation property to DataBroker
-    }
+    //public class DataBrokerUserDto
+    //{
+    //    public Guid Id { get; set; }
+    //    public Guid DatabrokerId { get; set; }
+    //    [Required, MaxLength(50)]
+    //    public string OrganizationEinTin { get; set; } = null!;
+    //    [Required, MaxLength(100)]
+    //    public string LoginEmail { get; set; } = null!;
+    //    [MaxLength(100)]
+    //    public string? Password { get; set; }
+    //    [Required, MaxLength(200)]
+    //    public string AddedBy { get; set; } = null!;
+    //    public DateTime AddedAt { get; set; }
+    //    [MaxLength(200)]
+    //    public string? UpdatedBy { get; set; }
+    //    public DateTime? UpdatedAt { get; set; }
+    //    public byte[] RowVersion { get; set; } = null!;
+    //    public DataBrokerReadDto? DataBroker { get; set; } // Added navigation property to DataBroker
+    //}
 
     public class DataBrokerKeyDto
     {
