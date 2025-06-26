@@ -188,11 +188,11 @@ namespace CPPA.DROP.DataBroker.API.Controllers
         private string GenerateCsv(IEnumerable<DataDownloadDto> data)
         {
             var sb = new StringBuilder();
-            sb.AppendLine("Id,HashedData"); // header
+            sb.AppendLine("Id,HashedData,DataType"); // header
 
             foreach (var item in data)
             {
-                sb.AppendLine($"{item.Id},{item.HashedData}");
+                sb.AppendLine($"{item.Id},{item.HashedData},{item.DataType}");
             }
 
             return sb.ToString();
