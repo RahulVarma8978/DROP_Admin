@@ -234,13 +234,14 @@ namespace CPPA.DROP.Admin.UI.Services
             }
         }
 
-        public async Task<Invitation> InviteExternalUserAsync(string email, string redirectUrl, string firstName, string lastName)
+        public async Task<Invitation> InviteExternalUserAsync(string email, string redirectUrl, string firstName, string lastName,string role)
         {
             var invitation = new Invitation
             {
                 InvitedUserEmailAddress = email,
                 InviteRedirectUrl = redirectUrl,
                 SendInvitationMessage = true,
+                
                 // Set display name as "FirstName LastName"
                 InvitedUserDisplayName = $"{firstName} {lastName}",
                 InvitedUserType = "Guest",

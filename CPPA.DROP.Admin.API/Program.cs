@@ -1,5 +1,4 @@
-﻿using System.Text.Json.Serialization;
-using CPPA.Application.Common.CQRS;
+﻿using CPPA.Application.Common.CQRS;
 using CPPA.Application.DependencyInjection;
 using CPPA.CrossCutting.Middleware;
 using CPPA.CrossCuttingConcerns.Authorization;
@@ -8,6 +7,7 @@ using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.Persistence.Contexts;
 using CPPA.Persistence.DependencyInjection;
 using CPPA.SharedKernel.DTOs.Consumers;
+using CPPA.SharedKernel.DTOs.CppaUsers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Interfaces;
 using CPPA.SharedKernel.Results;
@@ -19,6 +19,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -207,6 +208,28 @@ builder.Services.AddTransient<
 builder.Services.AddTransient<
     IRequestHandler<CreateEntityCommand<DataBroker, DataBrokerCreateDto, Guid>, Guid>,
     CreateEntityCommandHandler<DataBroker, DataBrokerCreateDto, Guid>
+>();
+builder.Services.AddTransient<
+    IRequestHandler<CreateEntityCommand<CppaUser, CppaUserCreateDto, Guid>, Guid>,
+    CreateEntityCommandHandler<CppaUser, CppaUserCreateDto, Guid>
+>();
+
+builder.Services.AddTransient<
+    IRequestHandler<CreateEntityCommand<CppaUser, CppaUserCreateDto, Guid>, Guid>,
+    CreateEntityCommandHandler<CppaUser, CppaUserCreateDto, Guid>
+>();
+builder.Services.AddTransient<
+    IRequestHandler<
+        ListEntitiesQuery<CppaUser, CppaUserReadDto>,
+        PaginatedResult<CppaUserReadDto>
+    >,
+    ListEntitiesQueryHandler<CppaUser, CppaUserReadDto>
+>();
+
+
+builder.Services.AddTransient<
+    IRequestHandler<CreateEntityCommand<CppaUser, CppaUserCreateDto, Guid>, Guid>,
+    CreateEntityCommandHandler<CppaUser, CppaUserCreateDto, Guid>
 >();
 
 

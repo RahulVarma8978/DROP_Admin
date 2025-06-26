@@ -139,6 +139,7 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("ReadAccess", policy => policy.RequireClaim("groups", adminGroup, dataBrokerGroup, dropEnforcementTeamGroup));
 
     options.AddPolicy("WriteAccess", policy => policy.RequireClaim("groups", adminGroup, dataBrokerGroup));
+    options.AddPolicy("AdminWriteAccess", policy => policy.RequireClaim("groups", adminGroup));
 });
 
 // Add the GraphUserService to the DI container

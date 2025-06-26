@@ -12,16 +12,19 @@ namespace CPPA.Domain.Entities.CpaaAdmin
     public class CppaUser : EntityBase
     {
         [Key]
-        [Column("id")]
+        [Column("Id")]
         public Guid Id { get; set; }
         [StringLength(100)]
         public string FirstName { get; set; } = null!;
         [StringLength(100)]
-        public string? LastName { get; set; }
+        public string LastName { get; set; }
         [StringLength(100)]
         public string RoleName { get; set; } = null!;
         public Guid StatusCodeId { get; set; }
-        public byte[] RowVersion { get; set; } = null!;
+        [StringLength(100)]
+        public string Url { get; set; } = null!;
+
+        public string Email { get; set; } = null!;
 
         [ForeignKey("StatusCodeId")]
         public virtual LookUpCode StatusCode { get; set; } = null!;
