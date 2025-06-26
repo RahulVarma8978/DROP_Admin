@@ -1,5 +1,7 @@
 ﻿using AutoMapper;
 using CPPA.Application.Mappings;
+using CPPA.Domain.Entities.Consumer;
+using CPPA.Domain.Entities.Consumers;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using Newtonsoft.Json;
@@ -143,6 +145,19 @@ namespace CPPA.ApplicationMetadata.Mappings
             CreateMap<DataBrokerKey, DataBrokerKeyCreateDto>().ReverseMap();
             CreateMap<DataBrokerKeyPreference, DataBrokerKeyPreferenceDto>().ReverseMap();
             CreateMap<DatabrokerPaymentCreateDto, DatabrokerPayment>();
+
+            CreateMap<ConsumerDeviceDeletionStatus, DataDownloadDto>()
+                .ForMember(dest => dest.HashedData, opt => opt.MapFrom(src => src.DeviceInfo));
+            CreateMap<ConsumerEmailDeletionStatus, DataDownloadDto>()
+                .ForMember(dest => dest.HashedData, opt => opt.MapFrom(src => src.ConsumerEmail));
+            CreateMap<ConsumerNamesDeletionStatus, DataDownloadDto>()
+                .ForMember(dest => dest.HashedData, opt => opt.MapFrom(src => src.ConsumerName));
+            CreateMap<ConsumerPhonesDeletionStatus, DataDownloadDto>()
+                .ForMember(dest => dest.HashedData, opt => opt.MapFrom(src => src.ConsumerPhone));
+            CreateMap<ConsumerZipCodesDeletionStatus, DataDownloadDto>()
+                .ForMember(dest => dest.HashedData, opt => opt.MapFrom(src => src.ConsumerZipCode));
+
+            CreateMap<DropRequestStatus, DropRequestStatusDto>().ReverseMap();
         }
     }
 }

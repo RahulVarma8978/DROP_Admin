@@ -45,16 +45,16 @@ namespace CPPA.DROP.DataBroker.API.Middleware
                     return;
                 }
 
-                var dataBrokerId = await mediator.Send(new ValidateApiKeyQuery(apiKey));
+                var dataBrokerKey = await mediator.Send(new ValidateApiKeyQuery(apiKey));
 
-                if (dataBrokerId == null)
+                if (dataBrokerKey == null)
                 {
                     context.Response.StatusCode = StatusCodes.Status403Forbidden;
                     await context.Response.WriteAsync("Invalid data broker key");
                     return;
                 }
 
-                var query = new DataBrokerSnapshotQuery(dataBrokerId.Value);
+                var query = new DataBrokerSnapshotQuery(dataBrokerKey.DataBrokerId);
                 var result = await mediator.Send(query);
 
                 if(result == null)
@@ -70,7 +70,8 @@ namespace CPPA.DROP.DataBroker.API.Middleware
                     return;
                 }
 
-                context.Items["DataBrokerId"] = dataBrokerId;
+                context.Items["DataBrokerId"] = dataBrokerKey.DataBrokerId;
+                context.Items["DataBrokerKeyId"] = dataBrokerKey.Id;
             }
 
             await _next(context);

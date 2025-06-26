@@ -140,22 +140,22 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public byte[] RowVersion { get; set; } = null!;
     }
 
-    public class DropRequestStatusDto
-    {
-        public Guid Id { get; set; }
-        public Guid RequestId { get; set; }
-        public Guid DataBrokerId { get; set; }
-        public Guid StatusCodeId { get; set; }
-        public string? DatabrokerComments { get; set; }
-        [Required, MaxLength(200)]
-        public string AddedBy { get; set; } = null!;
-        public DateTime AddedAt { get; set; }
-        [MaxLength(200)]
-        public string? UpdatedBy { get; set; }
-        public DateTime? UpdatedAt { get; set; }
-        public byte[] RowVersion { get; set; } = null!;
-        public DropRequestStatusCodeDto? StatusCode { get; set; }
-    }
+    //public class DropRequestStatusDto
+    //{
+    //    public Guid Id { get; set; }
+    //    public Guid RequestId { get; set; }
+    //    public Guid DataBrokerId { get; set; }
+    //    public Guid StatusCodeId { get; set; }
+    //    public string? DatabrokerComments { get; set; }
+    //    [Required, MaxLength(200)]
+    //    public string AddedBy { get; set; } = null!;
+    //    public DateTime AddedAt { get; set; }
+    //    [MaxLength(200)]
+    //    public string? UpdatedBy { get; set; }
+    //    public DateTime? UpdatedAt { get; set; }
+    //    public byte[] RowVersion { get; set; } = null!;
+    //    public DropRequestStatusCodeDto? StatusCode { get; set; }
+    //}
 
     public class DropRequestStatusCodeDto
     {

@@ -12,6 +12,7 @@ using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.Application.Common.CQRS.DataBroker;
 using CPPA.SharedKernel.Results;
+using CPPA.Domain.Entities.Consumers;
 
 namespace CPPA.Application.DependencyInjection
 {
@@ -41,6 +42,13 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DataBrokerQuestion, DataBrokerQuestionDto>, PaginatedResult<DataBrokerQuestionDto>>, ListEntitiesQueryHandler<DataBrokerQuestion, DataBrokerQuestionDto>>();
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>, PaginatedResult<DataBrokerQuestionAnswerDto>>, ListEntitiesQueryHandler<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>>();
             services.AddScoped<IRequestHandler<ListEntitiesQuery<LookUpCode, LookUpCodeDto>, PaginatedResult<LookUpCodeDto>>, ListEntitiesQueryHandler<LookUpCode, LookUpCodeDto>>();
+
+            services.AddScoped<IRequestHandler<ListEntitiesQuery<ConsumerDeviceDeletionStatus, DataDownloadDto>, PaginatedResult<DataDownloadDto>>, ListEntitiesQueryHandler<ConsumerDeviceDeletionStatus, DataDownloadDto>>();
+            services.AddScoped<IRequestHandler<ListEntitiesQuery<ConsumerEmailDeletionStatus, DataDownloadDto>, PaginatedResult<DataDownloadDto>>, ListEntitiesQueryHandler<ConsumerEmailDeletionStatus, DataDownloadDto>>();
+            services.AddScoped<IRequestHandler<ListEntitiesQuery<ConsumerNamesDeletionStatus, DataDownloadDto>, PaginatedResult<DataDownloadDto>>, ListEntitiesQueryHandler<ConsumerNamesDeletionStatus, DataDownloadDto>>();
+            services.AddScoped<IRequestHandler<ListEntitiesQuery<ConsumerPhonesDeletionStatus, DataDownloadDto>, PaginatedResult<DataDownloadDto>>, ListEntitiesQueryHandler<ConsumerPhonesDeletionStatus, DataDownloadDto>>();
+            services.AddScoped<IRequestHandler<ListEntitiesQuery<ConsumerZipCodesDeletionStatus, DataDownloadDto>, PaginatedResult<DataDownloadDto>>, ListEntitiesQueryHandler<ConsumerZipCodesDeletionStatus, DataDownloadDto>>();
+            services.AddScoped<IRequestHandler<ListEntitiesQuery<DropRequestStatus, DropRequestStatusDto>, PaginatedResult<DropRequestStatusDto>>, ListEntitiesQueryHandler<DropRequestStatus, DropRequestStatusDto>>();
 
             services.AddScoped<IRequestHandler<DeleteEntityCommand<DataBrokerKeyPreference>, Unit>, DeleteEntityCommandHandler<DataBrokerKeyPreference>>();
 

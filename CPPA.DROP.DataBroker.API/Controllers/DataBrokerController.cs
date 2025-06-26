@@ -164,7 +164,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                     //create a new DataBroker and link it to the DataBrokerUser
                     dataBrokerUserDto.Databroker.StatusCodeId = DataBrokerStatusIds.PendingApproval;
                     dataBrokerUserDto.Databroker.FinancialYearId = new Guid("AA1D3C92-BB8E-4BC7-B8DE-F5414E2A2B35"); //TODO: this line is hardcoded for now, need to remove after removing the column from DB
-                    dataBrokerUserDto.Databroker.RegistrationDate = DateTime.Now.Date;
+                    //dataBrokerUserDto.Databroker.RegistrationDate = DateTime.Now.Date;
 
                     var command = new CreateEntityCommand<DataBrokerUser, DataBrokerUserCreateDto, Guid>(dataBrokerUserDto);
 
@@ -372,6 +372,18 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                         var command = new UpdateEntityCommand<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>(answer);
                         var result = await _mediator.Send(command, cancellationToken);
                     }
+                }
+
+                //if Registration date is not set, set it after every annual registration
+                var dataBrokerId = answers.FirstOrDefault()?.DataBrokerId;
+                var dbQuery = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerDto>(dataBrokerId.Value);
+                var dataBroker = await _mediator.Send(dbQuery, cancellationToken);
+
+                if(dataBroker.RegistrationDate == null || dataBroker.RegistrationDate.Value.Year != DateTime.Now.Year)
+                {
+                    dataBroker.RegistrationDate = DateTime.Now.Date;
+                    var command = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerDto>(dataBroker);
+                    var result = await _mediator.Send(command, cancellationToken);
                 }
 
                 await _messageBusService.PublishAsync<List<DataBrokerQuestionAnswerDto>, List<DataBrokerQuestionAnswerDto>>(
