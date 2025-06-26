@@ -16,7 +16,7 @@ namespace CPPA.Domain.Entities.CpaaAdmin
 
         public Guid ConsumerId { get; set; }
 
-        public Guid StatusCodeId { get; set; }
+        public Guid DropRequestStatusId { get; set; }
 
         public bool? SubmittedByAgent { get; set; }       
 

@@ -13,8 +13,29 @@ namespace CPPA.Persistence.Configurations.Consumers
     {
         public void Configure(EntityTypeBuilder<ConsumerEmail> builder)
         {
-            builder.HasKey(x => x.Id);
-            builder.Property(x => x.Email).IsRequired().HasMaxLength(150);
+            builder.ToTable("ConsumerEmail");
+
+            builder.HasKey(e => e.Id);
+
+            builder.Property(e => e.Email)
+                .HasMaxLength(150)
+                .IsRequired();
+
+            builder.Property(e => e.CreatedBy)
+                .HasMaxLength(200)
+                .IsRequired();
+
+            builder.Property(e => e.CreatedAt)
+                .IsRequired();
+
+            builder.Property(e => e.UpdatedBy)
+                .HasMaxLength(200);
+
+            builder.Property(e => e.UpdatedAt);
+
+            builder.Property(e => e.RowVersion)
+                .IsRowVersion()
+                .IsConcurrencyToken();
         }
     }
 }

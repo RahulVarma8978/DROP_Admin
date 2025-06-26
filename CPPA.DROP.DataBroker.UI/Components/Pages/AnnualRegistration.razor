@@ -165,6 +165,8 @@
 				{
 					await AppState.LoadAnnualRegistrationQuestions(DataBrokerApiClient);
 					await AppState.LoadAnnualRegistrationAnswers(DataBrokerApiClient);
+					await AppState.LoadDatabroker(DataBrokerApiClient);
+					await AppState.LoadDataBrokerSnapshot(DataBrokerApiClient);
 
 					//reset to first step
 					AppState.CurrentStep = 1;

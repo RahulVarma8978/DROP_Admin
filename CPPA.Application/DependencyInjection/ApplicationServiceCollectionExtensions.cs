@@ -26,6 +26,7 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<CreateEntityCommand<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto, Guid>, Guid>, CreateEntityCommandHandler<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto, Guid>>();
             services.AddScoped<IRequestHandler<CreateEntityCommand<DataBrokerKey, DataBrokerKeyCreateDto, Guid>, Guid>, CreateEntityCommandHandler<DataBrokerKey, DataBrokerKeyCreateDto, Guid>>();
             services.AddScoped<IRequestHandler<CreateEntityCommand<DataBrokerKeyPreference, DataBrokerKeyPreferenceDto, Guid>, Guid>, CreateEntityCommandHandler<DataBrokerKeyPreference, DataBrokerKeyPreferenceDto, Guid>>();
+            services.AddScoped<IRequestHandler<CreateEntityCommand<DatabrokerPayment, DatabrokerPaymentCreateDto, Guid>, Guid>, CreateEntityCommandHandler<DatabrokerPayment, DatabrokerPaymentCreateDto, Guid>>();
 
             services.AddScoped<IRequestHandler<UpdateEntityCommand<DataBroker, DataBrokerUpdateDto>, Unit>, UpdateEntityCommandHandler<DataBroker, DataBrokerUpdateDto>>();
             services.AddScoped<IRequestHandler<UpdateEntityCommand<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>, Unit>, UpdateEntityCommandHandler<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>>();

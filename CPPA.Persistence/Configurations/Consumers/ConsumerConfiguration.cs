@@ -8,15 +8,32 @@ namespace CPPA.Persistence.Configurations.Consumers
     {
         public void Configure(EntityTypeBuilder<Consumer> builder)
         {
-            builder.HasKey(x => x.Id);
-            builder.Property(x => x.DateOfBirth).IsRequired();
-            builder.Property(x => x.IsAuthorizedAgent).IsRequired();
+            builder.ToTable("Consumers");
 
-            builder.HasMany(x => x.Names).WithOne(x => x.Consumer).HasForeignKey(x => x.ConsumerId);
-            builder.HasMany(x => x.Emails).WithOne(x => x.Consumer).HasForeignKey(x => x.ConsumerId);
-            builder.HasMany(x => x.Phones).WithOne(x => x.Consumer).HasForeignKey(x => x.ConsumerId);
-            builder.HasMany(x => x.Devices).WithOne(x => x.Consumer).HasForeignKey(x => x.ConsumerId);
-            builder.HasMany(x => x.ZipCodes).WithOne(x => x.Consumer).HasForeignKey(x => x.ConsumerId);
+            builder.HasKey(e => e.Id);
+
+            builder.Property(e => e.DateOfBirth)
+                .HasMaxLength(100)
+                .IsRequired();
+
+            builder.Property(e => e.IsAuthorizedAgent)
+                .IsRequired();
+
+            builder.Property(e => e.CreatedBy)
+                .HasMaxLength(200)
+                .IsRequired();
+
+            builder.Property(e => e.CreatedAt)
+                .IsRequired();
+
+            builder.Property(e => e.UpdatedBy)
+                .HasMaxLength(200);
+
+            builder.Property(e => e.UpdatedAt);
+
+            builder.Property(e => e.RowVersion)
+                .IsRowVersion()
+                .IsConcurrencyToken();
         }
     }
 }

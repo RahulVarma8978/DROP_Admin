@@ -1,4 +1,5 @@
 ﻿@page "/PayAnnualFee"
+@using CPPA.Domain.Entities.CpaaAdmin
 @attribute [Authorize()]
 
 @rendermode InteractiveServer
@@ -6,6 +7,7 @@
 @inject AppState AppState
 @inject NavigationManager NavigationManager
 @inject SpinnerService SpinnerService
+@inject DataBrokerApiClient DataBrokerApiClient
 
 <div class="grid gap-4 max-w-md">
     <InputText @bind-Value="payment.Name" placeholder="Name on Card" class="form-control mb-2" />
@@ -31,6 +33,15 @@
     private string? successMessage;
     private bool PaymentProcessing = false;
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            payment.Amount = AppState?.DataBrokerSnapshot?.PaymentAmount ?? 0;
+            StateHasChanged();
+        }
+    }
+
     private async Task HandleValidSubmit()
     {
         try
@@ -41,22 +52,30 @@
             PaymentProcessing = true;
             StateHasChanged();
 
-            // Simulate delay
-            AppState.DataBrokerSnapshot.PaymentStatus = "Paid";
+            var response = await DataBrokerApiClient.MakePaymentAsync(new CPPA.SharedKernel.DTOs.DataBrokers.DatabrokerPaymentCreateDto
+            {
+                Amount = AppState.DataBrokerSnapshot.PaymentAmount,
+                DatabrokerId = AppState.DataBrokerUser.DatabrokerId,
+                PaymentDate = DateTime.Now,
+                PaymentStatusId = DataBrokerPaymentStatusIds.Paid,
+                PaymentTypeId = DataBrokerPaymentTypeIds.CreditCard,
+                ReceiptNumber = Random.Shared.Next(100000000, 999999999).ToString()
+            });
+
+            if(response)
+            {
+                successMessage = $"Payment of ${AppState.DataBrokerSnapshot.PaymentAmount} successful!";
+                StateHasChanged();
+            }
+
+            await AppState.LoadDatabroker(DataBrokerApiClient);
+            await AppState.LoadDataBrokerSnapshot(DataBrokerApiClient);
 
             await Task.Delay(2000);
-
-            successMessage = $"Payment of ${AppState.DataBrokerSnapshot.PaymentAmount} successful!";
 
             PaymentProcessing = false;
 
-            StateHasChanged();
-
-            await Task.Delay(2000);
-
-            AppState.DataBrokerSnapshot.PaymentAmount = 0;
-
-            NavigationManager.NavigateTo("/AnnualRegistration");
+            NavigationManager.NavigateTo("/Dashboard");
         }
         catch (Exception ex)
         {

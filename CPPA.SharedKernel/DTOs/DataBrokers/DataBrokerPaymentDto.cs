@@ -34,4 +34,21 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
 
         public virtual LookUpCodeDto PaymentType { get; set; } = null!;
     }
+
+    public class DatabrokerPaymentCreateDto
+    {
+        public Guid DatabrokerId { get; set; }
+
+        public decimal? Amount { get; set; }
+
+        public DateTime PaymentDate { get; set; }
+
+        public Guid PaymentStatusId { get; set; }
+
+        public Guid? FinancialYearId { get; set; }
+
+        public Guid PaymentTypeId { get; set; }
+
+        public string? ReceiptNumber { get; set; }
+    }
 }

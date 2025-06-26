@@ -1,25 +1,21 @@
+using System.IdentityModel.Tokens.Jwt;
 using CPPA.Application.Common.CQRS;
 using CPPA.Application.Common.CQRS.DataBroker;
+using CPPA.Application.Common.CQRS.DataDownload;
 using CPPA.Application.DependencyInjection;
 using CPPA.CrossCutting.Middleware;
-using CPPA.CrossCuttingConcerns.Authorization;
-using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.DROP.DataBroker.API.Middleware;
 using CPPA.Infrastructure.AzureBlobStorage;
 using CPPA.Infrastructure.AzureDataLakeStorage;
 using CPPA.Infrastructure.Messaging;
-using CPPA.Persistence.Contexts;
 using CPPA.Persistence.DependencyInjection;
-using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Interfaces;
-using CPPA.SharedKernel.Results;
 using CPPA.SharedKernel.Settings;
-using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Web;
 using Microsoft.OpenApi.Models;
-using System.IdentityModel.Tokens.Jwt;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -62,6 +58,30 @@ builder.Services.AddSwaggerGen(c =>
                 {
                     Type = ReferenceType.SecurityScheme,
                     Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+
+    c.AddSecurityDefinition("ApiKey", new OpenApiSecurityScheme
+    {
+        Description = "API Key needed to access the endpoints. Use: X-API-KEY: {key}",
+        Name = "X-API-KEY",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.ApiKey,
+        Scheme = "ApiKeyScheme"
+    });
+
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "ApiKey"
                 }
             },
             Array.Empty<string>()
@@ -117,10 +137,10 @@ builder.Services.AddMediatR(cfg =>
         typeof(CreateEntityCommand<,,>).Assembly,
         typeof(ListEntitiesQueryHandler<,>).Assembly,
         typeof(GenericQueryHandler<,>).Assembly,
-        typeof(DataBrokerSnapshotQueryHandler).Assembly
+        typeof(DataBrokerSnapshotQueryHandler).Assembly,
+        typeof(ValidateApiKeyQueryHandler).Assembly
     );
 });
-
 
 // AutoMapper
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
@@ -163,6 +183,7 @@ if (app.Environment.IsDevelopment())
 // Middleware pipeline
 app.UseHttpsRedirection();
 app.UseMiddleware<GlobalExceptionMiddleware>();
+app.UseMiddleware<ApiKeyMiddleware>();
 app.UseCors("CorsPolicy");
 app.UseAuthentication();
 app.UseAuthorization();

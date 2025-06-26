@@ -13,8 +13,29 @@ namespace CPPA.Persistence.Configurations.Consumers
     {
         public void Configure(EntityTypeBuilder<ConsumerZipCode> builder)
         {
-            builder.HasKey(x => x.Id);
-            builder.Property(x => x.ZipCode).IsRequired().HasMaxLength(10);
+            builder.ToTable("ConsumerZipCodes");
+
+            builder.HasKey(e => e.Id);
+
+            builder.Property(e => e.ZipCode)
+                .HasMaxLength(100)
+                .IsRequired();
+
+            builder.Property(e => e.CreatedBy)
+                .HasMaxLength(200)
+                .IsRequired();
+
+            builder.Property(e => e.CreatedAt)
+                .IsRequired();
+
+            builder.Property(e => e.UpdatedBy)
+                .HasMaxLength(200);
+
+            builder.Property(e => e.UpdatedAt);
+
+            builder.Property(e => e.RowVersion)
+                .IsRowVersion()
+                .IsConcurrencyToken();
         }
     }
 }

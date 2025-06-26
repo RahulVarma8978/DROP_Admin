@@ -13,11 +13,39 @@ namespace CPPA.Persistence.Configurations.Consumers
     {
         public void Configure(EntityTypeBuilder<ConsumerName> builder)
         {
-            builder.HasKey(x => x.Id);
-            builder.Property(x => x.FirstName).IsRequired().HasMaxLength(100);
-            builder.Property(x => x.LastName).IsRequired().HasMaxLength(100);
-            builder.Property(x => x.MiddleName).HasMaxLength(100);
-            builder.Property(x => x.Suffix).HasMaxLength(50);
+            builder.ToTable("ConsumerNames");
+
+            builder.HasKey(e => e.Id);
+
+            builder.Property(e => e.FirstName)
+                .HasMaxLength(100)
+                .IsRequired();
+
+            builder.Property(e => e.LastName)
+                .HasMaxLength(100)
+                .IsRequired();
+
+            builder.Property(e => e.MiddleName)
+                .HasMaxLength(100);
+
+            builder.Property(e => e.Suffix)
+                .HasMaxLength(100);
+
+            builder.Property(e => e.CreatedBy)
+                .HasMaxLength(200)
+                .IsRequired();
+
+            builder.Property(e => e.CreatedAt)
+                .IsRequired();
+
+            builder.Property(e => e.UpdatedBy)
+                .HasMaxLength(200);
+
+            builder.Property(e => e.UpdatedAt);
+
+            builder.Property(e => e.RowVersion)
+                .IsRowVersion()
+                .IsConcurrencyToken();
         }
     }
 }

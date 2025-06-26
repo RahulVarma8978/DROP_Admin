@@ -167,6 +167,8 @@
                 successMessage = "API key was generated successfully!";
                 errorMessage = "";
             }
+            await AppState.LoadDatabroker(DataBrokerApiClient);
+            await AppState.LoadDataBrokerSnapshot(DataBrokerApiClient);
         }
         catch (Exception ex)
         {

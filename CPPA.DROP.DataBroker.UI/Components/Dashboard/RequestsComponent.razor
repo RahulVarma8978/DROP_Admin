@@ -4,6 +4,7 @@
 @using CPPA.SharedKernel.DTOs.DataBrokers;
 
 @inject NavigationManager NavigationManager
+@inject AppState AppState
 
 <div class="card p-3">
     @if (Broker != null)
@@ -51,7 +52,7 @@
             }
 
             <a class="mt-4 inline-block @(IsRequestEnabled() ? "cursor-pointer" : "disabled")"
-               @onclick="@(IsRequestEnabled() ? ManualRequestProcess : null)">
+            @onclick="@(IsRequestEnabled() ? ManualRequestProcess : null)">
                 Request manual list download
             </a>
         </div>
@@ -121,11 +122,9 @@
     {
         var currentYear = DateTime.Now.Year;
 
-        bool hasPaidStatus = Broker.DatabrokerPayments != null &&
-                             Broker.DatabrokerPayments.Any(p =>
-                                 p.FinancialYear.StartDate.Date <= DateTime.Now.Date && p.FinancialYear.EndDate.Date >= DateTime.Now.Date &&
-                                 string.Equals(p.PaymentStatus.Name, "Paid", StringComparison.OrdinalIgnoreCase));
+        bool hasPaidStatus = AppState.DataBrokerSnapshot.PaymentAmount == 0 
+            || (AppState.DataBrokerSnapshot.PaymentAmount > 0 && AppState.DataBrokerSnapshot.PaymentDueDate <= DateTime.Now);
 
-        return (Broker.StatusCodeId == DataBrokerStatusIds.Paid) || hasPaidStatus || true; //TODO: enabling RequestKey always, this needs to be removed when payment is implemented
+        return (Broker.StatusCodeId == DataBrokerStatusIds.Paid) || hasPaidStatus; //TODO: enabling RequestKey always, this needs to be removed when payment is implemented
     }
 }

@@ -33,7 +33,7 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
 
             builder.HasOne(x => x.StatusCode)
                 .WithMany(x => x.DropRequests)
-                .HasForeignKey(x => x.StatusCodeId)
+                .HasForeignKey(x => x.DropRequestStatusId)
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Restrict);
 

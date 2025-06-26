@@ -42,7 +42,8 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
                 .IsRequired();
 
             entity.Property(e => e.RowVersion)
-                .IsRequired();
+                .IsRowVersion()
+                .IsConcurrencyToken();
 
             entity.Property(e => e.ReceiptNumber)
                 .HasMaxLength(100);

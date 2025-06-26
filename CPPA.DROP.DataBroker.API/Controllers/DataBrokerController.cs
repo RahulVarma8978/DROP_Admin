@@ -499,5 +499,37 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 return BadRequest(new { errorMessage = ex.Message });
             }
         }
+
+        [HttpPost("makepayment")]
+        public async Task<IActionResult> MakePayment([FromBody] DatabrokerPaymentCreateDto payment, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var yearQuery = new GenericQuery<FinancialYear, FinancialYearDto>(
+                predicates: new List<Expression<Func<FinancialYear, bool>>>
+                    {
+                        u => u.Year == DateTime.Now.Year
+                    }
+                );
+
+                var finYearDto = await _mediator.Send(yearQuery, cancellationToken);
+
+                payment.FinancialYearId = finYearDto.Id;
+                var command = new CreateEntityCommand<DatabrokerPayment, DatabrokerPaymentCreateDto, Guid>(payment);
+                await _mediator.Send(command, cancellationToken);
+
+                await _messageBusService.PublishAsync(
+                    message: $"DataBrokerMakePayment|{_actor}",
+                    payload: payment,
+                    topicName: _azureServiceBusOptions.TopicName);
+
+                return Ok(true);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"DataBroker Create failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
     }
 }

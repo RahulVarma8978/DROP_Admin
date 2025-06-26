@@ -10,6 +10,7 @@ namespace CPPA.Domain.Entities.Consumer
         public DateTime DateOfBirth { get; set; }
         public bool IsAuthorizedAgent { get; set; }
 
+        public ICollection<ConsumerAgent> Agents { get; set; } = new List<ConsumerAgent>();
         public ICollection<ConsumerName> Names { get; set; } = new List<ConsumerName>();
         public ICollection<ConsumerEmail> Emails { get; set; } = new List<ConsumerEmail>();
         public ICollection<ConsumerPhone> Phones { get; set; } = new List<ConsumerPhone>();

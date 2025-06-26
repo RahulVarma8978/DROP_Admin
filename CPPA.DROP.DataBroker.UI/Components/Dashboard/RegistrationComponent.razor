@@ -2,6 +2,7 @@
 
 @using CPPA.Domain.Entities.CpaaAdmin
 @using CPPA.SharedKernel.DTOs.DataBrokers;
+@inject AppState AppState
 
 @inject NavigationManager Navigation
 
@@ -43,9 +44,10 @@
         @* Registration Status Section *@
         @if (Broker.StatusCodeId != DataBrokerStatusIds.PendingApproval)
         {
-            @if (Broker.StatusCodeId == DataBrokerStatusIds.Registered || Broker.StatusCodeId == DataBrokerStatusIds.Approved
+            @if (AppState.DataBrokerSnapshot.PaymentAmount == 0 &&
+                (Broker.StatusCodeId == DataBrokerStatusIds.Registered || Broker.StatusCodeId == DataBrokerStatusIds.Approved
             || Broker.StatusCodeId == DataBrokerStatusIds.PendingPayment
-            || Broker.StatusCodeId == DataBrokerStatusIds.Paid || Broker.StatusCodeId == DataBrokerStatusIds.Active)
+            || Broker.StatusCodeId == DataBrokerStatusIds.Paid || Broker.StatusCodeId == DataBrokerStatusIds.Active))
             {
                 <h2>Registration ✅</h2>
             }
@@ -91,9 +93,7 @@
 
     private string FormatRegistrationDate()
     {
-        if (Broker.StatusCodeId == DataBrokerStatusIds.Registered
-            || Broker.StatusCodeId == DataBrokerStatusIds.Paid
-            || Broker.RegistrationDate.HasValue)
+        if (Broker.RegistrationDate.HasValue)
         {
             return Broker.RegistrationDate.Value.ToString("MM/dd/yyyy");
         }

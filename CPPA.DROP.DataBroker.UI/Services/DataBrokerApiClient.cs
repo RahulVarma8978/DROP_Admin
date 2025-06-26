@@ -184,5 +184,16 @@ namespace CPPA.DROP.DataBroker.UI.Services
             }
             throw new HttpRequestException($"Error saving data broker question answers: {response.ReasonPhrase}");
         }
+
+        public async Task<bool> MakePaymentAsync(DatabrokerPaymentCreateDto payment)
+        {
+            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            var response = await client.PostAsJsonAsync("api/databroker/makepayment", payment);
+            if (response.IsSuccessStatusCode)
+            {
+                return true;
+            }
+            throw new HttpRequestException($"Error making payment for data broker question: {response.ReasonPhrase}");
+        }
     }
 }
