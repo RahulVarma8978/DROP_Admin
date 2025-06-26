@@ -10,5 +10,6 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
     {
         public Guid Id { get; set; }
         public string HashedData { get; set; } = null!;
+        public string DataType { get; set; } = null!;
     }
 }

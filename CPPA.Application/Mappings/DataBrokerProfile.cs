@@ -152,15 +152,20 @@ namespace CPPA.ApplicationMetadata.Mappings
             CreateMap<DatabrokerPaymentCreateDto, DatabrokerPayment>();
 
             CreateMap<ConsumerDeviceDeletionStatus, DataDownloadDto>()
-                .ForMember(dest => dest.HashedData, opt => opt.MapFrom(src => src.DeviceInfo));
+                .ForMember(dest => dest.HashedData, opt => opt.MapFrom(src => src.DeviceInfo))
+                .ForMember(dest => dest.DataType, opt => opt.MapFrom(src => "MAID"));
             CreateMap<ConsumerEmailDeletionStatus, DataDownloadDto>()
-                .ForMember(dest => dest.HashedData, opt => opt.MapFrom(src => src.ConsumerEmail));
+                .ForMember(dest => dest.HashedData, opt => opt.MapFrom(src => src.ConsumerEmail))
+                .ForMember(dest => dest.DataType, opt => opt.MapFrom(src => "Email"));
             CreateMap<ConsumerNamesDeletionStatus, DataDownloadDto>()
-                .ForMember(dest => dest.HashedData, opt => opt.MapFrom(src => src.ConsumerName));
+                .ForMember(dest => dest.HashedData, opt => opt.MapFrom(src => src.ConsumerName))
+                .ForMember(dest => dest.DataType, opt => opt.MapFrom(src => "Name"));
             CreateMap<ConsumerPhonesDeletionStatus, DataDownloadDto>()
-                .ForMember(dest => dest.HashedData, opt => opt.MapFrom(src => src.ConsumerPhone));
+                .ForMember(dest => dest.HashedData, opt => opt.MapFrom(src => src.ConsumerPhone))
+                .ForMember(dest => dest.DataType, opt => opt.MapFrom(src => "Phone"));
             CreateMap<ConsumerZipCodesDeletionStatus, DataDownloadDto>()
-                .ForMember(dest => dest.HashedData, opt => opt.MapFrom(src => src.ConsumerZipCode));
+                .ForMember(dest => dest.HashedData, opt => opt.MapFrom(src => src.ConsumerZipCode))
+                .ForMember(dest => dest.DataType, opt => opt.MapFrom(src => "Zip"));
 
             CreateMap<DropRequestStatus, DropRequestStatusDto>().ReverseMap();
         }
