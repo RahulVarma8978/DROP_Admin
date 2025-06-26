@@ -376,13 +376,13 @@ namespace CPPA.DROP.DataBroker.API.Controllers
 
                 //if Registration date is not set, set it after every annual registration
                 var dataBrokerId = answers.FirstOrDefault()?.DataBrokerId;
-                var dbQuery = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerDto>(dataBrokerId.Value);
+                var dbQuery = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerUpdateDto>(dataBrokerId.Value);
                 var dataBroker = await _mediator.Send(dbQuery, cancellationToken);
 
                 if(dataBroker.RegistrationDate == null || dataBroker.RegistrationDate.Value.Year != DateTime.Now.Year)
                 {
                     dataBroker.RegistrationDate = DateTime.Now.Date;
-                    var command = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerDto>(dataBroker);
+                    var command = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerUpdateDto>(dataBroker);
                     var result = await _mediator.Send(command, cancellationToken);
                 }
 
@@ -397,7 +397,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError($"DataBroker Create failed: {ex.Message}");
+                _logger.LogError($"DataBroker SaveAnnualRegistrationAnswers failed: {ex.Message}");
                 return BadRequest(new { errorMessage = ex.Message });
             }
         }

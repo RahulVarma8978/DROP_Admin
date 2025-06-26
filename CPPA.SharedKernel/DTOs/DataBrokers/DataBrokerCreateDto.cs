@@ -47,6 +47,8 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public DateTime CreatedAt { get; set; }
         public string? CreatedBy { get; set; }
 
+        public DateTime? RegistrationDate { get; set; }
+
         public DataBrokerAddressDto AddressFields { get; set; }
     }
 }

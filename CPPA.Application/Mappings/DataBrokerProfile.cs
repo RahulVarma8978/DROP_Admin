@@ -127,12 +127,17 @@ namespace CPPA.ApplicationMetadata.Mappings
             //
             CreateMap<LookUpCode, LookUpCodeReadDto>();
 
-            CreateMap<DataBroker, DataBrokerDto>().ReverseMap();
+            CreateMap<DataBroker, DataBrokerDto>()
+                .ForMember(dest => dest.AddressFields, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<DataBrokerAddressDto>(src.Address)))
+                .ReverseMap();
             CreateMap<DataBrokerUser, DataBrokerUserDto>().ReverseMap();
             CreateMap<DataBrokerCreateDto, DataBroker>()
                 .ForMember(dest => dest.Address, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.AddressFields)));
             CreateMap<DataBrokerUserCreateDto, DataBrokerUser>();
-            CreateMap<DataBrokerUpdateDto, DataBroker>();
+            CreateMap<DataBrokerUpdateDto, DataBroker>()
+                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.AddressFields)))
+                .ReverseMap()
+                .ForMember(dest => dest.AddressFields, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<DataBrokerAddressDto>(src.Address)));
 
             CreateMap<DataBrokerQuestion, DataBrokerQuestionDto>()
                 //.ForMember(dest => dest.ParentQuestion, opt => opt.MapFrom<LimitedDepthQuestionResolver>())
