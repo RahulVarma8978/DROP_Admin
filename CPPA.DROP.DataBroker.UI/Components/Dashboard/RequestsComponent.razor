@@ -122,8 +122,8 @@
     {
         var currentYear = DateTime.Now.Year;
 
-        bool hasPaidStatus = AppState.DataBrokerSnapshot.PaymentAmount == 0 
-            || (AppState.DataBrokerSnapshot.PaymentAmount > 0 && AppState.DataBrokerSnapshot.PaymentDueDate <= DateTime.Now);
+        bool hasPaidStatus = AppState.DataBrokerSnapshot.PaymentAmount == 0
+            || (AppState.DataBrokerSnapshot.PaymentAmount > 0 && AppState.DataBrokerSnapshot.PaymentDueDate >= DateTime.Now);
 
         return (Broker.StatusCodeId == DataBrokerStatusIds.Paid) || hasPaidStatus; //TODO: enabling RequestKey always, this needs to be removed when payment is implemented
     }
