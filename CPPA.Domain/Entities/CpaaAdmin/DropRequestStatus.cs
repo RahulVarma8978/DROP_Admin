@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -17,8 +18,10 @@ namespace CPPA.Domain.Entities.CpaaAdmin
 
         public string? DatabrokerComments { get; set; }
 
-        public DataBroker DataBroker { get; set; } = null!;
+        //public DataBroker DataBroker { get; set; } = null!;
+
         public DropRequest DropRequest { get; set; } = null!;
+
         public Status Status { get; set; } = null!;
     }
 

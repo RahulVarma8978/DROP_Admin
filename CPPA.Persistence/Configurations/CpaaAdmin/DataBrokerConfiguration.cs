@@ -105,10 +105,10 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
                 .HasForeignKey(x => x.DatabrokerId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            builder.HasMany(x => x.DropRequestExcludedDataBrokers)
-                .WithOne(x => x.DataBroker)
-                .HasForeignKey(x => x.DataBrokerId)
-                .OnDelete(DeleteBehavior.Cascade);
+            //builder.HasMany(x => x.DropRequestExcludedDataBrokers)
+            //    .WithOne(x => x.DataBroker)
+            //    .HasForeignKey(x => x.DataBrokerId)
+            //    .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasMany(x => x.DatabrokerPayments)
                 .WithOne(x => x.Databroker)

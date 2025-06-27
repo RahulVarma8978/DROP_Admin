@@ -14,6 +14,6 @@ namespace CPPA.Domain.Entities.Consumer
 
         public Guid ConsumerGuid { get; set; }
         public Guid DeletionStatusId { get; set; }
-        public Consumer Consumer { get; set; }
+        //public Consumer Consumer { get; set; }
     }
 }

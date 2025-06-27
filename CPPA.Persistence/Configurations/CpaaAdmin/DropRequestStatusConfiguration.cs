@@ -36,14 +36,14 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
                 .IsRowVersion()
                 .IsConcurrencyToken();
 
-            builder.HasOne(e => e.DataBroker)
-                .WithMany() // optionally add collection navigation property
-                .HasForeignKey(e => e.DataBrokerId)
-                .HasConstraintName("FK_DropRequestStatus_DataBrokers")
-                .OnDelete(DeleteBehavior.Restrict);
+            //builder.HasOne(e => e.DataBroker)
+            //    .WithMany() // optionally add collection navigation property
+            //    .HasForeignKey(e => e.DataBrokerId)
+            //    .HasConstraintName("FK_DropRequestStatus_DataBrokers")
+            //    .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.DropRequest)
-                .WithMany() // optionally add collection navigation property
+                .WithMany(e => e.DropRequestStatuses) // optionally add collection navigation property
                 .HasForeignKey(e => e.DropRequestId)
                 .HasConstraintName("FK_DropRequestStatus_DropRequests")
                 .OnDelete(DeleteBehavior.Cascade);

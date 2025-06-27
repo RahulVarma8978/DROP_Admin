@@ -1,5 +1,6 @@
 ﻿using CPPA.Domain.Entities.Base;
 using System;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace CPPA.Domain.Entities.Consumer
 {
@@ -10,6 +11,7 @@ namespace CPPA.Domain.Entities.Consumer
         public Guid ConsumerGuid { get; set; }
         public Guid DeletionStatusId { get; set; }
 
-        public Consumer Consumer { get; set; }
+        //[ForeignKey("ConsumerGuid")]
+        //public Consumer Consumer { get; set; }
     }
 }

@@ -16,6 +16,7 @@ using CPPA.Domain.Entities.Consumer;
 using CPPA.Domain.Entities.Consumers;
 using System.Text;
 using System.Numerics;
+using CPPA.Application.Common.CQRS.DataDownload;
 
 namespace CPPA.DROP.DataBroker.API.Controllers
 {
@@ -39,42 +40,58 @@ namespace CPPA.DROP.DataBroker.API.Controllers
         [HttpGet("download")]
         public async Task<IActionResult> Download(CancellationToken cancellationToken)
         {
-            // Access DataBrokerId from HttpContext.Items
-            var dataBrokerId = HttpContext.Items["DataBrokerId"]?.ToString();
-            var dataBrokerKeyId = HttpContext.Items["DataBrokerKeyId"]?.ToString();
+            try
+            {
+                // Access DataBrokerId from HttpContext.Items
+                var dataBrokerId = HttpContext.Items["DataBrokerId"]?.ToString();
+                var dataBrokerKeyId = HttpContext.Items["DataBrokerKeyId"]?.ToString();
 
-            if (string.IsNullOrEmpty(dataBrokerId) || string.IsNullOrEmpty(dataBrokerKeyId))
-                return Unauthorized();
+                if (string.IsNullOrEmpty(dataBrokerId) || string.IsNullOrEmpty(dataBrokerKeyId))
+                    return Unauthorized();
 
-            await _messageBusService.PublishAsync(
-                    message: $"DataBrokerDownload|{dataBrokerId}",
-                    payload: dataBrokerKeyId,
-                    topicName: _azureServiceBusOptions.TopicName);
+                await _messageBusService.PublishAsync(
+                        message: $"DataBrokerDownload|{dataBrokerId}",
+                        payload: dataBrokerKeyId,
+                        topicName: _azureServiceBusOptions.TopicName);
 
-            return Ok(await RetrieveData(dataBrokerKeyId, cancellationToken));
+                return Ok(await RetrieveData(dataBrokerKeyId, cancellationToken));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Data download failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
         }
 
         [HttpGet("downloadcsv")]
         public async Task<IActionResult> DownloadCSV(CancellationToken cancellationToken)
         {
-            // Access DataBrokerId from HttpContext.Items
-            var dataBrokerId = HttpContext.Items["DataBrokerId"]?.ToString();
-            var dataBrokerKeyId = HttpContext.Items["DataBrokerKeyId"]?.ToString();
+            try
+            {
+                // Access DataBrokerId from HttpContext.Items
+                var dataBrokerId = HttpContext.Items["DataBrokerId"]?.ToString();
+                var dataBrokerKeyId = HttpContext.Items["DataBrokerKeyId"]?.ToString();
 
-            if (string.IsNullOrEmpty(dataBrokerId) || string.IsNullOrEmpty(dataBrokerKeyId))
-                return Unauthorized();
+                if (string.IsNullOrEmpty(dataBrokerId) || string.IsNullOrEmpty(dataBrokerKeyId))
+                    return Unauthorized();
 
-            await _messageBusService.PublishAsync(
-                    message: $"DataBrokerDownloadCSV|{dataBrokerId}",
-                    payload: dataBrokerKeyId,
-                    topicName: _azureServiceBusOptions.TopicName);
+                await _messageBusService.PublishAsync(
+                        message: $"DataBrokerDownloadCSV|{dataBrokerId}",
+                        payload: dataBrokerKeyId,
+                        topicName: _azureServiceBusOptions.TopicName);
 
-            var data = await RetrieveData(dataBrokerKeyId, cancellationToken);
+                var data = await RetrieveData(dataBrokerKeyId, cancellationToken);
 
-            var csv = GenerateCsv(data);
+                var csv = GenerateCsv(data);
 
-            var bytes = Encoding.UTF8.GetBytes(csv);
-            return File(bytes, "text/csv", $"DatabrokerDownload_{DateTime.Now.ToString("yyyy-MM-dd_HH:mm:ss")}.csv");
+                var bytes = Encoding.UTF8.GetBytes(csv);
+                return File(bytes, "text/csv", $"DatabrokerDownload_{DateTime.Now.ToString("yyyy-MM-dd_HH:mm:ss")}.csv");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Data downloadcsv failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
         }
 
         private async Task<List<DataDownloadDto>> RetrieveData(string dataBrokerKeyId, CancellationToken cancellationToken)
@@ -90,29 +107,9 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             var dbkQuery = new GetEntityByIdQuery<DataBrokerKey, DataBrokerKeyDto>(databrokerKeyGuid, includes);
             var dataBrokerKeyDto = await _mediator.Send(dbkQuery, cancellationToken);
 
-            //Load Drop Requests for this databroker
-            //var filters = new List<FilterCondition>
-            //{
-            //    new FilterCondition
-            //    {
-            //        PropertyName = "DataBrokerId",
-            //        Operator = FilterOperator.Equals,
-            //        Value = dataBrokerKeyDto.DataBrokerId,
-            //        LogicalConnector = "AND"
-            //    },
-            //    new FilterCondition
-            //    {
-            //        PropertyName = "DropRequestStatusId",
-            //        Operator = FilterOperator.Equals,
-            //        Value = DropRequestStatusIds.PostedByConsumer,
-            //    }
-            //};
-
-            //var drQuery = new ListEntitiesQuery<DropRequestStatus, DropRequestStatusDto>(
-            //    pageNumber: 1,
-            //    pageSize: 100,
-            //    filters: filters);
-            //var dropRequests = await _mediator.Send(drQuery, cancellationToken);
+            //Check for new Drop requests and load them
+            var command = new NewRequestsForDatabrokerCommand(dataBrokerKeyDto.DataBrokerId);
+            var result = await _mediator.Send(command, cancellationToken);
 
             //Retrieve all the records for this drop request
             var dataRecords = new List<DataDownloadDto>();
@@ -196,6 +193,48 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             }
 
             return sb.ToString();
+        }
+
+        private async Task<bool> LoadDropRequestTables(Guid dataBrokerId, CancellationToken cancellationToken)
+        {
+            //Check for new Drop requests
+            var command = new NewRequestsForDatabrokerCommand(dataBrokerId);
+            var result = await _mediator.Send(command, cancellationToken);
+
+
+            //Load Drop Requests for this databroker
+            //var filters = new List<FilterCondition>
+            //{
+            //    new FilterCondition
+            //    {
+            //        PropertyName = "DataBrokerId",
+            //        Operator = FilterOperator.Equals,
+            //        Value = dataBrokerId,
+            //        LogicalConnector = "AND"
+            //    },
+            //    new FilterCondition
+            //    {
+            //        PropertyName = "DropRequestStatusId",
+            //        Operator = FilterOperator.Equals,
+            //        Value = DropRequestStatusIds.PostedByConsumer,
+            //    }
+            //};
+
+            //var drQuery = new ListEntitiesQuery<DropRequestStatus, DropRequestStatusDto>(
+            //    pageNumber: 1,
+            //    pageSize: 100,
+            //    filters: filters);
+            //var dropRequests = await _mediator.Send(drQuery, cancellationToken);
+
+            //if(dropRequests != null && dropRequests.Items.Count == 0)
+            //{
+            //    //Generate records in Consumer**DeletionStatus tables for the corresponding Drop requests
+                
+            //    //Get all Consumer drop requests
+
+            //}
+
+            return true;
         }
     }
 }

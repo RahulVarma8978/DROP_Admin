@@ -138,7 +138,8 @@ builder.Services.AddMediatR(cfg =>
         typeof(ListEntitiesQueryHandler<,>).Assembly,
         typeof(GenericQueryHandler<,>).Assembly,
         typeof(DataBrokerSnapshotQueryHandler).Assembly,
-        typeof(ValidateApiKeyQueryHandler).Assembly
+        typeof(ValidateApiKeyQueryHandler).Assembly,
+        typeof(NewRequestsForDatabrokerCommandHandler).Assembly
     );
 });
 

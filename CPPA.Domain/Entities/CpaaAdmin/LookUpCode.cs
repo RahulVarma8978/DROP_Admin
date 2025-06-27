@@ -33,9 +33,9 @@ namespace CPPA.Domain.Entities.CpaaAdmin
 
        
 
-        public virtual ICollection<ConsumerDevice> ConsumerDevices { get; set; } = new List<ConsumerDevice>();
+        //public virtual ICollection<ConsumerDevice> ConsumerDevices { get; set; } = new List<ConsumerDevice>();
 
-        public virtual ICollection<ConsumerName> ConsumerNames { get; set; } = new List<ConsumerName>();
+        //public virtual ICollection<ConsumerName> ConsumerNames { get; set; } = new List<ConsumerName>();
 
 
         public virtual ICollection<DataBrokerKey> DataBrokerKeys { get; set; } = new List<DataBrokerKey>();
@@ -44,7 +44,7 @@ namespace CPPA.Domain.Entities.CpaaAdmin
 
         public virtual ICollection<DataBroker> DataBrokers { get; set; } = new List<DataBroker>();
 
-        public virtual ICollection<DropRequest> DropRequests { get; set; } = new List<DropRequest>();
+        //public virtual ICollection<DropRequest> DropRequests { get; set; } = new List<DropRequest>();
 
 
         //public virtual ICollection<DatabrokerPayment> DatabrokerPayments { get; set; } = new List<DatabrokerPayment>();

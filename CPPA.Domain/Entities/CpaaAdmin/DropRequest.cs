@@ -6,29 +6,29 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using CPPA.Domain.Entities.Base;
+using CPPA.Domain.Entities.Consumer;
 
 namespace CPPA.Domain.Entities.CpaaAdmin
 {
     public class DropRequest : EntityBase
     {
-        [Key]
         public Guid Id { get; set; }
 
-        public Guid ConsumerId { get; set; }
+        public Guid ConsumerGuid { get; set; }
 
         public Guid DropRequestStatusId { get; set; }
 
         public bool? SubmittedByAgent { get; set; }       
 
-        public byte[] RowVersion { get; set; } = null!;
+        //[ForeignKey("ConsumerGuid")]
+        //public virtual CPPA.Domain.Entities.Consumer.Consumer Consumer { get; set; } = null!;
 
-        [ForeignKey("ConsumerId")]
-        public virtual CPPA.Domain.Entities.Consumer.Consumer Consumer { get; set; } = null!;
+        //public virtual ICollection<DropRequestExcludedDataBroker> DropRequestExcludedDataBrokers { get; set; } = new List<DropRequestExcludedDataBroker>();
 
-        public virtual ICollection<DropRequestExcludedDataBroker> DropRequestExcludedDataBrokers { get; set; } = new List<DropRequestExcludedDataBroker>();
+        //[ForeignKey("DropRequestStatusId")]
+        public virtual Status Status { get; set; } = null!;
 
-        [ForeignKey("StatusCodeId")]
-        public virtual LookUpCode StatusCode { get; set; } = null!;
+        public virtual ICollection<DropRequestStatus> DropRequestStatuses { get; set; } = new List<DropRequestStatus>();
     }
 
 }
