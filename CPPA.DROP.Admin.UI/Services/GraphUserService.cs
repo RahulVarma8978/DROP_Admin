@@ -242,6 +242,7 @@ namespace CPPA.DROP.Admin.UI.Services
                 InviteRedirectUrl = redirectUrl,
                 SendInvitationMessage = true,
                 
+                
                 // Set display name as "FirstName LastName"
                 InvitedUserDisplayName = $"{firstName} {lastName}",
                 InvitedUserType = "Guest",
@@ -249,6 +250,7 @@ namespace CPPA.DROP.Admin.UI.Services
                 {
                     CustomizedMessageBody = $"Hello {lastName}, {firstName}, please accept the invitation to access the application {redirectUrl}."
                 }
+              
             };
 
             try
@@ -259,12 +261,25 @@ namespace CPPA.DROP.Admin.UI.Services
                 var userId = result?.InvitedUser?.Id;
 
                 // 3. Get the DropAdmin group ID from configuration
-                var dropAdminGroupId = _configuration["DropAdminGroupClaim"];
+                var groupId = "" ;
+
+                switch (role)
+                {
+                    case "Admin":
+                        groupId = _configuration["DropAdminGroupClaim"];
+                        break;
+                    case "General Staff":
+                        groupId = _configuration["DropDataBrokerGroupClaim"];
+                        break;
+                    default:
+                        groupId = _configuration["DropEnforcementTeamClaim"];
+                        break;
+                }
 
                 // 4. Add the user to the DropAdmin group
-                if (!string.IsNullOrEmpty(userId) && !string.IsNullOrEmpty(dropAdminGroupId))
+                if (!string.IsNullOrEmpty(userId) && !string.IsNullOrEmpty(groupId))
                 {
-                    await AddUserToGroupAsync(userId, dropAdminGroupId);
+                    await AddUserToGroupAsync(userId, groupId);
                 }
 
                 return result; // <-- Ensure you return the Invitation object here

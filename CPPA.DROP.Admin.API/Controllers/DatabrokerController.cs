@@ -73,7 +73,22 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
             var result = await _mediator.Send(query, cancellationToken);
 
             if (result == null)
+            {
                 return NotFound();
+            }
+            else
+            {
+                if (!string.IsNullOrWhiteSpace(result.Address))
+                {
+                    var address = System.Text.Json.JsonSerializer.Deserialize<AddressDto>(result.Address);
+                    result.City = address?.City;
+                    result.State = address?.State;
+                    result.Street = address?.Street;
+                    result.ZipCode = address?.ZipCode;
+                    result.Country = address?.Country;
+                }
+               
+            }
 
             return Ok(result);
         }

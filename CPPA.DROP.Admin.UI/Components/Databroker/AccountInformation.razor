@@ -14,43 +14,69 @@
     <div class="card mb-3">
         <div class="card-header">Account information</div>
         <div class="card-body row">
-            <div class="col-md-6">
-                <div class="mb-2">
-                    <label>Organization Name</label>
-                    <input class="form-control" @bind="DataBroker.OrganizationName" />
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-2">
+                        <label>Organization Name</label>
+                        <input class="form-control" @bind="DataBroker.OrganizationName" />
+                    </div>
+                    <div class="mb-2">
+                        <label>Point of Contact</label>
+                        <input class="form-control" @bind="DataBroker.PointOfContactFirstName" placeholder="First Name" />
+                        <input class="form-control mt-1" @bind="DataBroker.PointOfContactLastName" placeholder="Last Name" />
+                    </div>
+                    <div class="mb-2">
+                        <label>Contact Phone</label>
+                        <input class="form-control" @bind="DataBroker.PointOfContactPhoneNumber" />
+                    </div>
+                    <div class="mb-2">
+                        <label>Street Address</label>
+                        <input class="form-control" @bind="DataBroker.Street" />
+                    </div>
                 </div>
-                <div class="mb-2">
-                    <label>Point of Contact</label>
-                    <input class="form-control" @bind="DataBroker.PointOfContactFirstName" placeholder="First Name" />
-                    <input class="form-control mt-1" @bind="DataBroker.PointOfContactLastName" placeholder="Last Name" />
+
+
+                <div class="col-md-6">
+                    <div class="mb-2">
+                        <label>Business Name</label>
+                        <input class="form-control" @bind="DataBroker.BusinessName" />
+                    </div>
+                    <div class="mb-2">
+                        <label>POC Email</label>
+                        <input class="form-control" @bind="DataBroker.PointOfContactEmailAddress" />
+                    </div>
+                    <div class="mb-2">
+                        <label>Org Email</label>
+                        <input class="form-control" @bind="DataBroker.PrimaryEmailAddress" />
+                    </div>
+                    <div class="mb-2">
+                        <label>Website</label>
+                        <input class="form-control" @bind="DataBroker.PrimaryWebSite" />
+                    </div>
                 </div>
-                <div class="mb-2">
-                    <label>Contact Phone</label>
-                    <input class="form-control" @bind="DataBroker.PointOfContactPhoneNumber" />
-                </div>
-                <div class="mb-2">
-                    <label>Street Address</label>
-                    <input class="form-control" @bind="DataBroker.Address" />
-                </div>
+
             </div>
-            <div class="col-md-6">
-                <div class="mb-2">
-                    <label>Business Name</label>
-                    <input class="form-control" @bind="DataBroker.BusinessName" />
+
+            <div class="row">
+                <div class="col-md-2">
+                    <label>City</label>
+                    <input class="form-control" @bind="DataBroker.City" />
                 </div>
-                <div class="mb-2">
-                    <label>POC Email</label>
-                    <input class="form-control" @bind="DataBroker.PointOfContactEmailAddress" />
+                <div class="col-md-2">
+                    <label>State</label>
+                    <input class="form-control" @bind="DataBroker.State" />
                 </div>
-                <div class="mb-2">
-                    <label>Org Email</label>
-                    <input class="form-control" @bind="DataBroker.PrimaryEmailAddress" />
+                <div class="col-md-2">
+                    <label>Zip</label>
+                    <input class="form-control" @bind="DataBroker.ZipCode" />
                 </div>
-                <div class="mb-2">
-                    <label>Website</label>
-                    <input class="form-control" @bind="DataBroker.PrimaryWebSite" />
-                </div>
+
             </div>
+
+            <input class="form-control d-none" @bind="DataBroker.Country" />
+
+
             @if (isAuthorized)
             {
                 <div class="mt-3">

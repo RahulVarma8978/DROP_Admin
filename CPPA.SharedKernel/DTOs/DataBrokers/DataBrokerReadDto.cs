@@ -70,6 +70,11 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public string CreatedBy { get; set; }
         public Guid? StateCodeId { get; set; }
         public Guid? CountryCodeId { get; set; }
+        public string? Street { get; set; }
+        public string? State { get; set; }
+        public string? City { get; set; }
+        public string? ZipCode { get; set; }
+        public string? Country { get; set; }
 
         public StateCodeDto? StateCode { get; set; }
         public CountryCodeDto? CountryCode { get; set; }
