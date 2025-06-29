@@ -328,6 +328,166 @@ namespace CPPA.Persistence.Migrations
                     b.HasIndex("StatusCodeId");
 
                     b.ToTable("CommunicationTemplates");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("1a2b3c4d-5877-4686-a44e-bb3e3624cdf7"),
+                            Body = "<html>\r\n                      <body style='font-family: Arial, sans-serif; color: #333;'>\r\n                        <p>Dear <strong>{{OrganizationName}}</strong>,</p>\r\n                        <p>This is to confirm your request to create a Data Broker account within the \r\n                        <strong>California Delete Request and Opt-out Platform</strong> (also known as '<strong>DROP</strong>') has been received.\r\n                        Your account request is now pending review and approval. Once your account is approved, you will receive a separate email providing instructions on how to activate and start using your account.</p>\r\n                        <h3>Important Reminders:</h3>\r\n                        <ul>\r\n                          <li>If your business <u>operated</u> as a data broker for any <u>period of time</u> in {{Year}}, you must use your DROP Data Broker account to complete and submit your registration form and pay your registration fee no later than \r\n                          <strong>{{DueDate}}</strong>. Data brokers that pay a registration fee in 2026 are not required to pay the first-time access fee for using DROP to process consumer deletion requests.</li>\r\n                          <li>Beginning <strong>{{StartDate}}</strong>, all businesses operating as data brokers will need to begin accessing DROP at least once every 45 days to process consumer deletion requests. \r\n                          If your business did not operate as a data broker in {{Year}} and you did not register, you will need to pay a first-time access fee and complete your account activation to receive and process consumer deletion requests in compliance with state law.</li>\r\n                        </ul>\r\n                      </body>\r\n                    </html>",
+                            CreatedAt = new DateTime(2025, 5, 22, 6, 25, 39, 797, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            IsActive = true,
+                            RowVersion = new byte[] { 1, 0, 0, 0, 0, 0, 0, 0 },
+                            StatusCodeId = new Guid("5911ada3-5877-4686-a44e-bb3e3624cdf7"),
+                            Subject = "DROP Account Request Received",
+                            TemplateName = "Account creation request received",
+                            UpdatedAt = new DateTime(2025, 6, 3, 21, 1, 45, 830, DateTimeKind.Unspecified),
+                            UpdatedBy = "System"
+                        },
+                        new
+                        {
+                            Id = new Guid("2b3c4d5e-5877-4686-a44e-bb3e3624cdf7"),
+                            Body = "<html> \r\n                      <head>     \r\n                        <meta charset='UTF-8'>     \r\n                        <title>Welcome to the DROP Data Broker Portal – Action Needed</title> \r\n                      </head> \r\n                      <body style='font-family: Arial, sans-serif; line-height: 1.6; color: #333;'>     \r\n                        <p>Dear {{OrganizationName}},</p>     \r\n                        <p>Welcome to the California Privacy Protection Agency's DROP Data Broker Portal, your gateway to registering your business and processing consumer data deletion requests in compliance with California law and regulations. Your account is not yet activated. <a href='{{ActivationInstructionsLink}}' target='_blank'>In order to activate your account</a>, take one of the following actions based on the activities of your business:</p>     \r\n                        <p><strong>If you are a business that operated as a data broker in {{Year}}</strong>, please complete your annual registration no later than January 31, <strong>{{NextYear}}</strong> by clicking the link below:</p>     \r\n                        <p><a href='{{RegistrationLink}}' target='_blank'>Complete Annual Registration</a></p>     \r\n                        <p><strong>If you are a business that did <em>not</em> operate as a data broker in {{Year}} but you plan to start operating as a data broker in {{NextYear}}</strong>, please pay your first-time access fee and follow the account activation instructions by clicking the link below:</p>     \r\n                        <p><a href='{{AccessFeeLink}}' target='_blank'>Pay Access Fee & Activate Account</a></p>     \r\n                        <p>Thank you for your partnership in protecting consumer data.</p>     \r\n                        <p>Sincerely,<br>California Privacy Protection Agency<br>Data Broker Unit</p> \r\n                      </body> \r\n                    </html>",
+                            CreatedAt = new DateTime(2025, 5, 27, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            IsActive = true,
+                            RowVersion = new byte[] { 1, 0, 0, 0, 0, 0, 0, 0 },
+                            StatusCodeId = new Guid("5911ada3-5877-4686-a44e-bb3e3624cdf7"),
+                            Subject = "Welcome to the DROP Data Broker Portal – Action Needed",
+                            TemplateName = "Welcome Email After Account Creation is Approved, with Registration Link"
+                        },
+                        new
+                        {
+                            Id = new Guid("3c4d5e6f-5877-4686-a44e-bb3e3624cdf7"),
+                            Body = "<html>\r\n                      <head>\r\n                          <meta charset='UTF-8'>\r\n                          <title>Annual Registration Complete – Payment Receipt Included</title>\r\n                      </head>\r\n                      <body style='font-family: Arial, sans-serif; line-height: 1.6; color: #333;'>\r\n                          <p>Dear {{OrganizationName}},</p>\r\n                          <p>Thank you for completing your {{NextYear}} registration with the California Privacy Protection Agency. Below is your payment receipt.</p>\r\n                          <p><strong>Payment Receipt</strong></p>\r\n                          <p>Transaction ID: {{TransactionID}}<br>\r\n                             Amount Paid: ${{AmountPaid}}<br>\r\n                             Payment Date: {{PaymentDate}}</p>\r\n                          <p><strong>Important Reminders:</strong></p>\r\n                          <ul>\r\n                              <li>Beginning August 1, {{NextYear}}, all businesses operating as data brokers will need to begin accessing DROP at least once every 45 days to process consumer deletion requests.</li>\r\n                              <li>If you intend to process consumer deletion requests using the DROP Application Programming Interface (API), it is recommended that you integrate and test the DROP API before August to ensure your business can timely process consumer deletion requests. Failure to process consumer deletion requests at least once every 45 days may result in administrative fines of $200 a day per unprocessed consumer deletion request.</li>\r\n                          </ul>\r\n                          <p>Sincerely,<br>California Privacy Protection Agency<br>Data Broker Unit</p>\r\n                      </body>\r\n                    </html>",
+                            CreatedAt = new DateTime(2025, 6, 2, 19, 39, 23, 663, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            IsActive = true,
+                            RowVersion = new byte[] { 1, 0, 0, 0, 0, 0, 0, 0 },
+                            StatusCodeId = new Guid("5911ada3-5877-4686-a44e-bb3e3624cdf7"),
+                            Subject = "Email After Completing Annual Registration + Payment Receipt",
+                            TemplateName = "Annual Registration Complete – Payment Receipt Included"
+                        },
+                        new
+                        {
+                            Id = new Guid("4d5e6f7a-5877-4686-a44e-bb3e3624cdf7"),
+                            Body = "<html>\r\n                      <head>\r\n                          <meta charset='UTF-8'>\r\n                          <title>CPPA Data Broker Registration Now Open - Action Needed</title>\r\n                      </head>\r\n                      <body style='font-family: Arial, sans-serif; line-height: 1.6; color: #333;'>\r\n                          <p>Dear {{OrganizationName}},</p>\r\n                          <p>You are receiving this email because you have an active DROP account.</p>\r\n                          <p><strong>THE {{NextYear}} DATA BROKER REGISTRATION IS NOW OPEN.</strong></p>\r\n                          <p>If you are a business that operated as a data broker for any period of time in {{Year}}, you must use your DROP Data Broker account to complete your registration form and pay your registration fee ($6,600 plus a 2.99% associated third party processing fee) no later than January 31, {{NextYear}}. You may register by clicking the link below:</p>\r\n                          <p><a href='{{RegistrationLink}}' target='_blank'>Complete Annual Registration</a></p>\r\n                          <p>If you fail to register by the January 31, {{NextYear}} statutory deadline, you may be liable for administrative fines for each day that your registration is delinquent, as well as costs in an administrative action or investigation brought by the California Privacy Protection Agency. Registration is complete when the registration form is submitted and the annual registration fee is paid.</p>\r\n                          <p>If you have any questions or require support, please contact us at: <a href='mailto:DROPSupport@cppa.ca.gov'>DROPSupport@cppa.ca.gov</a>.</p>\r\n                          <p>Sincerely,<br>California Privacy Protection Agency<br>Data Broker Unit</p>\r\n                      </body>\r\n                    </html>",
+                            CreatedAt = new DateTime(2025, 6, 2, 20, 16, 11, 230, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            IsActive = true,
+                            RowVersion = new byte[] { 1, 0, 0, 0, 0, 0, 0, 0 },
+                            StatusCodeId = new Guid("5911ada3-5877-4686-a44e-bb3e3624cdf7"),
+                            Subject = "CPPA Data Broker Registration Now Open - Action Needed",
+                            TemplateName = "Reminder Emails for Registration Period Opening"
+                        },
+                        new
+                        {
+                            Id = new Guid("5e6f7a8b-5877-4686-a44e-bb3e3624cdf7"),
+                            Body = "<html>\r\n                      <head>\r\n                          <meta charset='UTF-8'>\r\n                          <title>15 Days Left to Complete Your {{NextYear}} Data Broker Registration</title>\r\n                      </head>\r\n                      <body style='font-family: Arial, sans-serif; line-height: 1.6; color: #333;'>\r\n                          <p>Dear {{OrganizationName}},</p>\r\n                          <p>There are 15 days left to complete your data broker registration for {{NextYear}}.</p>\r\n                          <p>If you are a business that operated as a data broker for any period of time in {{Year}}, you must use your DROP Data Broker account to complete your registration form and pay your registration fee ($6,600 plus a 2.99 percent associated third-party processing fee) no later than January 31, {{NextYear}}. You may register by clicking the link below:</p>\r\n                          <p><a href='{{RegistrationLink}}' target='_blank'>Complete Annual Registration</a></p>\r\n                          <p>If you fail to register by the January 31, {{NextYear}} statutory deadline, you may be liable for administrative fines for each day that your registration is delinquent as well as costs in an administrative action or investigation brought by the California Privacy Protection Agency. Registration is complete when the registration form is submitted and the annual registration fee is paid.</p>\r\n                          <p>Sincerely,<br>California Privacy Protection Agency<br>Data Broker Unit</p>\r\n                      </body>\r\n                    </html>",
+                            CreatedAt = new DateTime(2025, 6, 2, 20, 39, 27, 763, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            IsActive = true,
+                            RowVersion = new byte[] { 1, 0, 0, 0, 0, 0, 0, 0 },
+                            StatusCodeId = new Guid("5911ada3-5877-4686-a44e-bb3e3624cdf7"),
+                            Subject = "15 Days Left to Complete Your {{NextYear}} Data Broker Registration",
+                            TemplateName = "15-Day Reminder"
+                        },
+                        new
+                        {
+                            Id = new Guid("6f7a8b9c-5877-4686-a44e-bb3e3624cdf7"),
+                            Body = "<html>\r\n                      <head>\r\n                          <meta charset='UTF-8'>\r\n                          <title>Final Reminder: Complete Your {{NextYear}} Data Broker Registration</title>\r\n                      </head>\r\n                      <body style='font-family: Arial, sans-serif; line-height: 1.6; color: #333;'>\r\n                          <p>Dear {{OrganizationName}},</p>\r\n                          <p>This is your final reminder to complete your data broker registration for {{NextYear}}. The deadline is tomorrow, January 31, {{NextYear}}.</p>\r\n                          <p>If you are a business that operated as a data broker for any period of time in {{Year}}, you must use your DROP Data Broker account to complete your registration form and pay your registration fee ($6,600 plus a 2.99 percent associated third-party processing fee) no later than January 31, {{NextYear}}. You may register by clicking the link below:</p>\r\n                          <p><a href='{{RegistrationLink}}' target='_blank'>Complete Annual Registration</a></p>\r\n                          <p>Failure to register by the deadline may result in administrative fines for each day that your registration is delinquent as well as costs in an administrative action or investigation brought by the California Privacy Protection Agency.</p>\r\n                          <p>Sincerely,<br>California Privacy Protection Agency<br>Data Broker Unit</p>\r\n                      </body>\r\n                    </html>",
+                            CreatedAt = new DateTime(2025, 6, 2, 20, 45, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            IsActive = true,
+                            RowVersion = new byte[] { 1, 0, 0, 0, 0, 0, 0, 0 },
+                            StatusCodeId = new Guid("5911ada3-5877-4686-a44e-bb3e3624cdf7"),
+                            Subject = "Final Reminder: Complete Your {{NextYear}} Data Broker Registration",
+                            TemplateName = "One-Day Reminder"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a8b9cad-5877-4686-a44e-bb3e3624cdf7"),
+                            Body = "<html>\r\n                      <head>\r\n                          <meta charset='UTF-8'>\r\n                          <title>Late Registration Notice for {{OrganizationName}}</title>\r\n                      </head>\r\n                      <body style='font-family: Arial, sans-serif; line-height: 1.6; color: #333;'>\r\n                          <p>Dear {{OrganizationName}},</p>\r\n                          <p>Our records indicate that you have not yet completed your {{NextYear}} data broker registration, which was due on January 31, {{NextYear}}.</p>\r\n                          <p>Please complete your registration immediately to avoid additional penalties. Late registrations are subject to a penalty of $100 per day, beginning February 1, {{NextYear}}.</p>\r\n                          <p>You may register by clicking the link below:</p>\r\n                          <p><a href='{{RegistrationLink}}' target='_blank'>Complete Annual Registration</a></p>\r\n                          <p>If you believe this notice was sent in error, or if you have any questions, please contact us immediately at <a href='mailto:DROPSupport@cppa.ca.gov'>DROPSupport@cppa.ca.gov</a>.</p>\r\n                          <p>Sincerely,<br>California Privacy Protection Agency<br>Data Broker Unit</p>\r\n                      </body>\r\n                    </html>",
+                            CreatedAt = new DateTime(2025, 6, 2, 20, 50, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            IsActive = true,
+                            RowVersion = new byte[] { 1, 0, 0, 0, 0, 0, 0, 0 },
+                            StatusCodeId = new Guid("5911ada3-5877-4686-a44e-bb3e3624cdf7"),
+                            Subject = "Late Registration Notice for {{OrganizationName}}",
+                            TemplateName = "Late Registration Notice"
+                        },
+                        new
+                        {
+                            Id = new Guid("8b9cadef-5877-4686-a44e-bb3e3624cdf7"),
+                            Body = "<html>\r\n                      <head>\r\n                          <meta charset='UTF-8'>\r\n                          <title>Account Restriction Notice for {{OrganizationName}}</title>\r\n                      </head>\r\n                      <body style='font-family: Arial, sans-serif; line-height: 1.6; color: #333;'>\r\n                          <p>Dear {{OrganizationName}},</p>\r\n                          <p>Our records indicate that you have not completed your {{NextYear}} data broker registration by the January 31, {{NextYear}} deadline.</p>\r\n                          <p>As a result, your DROP account has been restricted. You will not be able to process consumer deletion requests until you complete your registration and pay all applicable fees and penalties.</p>\r\n                          <p>To restore full access to your account, please complete your registration immediately by clicking the link below:</p>\r\n                          <p><a href='{{RegistrationLink}}' target='_blank'>Complete Annual Registration</a></p>\r\n                          <p>If you believe this notice was sent in error, or if you have any questions, please contact us immediately at <a href='mailto:DROPSupport@cppa.ca.gov'>DROPSupport@cppa.ca.gov</a>.</p>\r\n                          <p>Sincerely,<br>California Privacy Protection Agency<br>Data Broker Unit</p>\r\n                      </body>\r\n                    </html>",
+                            CreatedAt = new DateTime(2025, 6, 2, 20, 55, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            IsActive = true,
+                            RowVersion = new byte[] { 1, 0, 0, 0, 0, 0, 0, 0 },
+                            StatusCodeId = new Guid("5911ada3-5877-4686-a44e-bb3e3624cdf7"),
+                            Subject = "Account Restriction Notice for {{OrganizationName}}",
+                            TemplateName = "Account Restriction Notice"
+                        },
+                        new
+                        {
+                            Id = new Guid("9cadef01-5877-4686-a44e-bb3e3624cdf7"),
+                            Body = "<html>\r\n                      <head>\r\n                          <meta charset='UTF-8'>\r\n                          <title>Account Reinstatement Confirmation for {{OrganizationName}}</title>\r\n                      </head>\r\n                      <body style='font-family: Arial, sans-serif; line-height: 1.6; color: #333;'>\r\n                          <p>Dear {{OrganizationName}},</p>\r\n                          <p>We are pleased to inform you that your DROP account has been reinstated following your completion of the {{NextYear}} data broker registration and payment of all applicable fees.</p>\r\n                          <p>You may now access all features of the DROP system, including processing consumer deletion requests.</p>\r\n                          <p>If you have any questions or need assistance, please contact us at <a href='mailto:DROPSupport@cppa.ca.gov'>DROPSupport@cppa.ca.gov</a>.</p>\r\n                          <p>Sincerely,<br>California Privacy Protection Agency<br>Data Broker Unit</p>\r\n                      </body>\r\n                    </html>",
+                            CreatedAt = new DateTime(2025, 6, 2, 21, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            IsActive = true,
+                            RowVersion = new byte[] { 1, 0, 0, 0, 0, 0, 0, 0 },
+                            StatusCodeId = new Guid("5911ada3-5877-4686-a44e-bb3e3624cdf7"),
+                            Subject = "Account Reinstatement Confirmation for {{OrganizationName}}",
+                            TemplateName = "Account Reinstatement Notice"
+                        });
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.CppaUser", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("LastName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("RoleName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<Guid>("StatusCodeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StatusCodeId");
+
+                    b.ToTable("CppaUsers");
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DataBroker", b =>
@@ -362,6 +522,9 @@ namespace CPPA.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid?>("ParentDatabrokerId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("PointOfContactEmailAddress")
                         .IsRequired()
@@ -404,6 +567,9 @@ namespace CPPA.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime?>("RegistrationDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<byte[]>("RowVersion")
                         .IsRequired()
@@ -1547,6 +1713,17 @@ namespace CPPA.Persistence.Migrations
                 {
                     b.HasOne("CPPA.Domain.Entities.CpaaAdmin.LookUpCode", "StatusCode")
                         .WithMany("CommunicationTemplates")
+                        .HasForeignKey("StatusCodeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StatusCode");
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.CppaUser", b =>
+                {
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.LookUpCode", "StatusCode")
+                        .WithMany()
                         .HasForeignKey("StatusCodeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

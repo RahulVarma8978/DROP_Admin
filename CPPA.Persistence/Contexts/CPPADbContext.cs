@@ -36,6 +36,7 @@ namespace CPPA.Persistence.Contexts
         public DbSet<LookUpType> LookUpTypes { get; set; }
         public DbSet<Notes> Notes { get; set; }
         public DbSet<DatabrokerPayment> DatabrokerPayments { get; set; }
+        public DbSet<CppaUser> CppaUsers { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -48,6 +49,7 @@ namespace CPPA.Persistence.Contexts
             LookUpCodeSeedData.Seed(modelBuilder.Entity<LookUpCode>());
             FinancialYearSeedData.Seed(modelBuilder.Entity<FinancialYear>());
             DatabrokerSeedData.Seed(modelBuilder.Entity<DataBroker>());
+            CommunicationTemplatesSeedData.Seed(modelBuilder.Entity<CommunicationTemplate>());
         }
 
         public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

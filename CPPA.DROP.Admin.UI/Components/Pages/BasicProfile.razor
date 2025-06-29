@@ -1,4 +1,5 @@
 ﻿@page "/basicprofile/{id:guid}"
+@attribute [Authorize(Policy = "ReadAccess")]
 @using CPPA.DROP.Admin.UI.Components.Databroker
 @using CPPA.SharedKernel.DTOs.DataBrokers
 @using Microsoft.AspNetCore.Authorization
@@ -7,193 +8,233 @@
 @using CPPA.DROP.Admin.UI.Services.Databroker.Models
 @inject DropAdminApiCaller DropAdminApiCaller
 @inject NavigationManager Navigation
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IAuthorizationService AuthorizationService
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
 @rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
 
 
 @if (isLoading)
 {
-	<div class="text-center mt-5">
-		<div class="spinner-border" role="status">
-			<span class="visually-hidden">Loading...</span>
-		</div>
-	</div>
+    <div class="text-center mt-5">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
 }
 else if (dataBroker == null)
 {
-	<div class="alert alert-danger mt-5">Data Broker not found</div>
+    <div class="alert alert-danger mt-5">Data Broker not found</div>
 }
 else
 {
-	<div class="container mt-4">
-		<!-- Breadcrumbs -->
-		<nav aria-label="breadcrumb">
-			<ol class="breadcrumb">
-				<li class="breadcrumb-item"><a href="/">Home</a></li>
-				<li class="breadcrumb-item active" aria-current="page">Data Broker</li>
-			</ol>
-		</nav>
+    <div class="container mt-4">
+        <!-- Breadcrumbs -->
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Data Broker</li>
+            </ol>
+        </nav>
 
-		<!-- Alert -->
-		@if (!string.IsNullOrEmpty(successMessage))
-		{
-			<div class="alert alert-success alert-dismissible fade show" role="alert">
-				@successMessage
-				<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-			</div>
-		}
-
-		<!-- Action Buttons -->
-		<div class="row mb-4">
-			<div class="col-md-3 mb-2">
-				<button class="btn btn-primary w-100" @onclick="ApproveAsync">Approve account</button>
-			</div>
-			<div class="col-md-3 mb-2">
-				<button class="btn btn-primary w-100" @onclick="NavigateToDatabrokerRegistration">Registration form</button>
-			</div>
-			<div class="col-md-3 mb-2">
-				<button class="btn btn-primary w-100" @onclick="DeactivateAsync">Deactivate account</button>
-			</div>
-			<div class="col-md-3 mb-2 d-flex justify-content-between">
-				<a href="#" class="btn btn-outline-secondary me-2 w-50">Print</a>
-				<a href="#" class="btn btn-outline-secondary w-50">Download</a>
-			</div>
-		</div>
-
-		<!-- Status Info -->
-		<div class="alert alert-secondary">
-			<strong>Data Broker Status:</strong> @(dataBroker.StatusCode?.Name ?? "N/A") <br />
-			<strong>Date:</strong> @(dataBroker.AddedAt.ToString("MM/dd/yyyy"))
-		</div>
-
-		<Requests DataBroker="dataBroker" />
-		<AccountInformation DataBroker="dataBroker" OnUpdate="UpdateInformation" />
-		<Billing DataBroker="dataBroker" />
+        <!-- Alert -->
+        @if (!string.IsNullOrEmpty(successMessage))
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @successMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
 
 
-		<!-- Notes -->
-		<div class="text-end">
-			<a class="btn btn-link" @onclick="NotesRedirect">Go to Notes</a>
-		</div>
-	</div>
+        @if (isAuthorized)
+        {
+
+            <!-- Action Buttons -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-2">
+                    <button class="btn btn-primary w-100" @onclick="ApproveAsync">Approve account</button>
+                </div>
+                <div class="col-md-3 mb-2">
+                    @* <button class="btn btn-primary w-100" @onclick="NavigateToDatabrokerRegistration">Registration form</button> *@
+                    <a class="btn btn-primary w-100" href="/DatabrokerRegistration/@id">Registration form</a>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <button class="btn btn-primary w-100" @onclick="DeactivateAsync">Deactivate account</button>
+                </div>
+                <div class="col-md-3 mb-2 d-flex justify-content-between">
+                    <a href="#" class="btn btn-outline-secondary me-2 w-50">Print</a>
+                    <a href="#" class="btn btn-outline-secondary w-50">Download</a>
+                </div>
+            </div>
+        }
+
+    <!-- Status Info -->
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <div>
+            <strong class="mb-3"></strong> @(dataBroker.OrganizationName ?? "N/A") <br />
+            <h5 class="mb-3">Registration <span class="text-success">✅</span></h5>
+            <small class="text-muted mb-3">
+                Date: <span class="text-success fw-bold">
+                    @(
+                                        dataBroker.RegistrationDate.HasValue
+                                        ? dataBroker.RegistrationDate.Value.ToString("MM/dd/yyyy")
+                                        : "N/A")
+                </span>
+            </small>
+        </div>
+        <div>
+            <a href="#" class="text-decoration-underline text-dark fw-semibold">Edit registration<br />form</a>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="col-12">
+            <strong class="mb-3">Data Broker Status:</strong> @(dataBroker.StatusCode?.Name ?? "N/A") <br />
+        </div>
+    </div>
+
+
+
+        <Requests DataBroker="dataBroker" />
+        <AccountInformation DataBroker="dataBroker" OnUpdate="UpdateInformation" />
+        <Billing DataBroker="dataBroker" />
+
+
+        <!-- Notes -->
+        <div class="text-end">
+
+            <a class="btn btn-link" href="/Notes">Notes</a>
+
+        </div>
+    </div>
 }
 
 @code {
-	[Parameter]
-	public Guid id { get; set; }
+    [Parameter]
+    public Guid id { get; set; }
 
-	private DataBrokerReadDto? dataBroker;
-	private string successMessage = string.Empty;
-	private bool isLoading = true;
+    private DataBrokerReadDto? dataBroker;
+    private string successMessage = string.Empty;
+    private bool isLoading = true;
+    private bool isAuthorized = false;
 
-	protected override async Task OnInitializedAsync()
-	{
-		try
-		{
-			dataBroker = await DropAdminApiCaller.GetDataBrokerById(id);
-		}
-		catch (Exception ex)
-		{
-			successMessage = $"Error loading data broker: {ex.Message}";
-		}
-		finally
-		{
-			isLoading = false;
-		}
-	}
 
-	private async Task UpdateInformation()
-	{
-		if (dataBroker == null) return;
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
 
-		try
-		{
-			var profileUpdate = new DataBrokerProfileUpdateDto
-				{
-					Id = dataBroker.Id,
-					OrganizationName = dataBroker.OrganizationName,
-					BusinessName = dataBroker.BusinessName,
-					PrimaryWebSite = dataBroker.PrimaryWebSite,
-					Address = dataBroker.Address,
-					PrimaryEmailAddress = dataBroker.PrimaryEmailAddress,
-					PrimaryPhoneNumber = dataBroker.PrimaryPhoneNumber,
-					PrimaryAddressComments = dataBroker.PrimaryAddressComments,
-					PointOfContactFirstName = dataBroker.PointOfContactFirstName,
-					PointOfContactLastName = dataBroker.PointOfContactLastName,
-					PointOfContactMiddleName = dataBroker.PointOfContactMiddleName,
-					PointOfContactEmailAddress = dataBroker.PointOfContactEmailAddress,
-					PointOfContactPhoneNumber = dataBroker.PointOfContactPhoneNumber,
-					FinancialYearId = dataBroker.FinancialYearId,
-					StatusCodeId = dataBroker.StatusCodeId,
-					LookUpTypeId = dataBroker.LookUpTypeId,
-					UpdatedBy = "admin",
-					UpdatedAt = DateTime.UtcNow,
-					CreatedAt = dataBroker.CreatedAt,
-					RowVersion = dataBroker.RowVersion,
-					CreatedBy = dataBroker.CreatedBy
-				};
+            var result = await AuthorizationService.AuthorizeAsync(user, "WriteAccess");
+            isAuthorized = result.Succeeded;
 
-			var success = await DropAdminApiCaller.UpdateDataBrokerProfileAsync(profileUpdate);
-			successMessage = success
-				? "Information updated successfully!"
-				: "Failed to update information";
-		}
-		catch (Exception ex)
-		{
-			successMessage = $"Error updating data broker: {ex.Message}";
-		}
-	}
+            dataBroker = await DropAdminApiCaller.GetDataBrokerById(id);
+        }
+        catch (Exception ex)
+        {
+            successMessage = $"Error loading data broker: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
 
-	private async Task ApproveAsync()
-	{
-		if (dataBroker == null) return;
+    private async Task UpdateInformation()
+    {
+        if (dataBroker == null) return;
 
-		var dto = new DataBrokerStatusUpdateDto
-			{
-				Id = dataBroker.Id,
-				NewCodeName = "Approved",
-			};
+        try
+        {
+            var profileUpdate = new DataBrokerProfileUpdateDto
+            {
+                Id = dataBroker.Id,
+                OrganizationName = dataBroker.OrganizationName,
+                BusinessName = dataBroker.BusinessName,
+                PrimaryWebSite = dataBroker.PrimaryWebSite,
+                Address = System.Text.Json.JsonSerializer.Serialize(new AddressDto { City = dataBroker?.City, State = dataBroker?.State, ZipCode = dataBroker?.ZipCode, Street = dataBroker?.Street, Country = dataBroker?.Country }),
+                PrimaryEmailAddress = dataBroker.PrimaryEmailAddress,
+                PrimaryPhoneNumber = dataBroker.PrimaryPhoneNumber,
+                PrimaryAddressComments = "dataBroker.PrimaryAddressComments",
+                PointOfContactFirstName = dataBroker.PointOfContactFirstName,
+                PointOfContactLastName = dataBroker.PointOfContactLastName,
+                PointOfContactMiddleName = dataBroker.PointOfContactMiddleName,
+                PointOfContactEmailAddress = dataBroker.PointOfContactEmailAddress,
+                PointOfContactPhoneNumber = dataBroker.PointOfContactPhoneNumber,
+                FinancialYearId = dataBroker.FinancialYearId,
+                StatusCodeId = dataBroker.StatusCodeId,
+                LookUpTypeId = dataBroker.LookUpTypeId,
+                UpdatedBy = "admin",
+                UpdatedAt = DateTime.UtcNow,
+                CreatedAt = dataBroker.CreatedAt,
+                RowVersion = dataBroker.RowVersion,
+                CreatedBy = dataBroker.CreatedBy
+            };
 
-		try
-		{
-			var success = await DropAdminApiCaller.UpdateDataBrokerStatusAsync(dto);
-			if (success)
-			{
-				successMessage = "Account approved successfully!";
-				dataBroker = await DropAdminApiCaller.GetDataBrokerById(dataBroker.Id); 
-			}
-		}
-		catch (Exception ex)
-		{
-			successMessage = $"Error approving: {ex.Message}";
-		}
-	}
+            var success = await DropAdminApiCaller.UpdateDataBrokerProfileAsync(profileUpdate);
+            successMessage = success
+                ? "Information updated successfully!"
+                : "Failed to update information";
+        }
+        catch (Exception ex)
+        {
+            successMessage = $"Error updating data broker: {ex.Message}";
+        }
+    }
 
-	private async Task DeactivateAsync()
-	{
-		if (dataBroker == null) return;
+    private async Task ApproveAsync()
+    {
+        if (dataBroker == null) return;
 
-		var dto = new DataBrokerStatusUpdateDto
-			{
-				Id = dataBroker.Id,
-				NewCodeName = "Deactivated", 
-			};
+        var dto = new DataBrokerStatusUpdateDto
+        {
+            Id = dataBroker.Id,
+            NewCodeName = "Approved",
+        };
 
-		try
-		{
-			var success = await DropAdminApiCaller.UpdateDataBrokerStatusAsync(dto);
-			if (success)
-			{
-				successMessage = "Account deactivated successfully!";
-				dataBroker = await DropAdminApiCaller.GetDataBrokerById(dataBroker.Id); 
-			}
-		}
-		catch (Exception ex)
-		{
-			successMessage = $"Error deactivating: {ex.Message}";
-		}
-	}
+        try
+        {
+            var success = await DropAdminApiCaller.UpdateDataBrokerStatusAsync(dto);
+            if (success)
+            {
+                successMessage = "Account approved successfully!";
+                dataBroker = await DropAdminApiCaller.GetDataBrokerById(dataBroker.Id);
+            }
+        }
+        catch (Exception ex)
+        {
+            successMessage = $"Error approving: {ex.Message}";
+        }
+    }
 
-	private void NavigateToDatabrokerRegistration() => Navigation.NavigateTo("/DatabrokerRegistration/1");
-	private void NotesRedirect() => Navigation.NavigateTo("/Notes/1");
+    private async Task DeactivateAsync()
+    {
+        if (dataBroker == null) return;
+
+        var dto = new DataBrokerStatusUpdateDto
+        {
+            Id = dataBroker.Id,
+            NewCodeName = "Deactivated",
+        };
+
+        try
+        {
+            var success = await DropAdminApiCaller.UpdateDataBrokerStatusAsync(dto);
+            if (success)
+            {
+                successMessage = "Account deactivated successfully!";
+                dataBroker = await DropAdminApiCaller.GetDataBrokerById(dataBroker.Id);
+            }
+        }
+        catch (Exception ex)
+        {
+            successMessage = $"Error deactivating: {ex.Message}";
+        }
+    }
+
+    private void NavigateToDatabrokerRegistration() => Navigation.NavigateTo("/DatabrokerRegistration/@id");
+    private void NotesRedirect() => Navigation.NavigateTo("/Notes");
 }

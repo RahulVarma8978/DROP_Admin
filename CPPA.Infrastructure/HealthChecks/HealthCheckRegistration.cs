@@ -11,7 +11,7 @@ namespace CPPA.Infrastructure.HealthChecks
         public static IServiceCollection AddCustomHealthChecks(this IServiceCollection services, IConfiguration configuration)
         {
             var redisConnectionString = configuration.GetConnectionString("RedisConnection");
-            var sqlConnectionString = configuration.GetConnectionString("DefaultConnection");
+            var sqlConnectionString = configuration.GetConnectionString("AzureDbConnection");
             var serviceBusConnectionString = configuration.GetConnectionString("AzureServiceBus");
 
             var healthChecksBuilder = services.AddHealthChecks();

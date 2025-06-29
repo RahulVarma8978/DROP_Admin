@@ -77,11 +77,11 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
             .ValueGeneratedOnAddOrUpdate();
 
             // Relationships
-            //builder.HasOne(x => x.FinancialYear)
-            //    .WithMany(x => x.DataBrokers)
-            //    .HasForeignKey(x => x.FinancialYearId)
-            //    .IsRequired()
-            //    .OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(x => x.FinancialYear)
+                .WithMany(x => x.DataBrokers)
+                .HasForeignKey(x => x.FinancialYearId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(x => x.StatusCode)
                 .WithMany(x => x.DataBrokers)

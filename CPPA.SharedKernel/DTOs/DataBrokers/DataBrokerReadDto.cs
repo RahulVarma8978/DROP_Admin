@@ -68,7 +68,16 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public DateTime? UpdatedAt { get; set; }
         public DateTime CreatedAt { get; set; }
         public string CreatedBy { get; set; }
+        public Guid? StateCodeId { get; set; }
+        public Guid? CountryCodeId { get; set; }
+        public string? Street { get; set; }
+        public string? State { get; set; }
+        public string? City { get; set; }
+        public string? ZipCode { get; set; }
+        public string? Country { get; set; }
 
+        public StateCodeDto? StateCode { get; set; }
+        public CountryCodeDto? CountryCode { get; set; }
         public DataBrokerReadDto? ParentDatabroker { get; set; }
         public List<DataBrokerReadDto> ChildDataBrokers { get; set; } = new List<DataBrokerReadDto>();
         public List<DataBrokerUserDto> DataBrokerUsers { get; set; } = new List<DataBrokerUserDto>();
@@ -79,12 +88,72 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public List<DropRequestStatusDto> DropRequestStatuses { get; set; } = new List<DropRequestStatusDto>();
     }
 
+    // Other DTOs remain unchanged
+    public class StateCodeDto
+    {
+        public Guid StateID { get; set; }
+        [Required, MaxLength(100)]
+        public string StateName { get; set; } = null!;
+        [Required, MaxLength(2)]
+        public string StateAbbreviation { get; set; } = null!;
+    }
+
+    public class CountryCodeDto
+    {
+        public Guid CountryId { get; set; }
+        [Required, MaxLength(100)]
+        public string CountryDescription { get; set; } = null!;
+        [Required, MaxLength(3)]
+        public string CountryAbbreviation { get; set; } = null!;
+    }
+
+    //public class DataBrokerUserDto
+    //{
+    //    public Guid Id { get; set; }
+    //    public Guid DatabrokerId { get; set; }
+    //    [Required, MaxLength(50)]
+    //    public string OrganizationEinTin { get; set; } = null!;
+    //    [Required, MaxLength(100)]
+    //    public string LoginEmail { get; set; } = null!;
+    //    [MaxLength(100)]
+    //    public string? Password { get; set; }
+    //    [Required, MaxLength(200)]
+    //    public string AddedBy { get; set; } = null!;
+    //    public DateTime AddedAt { get; set; }
+    //    [MaxLength(200)]
+    //    public string? UpdatedBy { get; set; }
+    //    public DateTime? UpdatedAt { get; set; }
+    //    public byte[] RowVersion { get; set; } = null!;
+    //    public DataBrokerReadDto? DataBroker { get; set; } // Added navigation property to DataBroker
+    //}
+
+    //public class DataBrokerKeyDto
+    //{
+    //    public Guid Id { get; set; }
+    //    public Guid DatabrokerId { get; set; }
+    //    [Required, MaxLength(100)]
+    //    public string BrokerKey { get; set; } = null!;
+    //    public Guid DataPreferenceId { get; set; }
+    //    public DateTime BrokerKeyActiveDate { get; set; }
+    //    public DateTime? BrokerKeyInActiveDate { get; set; }
+    //    [Required, MaxLength(200)]
+    //    public string AddedBy { get; set; } = null!;
+    //    public DateTime AddedAt { get; set; }
+    //    [MaxLength(200)]
+    //    public string? UpdatedBy { get; set; }
+    //    public DateTime? UpdatedAt { get; set; }
+    //    public byte[] RowVersion { get; set; } = null!;
+    //    public DataPreferenceDto? DataPreference { get; set; }
+    //}
+
     public class DataPreferenceDto
     {
         public Guid Id { get; set; }
         public string? Name { get; set; }
         public string? Description { get; set; }
     }
+
+   
 
     public class DataBrokerPaymentStatusCodeDto
     {
@@ -169,5 +238,27 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public Guid Id { get; set; }
         // Add additional fields as needed
     }
+
+    public class LookUpCodeDto
+    {
+        public Guid Id { get; set; }
+        public Guid StatusTypeId { get; set; }
+        [Required, MaxLength(100)]
+        public string Name { get; set; } = null!;
+        [MaxLength(255)]
+        public string? Description { get; set; }
+        public byte[] RowVersion { get; set; } = null!;
+        public int Order { get; set; }
+        public bool IsActive { get; set; }
+    }
+
+    public class LookUpTypeDto
+    {
+        public Guid Id { get; set; }
+        [Required, MaxLength(100)]
+        public string Name { get; set; } = null!;
+        public bool IsActive { get; set; }
+    }
+
  
 }

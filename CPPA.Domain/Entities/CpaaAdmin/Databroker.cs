@@ -48,10 +48,12 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         [StringLength(20)]
         public string PointOfContactPhoneNumber { get; set; } = null!;
 
-        public Guid? FinancialYearId { get; set; }
+        public Guid FinancialYearId { get; set; }
 
         public Guid StatusCodeId { get; set; }       
 
+        // New Property: RegistrationDate
+        public DateTime? RegistrationDate { get; set; }
         public byte[] RowVersion { get; set; } = null!;
 
         public virtual ICollection<DataBrokerKey> DataBrokerKeys { get; set; } = new List<DataBrokerKey>();

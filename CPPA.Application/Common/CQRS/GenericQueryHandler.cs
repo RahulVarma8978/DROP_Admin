@@ -42,8 +42,8 @@ namespace CPPA.Application.Common.CQRS
     //}
 
     public class GenericQueryHandler<TEntity, TDto> : QueryHandler<GenericQuery<TEntity, TDto>, TDto>
-    where TEntity : class
-    where TDto : class
+            where TEntity : class // Add this constraint
+            where TDto : class
     {
         private readonly IGenericRepository<TEntity> _repository;
         private readonly IMapper _mapper;
@@ -56,49 +56,22 @@ namespace CPPA.Application.Common.CQRS
 
         public override async Task<TDto> Handle(GenericQuery<TEntity, TDto> request, CancellationToken cancellationToken)
         {
-            IQueryable<TEntity> query = await _repository.GetQueryable();
+            var entityType = typeof(TEntity);
 
-            // Apply includes
-            foreach (var include in request.Includes)
-            {
-                query = query.Include(include);
-            }
+            var entities = await _repository.GetQueryable(includeProperties: request.IncludeProperties);
 
-            // Combine all predicates with AND
-            if (request.Predicates?.Any() == true)
-            {
-                var parameter = Expression.Parameter(typeof(TEntity), "x");
+            var parameter = Expression.Parameter(entityType, "x");
+            var property = Expression.Property(parameter, request.QueryField);
+            var constant = Expression.Constant(request.Payload);
+            var equality = Expression.Equal(property, Expression.Convert(constant, property.Type));
+            var lambda = Expression.Lambda<Func<TEntity, bool>>(equality, parameter);
 
-                Expression combined = null;
-                foreach (var predicate in request.Predicates)
-                {
-                    var visitor = new ReplaceParameterVisitor(predicate.Parameters[0], parameter);
-                    var rewritten = visitor.Visit(predicate.Body);
+            var entity = await entities.FirstOrDefaultAsync(lambda, cancellationToken);
 
-                    combined = combined == null ? rewritten : Expression.AndAlso(combined, rewritten);
-                }
+            if (entity == null)
+                return default;
 
-                var combinedLambda = Expression.Lambda<Func<TEntity, bool>>(combined, parameter);
-                query = query.Where(combinedLambda);
-            }
-
-            var entity = await query.FirstOrDefaultAsync(cancellationToken);
-            return entity == null ? default : _mapper.Map<TDto>(entity);
+            return _mapper.Map<TDto>(entity);
         }
-    }
-
-    public class ReplaceParameterVisitor : ExpressionVisitor
-    {
-        private readonly ParameterExpression _oldParameter;
-        private readonly ParameterExpression _newParameter;
-
-        public ReplaceParameterVisitor(ParameterExpression oldParameter, ParameterExpression newParameter)
-        {
-            _oldParameter = oldParameter;
-            _newParameter = newParameter;
-        }
-
-        protected override Expression VisitParameter(ParameterExpression node)
-            => node == _oldParameter ? _newParameter : base.VisitParameter(node);
     }
 }

@@ -1,0 +1,241 @@
+﻿@page "/useraccount"
+@using CPPA.DROP.Admin.UI.Services
+@using System.ComponentModel.DataAnnotations
+@using CPPA.SharedKernel.DTOs.CppaUsers
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@inject GraphUserServices GraphUserService
+@inject NavigationManager NavigationManager
+@inject DropAdminApiCaller DropAdminApiCaller
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+@attribute [Authorize(Policy = "AdminWriteAccess")]
+
+<h2>Welcome to CPPA Admin Accounts</h2>
+<div class="container mt-4">
+    <!-- Breadcrumbs -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Accounts</li>
+        </ol>
+    </nav>
+</div>
+<div class="container">
+
+    <EditForm Model="@newUser" OnValidSubmit="InviteUser">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <fieldset class="border p-3">
+            <legend class="w-auto">User Information</legend>
+
+            <div class="row mb-3">
+                <div class="col">
+                    <label for="FirstName" class="form-label">First Name</label>
+                    <InputText id="FirstName" class="form-control" @bind-Value="newUser.FirstName" />
+                    <ValidationMessage For="@(() => newUser.FirstName)" />
+                </div>
+                <div class="col">
+                    <label for="LastName" class="form-label">Last Name</label>
+                    <InputText id="LastName" class="form-control" @bind-Value="newUser.LastName" />
+                    <ValidationMessage For="@(() => newUser.LastName)" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="Email" class="form-label">Login Email</label>
+                <InputText id="Email" class="form-control" @bind-Value="newUser.Email" />
+                <ValidationMessage For="@(() => newUser.Email)" />
+            </div>
+
+            <div class="mb-3">
+                <label for="Role" class="form-label">Role</label>
+                <InputSelect id="Role" class="form-select" @bind-Value="newUser.Role">
+                    <option disabled selected value="">-- Select Role --</option>
+                    @foreach (var role in roles)
+                    {
+                        <option value="@role">@role</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="@(() => newUser.Role)" />
+            </div>
+
+            <div class="mb-3">
+                <label for="RedirectUri" class="form-label">Redirect URI</label>
+                <InputText id="RedirectUri" class="form-control" @bind-Value="newUser.RedirectUri" />
+                <ValidationMessage For="@(() => newUser.RedirectUri)" />
+            </div>
+
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">Invite</button>
+            </div>
+        </fieldset>
+    </EditForm>
+
+    @if (!string.IsNullOrEmpty(createdUserId))
+    {
+        <div class="alert alert-success mt-3">User created with ID: @createdUserId</div>
+    }
+
+    @if (!string.IsNullOrEmpty(roleAssignmentMessage))
+    {
+        <div class="alert alert-info mt-2">@roleAssignmentMessage</div>
+    }
+</div>
+
+@if (pagedUsers?.Any() == true)
+{
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>User Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Url</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in pagedUsers)
+            {
+                <tr>
+                    <td>@user.FirstName @user.LastName</td>
+                    <td>@user.Email</td>
+                    <td>
+                        @user.RoleName
+                    </td>
+                    <td>@user.Url</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="d-flex justify-content-between align-items-center">
+        <button class="btn btn-secondary" @onclick="PreviousPage" disabled="@IsFirstPage">Previous</button>
+        <span>Page @currentPage of @totalPages</span>
+        <button class="btn btn-secondary" @onclick="NextPage" disabled="@IsLastPage">Next</button>
+    </div>
+}
+else
+{
+    <p>No users found.</p>
+}
+
+
+
+
+
+@code {
+    private string PageTitle = "User Account Setup | California Privacy Protection Agency Drop Application";
+    private NewUserModel newUser = new();
+    private string? createdUserId;
+    private string? roleAssignmentMessage;
+    private List<string> roles = new() { "Admin", "Enforcement Staff", "General Staff" };
+    private CppaUserListResponseDto userLists = new();
+    private List<CppaUserReadDto> pagedUsers = new();
+    private int currentPage = 1;
+    private int pageSize = 10;
+    private int totalPages => (int)Math.Ceiling((double)(userLists?.Items.Count ?? 0) / pageSize);
+    private bool IsFirstPage => currentPage == 1;
+    private bool IsLastPage => currentPage == totalPages;
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        userLists= await DropAdminApiCaller.GetCpaaUsersAsync(1,1000);
+        // userLists = await GraphUserService.GetAllUsersWithGroupsAsync();
+        UpdatePagedUsers();
+    }
+
+    private void UpdatePagedUsers()
+    {
+        if (userLists == null) return;
+        pagedUsers = userLists.Items
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < totalPages)
+        {
+            currentPage++;
+            UpdatePagedUsers();
+        }
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+            UpdatePagedUsers();
+        }
+    }
+
+    private async Task InviteUser()
+    {
+        try
+        {
+            await GraphUserService.InviteExternalUserAsync(
+                newUser.Email,
+                newUser.RedirectUri,
+                newUser.FirstName,
+                newUser.LastName,
+                newUser.Role
+            );
+            roleAssignmentMessage = $"Invited the user successfully with role: {newUser.Role}";
+
+            var cppaUserCreateDto = new CPPA.SharedKernel.DTOs.CppaUsers.CppaUserCreateDto
+            {
+                FirstName = newUser.FirstName,
+                LastName = newUser.LastName,
+                RoleName = newUser.Role,
+                Email   = newUser.Email,
+                StatusCodeId = new Guid("0D892679-8BE0-4284-AE0E-A1C3DB945694"),
+                Url = newUser.RedirectUri,
+                AddedAt=DateTime.UtcNow,
+                AddedBy="System"
+
+            };
+            var result = await DropAdminApiCaller.CreateCpaaUsersync(cppaUserCreateDto);
+
+            if (!result)
+            {
+                roleAssignmentMessage = "Error creating user.";
+            }
+
+            userLists = await DropAdminApiCaller.GetCpaaUsersAsync(1, 1000);
+            UpdatePagedUsers();
+
+
+            StateHasChanged();
+
+        }
+        catch (Exception ex)
+        {
+            roleAssignmentMessage = $"Error inviting user: {ex.Message}";
+        }
+    }
+
+    public class NewUserModel
+    {
+        [Required]
+        public string FirstName { get; set; } = string.Empty;
+
+        [Required]
+        public string LastName { get; set; } = string.Empty;
+
+        public string DisplayName => $"{FirstName} {LastName}";
+
+        [Required, EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required]
+        public string Role { get; set; } = string.Empty;
+
+        [Required]
+        public string RedirectUri { get; set; } = string.Empty;
+
+        public string Password { get; set; } = string.Empty;
+    }
+}

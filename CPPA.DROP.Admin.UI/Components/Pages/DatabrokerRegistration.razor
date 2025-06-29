@@ -1,0 +1,183 @@
+﻿@page "/DatabrokerRegistration/{id:guid}"
+@attribute [Authorize(Policy = "ReadAccess")]
+@using CPPA.DROP.Admin.UI.Components.Databroker
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using CPPA.DROP.Admin.UI.Services
+@using CPPA.DROP.Admin.UI.Services.Databroker.Models
+@inject DropAdminApiCaller DropAdminApiCaller
+@inject NavigationManager Navigation
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IAuthorizationService AuthorizationService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+
+<div class="container">
+    @*    <div class="w-50"> *@
+    <!-- Breadcrumbs -->
+ @*    <nav aria-label="You are here" class="breadcrumbs">
+        <ol>
+            <li><a href="/">Home</a></li>
+            <li class="active">Databroker Registration</li>
+        </ol>
+    </nav> *@
+    <div class="d-flex justify-content-left">
+        <div class="container">
+            <div class="card p-4 shadow-sm">
+                <h3>Databroker Registration Form 2025</h3>
+                <AccountInformation DataBroker="dataBroker" OnUpdate="UpdateInformation" /> 
+
+                <div class="container my-5">
+                    <h5 class="fw-bold">Flagged Personal Indentification Information</h5>
+
+                    <div class="mb-4">
+                        <p><strong>This data broker collects:</strong></p>
+                        <ul>
+                            <li>Personal information of minors</li>
+                            <li>Consumers reproductive healthcare data</li>
+                        </ul>
+                    </div>
+
+                    <h5 class="fw-bold">Regulatory information</h5>
+                    <div class="mb-4">
+                        <p><strong>This data broker is regulated by:</strong></p>
+                        <ul>
+                            <li>Fair Credit Reporting Act (FCRA)</li>
+                            <li>Gramm–Leach–Bliley Act (GLBA)</li>
+                            <li>
+                                Privacy, security and breach notification rules issued by the United States
+                                Department of Health and Human Services, through HIPAA
+                            </li>
+                        </ul>
+                    </div>
+
+                    <h5 class="fw-bold">Deletion request breakdown</h5>
+
+                    @foreach (var sections in DeletionRequests)
+                    {
+                        <div class="border-top pt-3 mb-3">
+                            <h6 class="fw-semibold">@sections.Title</h6>
+                            <p>
+                                <strong>Total:</strong> @sections.Total &nbsp;
+                                <strong>Compiled in whole:</strong> @sections.CompletedWhole &nbsp;
+                                <strong>Compiled in part:</strong> @sections.CompletedPart &nbsp;
+                                <strong>Denied:</strong> @sections.Denied
+                            </p>
+                            <p>
+                                <strong>Median days to respond:</strong> @sections.MedianDaysToRespond &nbsp;
+                                <strong>Mean days to respond:</strong> @sections.MeanDaysToRespond
+                            </p>
+                        </div>
+                    }
+
+                    <div class="d-flex mb-12">
+                        <button class="btn btn-primary w-25 mb-3 me-2 float-left">Close</button>
+                        <button class="btn btn-primary w-25 mb-3 me-2 float-right">Download</button>
+                        <button class="btn btn-primary w-25 mb-3 me-2 float-right">Print</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public Guid id { get; set; }
+
+    private DataBrokerReadDto? dataBroker;
+    private string successMessage = string.Empty;
+    private bool isLoading = true;
+    private bool isAuthorized = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            var result = await AuthorizationService.AuthorizeAsync(user, "WriteAccess");
+            isAuthorized = result.Succeeded;
+
+            dataBroker = await DropAdminApiCaller.GetDataBrokerById(id);
+        }
+        catch (Exception ex)
+        {
+            successMessage = $"Error loading data broker: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+   
+
+    public class RequestSection
+    {
+        public string Title { get; set; }
+        public int Total { get; set; }
+        public int CompletedWhole { get; set; }
+        public int CompletedPart { get; set; }
+        public int Denied { get; set; }
+        public int MedianDaysToRespond { get; set; }
+        public int MeanDaysToRespond { get; set; }
+    }
+
+    private List<RequestSection> DeletionRequests = new()
+    {
+        new RequestSection { Title = "Request to Delete", Total = 1000, CompletedWhole = 900, CompletedPart = 50, Denied = 50, MedianDaysToRespond = 15, MeanDaysToRespond = 15 },
+        new RequestSection { Title = "Request to Know", Total = 1000, CompletedWhole = 900, CompletedPart = 50, Denied = 50, MedianDaysToRespond = 15, MeanDaysToRespond = 15 },
+        new RequestSection { Title = "Request know what information was sold or shared and to whom", Total = 1000, CompletedWhole = 900, CompletedPart = 50, Denied = 50, MedianDaysToRespond = 15, MeanDaysToRespond = 15 },
+        new RequestSection { Title = "Request to opt out of the sale", Total = 1000, CompletedWhole = 900, CompletedPart = 50, Denied = 50, MedianDaysToRespond = 15, MeanDaysToRespond = 15 },
+        new RequestSection { Title = "Request to limit the use and disclosure of sensitive or personal information", Total = 1000, CompletedWhole = 900, CompletedPart = 50, Denied = 50, MedianDaysToRespond = 15, MeanDaysToRespond = 15 }
+    };
+
+    private async Task UpdateInformation()
+    {
+        if (dataBroker == null) return;
+      
+        try
+        {
+            var profileUpdate = new DataBrokerProfileUpdateDto
+            {
+                Id = dataBroker.Id,
+                OrganizationName = dataBroker.OrganizationName,
+                BusinessName = dataBroker.BusinessName,
+                PrimaryWebSite = dataBroker.PrimaryWebSite,
+                Address = dataBroker.Address,
+                PrimaryEmailAddress = dataBroker.PrimaryEmailAddress,
+                PrimaryPhoneNumber = dataBroker.PrimaryPhoneNumber,
+                PrimaryAddressComments = dataBroker.PrimaryAddressComments,
+                PointOfContactFirstName = dataBroker.PointOfContactFirstName,
+                PointOfContactLastName = dataBroker.PointOfContactLastName,
+                PointOfContactMiddleName = dataBroker.PointOfContactMiddleName,
+                PointOfContactEmailAddress = dataBroker.PointOfContactEmailAddress,
+                PointOfContactPhoneNumber = dataBroker.PointOfContactPhoneNumber,
+                FinancialYearId = dataBroker.FinancialYearId,
+                StatusCodeId = dataBroker.StatusCodeId,
+                LookUpTypeId = dataBroker.LookUpTypeId,
+                UpdatedBy = "admin",
+                UpdatedAt = DateTime.UtcNow,
+                CreatedAt = dataBroker.CreatedAt,
+                RowVersion = dataBroker.RowVersion,
+                CreatedBy = dataBroker.CreatedBy
+            };
+
+            var success = await DropAdminApiCaller.UpdateDataBrokerProfileAsync(profileUpdate);
+            successMessage = success
+                ? "Information updated successfully!"
+                : "Failed to update information";
+        }
+        catch (Exception ex)
+        {
+            successMessage = $"Error updating data broker: {ex.Message}";
+        }
+    }
+
+}

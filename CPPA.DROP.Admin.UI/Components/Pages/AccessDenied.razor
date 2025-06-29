@@ -1,0 +1,25 @@
+﻿@page "/Account/AccessDenied"
+@inject NavigationManager Navigation
+<PageTitle>Access Denied</PageTitle>
+<div class="container mt-5 text-center">
+    <h2 class="text-danger">Access Denied</h2>
+    <p class="lead">You do not have permission to access this page.</p>
+    @if (!string.IsNullOrEmpty(returnUrl))
+    {
+        @* <p>Return URL: <code>@returnUrl</code></p> *@
+    }
+    @* <button class="btn btn-primary mt-3" @onclick="NavigateHome">Go to Home</button> *@
+</div>
+@code {
+    private string? returnUrl;
+    protected override void OnInitialized()
+    {
+        var uri = new Uri(Navigation.Uri);
+        var queryParams = System.Web.HttpUtility.ParseQueryString(uri.Query);
+        returnUrl = queryParams["ReturnUrl"];
+    }
+    private void NavigateHome()
+    {
+        Navigation.NavigateTo("/");
+    }
+}

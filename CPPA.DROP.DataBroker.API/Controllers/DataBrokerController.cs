@@ -140,14 +140,14 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 //check if DataBroker with same EIN/TIN already registered
                 var existingQuery = new GenericQuery<DataBrokerUser, DataBrokerUserDto>(predicates, includes);
 
-                dataBrokerUserDto.Databroker.Address = JsonConvert.SerializeObject(dataBrokerUserDto.Databroker.AddressFields);
+               // dataBrokerUserDto.Databroker.Address = JsonConvert.SerializeObject(dataBrokerUserDto.Databroker.AddressFields);
 
                 var existingUserDto = await _mediator.Send(existingQuery, cancellationToken);
                 if (existingUserDto != null)
                 {
                     //link the existing DataBroker to the new DataBrokerUser
                     dataBrokerUserDto.DatabrokerId = existingUserDto.DatabrokerId;
-                    dataBrokerUserDto.Databroker = null; // Clear DataBroker to avoid duplication
+                  //  dataBrokerUserDto.Databroker = null; // Clear DataBroker to avoid duplication
 
                     var command = new CreateEntityCommand<DataBrokerUser, DataBrokerUserCreateDto, Guid>(dataBrokerUserDto);
                     var result = await _mediator.Send(command, cancellationToken);
