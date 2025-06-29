@@ -3,6 +3,8 @@ using CPPA.DROP.Admin.UI.Components;
 using CPPA.DROP.Admin.UI.Identity;
 using CPPA.DROP.Admin.UI.Services;
 using CPPA.DROP.DataBroker.UI.Identity;
+using CPPA.Infrastructure.Identity;
+using CPPA.SharedKernel.Interfaces;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Server;

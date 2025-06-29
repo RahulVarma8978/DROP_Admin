@@ -19,7 +19,7 @@ using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace CPPA.DROP.DataBroker.API.Controllers
 {
-    [Authorize]
+    //[Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class DataBrokerController : ControllerBase
@@ -52,7 +52,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                     u => u.LoginEmail == userEmail
                 };
 
-                var query = new GenericQuery<DataBrokerUser, DataBrokerUserDto>(
+                var query = new GenericQueryList<DataBrokerUser, DataBrokerUserDto>(
                     predicates: predicates
                 );
 
@@ -138,7 +138,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 };
 
                 //check if DataBroker with same EIN/TIN already registered
-                var existingQuery = new GenericQuery<DataBrokerUser, DataBrokerUserDto>(predicates, includes);
+                var existingQuery = new GenericQueryList<DataBrokerUser, DataBrokerUserDto>(predicates, includes);
 
                // dataBrokerUserDto.Databroker.Address = JsonConvert.SerializeObject(dataBrokerUserDto.Databroker.AddressFields);
 
@@ -252,7 +252,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             //        u => u.ChildQuestions,
             //    };
 
-            var yearQuery = new GenericQuery<FinancialYear, FinancialYearDto>(
+            var yearQuery = new GenericQueryList<FinancialYear, FinancialYearDto>(
                 predicates: new List<Expression<Func<FinancialYear, bool>>>
                 {
                     u => u.Year == DateTime.Now.Year
@@ -302,7 +302,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
         [HttpGet("annualregistrationanswers/{id}")]
         public async Task<IActionResult> GetAnnualRegistrationAnswers(Guid id, CancellationToken cancellationToken = default)
         {
-            var yearQuery = new GenericQuery<FinancialYear, FinancialYearDto>(
+            var yearQuery = new GenericQueryList<FinancialYear, FinancialYearDto>(
                 predicates: new List<Expression<Func<FinancialYear, bool>>>
                 {
                     u => u.Year == DateTime.Now.Year
@@ -517,7 +517,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
         {
             try
             {
-                var yearQuery = new GenericQuery<FinancialYear, FinancialYearDto>(
+                var yearQuery = new GenericQueryList<FinancialYear, FinancialYearDto>(
                 predicates: new List<Expression<Func<FinancialYear, bool>>>
                     {
                         u => u.Year == DateTime.Now.Year
