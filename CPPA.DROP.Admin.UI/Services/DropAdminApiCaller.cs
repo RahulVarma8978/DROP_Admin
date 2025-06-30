@@ -49,7 +49,7 @@ namespace CPPA.DROP.Admin.UI.Services
         }
         public async Task<bool> UpdateDataBrokerStatusAsync(DataBrokerStatusUpdateDto statusDto)
         {
-            var url = "api/DataBroker/admindatabrokerstatus";
+            var url = "api/DataBroker/status";
             await sendRequestAsync<DataBrokerStatusUpdateDto, object>(HttpMethod.Put, url, statusDto);
             return true;
         }
