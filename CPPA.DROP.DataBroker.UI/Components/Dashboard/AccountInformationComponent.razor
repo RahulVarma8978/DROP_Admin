@@ -358,6 +358,9 @@
                 PrimaryEmailAddress = registrationModel.PrimaryEmailAddress,
                 PrimaryPhoneNumber = registrationModel.PrimaryPhoneNumber,
                 PrimaryWebSite = registrationModel.PrimaryWebSite,
+                RegistrationDate = (registrationModel.RegistrationDate == DateTime.MinValue)
+                   ? (DateTime?)null // Explicitly cast null to DateTime?
+                   : registrationModel.RegistrationDate,
                 StatusCodeId = registrationModel.StatusCodeId,
                 CreatedAt = registrationModel.CreatedAt,
                 CreatedBy = registrationModel.CreatedBy

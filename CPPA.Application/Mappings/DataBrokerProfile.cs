@@ -185,6 +185,7 @@ namespace CPPA.ApplicationMetadata.Mappings
                 .ForMember(dest => dest.Address, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.AddressFields)));
             CreateMap<DataBrokerUserCreateDto, DataBrokerUser>();
             CreateMap<DataBrokerUpdateDto, DataBroker>()
+                .ForMember(dest => dest.RegistrationDate,opt => opt.MapFrom(src => src.RegistrationDate))
                 .ForMember(dest => dest.Address, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.AddressFields)))
                 .ReverseMap()
                 .ForMember(dest => dest.AddressFields, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<DataBrokerAddressDto>(src.Address)));
