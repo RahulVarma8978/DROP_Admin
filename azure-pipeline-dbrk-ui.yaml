@@ -5,7 +5,7 @@ trigger:
       # - staging
       # - main
       # - test
-      - Dashboard
+      - Merge_DataBroker_DataBrokerAdmin
  
 pr:
   branches:

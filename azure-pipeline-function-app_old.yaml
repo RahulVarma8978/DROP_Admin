@@ -2,7 +2,7 @@ trigger:
   branches:
     include:
       # - main
-      - users/rajesh/working-version-with-docker
+      - Merge_DataBroker_DataBrokerAdmin
 
 variables:
   dockerRegistryServiceConnection: 'ACR-SERVICE-CONNECTION-NAME'

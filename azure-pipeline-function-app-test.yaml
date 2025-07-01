@@ -4,7 +4,7 @@ trigger:
       # - main
       # - DevOps-Main
       # - docker-branch-6-11-2025
-      - users/rajesh/working-version-with-docker
+      - Merge_DataBroker_DataBrokerAdmin
 
 variables:
   # dockerRegistryServiceConnection: 'ACR-SERVICE-CONNECTION-NAME'

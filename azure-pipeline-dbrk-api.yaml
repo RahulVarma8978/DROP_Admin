@@ -4,7 +4,7 @@ trigger:
       # - main
       # - DevOps-Main
       # - docker-branch-6-11-2025
-      - Dashboard
+      - Merge_DataBroker_DataBrokerAdmin
       
 pr:
   branches:

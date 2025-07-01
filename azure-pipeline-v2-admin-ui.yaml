@@ -5,7 +5,7 @@ trigger:
       # - staging
       # - main
       # - test
-      - user/rajesh/working-version-with-SSO
+      - Merge_DataBroker_DataBrokerAdmin
  
 pr:
   branches:
