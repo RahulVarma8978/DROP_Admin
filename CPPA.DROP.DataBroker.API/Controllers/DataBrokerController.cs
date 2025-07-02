@@ -19,7 +19,7 @@ using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace CPPA.DROP.DataBroker.API.Controllers
 {
-    //[Authorize]
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class DataBrokerController : ControllerBase
@@ -466,7 +466,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 else
                 {
 
-                    //get existing keys
+                    //get existing key
                     Expression<Func<DataBrokerKey, object>>[] includes =
                     {
                         e => e.DataBrokerKeyPreferences
