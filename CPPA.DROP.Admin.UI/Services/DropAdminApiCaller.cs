@@ -104,7 +104,7 @@ namespace CPPA.DROP.Admin.UI.Services
             return true;
         }
 
-        public async Task<CppaUserListResponseDto> GetCpaaUsersAsync(int pageNumber = 1, int pageSize = 10)
+        public async Task<CppaUserListResponseDto> GetCpaaUsersAsync(int pageNumber = 1, int pageSize = 100)
         {
             var url = "api/Accounts/getlist";
             var requestDto = new CppaUserListRequestDto

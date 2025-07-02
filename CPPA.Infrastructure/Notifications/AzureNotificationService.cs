@@ -31,7 +31,7 @@ namespace CPPA.Infrastructure.Notifications
 
                 var emailMessage = new EmailMessage(_senderEmail, to, emailContent);
 
-                await _emailClient.SendAsync(WaitUntil.Completed, emailMessage);
+                await _emailClient.SendAsync(WaitUntil.Started, emailMessage);
             }
             else
             {

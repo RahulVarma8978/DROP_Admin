@@ -87,7 +87,6 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
                     result.ZipCode = address?.ZipCode;
                     result.Country = address?.Country;
                 }
-               
             }
 
             return Ok(result);
@@ -197,12 +196,7 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
             if (dto.NewCodeName == "Approved")
             {
 
-                var approvedStatus = statusCodeQueryResult.Items
-                                    .FirstOrDefault(x => string.Equals(x.CodeName, "Approved", StringComparison.OrdinalIgnoreCase));
-                if (approvedStatus != null)
-                {
-                    dataBroker.StatusCodeId = approvedStatus.Id;
-                }
+                dataBroker.StatusCodeId = DataBrokerStatusIds.Approved;
 
                 var templateId = templateQueryResult.Items
                                    .FirstOrDefault(x => string.Equals(x.TemplateName, "Welcome Email After Account Creation is Approved, with Registration Link", StringComparison.OrdinalIgnoreCase));
@@ -253,12 +247,7 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
             }
             else if (dto.NewCodeName == "Deactivated")
             {
-                var inactiveStatus = statusCodeQueryResult.Items
-                                  .FirstOrDefault(x => string.Equals(x.CodeName, "Inactive", StringComparison.OrdinalIgnoreCase));
-                if (inactiveStatus != null)
-                {
-                    dataBroker.StatusCodeId = inactiveStatus.Id;
-                }
+                dataBroker.StatusCodeId = DataBrokerStatusIds.Inactive;
             }
 
             var command = new UpdateEntityCommand<DataBroker, DataBrokerReadDto>(dataBroker);
