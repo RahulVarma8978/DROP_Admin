@@ -4,7 +4,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace CPPA.DROP.Admin.API.Controllers.Consumers
+namespace CPPA.DROP.Consumer.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
