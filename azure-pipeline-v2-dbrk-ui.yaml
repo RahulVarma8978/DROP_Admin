@@ -67,7 +67,7 @@ steps:
         cd "$(Build.SourcesDirectory)"
         docker build \
           -f $(dockerfilePath) \
-          -t $(imageName):validation$(tag) \
+          -t cppadrop.azurecr.io/v2-$(appname):validation$(tag) \
           .
 
   ## 2) Build & Push on $(branch)
@@ -91,7 +91,7 @@ steps:
           -t cppadrop.azurecr.io/v2-$(appname):$(environment)$(tag) \
           .
         # push
-        docker push $(imageName):$(environment)$(tag)
+        docker push cppadrop.azurecr.io/v2-$(appname):$(environment)$(tag)
   # original deployment file 
   # 3) Deploy to $(branch) Container App
   - task: AzureContainerApps@1
