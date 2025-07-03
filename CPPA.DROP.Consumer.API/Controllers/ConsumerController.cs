@@ -43,8 +43,11 @@ namespace CPPA.DROP.Consumer.API.Controllers
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
         {
-            // Temporary placeholder: Can later be replaced with a real GetConsumerQuery
-            return Ok(new { id, status = "Stub response" });
+            var query = new GetEntityByIdQuery<Domain.Entities.Consumer.Consumer, ConsumerReadDto>(id);
+
+            var result = await _mediator.Send(query, cancellationToken);
+
+            return Ok(result);
         }
     }
 }

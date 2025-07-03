@@ -106,6 +106,13 @@ builder.Services.AddMediatR(cfg =>
         typeof(ListEntitiesQueryHandler<,>).Assembly
     );
 });
+builder.Services.AddTransient<
+    IRequestHandler<
+        GetEntityByIdQuery<CPPA.Domain.Entities.Consumer.Consumer, CPPA.SharedKernel.DTOs.Consumers.ConsumerReadDto>,
+        CPPA.SharedKernel.DTOs.Consumers.ConsumerReadDto
+    >,
+    GetEntityByIdQueryHandler<CPPA.Domain.Entities.Consumer.Consumer, CPPA.SharedKernel.DTOs.Consumers.ConsumerReadDto>
+>();
 
 // ✅ Explicitly register open generic handler
 builder.Services.AddTransient<

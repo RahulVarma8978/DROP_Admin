@@ -34,6 +34,37 @@ namespace CPPA.Persistence.Configurations.Consumers
             builder.Property(e => e.RowVersion)
                 .IsRowVersion()
                 .IsConcurrencyToken();
+
+            builder.HasOne(c => c.ConsumerStatus)
+               .WithMany()
+               .HasForeignKey(c => c.ConsumerStatusId)
+               .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasMany(c => c.Emails)
+                .WithOne(e => e.Consumer)
+                .HasForeignKey(e => e.ConsumerGuid)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
+            builder.HasMany(c => c.Names)
+                .WithOne(n => n.Consumer)
+                .HasForeignKey(n => n.ConsumerGuid)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasMany(c => c.ZipCodes)
+                .WithOne(n => n.Consumer)
+                .HasForeignKey(n => n.ConsumerGuid)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasMany(c => c.Devices)
+                .WithOne(n => n.Consumer)
+                .HasForeignKey(n => n.ConsumerGuid)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasMany(c => c.Phones)
+                .WithOne(n => n.Consumer)
+                .HasForeignKey(n => n.ConsumerGuid)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
