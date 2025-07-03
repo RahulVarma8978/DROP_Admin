@@ -99,6 +99,6 @@ steps:
     condition: ne(variables['Build.Reason'], 'PullRequest')
     inputs:
       azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
-      resourceGroup: $(resourcegroup)
-      containerAppName: $(containerappname)
-      imageToDeploy: cppadrop.azurecr.io/v2-$(appname):$(environment)$(tag)
+      resourceGroup: '$(resourcegroup)'
+      containerAppName: '$(containerappname)'
+      imageToDeploy: 'cppadrop.azurecr.io/v2-$(appname):$(environment)$(tag)'
