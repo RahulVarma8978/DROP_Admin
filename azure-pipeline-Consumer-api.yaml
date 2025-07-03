@@ -1,0 +1,66 @@
+trigger:
+  branches:
+    include:
+      # - main
+      # - DevOps-Main
+      # - docker-branch-6-11-2025
+      # - Merge_DataBroker_DataBrokerAdmin
+        - ConsumerModule
+      
+pr:
+  branches:
+    include:
+      - ConsumerModule 
+
+# variables:
+#   allowedBranches: 'development'  # List of branch names as a comma-separated string
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  tag: '$(Build.BuildId)'
+
+steps:
+#### Below is for only pipeline build check, no deployment
+# - task: AzureCLI@2
+#   displayName: 'BuildValidation:consumerApi'
+# #  condition: eq(variables['Build.Reason'], 'PullRequest')
+#   inputs:
+#     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+#     scriptType: 'bash'
+#     scriptLocation: 'inlineScript'
+#     inlineScript: |
+#       docker build --progress=plain -f ./CPPA.DROP.Consumer.API/Dockerfile -t cppadrop.azurecr.io/consumerwebv2:validation$(tag) .
+
+#### Below is for build and deployment
+- task: AzureCLI@2
+  displayName: 'Build:DEVconsumerAPI'
+#  condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
+  inputs:
+    azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+    scriptType: 'bash'
+    scriptLocation: 'inlineScript'
+    inlineScript: |
+      docker build --progress=plain -f ./CPPA.DROP.Consumer.API/Dockerfile -t cppadrop.azurecr.io/consumerwebv2:validation$(tag) .
+      docker image inspect cppadrop.azurecr.io/consumerwebv2:validation$(tag)
+      az acr login -n cppadrop
+      docker push cppadrop.azurecr.io/consumerwebv2:validation$(tag)
+
+- task: AzureContainerApps@1
+  displayName: 'Deploy:DEV'
+  # condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
+  inputs:
+    azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+    containerAppName: 'aca-drop-consmr-api-dev' #need to check on the container app name
+    resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001' 
+    imageToDeploy: 'cppadrop.azurecr.io/consumerwebv2:validation$(tag)'
+
+- task: AzureContainerApps@1
+  displayName: 'Deploy:TEST'
+  # condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/DevOps-Main'), ne(variables['Build.Reason'], 'PullRequest'))
+  inputs:
+    azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+    containerAppName: 'aca-drop-consmr-api-test'
+    resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-T-001'
+    imageToDeploy: 'cppadrop.azurecr.io/consumerwebv2:validation$(tag)'

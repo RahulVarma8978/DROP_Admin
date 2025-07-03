@@ -12,19 +12,25 @@ EXPOSE 8081
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["CPPA.DROP.csproj", "."]
-RUN dotnet restore "./CPPA.DROP.csproj"
+COPY ["CPPA.DROP.Consumer.API/CPPA.DROP.Consumer.API.csproj", "CPPA.DROP.Consumer.API/"]
+COPY ["CPPA.Application/CPPA.Application.csproj", "CPPA.Application/"]
+COPY ["CPPA.CrossCuttingConcerns/CPPA.CrossCuttingConcerns.csproj", "CPPA.CrossCuttingConcerns/"]
+COPY ["CPPA.SharedKernel/CPPA.SharedKernel.csproj", "CPPA.SharedKernel/"]
+COPY ["CPPA.Infrastructure/CPPA.Infrastructure.csproj", "CPPA.Infrastructure/"]
+COPY ["CPPA.Persistence/CPPA.Persistence.csproj", "CPPA.Persistence/"]
+COPY ["CPPA.Domain/CPPA.Domain.csproj", "CPPA.Domain/"]
+RUN dotnet restore "./CPPA.DROP.Consumer.API/CPPA.DROP.Consumer.API.csproj"
 COPY . .
-WORKDIR "/src/."
-RUN dotnet build "./CPPA.DROP.csproj" -c $BUILD_CONFIGURATION -o /app/build
+WORKDIR "/src/CPPA.DROP.Consumer.API"
+RUN dotnet build "./CPPA.DROP.Consumer.API.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 # This stage is used to publish the service project to be copied to the final stage
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./CPPA.DROP.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "./CPPA.DROP.Consumer.API.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 # This stage is used in production or when running from VS in regular mode (Default when not using the Debug configuration)
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "CPPA.DROP.dll"]
+ENTRYPOINT ["dotnet", "CPPA.DROP.Consumer.API.dll"]
