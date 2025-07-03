@@ -73,6 +73,7 @@ steps:
   ## 2) Build & Push on $(branch)
   - task: AzureCLI@2
     displayName: 'Build & Push: $(branch) to $(appname)'
+    condition: ne(variables['Build.Reason'], 'PullRequest')
     inputs:
       azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
       scriptType: bash
@@ -95,6 +96,7 @@ steps:
   # 3) Deploy to $(branch) Container App
   - task: AzureContainerApps@1
     displayName: 'Deploy: $(branch) to $(appname)'
+    condition: ne(variables['Build.Reason'], 'PullRequest')
     inputs:
       azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
       resourceGroup: '$(resourcegroup)'
