@@ -144,7 +144,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI(c =>
     {
-        c.SwaggerEndpoint("/swagger/v2/swagger.json", "CPPA Drop REST API V2");
+        //c.SwaggerEndpoint("/swagger/v2/swagger.json", "CPPA Drop REST API V2");
+        c.SwaggerEndpoint("http://localhost:32778/swagger/v2/swagger.json", "CPPA Drop REST API V2");
+
     });
 }
 

@@ -1,0 +1,21 @@
+﻿@page "/idgraph"
+@attribute [Authorize]
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Authorization
+@using System.Security.Claims
+@using CPPA.SharedKernel.DTOs.Consumers
+@using Radzen
+@using Radzen.Blazor
+@inject HttpClient Http
+@inject NotificationService Notification
+@inject IHttpClientFactory HttpClientFactory
+
+
+<PageTitle>ID Graph</PageTitle>
+
+<IdGraphFormComponent  />
+@code {
+
+}

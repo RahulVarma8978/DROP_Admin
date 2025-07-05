@@ -1,0 +1,127 @@
+﻿@using CPPA.DROP.Consumers.ViewModel
+
+@if (IdgField == null)
+{
+    <div> Field is null </div>
+}
+else
+{
+    @if (!IdgField.isSaved)
+    {
+
+        var noWrapClass = "";
+
+        @if (NoWrap)
+        {
+            noWrapClass = "flex-nowrap";
+        }
+
+
+        <div class="row form-group @noWrapClass">
+
+            @InputForms
+
+            @if (IdgField.isVerified == VerificationStatus.UNVERIFIED)
+            {
+
+                @if (CanSaveField)
+                {
+                    <div class="col-auto d-flex align-items-center justify-content-center">
+                        <button type="button" class="btn btn-light" @onclick=@(() => OnSave.InvokeAsync())> @SaveButtonText </button>
+                    </div>
+                }
+
+                <div class="col-auto d-flex align-items-center justify-content-center">
+                    <div class="">
+                        <button type="button" class="btn btn-light" @onclick=@(() => OnRemove.InvokeAsync())> Cancel </button>
+                    </div>
+                </div>
+            }
+            else if (IdgField.isVerified == VerificationStatus.VERIFYING)
+            {
+                // show email field as "processing" or something similar
+                <div class="col-auto d-flex align-items-center justify-content-center">
+                    Processing...
+                </div>
+            }
+            else if (IdgField.isVerified == VerificationStatus.VERIFIED)
+            {
+
+                <div class="col-auto d-flex align-items-center justify-content-center">
+                    <span class="badge bg-success">Verified</span>
+                </div>
+
+            }
+
+        </div>
+
+        <ValidationMessage For=@(() => IdgField.Value) />
+    }
+    else
+    {
+
+        <div class="row min-height-10 flex-nowrap">
+            <div class="col-auto wf-250px d-flex align-items-center">
+                <div> @(FilteredValue) </div>
+            </div>
+
+            @if (IdgField.isVerified == VerificationStatus.VERIFIED)
+            {
+                <div class="col-auto d-flex align-items-center justify-content-center">
+                    <span class="badge bg-success">Verified</span>
+                </div>
+            }
+
+            <div class="col-auto d-flex align-items-center justify-content-center">
+                @if (IdgField.ToDelete)
+                {
+                    <div>
+                        <span class="badge bg-danger">Delete on next save</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="btn btn-light" @onclick=@(() => OnRemove.InvokeAsync())> Remove </div>
+                }
+            </div>
+        </div>
+    }
+}
+
+
+
+
+@code {
+
+
+    [Parameter]
+    public string SaveButtonText { get; set; } = "Save";
+
+    [Parameter]
+    public bool NoWrap { get; set; } = true;
+
+    [Parameter]
+    public IDGField? IdgField { get; set; }
+
+    [Parameter]
+    public string? InputId { get; set; }
+
+    [Parameter]
+    public string? FilteredValue { get; set; }
+
+    [Parameter]
+    public bool CanSaveField { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnRemove { get; set; }
+
+    [Parameter]
+    public EventCallback OnSave { get; set; }
+
+    [Parameter]
+    public EventCallback OnAfterBindValue { get; set; }
+
+
+    [Parameter]
+    public RenderFragment? InputForms { get; set; }
+}

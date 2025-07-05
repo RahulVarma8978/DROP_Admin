@@ -1,0 +1,87 @@
+﻿@inject IJSRuntime JSRuntime
+
+
+<!-- SMS Agreement Modal -->
+@* <div class="modal fade" id="smsAgreementModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="staticBackdropLabel">Verification SMS Agreement</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>
+                    By providing your phone number you agree to recieve
+                    text messages from DROP. Message and data rates
+                    may apply. Reply HELP for help and STOP to cancel.
+                    View our Terms of Service and Privacy Policy.
+                </p>
+
+
+                <InputCheckbox @bind-Value=@isSmsAgreementChecked id="smsAgreementCheckbox" />
+                <label for="smsAgreementCheckbox" class="form-check-label">
+                    I agree to receive SMS messages from DROP
+                </label>
+            </div>
+
+            <div class="modal-footer">
+                @* <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Resend</button> 
+                <button type="button" class="btn btn-primary" disabled=@(!isSmsAgreementChecked) data-bs-toggle="modal" data-bs-target="#verificationCodeModal">Submit</button>
+            </div>
+        </div>
+    </div>
+</div> *@
+
+<div class="modal fade" id=@Id tabindex="-1" data-bs-backdrop="static" role="dialog" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="staticBackdropLabel">@Title</h5>
+                <button type="button" class="btn-close" aria-label="Close" @onclick=CloseAsync></button>
+            </div>
+            <div class="modal-body">
+                @BodyContent
+            </div>
+            <div class="modal-footer">
+                @FooterContent
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+    [Parameter]
+    public string Id { get; set; } = string.Empty;
+    [Parameter]
+    public string? Title { get; set; }
+    [Parameter]
+    public RenderFragment? BodyContent { get; set; }
+    [Parameter]
+    public RenderFragment? FooterContent { get; set; }
+
+    public string ErrorMessage { get; set; } = string.Empty;
+    public string Message { get; set; } = string.Empty;
+
+    public virtual async Task ShowModalAsync()
+    {
+        await JSRuntime.InvokeVoidAsync("openModal", Id);
+    }
+
+    public virtual async Task HideModalAsync()
+    {
+        await JSRuntime.InvokeVoidAsync("closeModal");
+    }
+
+
+    // Hides the modal and invokes the OnClose event callback
+    public async Task CloseAsync()
+    {
+        await HideModalAsync();
+        await OnClose.InvokeAsync();
+    }
+
+}

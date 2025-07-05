@@ -6,5 +6,10 @@
         public string? MiddleName { get; set; }
         public string LastName { get; set; } = default!;
         public string? Suffix { get; set; }
+
+        public Guid ConsumerGuid { get; set; }
+        public Guid DeletionStatusId { get; set; }
+        public DeletionStatusDto? DeletionStatus { get; set; }
+        public ConsumerReadDto? Consumer { get; set; }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using CPPA.DROP.Consumers;
 using CPPA.DROP.Consumers.Components;
 using CPPA.DROP.Consumers.Identity;
+using CPPA.DROP.Consumers.Services;
 using CPPA.DROP.SharedKernel.Contracts.Identity;
 using CPPA.DROP.SharedKernel.Settings;
 using CPPA.Infrastructure.Identity;
@@ -52,6 +53,7 @@ builder.Services.AddScoped<ITokenService>(sp =>
     );
 });
 
+builder.Services.AddScoped<ConsumerApiClient>();
 builder.Services.ConfigureCookieOidcRefresh(CookieAuthenticationDefaults.AuthenticationScheme, oidcConfig.Instance!);
 
 // ----------------------------
@@ -141,7 +143,7 @@ builder.Services.AddHttpClient("RecaptchaApi", client =>
 
 builder.Services.AddHttpClient("ConsumerApi", http =>
 {
-    http.BaseAddress = new Uri(oidcConfig.BaseUrl ?? "https://localhost:5001/api");
+    http.BaseAddress = new Uri(oidcConfig.BaseUrl ?? "https://localhost:5001/");
 });
 
 // ----------------------------

@@ -21,5 +21,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         public DateTime? UpdatedAt { get; set; }
 
         public byte[]? RowVersion { get; set; }
+
+        
     }
 }

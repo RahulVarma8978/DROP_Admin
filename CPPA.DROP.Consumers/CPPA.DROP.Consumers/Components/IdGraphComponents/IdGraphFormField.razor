@@ -1,0 +1,93 @@
+﻿@using CPPA.DROP.Consumers.ViewModel
+
+@if (!(IdgField == null))
+{
+
+    var noWrapClass = "";
+
+    @if (NoWrap)
+    {
+        noWrapClass = "flex-nowrap";
+    }
+    <div class="row form-group @noWrapClass">
+
+        @InputForms
+
+        @if (IdgField.isVerified == VerificationStatus.UNVERIFIED)
+        {
+
+            @if (CanSaveField)
+            {
+                <div class="col-auto align-self-end">
+                    <button type="button" class="btn btn-light" @onclick=@(() => OnSave.InvokeAsync())> @SaveButtonText </button>
+                </div>
+            }
+        }
+        else if (IdgField.isVerified == VerificationStatus.VERIFYING)
+        {
+            // show email field as "processing" or something similar
+            <div class="col-auto align-self-end">
+                Processing...
+            </div>
+        }
+        else if (IdgField.isVerified == VerificationStatus.VERIFIED)
+        {
+
+            <div class="col-auto align-self-end">
+                <span class="badge bg-success">Verified</span>
+            </div>
+
+        }
+
+        @if (!FirstField)
+        {
+            <div class="col-auto align-self-end">
+                <div class="">
+                    <button type="button" class="btn btn-light" @onclick=@(() => OnRemove.InvokeAsync())> Remove </button>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div> Field is null </div>
+}
+
+
+
+@code {
+
+    [Parameter]
+    public string SaveButtonText { get; set; } = "Save";
+
+    [Parameter]
+    public bool NoWrap { get; set; } = true;
+
+    [Parameter]
+    public bool FirstField { get; set; } = false;
+
+    [Parameter]
+    public IDGField? IdgField { get; set; }
+
+    [Parameter]
+    public string? InputId { get; set; }
+
+    [Parameter]
+    public bool CanSaveField { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnRemove { get; set; }
+
+    [Parameter]
+    public EventCallback OnSave { get; set; }
+
+    [Parameter]
+    public EventCallback OnAfterBindValue { get; set; }
+
+
+    [Parameter]
+    public RenderFragment? InputForms { get; set; }
+
+
+}
