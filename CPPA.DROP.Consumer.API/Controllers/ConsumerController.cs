@@ -26,10 +26,17 @@ namespace CPPA.DROP.Consumer.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> CreateConsumer([FromBody] ConsumerCreateDto dto, CancellationToken cancellationToken)
         {
-
-            var command = new CreateEntityCommand<Domain.Entities.Consumer.Consumer, ConsumerCreateDto, Guid>(dto);
-            var result = await _mediator.Send(command, cancellationToken);
-            return CreatedAtAction(nameof(GetById), new { id = result }, null);
+            try
+            {
+                
+                var createConsumerCommand = new CreateEntityCommand<Domain.Entities.Consumer.Consumer, ConsumerCreateDto, Guid>(dto);
+                var consumerResult = await _mediator.Send(createConsumerCommand, cancellationToken);
+                return Ok(consumerResult);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while creating consumer", error = ex.Message });
+            }
         }
 
         [HttpPost("getlist")]
@@ -69,7 +76,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return StatusCode(500, new { message = "An error occurred", error = ex.Message });
             }
         }
-        [HttpPut("UpdateExcludedBrokers")]
+        [HttpPost("UpdateExcludedBrokers")]
         public async Task<IActionResult> UpdateExcludedBrokers([FromBody] UpdateExcludedBrokersRequestDto updateData, CancellationToken cancellationToken)
         {
             try

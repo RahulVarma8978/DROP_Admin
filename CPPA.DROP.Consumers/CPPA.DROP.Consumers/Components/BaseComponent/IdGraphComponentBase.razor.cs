@@ -5,6 +5,7 @@ using CPPA.DROP.Consumers.ViewModel;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using CPPA.DROP.Consumers.Components.Validators;
+using CPPA.SharedKernel.DTOs.Consumers;
 
 
 
@@ -36,6 +37,9 @@ namespace CPPA.DROP.Consumers.Components.BaseComponent
 
         [Inject]
         public required ConsumerApiClient ConsumerApiClient { get; set; }
+
+        [Inject]
+        public required SharedRequestService SharedRequestService { get; set; }
 
         /// <summary>
         /// Initializes the component and sets up the authentication state and edit context.
@@ -132,6 +136,41 @@ namespace CPPA.DROP.Consumers.Components.BaseComponent
                 AuthorizedAgent = idGraph.AuthorizedAgent
             };
             return clonedForm;
+        }
+        public async Task ProcessPendingSelections(Guid requestId)
+        {
+            try
+            {
+                var toInsertList = new List<DropRequestExcludedEntry>();
+
+                // Add unselected brokers to the excluded list
+                foreach (var selection in SharedRequestService.PendingSelections.Where(s => !s.IsSelected))
+                {
+                    toInsertList.Add(new DropRequestExcludedEntry
+                    {
+                        RequestId = requestId,
+                        DataBrokerId = selection.DatabrokerId
+                    });
+                }
+
+                if (toInsertList.Any())
+                {
+                    var updateData = new UpdateExcludedBrokersRequestDto
+                    {
+                        ToInsert = toInsertList,
+                        ToDelete = new List<DropRequestExcludedEntry>() // No deletes on initial submission
+                    };
+
+                    await ConsumerApiClient.UpdateExcludedBrokersAsync(updateData);
+                }
+
+                // Clear pending selections after processing
+                SharedRequestService.ClearPendingSelections();
+            }
+            catch (Exception ex)
+            {
+                errorMessage = $"Error processing data broker selections: {ex.Message}";
+            }
         }
     }
 }

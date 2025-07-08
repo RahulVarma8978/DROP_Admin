@@ -168,7 +168,7 @@
                                           OnRemove=@(() =>idGraph.DeleteFieldFromCollection(numbers, index))>
                             <InputForms>
                                 <div class="col wf-250px">
-                                    <label for=@numberLabel>@(numberLabel)</label>
+                                    <label for=@numberLabel>@(numberLabel):</label>
                                     <InputText style="width:300px" id=@numberLabel @bind-Value="number.Value" @bind-Value:after=CheckForDuplicatePhoneNumbers class="form-control" />
                                     <ValidationMessage For=@(() => number.Value) />
                                 </div>
@@ -267,12 +267,20 @@
         try
         {
             var idGraphNoEmptyValues = CloneIdGraphWithoutNullOrEmptyValues();
-            var consumerDto = MapIdGraphFormToConsumerCreateDto(idGraphNoEmptyValues);
 
-            // Submits using your new ConsumerApiClient
-            Guid createdId = await ConsumerApiClient.CreateConsumerAsync(consumerDto);
+            // Create consumer and drop request
+            Guid requestId = await ConsumerApiClient.PostIDGraphFormAsync(idGraphNoEmptyValues);
 
-            // Navigate to success or confirmation page
+            // Store the RequestId in the shared service
+            SharedRequestService.SetRequestId(requestId);
+            SharedRequestService.NotifyRequestIdChanged();
+
+            // If we have pending selections from the DataBrokerList, save them now
+            if (SharedRequestService.PendingSelections.Any())
+            {
+                await ProcessPendingSelections(requestId);
+            }
+
             NavigationManager.NavigateTo("/success");
         }
         catch (Exception ex)
@@ -281,28 +289,5 @@
         }
 
         StateHasChanged();
-    }
-
-    // Minimal mapping from IDGraphForm to ConsumerCreateDto
-    private ConsumerCreateDto MapIdGraphFormToConsumerCreateDto(IDGraphForm form)
-    {
-        var dto = new ConsumerCreateDto
-            {
-                Id = form.ConsumerGuid,
-                IsAuthorizedAgent = form.AuthorizedAgent,
-                DateOfBirth = form.DateOfBirths.FirstOrDefault()?.Date.ToDateTime(TimeOnly.MinValue) ?? DateTime.MinValue,
-                Names = form.Names.Select(n => new ConsumerNameDto
-                {
-                    FirstName = n.FirstName,
-                    LastName = n.LastName,
-                    MiddleName = n.MiddleName,
-                    Suffix = n.Suffix
-                }).ToList(),
-                Emails = form.EmailAddresses.Select(e => new ConsumerEmailDto { Email = e.Value }).ToList(),
-                Phones = form.PhoneNumbers.Select(p => new ConsumerPhoneDto { PhoneNumber = p.Value }).ToList(),
-                Devices = form.DeviceIdentifiers.Select(d => new ConsumerDeviceDto { DeviceIdentifier = d.Value }).ToList(),
-                ZipCodes = form.ZipCodes.Select(z => new ConsumerZipCodeDto { ZipCode = z.Value }).ToList()
-            };
-        return dto;
     }
 }

@@ -5,6 +5,7 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Threading.Tasks;
 using CPPA.Domain.Entities.Consumer;
+using CPPA.DROP.Consumers.ViewModel;
 using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Results;
@@ -23,7 +24,7 @@ namespace CPPA.DROP.Consumers.Services
         public async Task<Guid> CreateConsumerAsync(ConsumerCreateDto consumerDto)
         {
             var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.PostAsJsonAsync("api/Consumer/CreateConsumer", consumerDto);
+            var response = await client.PostAsJsonAsync("Consumer/CreateConsumer", consumerDto);
 
             if (response.IsSuccessStatusCode)
             {
@@ -58,7 +59,7 @@ namespace CPPA.DROP.Consumers.Services
         public async Task<ConsumerReadDto?> GetConsumerByIdAsync(Guid consumerId)
         {
             var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.GetAsync($"api/Consumer/{consumerId}");
+            var response = await client.GetAsync($"Consumer/{consumerId}");
 
             if (response.IsSuccessStatusCode)
             {
@@ -82,7 +83,7 @@ namespace CPPA.DROP.Consumers.Services
         public async Task<List<ConsumerReadDto>> GetConsumersAsync(ConsumerListRequestDto request)
         {
             var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.PostAsJsonAsync("api/Consumer/getlist", request);
+            var response = await client.PostAsJsonAsync("Consumer/getlist", request);
 
             if (response.IsSuccessStatusCode)
             {
@@ -95,7 +96,7 @@ namespace CPPA.DROP.Consumers.Services
         public async Task<List<GetAllDataBrokersDto>> GetAllDataBrokersAsync(Guid requestId)
         {
             var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.GetAsync($"api/Consumer/GetAllDataBrokers?requestId={requestId}");
+            var response = await client.GetAsync($"Consumer/GetAllDataBrokers?requestId={requestId}");
 
             if (response.IsSuccessStatusCode)
             {
@@ -108,7 +109,7 @@ namespace CPPA.DROP.Consumers.Services
         public async Task<string> UpdateExcludedBrokersAsync(UpdateExcludedBrokersRequestDto updateData)
         {
             var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.PutAsJsonAsync("api/Consumer/UpdateExcludedBrokers", updateData);
+            var response = await client.PostAsJsonAsync("Consumer/UpdateExcludedBrokers", updateData);
 
             if (response.IsSuccessStatusCode)
             {
@@ -121,7 +122,7 @@ namespace CPPA.DROP.Consumers.Services
         public async Task<DropRequestReadDto?> GetDropRequestByConsumerGuidAsync(Guid consumerGuid)
         {
             var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.GetAsync($"api/Consumer/GetDropRequestByConsumerGuid?consumerGuid={consumerGuid}");
+            var response = await client.GetAsync($"Consumer/GetDropRequestByConsumerGuid?consumerGuid={consumerGuid}");
 
             if (response.IsSuccessStatusCode)
             {
@@ -145,7 +146,7 @@ namespace CPPA.DROP.Consumers.Services
         public async Task<DropRequestSummaryDto?> GetDropRequestSummaryAsync(Guid consumerGuid)
         {
             var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.GetAsync($"api/Consumer/GetDropRequestSummary?consumerGuid={consumerGuid}");
+            var response = await client.GetAsync($"Consumer/GetDropRequestSummary?consumerGuid={consumerGuid}");
 
             if (response.IsSuccessStatusCode)
             {
@@ -168,7 +169,7 @@ namespace CPPA.DROP.Consumers.Services
         public async Task<string> SubmitDropRequestAsync(DropRequestSubmitDto requestDto)
         {
             var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.PostAsJsonAsync("api/Consumer/DropRequest", requestDto);
+            var response = await client.PostAsJsonAsync("Consumer/DropRequest", requestDto);
 
             if (response.IsSuccessStatusCode)
             {
@@ -188,7 +189,7 @@ namespace CPPA.DROP.Consumers.Services
         public async Task<string> UpdateDropRequestAsync(DropRequestUpdateDto requestDto)
         {
             var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.PutAsJsonAsync("api/Consumer/DropRequest", requestDto);
+            var response = await client.PutAsJsonAsync("Consumer/DropRequest", requestDto);
 
             if (response.IsSuccessStatusCode)
             {
@@ -203,6 +204,79 @@ namespace CPPA.DROP.Consumers.Services
             }
 
             throw new HttpRequestException($"Error updating drop request: {response.ReasonPhrase}");
+        }
+        public async Task<Guid> PostIDGraphFormAsync(IDGraphForm idGraphForm)
+        {
+            try
+            {
+                // Map IDGraphForm to ConsumerCreateDto
+                var consumerDto = MapIdGraphFormToConsumerCreateDto(idGraphForm);
+
+                // Create consumer first
+                var consumerGuid = await CreateConsumerAsync(consumerDto);
+
+                // Create drop request
+                var dropRequestDto = new DropRequestSubmitDto
+                {
+                    ConsumerGuid = consumerGuid,
+                    IsAuthorizedAgent = idGraphForm.AuthorizedAgent
+                };
+
+                var dropRequestResponse = await SubmitDropRequestAsync(dropRequestDto);
+                if (string.IsNullOrWhiteSpace(dropRequestResponse))
+                {
+                    throw new HttpRequestException("Empty response from drop request creation");
+                }
+                // Parse the response to extract the RequestId
+                try
+                {
+                    var responseObj = JsonConvert.DeserializeObject<dynamic>(dropRequestResponse);
+                    if (responseObj?.RequestId != null)
+                    {
+                        var requestId = Guid.Parse(responseObj.RequestId.ToString());
+                        return requestId; // Return the actual DropRequest ID
+                    }
+                    else
+                    {
+                        var dropRequest = await GetDropRequestByConsumerGuidAsync(consumerGuid);
+                        if (dropRequest != null)
+                        {
+                            return dropRequest.Id;
+                        }
+                        throw new HttpRequestException("Could not retrieve drop request ID");
+                    }
+                }
+                catch (JsonException ex)
+                {
+                    throw new HttpRequestException($"Invalid JSON response from drop request: {dropRequestResponse}. Error: {ex.Message}");
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new HttpRequestException($"Error posting ID graph form: {ex.Message}");
+            }
+        }
+
+        private ConsumerCreateDto MapIdGraphFormToConsumerCreateDto(IDGraphForm form)
+        {
+            var dto = new ConsumerCreateDto
+            {
+                Id = form.ConsumerGuid,
+                IsAuthorizedAgent = form.AuthorizedAgent,
+                DateOfBirth = form.DateOfBirths.FirstOrDefault()?.Date.ToDateTime(TimeOnly.MinValue) ?? DateTime.MinValue,
+                Names = form.Names.Select(n => new ConsumerNameDto
+                {
+                    FirstName = n.FirstName,
+                    LastName = n.LastName,
+                    MiddleName = n.MiddleName,
+                    Suffix = n.Suffix
+                }).ToList(),
+                Emails = form.EmailAddresses.Select(e => new ConsumerEmailDto { Email = e.Value }).ToList(),
+                Phones = form.PhoneNumbers.Select(p => new ConsumerPhoneDto { PhoneNumber = p.Value }).ToList(),
+                Devices = form.DeviceIdentifiers.Select(d => new ConsumerDeviceDto { DeviceIdentifier = d.Value }).ToList(),
+                ZipCodes = form.ZipCodes.Select(z => new ConsumerZipCodeDto { ZipCode = z.Value }).ToList()
+            };
+            return dto;
         }
     }
 }
