@@ -8,6 +8,7 @@
 @inject SpinnerService SpinnerService
 
 
+
 <div class="modal @(IsVisible ? "show d-block" : "d-none")" tabindex="-1">
     <div class="modal-dialog custom-modal-size">
         <div class="modal-content">
@@ -57,7 +58,13 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @if (dataBrokers != null && dataBrokers.Any())
+                            @if (isLoading)
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center py-1">Loading data brokers...</td>
+                                </tr>
+                            }
+                            else if (dataBrokers != null && dataBrokers.Any())
                             {
                                 @foreach (var broker in dataBrokers.Skip((currentPage - 1) * pageSize).Take(pageSize))
                                 {
@@ -146,6 +153,7 @@
     private string errorMessage;
     private string successMessage;
     private bool selectAll;
+    private bool isLoading = false;
 
     // Sorting variables
     private string sortColumn = "";
@@ -187,13 +195,13 @@
     {
         try
         {
+            isLoading = true;
             SpinnerService.Show();
             errorMessage = null;
             successMessage = null;
             StateHasChanged();
 
             var requestId = SharedRequestData.CurrentRequestId;
-            
 
             // Use the service to get data brokers
             var response = await ApiService.GetAllDataBrokersAsync(requestId);
@@ -248,6 +256,7 @@
         }
         finally
         {
+            isLoading = false;
             SpinnerService.Hide();
             StateHasChanged();
         }
@@ -341,8 +350,7 @@
                 return;
             }
 
-             Guid currentRequestId = SharedRequestData.CurrentRequestId;
-            
+            var currentRequestId = SharedRequestData.CurrentRequestId;
 
             // If we have a RequestID, process the selections immediately
             if (currentRequestId != Guid.Empty)

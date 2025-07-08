@@ -28,7 +28,7 @@
                 
                 <div class="col-auto">
                     <label for="dateOfBirth">Date of Birth:</label>
-                    <InputDate style="width:200px" id="dateOfBirth" @bind-Value="idGraph.DateOfBirths[0].Date" @bind-Value:after=@(() => idGraph.DateOfBirths[0].Value = idGraph.DateOfBirths[0].Date.ToString()) class="form-control" />
+                    <InputDate style="width:220px" id="dateOfBirth" @bind-Value="idGraph.DateOfBirths[0].Date" @bind-Value:after=@(() => idGraph.DateOfBirths[0].Value = idGraph.DateOfBirths[0].Date.ToString()) class="form-control" />
                     <ValidationMessage For="@(() => idGraph.DateOfBirths[0].Date)" />
                 </div>
             </div>
@@ -38,7 +38,6 @@
         <div class="mb-4">
             @* Removed mt-5 as it's no longer the first section after heading *@
             <div class="row flex-nowrap">
-                
                 <div class="col-auto">
                     @for (int i = 0; i < idGraph.Names.Count; i++)
                     {
@@ -109,7 +108,7 @@
                             <InputForms>
                                 <div class="col-auto">
                                     <label for=@zipCodeLabel>@(zipCodeLabel):</label>
-                                    <InputText style="width:200px" id=@zipCodeLabel @bind-Value="zipCode.Value" class="form-control" />
+                                    <InputText style="width:220px" id=@zipCodeLabel @bind-Value="zipCode.Value" class="form-control" />
                                     <ValidationMessage For=@(() => zipCode.Value) />
                                 </div>
                             </InputForms>
