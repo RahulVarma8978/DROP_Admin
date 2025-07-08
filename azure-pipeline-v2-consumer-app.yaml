@@ -1,0 +1,104 @@
+trigger:
+  branches:
+    include:
+      - development
+      - test
+      - staging
+      - main
+
+pr:
+  branches:
+    include:
+      - '*'
+
+pool:
+  vmImage: ubuntu-latest
+ 
+variables:
+  tag: '$(Build.BuildId)'
+  # Dockerfile relative to repo root
+  ### Change this based on project ###
+  dockerfilePath: 'CPPA.DROP.Consumer.UI/Dockerfile'
+  dockerregistry: 'cppadrop'
+  ### Change this based on project ###
+  appname: 'consumer-ui'
+  branch: $(Build.SourceBranchName)
+
+steps:
+
+  - task: PowerShell@2
+    name: SetBranchVars
+    displayName: 'Set variables based on branch name'
+    inputs:
+      targetType: 'inline'
+      script: |
+        Write-Host "##[group]Branch Name: $(Build.SourceBranchName)"
+        $branch = "$(Build.SourceBranchName)"
+        if ($branch -eq 'development') {
+          Write-Host "##vso[task.setvariable variable=environment]dev"
+          Write-Host "##vso[task.setvariable variable=resourcegroup]RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001"
+          Write-Host "##vso[task.setvariable variable=containerappname]aca-drop-consmr-web-dev"
+        }
+        elseif ($branch -eq 'test') {
+          Write-Host "##vso[task.setvariable variable=environment]test"
+          Write-Host "##vso[task.setvariable variable=resourcegroup]RG-CDT-ODS-DROP-PUB-SWEIS-W-T-001"
+          Write-Host "##vso[task.setvariable variable=containerappname]aca-drop-consmr-web-test"
+        }
+        elseif ($branch -eq 'staging') {
+          Write-Host "##vso[task.setvariable variable=environment]staging"
+          Write-Host "##vso[task.setvariable variable=resourcegroup]<get-resourcegroupfor-stage>"
+          Write-Host "##vso[task.setvariable variable=containerappname]<get-aca-name-for-stage>"
+        }
+        elseif ($branch -eq 'main') {
+          Write-Host "##vso[task.setvariable variable=environment]prod"
+          Write-Host "##vso[task.setvariable variable=resourcegroup]<get-resourcegroupfor-prod>"
+          Write-Host "##vso[task.setvariable variable=containerappname]<get-aca-name-for-prod>"
+        }
+        Write-Host "##[endgroup]"        
+
+  - task: AzureCLI@2
+    displayName: 'BuildValidation: $(appname) rund on pull request'
+    condition: eq(variables['Build.Reason'], 'PullRequest')
+    inputs:
+      azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        cd "$(Build.SourcesDirectory)"
+        docker build \
+          -f $(dockerfilePath) \
+          -t $(imageName):validation$(tag) \
+          .
+
+  ## 2) Build & Push on $(branch)
+  - task: AzureCLI@2
+    displayName: 'Build & Push: $(branch) $(appname)'
+    condition: ne(variables['Build.Reason'], 'PullRequest')
+    inputs:
+      azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        # ensure we’re in the repo root
+        cd "$(Build.SourcesDirectory)"
+
+        # log into ACR
+        az acr login -n $(dockerregistry)
+
+        # build & tag
+        docker build --progress=plain \
+          -f $(dockerfilePath) \
+          -t cppadrop.azurecr.io/v2-$(appname):$(environment)$(tag) \
+          .
+        # push
+        docker push cppadrop.azurecr.io/v2-$(appname):$(environment)$(tag)
+  # original deployment file 
+  # 3) Deploy to $(branch) Container App
+  - task: AzureContainerApps@1
+    displayName: 'Deploy: $(branch) $(appname)'
+    condition: ne(variables['Build.Reason'], 'PullRequest')
+    inputs:
+      azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+      resourceGroup: '$(resourcegroup)'
+      containerAppName: '$(containerappname)'
+      imageToDeploy: 'cppadrop.azurecr.io/v2-$(appname):$(environment)$(tag)'
