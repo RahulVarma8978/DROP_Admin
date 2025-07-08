@@ -3,6 +3,7 @@ using CPPA.Application.Mappings;
 using CPPA.Domain.Entities.Consumer;
 using CPPA.Domain.Entities.Consumers;
 using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using Newtonsoft.Json;
 
@@ -19,8 +20,14 @@ namespace CPPA.ApplicationMetadata.Mappings
       .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description));
             CreateMap<DataBrokerUser, DataBrokerUserDto>();
             CreateMap<DataBrokerKey, DataBrokerKeyDto>();
-          
             CreateMap<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto>();
+
+            CreateMap<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto>()
+                .ForMember(dest => dest.RequestId, opt => opt.MapFrom(src => src.DropRequestId));
+
+            CreateMap<DropRequestExcludedDataBrokerDto, DropRequestExcludedDataBroker>()
+                .ForMember(dest => dest.DropRequestId, opt => opt.MapFrom(src => src.RequestId));
+               
 
             //Update
             // For updating profile from client

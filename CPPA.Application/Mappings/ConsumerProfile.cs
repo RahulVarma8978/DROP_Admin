@@ -8,16 +8,27 @@ namespace CPPA.Application.Consumers.Mappings
     {
         public ConsumerProfile()
         {
-            // Create Mappings
-            CreateMap<ConsumerCreateDto, Consumer>();
-            CreateMap<ConsumerNameDto, ConsumerName>();
-            CreateMap<ConsumerEmailDto, ConsumerEmail>();
-            CreateMap<ConsumerEmailDto, ConsumerEmail>()
-                .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email));
+            CreateMap<ConsumerCreateDto, Consumer>()
+                .ForMember(dest => dest.ConsumerStatusId, opt => opt.MapFrom(src => ConsumerStatusIds.Active));
 
-            CreateMap<ConsumerPhoneDto, ConsumerPhone>();
-            CreateMap<ConsumerDeviceDto, ConsumerDevice>();
-            CreateMap<ConsumerZipCodeDto, ConsumerZipCode>();
+            CreateMap<ConsumerNameDto, ConsumerName>()
+                .ForMember(dest => dest.DeletionStatusId, opt => opt.MapFrom(src => DeletionStatusIds.ReadyForDeletion));
+
+            CreateMap<ConsumerEmailDto, ConsumerEmail>()
+                .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email))
+                .ForMember(dest => dest.DeletionStatusId, opt => opt.MapFrom(src => DeletionStatusIds.ReadyForDeletion));
+
+            CreateMap<ConsumerPhoneDto, ConsumerPhone>()
+                .ForMember(dest => dest.DeletionStatusId, opt => opt.MapFrom(src => DeletionStatusIds.ReadyForDeletion));
+
+            CreateMap<ConsumerDeviceDto, ConsumerDevice>()
+                .ForMember(dest => dest.DeviceInfo, opt => opt.MapFrom(src => src.DeviceIdentifier))
+                .ForMember(dest => dest.DeletionStatusId, opt => opt.MapFrom(src => DeletionStatusIds.ReadyForDeletion));
+
+            CreateMap<ConsumerZipCodeDto, ConsumerZipCode>()
+                .ForMember(dest => dest.DeletionStatusId, opt => opt.MapFrom(src => DeletionStatusIds.ReadyForDeletion));
+
+            CreateMap<ConsumerStatusDto, ConsumerStatus>();
 
             // Read Mappings
             CreateMap<Consumer, ConsumerReadDto>()
@@ -32,6 +43,9 @@ namespace CPPA.Application.Consumers.Mappings
             CreateMap<ConsumerPhone, ConsumerPhoneDto>();
             CreateMap<ConsumerDevice, ConsumerDeviceDto>();
             CreateMap<ConsumerZipCode, ConsumerZipCodeDto>();
+
+            
+
         }
     }
 }

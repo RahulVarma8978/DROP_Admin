@@ -11,6 +11,7 @@ using CPPA.Application.Validators.DataBrokers;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.Application.Common.CQRS.DataBroker;
+using CPPA.Application.Common.CQRS.Consumer;
 using CPPA.SharedKernel.Results;
 using CPPA.Domain.Entities.Consumers;
 
@@ -28,19 +29,27 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<CreateEntityCommand<DataBrokerKey, DataBrokerKeyCreateDto, Guid>, Guid>, CreateEntityCommandHandler<DataBrokerKey, DataBrokerKeyCreateDto, Guid>>();
             services.AddScoped<IRequestHandler<CreateEntityCommand<DataBrokerKeyPreference, DataBrokerKeyPreferenceDto, Guid>, Guid>, CreateEntityCommandHandler<DataBrokerKeyPreference, DataBrokerKeyPreferenceDto, Guid>>();
             services.AddScoped<IRequestHandler<CreateEntityCommand<DatabrokerPayment, DatabrokerPaymentCreateDto, Guid>, Guid>, CreateEntityCommandHandler<DatabrokerPayment, DatabrokerPaymentCreateDto, Guid>>();
+            services.AddScoped<IRequestHandler<CreateEntityCommand<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto, Guid>, Guid>, CreateEntityCommandHandler<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto, Guid>>();
+            services.AddScoped<IRequestHandler<CreateEntityCommand<DropRequest, DropRequestCreateDto, Guid>, Guid>, CreateEntityCommandHandler<DropRequest, DropRequestCreateDto, Guid>>();
+
 
             services.AddScoped<IRequestHandler<UpdateEntityCommand<DataBroker, DataBrokerUpdateDto>, Unit>, UpdateEntityCommandHandler<DataBroker, DataBrokerUpdateDto>>();
             services.AddScoped<IRequestHandler<UpdateEntityCommand<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>, Unit>, UpdateEntityCommandHandler<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>>();
+            services.AddScoped<IRequestHandler<UpdateEntityCommand<DropRequest, DropRequestUpdateDto>, Unit>, UpdateEntityCommandHandler<DropRequest, DropRequestUpdateDto>>();
+
 
             services.AddScoped<IRequestHandler<GenericQueryList<DataBrokerUser, DataBrokerUserDto>, DataBrokerUserDto>, GenericQueryListHandler<DataBrokerUser, DataBrokerUserDto>>();
+            services.AddScoped<IRequestHandler<GenericQueryList<DropRequest, DropRequestReadDto>, DropRequestReadDto>, GenericQueryListHandler<DropRequest, DropRequestReadDto>>();
             services.AddScoped<IRequestHandler<GenericQueryList<FinancialYear, FinancialYearDto>, FinancialYearDto>, GenericQueryListHandler<FinancialYear, FinancialYearDto>>();
             services.AddScoped<IRequestHandler<GenericQuery<DataBrokerUser, DataBrokerUserDto>, DataBrokerUserDto>, GenericQueryHandler<DataBrokerUser, DataBrokerUserDto>>();
             services.AddScoped<IRequestHandler<GenericQuery<FinancialYear, FinancialYearDto>, FinancialYearDto>, GenericQueryHandler<FinancialYear, FinancialYearDto>>();
+            services.AddScoped<IRequestHandler<GenericQueryList<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto>, DropRequestExcludedDataBrokerDto>, GenericQueryListHandler<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto>>();
 
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBroker, DataBrokerDto>, DataBrokerDto>, GetEntityByIdQueryHandler<DataBroker, DataBrokerDto>>();
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBroker, DataBrokerUpdateDto>, DataBrokerUpdateDto>, GetEntityByIdQueryHandler<DataBroker, DataBrokerUpdateDto>>();
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBrokerKey, DataBrokerKeyDto>, DataBrokerKeyDto>, GetEntityByIdQueryHandler<DataBrokerKey, DataBrokerKeyDto>>();
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>, DataBrokerQuestionAnswerDto>, GetEntityByIdQueryHandler<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>>();
+            
 
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DataBrokerQuestion, DataBrokerQuestionDto>, PaginatedResult<DataBrokerQuestionDto>>, ListEntitiesQueryHandler<DataBrokerQuestion, DataBrokerQuestionDto>>();
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>, PaginatedResult<DataBrokerQuestionAnswerDto>>, ListEntitiesQueryHandler<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>>();
@@ -53,7 +62,11 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<ListEntitiesQuery<ConsumerZipCodesDeletionStatus, DataDownloadDto>, PaginatedResult<DataDownloadDto>>, ListEntitiesQueryHandler<ConsumerZipCodesDeletionStatus, DataDownloadDto>>();
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DropRequestStatus, DropRequestStatusDto>, PaginatedResult<DropRequestStatusDto>>, ListEntitiesQueryHandler<DropRequestStatus, DropRequestStatusDto>>();
 
+            services.AddScoped<IRequestHandler<CPPA.Application.Common.CQRS.Consumer.GetAllDataBrokersQuery, List<CPPA.SharedKernel.DTOs.Consumers.GetAllDataBrokersDto>>, CPPA.Application.Common.CQRS.Consumer.GetAllDataBrokersQueryHandler>();
+            services.AddScoped<IRequestHandler<CPPA.Application.Common.CQRS.Consumer.GetDropRequestSummaryQuery, CPPA.SharedKernel.DTOs.Consumers.DropRequestSummaryDto>, CPPA.Application.Common.CQRS.Consumer.GetDropRequestSummaryQueryHandler>();
+
             services.AddScoped<IRequestHandler<DeleteEntityCommand<DataBrokerKeyPreference>, Unit>, DeleteEntityCommandHandler<DataBrokerKeyPreference>>();
+            services.AddScoped<IRequestHandler<DeleteEntityCommand<DropRequestExcludedDataBroker>, Unit>, DeleteEntityCommandHandler<DropRequestExcludedDataBroker>>();
 
             // Register all validators in the same assembly as your DTO validators
             services.AddValidatorsFromAssemblyContaining<ConsumerCreateDtoValidator>();

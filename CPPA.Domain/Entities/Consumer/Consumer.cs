@@ -17,9 +17,7 @@ namespace CPPA.Domain.Entities.Consumer
         public Guid ConsumerStatusId { get; set; }
 
         [ForeignKey("ConsumerStatusId")]
-        public virtual ConsumerStatus ConsumerStatus { get; set; } = null!;
-        [InverseProperty("Consumer")]
-        public ICollection<ConsumerAgent> Agents { get; set; } = new List<ConsumerAgent>();
+        public ConsumerStatus ConsumerStatus { get; set; } = null!;
 
         [InverseProperty("Consumer")]
         public ICollection<ConsumerName> Names { get; set; } = new List<ConsumerName>();

@@ -5,10 +5,8 @@ namespace CPPA.DROP.Consumers.Components.Validators
 {
     public class IDGraphFormValidator : AbstractValidator<IDGraphForm>
     {
-
         public IDGraphFormValidator()
         {
-
 
             RuleForEach(idG => idG.Names).SetValidator(new NameValidator());
 
@@ -19,7 +17,6 @@ namespace CPPA.DROP.Consumers.Components.Validators
             //RuleForEach(idG => idG.EmailAddresses).SetValidator(new EmailAddressValidatorWithVerification());
 
             //RuleForEach(idG => idG.PhoneNumbers).SetValidator(new PhoneNumberValidatorWithVerification());
-
 
             // Collection validation
             RuleFor(idG => idG.Names)
@@ -33,13 +30,11 @@ namespace CPPA.DROP.Consumers.Components.Validators
             RuleFor(idG => idG.DateOfBirths)
                 .Must(dates => dates.Where(date => !date.ToDelete).ToList().Count < 2)
                 .WithMessage("Only one Date Of Birth can be added");
-
         }
     }
 
     public class NameValidator : AbstractValidator<IDGName>
     {
-
         public NameValidator()
         {
 
@@ -78,22 +73,17 @@ namespace CPPA.DROP.Consumers.Components.Validators
                .WithMessage("Suffix can only contain letters.");
         }
     }
-
     public class DateOfBirthValidator : AbstractValidator<IDGDate>
     {
-
         public DateOfBirthValidator()
         {
 
             RuleFor(Dob => Dob.Date)
-                .Must(Date => Date < DateOnly.FromDateTime(DateTime.Now.AddYears(-5)))
+                .Must(Date => Date < DateOnly.FromDateTime(DateTime.Now))
                 .When(Dob => !Dob.isSaved)
-                .WithMessage("Date of Birth must be more than 5 years in the past.");
-
+                .WithMessage("Date must be in the past.");
         }
     }
-
-
     public class ZipCodeValidator : AbstractValidator<IDGZipCode>
     {
         public ZipCodeValidator()

@@ -17,7 +17,7 @@
 <div class="container">
     
     
-        <h2 class="text-left mb-4">Submit your Drop Request</h2>
+    <h2 class="text-left mb-4">Submit your Drop Request</h2>
 
     <EditForm EditContext="editContext" OnValidSubmit="HandleValidSubmit" novalidate>
         <FluentValidationValidator />
@@ -222,13 +222,35 @@
         <div class="mt-2 mb-3">
             <button type="submit" class="btn btn-primary">Submit Request</button>
         </div>
+        <div class="col">
+            By default all current and future data brokers are included in your deletion request.<br />
+            If you would like to remove data brokers, it can be specified on our
+            <a href="idgraph" @onclick="ShowDataBrokerList" class="text-decoration-underline text-primary">full list</a>
+        </div>
     </EditForm>
 </div>
+@if (isDataBrokerListVisible)
+{
+    <DataBrokerListComponent IsVisible="true" IsVisibleChanged="HandleVisibilityChanged" />
+}
 
 
 <p class="text-danger" style="white-space:pre-line;"> @errorMessage </p>
 
 @code {
+    private bool isDataBrokerListVisible = false;
+
+    private void ShowDataBrokerList()
+    {
+        isDataBrokerListVisible = true;
+        StateHasChanged();
+    }
+
+    private void HandleVisibilityChanged(bool isVisible)
+    {
+        isDataBrokerListVisible = isVisible;
+        StateHasChanged();
+    }
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
@@ -251,7 +273,7 @@
             Guid createdId = await ConsumerApiClient.CreateConsumerAsync(consumerDto);
 
             // Navigate to success or confirmation page
-            //NavigationManager.NavigateTo("/success");
+            NavigationManager.NavigateTo("/success");
         }
         catch (Exception ex)
         {
@@ -266,7 +288,7 @@
     {
         var dto = new ConsumerCreateDto
             {
-                //Id = form.ConsumerGuid,
+                Id = form.ConsumerGuid,
                 IsAuthorizedAgent = form.AuthorizedAgent,
                 DateOfBirth = form.DateOfBirths.FirstOrDefault()?.Date.ToDateTime(TimeOnly.MinValue) ?? DateTime.MinValue,
                 Names = form.Names.Select(n => new ConsumerNameDto

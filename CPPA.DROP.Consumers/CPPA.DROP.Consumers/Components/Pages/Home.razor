@@ -5,6 +5,7 @@
 @using Microsoft.AspNetCore.Authentication
 @using Microsoft.AspNetCore.Authentication.Cookies
 @using Microsoft.JSInterop
+@using CPPA.DROP.Consumers.Components.Pages
 @inject NavigationManager Navigation
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject IHttpContextAccessor HttpContextAccessor
@@ -18,7 +19,8 @@
 
 <div class="container">
     <br />
-    <h1 class="row text-left mb-3 mt-3">CPPA Deletion Request and Opt-out Platform</h1>
+    <h1 class="row text-left mb-3">CPPA Deletion Request and Opt-out Platform</h1>
+    
     <div>
         <p>
             Welcome to DROP, California’s official platform for submitting personal data deletion requests to registered data brokers. Under the Delete Act (Senate Bill 362), you have the right to request the removal of your personal information from these entities in a single, streamlined process.
@@ -56,23 +58,23 @@
             </div>
         </div>
     </div>
-    <div class="row text-left mt-5">
+    <div class="row text-left mt-5 mb-3">
         <div class="col text-left">
             <button class="btn btn-primary" disabled="@true">Get started with PII</button>
         </div>
-        <div class="col text-right">
+        <div class="col d-flex justify-content-end">
             <button class="btn btn-primary" @onclick="LoginUser" disabled="@(isTermsAccepted == false)">Use Login.gov</button>
         </div>
     </div>
 
 </div>
-
 @code {
     private bool isTermsAccepted = false;
     private bool isAuthenticated = false;
     private string? errorMessage;
 
     private bool jsInitialized = false;
+    
 
     private void LoginUser()
     {

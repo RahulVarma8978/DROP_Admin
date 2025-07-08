@@ -55,7 +55,7 @@ namespace CPPA.DROP.Consumers.Components.BaseComponent
 
             Guid guid = Guid.Parse(guidStr);
 
-            //idGraph.ConsumerGuid = guid;
+            idGraph.ConsumerGuid = guid;
 
             editContext = new EditContext(idGraph);
         }
@@ -122,7 +122,7 @@ namespace CPPA.DROP.Consumers.Components.BaseComponent
         {
             IDGraphForm clonedForm = new IDGraphForm
             {
-                //ConsumerGuid = idGraph.ConsumerGuid,
+                ConsumerGuid = idGraph.ConsumerGuid,
                 Names = idGraph.Names.Where(name => !string.IsNullOrEmpty(name.FirstName) && !string.IsNullOrEmpty(name.LastName)).ToList(),
                 DateOfBirths = idGraph.DateOfBirths.Where(dob => !string.IsNullOrEmpty(dob.Value)).ToList(),
                 ZipCodes = idGraph.ZipCodes.Where(zip => !string.IsNullOrEmpty(zip.Value)).ToList(),

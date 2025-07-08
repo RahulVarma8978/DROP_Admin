@@ -7,7 +7,7 @@ namespace CPPA.DROP.Consumers.ViewModel
 {
     public class IDGraphForm
     {
-        //public Guid ConsumerGuid { get; set; }
+        public Guid ConsumerGuid { get; set; }
 
         public int UnsavedCount { get; set; } = 0;
 

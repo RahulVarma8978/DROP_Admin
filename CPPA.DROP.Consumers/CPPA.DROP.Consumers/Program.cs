@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Radzen;
 using System.IdentityModel.Tokens.Jwt;
+using static System.Net.WebRequestMethods;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -54,6 +55,9 @@ builder.Services.AddScoped<ITokenService>(sp =>
 });
 
 builder.Services.AddScoped<ConsumerApiClient>();
+builder.Services.AddScoped<SpinnerService>();
+builder.Services.AddScoped<HashFilterService>();
+builder.Services.AddScoped<SharedRequestService>();
 builder.Services.ConfigureCookieOidcRefresh(CookieAuthenticationDefaults.AuthenticationScheme, oidcConfig.Instance!);
 
 // ----------------------------
@@ -143,8 +147,9 @@ builder.Services.AddHttpClient("RecaptchaApi", client =>
 
 builder.Services.AddHttpClient("ConsumerApi", http =>
 {
-    http.BaseAddress = new Uri(oidcConfig.BaseUrl ?? "https://localhost:5001/");
+    http.BaseAddress = new Uri(apiBaseUrl ?? "https://localhost:5001/api/");
 });
+
 
 // ----------------------------
 // 5️⃣ Middleware Pipeline
