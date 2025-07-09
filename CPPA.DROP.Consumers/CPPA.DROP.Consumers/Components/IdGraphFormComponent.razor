@@ -10,7 +10,7 @@
 @using CPPA.DROP.Consumers.Components.IdGraphComponents
 
 @inject NavigationManager NavigationManager
-
+@inject SpinnerService SpinnerService
 
 @inherits IDGraphComponentBase
 
@@ -21,18 +21,6 @@
 
     <EditForm EditContext="editContext" OnValidSubmit="HandleValidSubmit" novalidate>
         <FluentValidationValidator />
-
-       
-        <div class="mb-4 mt-5">
-            <div class="row flex-nowrap">
-                
-                <div class="col-auto">
-                    <label for="dateOfBirth">Date of Birth:</label>
-                    <InputDate style="width:220px" id="dateOfBirth" @bind-Value="idGraph.DateOfBirths[0].Date" @bind-Value:after=@(() => idGraph.DateOfBirths[0].Value = idGraph.DateOfBirths[0].Date.ToString()) class="form-control" />
-                    <ValidationMessage For="@(() => idGraph.DateOfBirths[0].Date)" />
-                </div>
-            </div>
-        </div>
 
         <!-- Names -->
         <div class="mb-4">
@@ -60,16 +48,16 @@
                                           CanSaveField=@false
                                           FirstField=@(index == 0)
                                           OnRemove=@(() =>idGraph.DeleteFieldFromCollection(names, index))>
-                            <InputForms>
-                                <div class="col-sm-3">
-                                    <label for="@lastNameField">@lastNameLabel</label>
-                                    <InputText id="@lastNameField" @bind-Value="name.LastName" class="form-control" required />
-                                    <ValidationMessage For=@(() => name.LastName) />
-                                </div>
+                            <InputForms>    
                                 <div class="col-sm-3">
                                     <label for="@firstNameField">@firstNameLabel</label>
                                     <InputText id="@firstNameField" @bind-Value="name.FirstName" class="form-control" required />
                                     <ValidationMessage For=@(() => name.FirstName) />
+                                </div>
+                                <div class="col-sm-3">
+                                    <label for="@lastNameField">@lastNameLabel</label>
+                                    <InputText id="@lastNameField" @bind-Value="name.LastName" class="form-control" required />
+                                    <ValidationMessage For=@(() => name.LastName) />
                                 </div>
                                 <div class="col-sm-3">
                                     <label for="@middleNameField">@middleNameLabel</label>
@@ -85,6 +73,16 @@
                         </IdGraphFormField>
                     }
                     <IdGraphAddButton OnAdd=@(() => idGraph.AddName()) FieldName="@("Name")" VisibleCondition="@(idGraph.Names?.Count < MAX_NAME_FIELDS)"></IdGraphAddButton>
+                </div>
+            </div>
+        </div>
+        <div class="mb-4 mt-5">
+            <div class="row flex-nowrap">
+
+                <div class="col-auto">
+                    <label for="dateOfBirth">Date of Birth:</label>
+                    <InputDate style="width:220px" id="dateOfBirth" @bind-Value="idGraph.DateOfBirths[0].Date" @bind-Value:after=@(() => idGraph.DateOfBirths[0].Value = idGraph.DateOfBirths[0].Date.ToString()) class="form-control" />
+                    <ValidationMessage For="@(() => idGraph.DateOfBirths[0].Date)" />
                 </div>
             </div>
         </div>
@@ -265,6 +263,7 @@
     {
         try
         {
+            SpinnerService.Show();
             var idGraphNoEmptyValues = CloneIdGraphWithoutNullOrEmptyValues();
 
             // Create consumer and drop request
@@ -279,11 +278,12 @@
             {
                 await ProcessPendingSelections(requestId);
             }
-
+            SpinnerService.Hide();
             NavigationManager.NavigateTo("/success");
         }
         catch (Exception ex)
         {
+            SpinnerService.Hide();
             errorMessage = $"Exception posting idgraph data (IDGraphFormComponent):\n{ex.Message}";
         }
 
