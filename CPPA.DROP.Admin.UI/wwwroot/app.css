@@ -49,3 +49,28 @@ h1:focus {
 .darker-border-checkbox.form-check-input {
     border-color: #929292;
 }
+.spinner-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(255, 255, 255, 0.1); /* semi-transparent */
+    backdrop-filter: blur(0.2px); /* blur background */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1050; /* higher than everything else */
+    pointer-events: auto; /* capture all clicks */
+}
+
+.spinner-container {
+    text-align: center;
+}
+
+.custom-spinner{
+    width: 10rem;
+    height: 10rem;
+    border-width: 0.6rem;
+}
+ 

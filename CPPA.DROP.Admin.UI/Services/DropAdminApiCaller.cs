@@ -19,15 +19,11 @@ namespace CPPA.DROP.Admin.UI.Services
             _navigation = navigation;
         }
 
-        public async Task<DataBrokerListResponseDto?> GetDataBrokersAsync(int pageNumber = 1, int pageSize = 10)
+        public async Task<DataBrokerListResponseDto?> GetDataBrokersAsync(int pageNumber = 1, int pageSize = int.MaxValue)
         {
-            var url = "api/Databroker/getlist";
-            var requestDto = new DataBrokerListRequestDto
-            {
-                PageNumber = pageNumber,
-                PageSize = pageSize
-            };
-            return await sendRequestAsync<DataBrokerListRequestDto, DataBrokerListResponseDto>(HttpMethod.Get, url, requestDto);
+            var url = $"api/Databroker/getlist?PageNumber={pageNumber}&PageSize={pageSize}";
+          
+            return await sendRequestAsync<DataBrokerListRequestDto, DataBrokerListResponseDto>(HttpMethod.Get, url, null);
         }
 
         public async Task<DataBrokerSnapshotDto?> GetDataBrokerSnapshotAsync(Guid dataBrokerId)
