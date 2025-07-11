@@ -67,7 +67,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             }
         }
 
-
+        //payment endpoint
 
         [HttpPost("makepayment")]
         public async Task<IActionResult> MakePayment([FromBody] DatabrokerPaymentCreateDto payment, CancellationToken cancellationToken = default)
