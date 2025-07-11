@@ -1,17 +1,20 @@
 ﻿@inherits AnnualRegistrationStepBaseComponent
 @using CPPA.DROP.DataBroker.UI.Components.AnnualRegistration.Questions
 @using System.Globalization
+@using CPPA.Domain.Entities.CpaaAdmin
+@using CPPA.SharedKernel.DTOs.DataBrokers
 
 @inject AppState AppState
 @inject NavigationManager NavigationManager
 @inject DataBrokerApiClient DataBrokerApiClient
+@inject ElavonHppService HppService
 
 
 <h4>Final Steps</h4>
 <div class="mb-3">
     <QuestionsComponent @ref="questionsComponent" Questions="@Questions" Answers="@Answers" />
     <div class="row my-3">
-        @if (AppState.DataBrokerSnapshot.PaymentStatus == "Paid")
+        @if (AppState.DataBrokerUser.Databroker.StatusCodeId == DataBrokerPaymentStatusIds.Paid)
         {
             <label class="payment-success">Payment Submitted <span class="ca-gov-icon-check-mark"></span></label>
         }
@@ -38,12 +41,19 @@
             if (agreed)
             {
                 <button class="btn btn-primary w-25 mb-3"
-                type="button" @onclick="PayNow">
-                Pay now
-            </button>
+                        type="button" @onclick="PayNow">
+                    Pay now
+                </button>
             }
         }
     </div>
+</div>
+
+<div class="d-none">
+    <EditForm Model="@request" OnValidSubmit="StartPayment">
+        <InputText @bind-Value="request.Amount" placeholder="Amount" />
+        <button type="submit">Pay</button>
+    </EditForm>
 </div>
 
 <style>
@@ -54,15 +64,46 @@
 
 @code {
     private bool agreed = false;
-    private decimal? amountDue;
+    private decimal amountDue;
+
+
+    private HppTokenRequest request = new()
+    {
+    };
+
+    private string paymentUrl = string.Empty;
 
     protected async override void OnInitialized()
     {
         var dueAmount = await DataBrokerApiClient.GetDueAmountAsync();
 
-        if (dueAmount!=null)
+        if (dueAmount != null)
         {
             amountDue = dueAmount.Amount;
+            request.Amount = Convert.ToString(dueAmount.Amount);
+        }
+        paymentUrl = HppService.GetPaymentUrl();
+    }
+
+    private async Task StartPayment()
+    {
+        var token = await HppService.GenerateHostedTokenAsync(request);
+        if (!string.IsNullOrWhiteSpace(token))
+        {
+            try
+            {
+                var fullPaymentUrl = $"{paymentUrl}?ssl_txn_auth_token={token}";
+                var paymentUrl1 = $"https://demo.convergepay.com/hosted-payments?ssl_txn_auth_token={token}";
+                NavigationManager.NavigateTo(fullPaymentUrl, true);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex.Message);
+            }
+        }
+        else
+        {
+            System.Diagnostics.Debug.WriteLine("Token is not fetched");
         }
     }
 
@@ -71,7 +112,27 @@
         var isValid = ValidateQuestions();
         if (isValid.HasValue && isValid.Value)
         {
-            NavigationManager.NavigateTo("/PayAnnualFee");
+            var token = await HppService.GenerateHostedTokenAsync(request);
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                try
+                {
+                    var fullPaymentUrl = $"{paymentUrl}?ssl_txn_auth_token={token}";
+                    // var paymentUrl1 = $"https://demo.convergepay.com/hosted-payments?ssl_txn_auth_token={token}";
+
+                    NavigationManager.NavigateTo(fullPaymentUrl, true);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine(ex.Message);
+                }
+            }
+            else
+            {
+                System.Diagnostics.Debug.WriteLine("Token is not fetched");
+            }
+
+            //  NavigationManager.NavigateTo("/PayAnnualFee");
         }
 
         await Task.CompletedTask;

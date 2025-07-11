@@ -1,0 +1,128 @@
+﻿@page "/Payment/Result"
+
+@using BlazorBootstrap
+@using CPPA.DROP.DataBroker.UI.Services
+@using CPPA.DROP.DataBroker.UI.Components.Dashboard;
+@using CPPA.Domain.Entities.CpaaAdmin
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using Newtonsoft.Json
+
+@rendermode InteractiveServer
+@attribute [Authorize()]
+
+@inject DataBrokerApiClient DataBrokerApiClient
+@inject AppState AppState
+@inject NavigationManager Navigation
+@inject SpinnerService SpinnerService
+
+<PageTitle>Payment Status</PageTitle>
+
+<div class="container">
+    @if (AppState.DataBrokerUser != null)
+    {
+        <h3 class="mb-4 text-center">Payment Status</h3>
+        
+        <p>You have been redirected back from Elavon.</p>
+
+
+        @if (result != null)
+        {
+
+            <table>
+                <tr><td>Status:</td><td>@result.SslResultMessage</td></tr>
+                <tr><td>Transaction ID:</td><td>@result.SslTxnId</td></tr>
+                <tr><td>Card:</td><td>@result.SslCardNumber</td></tr>
+                <tr><td>Amount:</td><td>@result.SslAmount</td></tr>
+                <tr><td>Time:</td><td>@result.SslTxnTime</td></tr>
+            </table>
+
+        }
+        else
+        {
+            <p>Loading...</p>
+        }
+      
+    }
+</div>
+
+@code {
+    private PaymentResultModel? result;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            SpinnerService.Show();
+
+            try
+            {
+                if (AppState.DataBrokerUser == null)
+                    await AppState.LoadDatabroker(DataBrokerApiClient);
+                var uri = new Uri(Navigation.Uri);
+
+                var query = System.Web.HttpUtility.ParseQueryString(uri.Query);
+
+
+                result = new PaymentResultModel
+                {
+                    SslAmount = query["ssl_amount"],
+                    SslCardShortDescription = query["ssl_card_short_description"],
+                    SslGetToken = query["ssl_get_token"],
+                    SslAvsAddress = query["ssl_avs_address"],
+                    SslApprovalCode = query["ssl_approval_code"],
+                    SslAvsZip = query["ssl_avs_zip"],
+                    SslExpDate = query["ssl_exp_date"],
+                    SslTxnId = query["ssl_txn_id"],
+                    SslTransactionType = query["ssl_transaction_type"],
+                    SslResult = query["ssl_result"],
+                    SslResultMessage = query["ssl_result_message"],
+                    SslCardNumber = query["ssl_card_number"],
+                    SslAvsResponse = query["ssl_avs_response"],
+                    SslCvv2Response = query["ssl_cvv2_response"],
+                    SslTxnTime = query["ssl_txn_time"]
+                };
+
+
+                var response = await DataBrokerApiClient.MakePaymentAsync(new CPPA.SharedKernel.DTOs.DataBrokers.DatabrokerPaymentCreateDto
+                {
+                    Amount = Convert.ToDecimal(result.SslAmount),
+                    DatabrokerId = AppState.DataBrokerUser.DatabrokerId,
+                    PaymentDate = DateTime.Now,
+                    PaymentStatusId = DataBrokerPaymentStatusIds.Paid,
+                    PaymentTypeId = DataBrokerPaymentTypeIds.CreditCard,
+                    ReceiptNumber = result.SslTxnId.ToString()
+                });
+
+               
+            }
+            catch (Exception ex)
+            {
+                Navigation.NavigateTo($"/error?error={ex.Message}");
+            }
+            finally
+            {
+                SpinnerService.Hide();
+                StateHasChanged();
+            }
+        }
+    }
+
+    public class PaymentResultModel
+    {
+        public string? SslAmount { get; set; }
+        public string? SslCardShortDescription { get; set; }
+        public string? SslGetToken { get; set; }
+        public string? SslAvsAddress { get; set; }
+        public string? SslApprovalCode { get; set; }
+        public string? SslAvsZip { get; set; }
+        public string? SslExpDate { get; set; }
+        public string? SslTxnId { get; set; }
+        public string? SslTransactionType { get; set; }
+        public string? SslResult { get; set; }
+        public string? SslResultMessage { get; set; }
+        public string? SslCardNumber { get; set; }
+        public string? SslAvsResponse { get; set; }
+        public string? SslCvv2Response { get; set; }
+        public string? SslTxnTime { get; set; }
+    }
+}

@@ -208,7 +208,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
         public async Task<bool> MakePaymentAsync(DatabrokerPaymentCreateDto payment)
         {
             var client = _httpClientFactory.CreateClient("DataBrokerApi");
-            var response = await client.PostAsJsonAsync("api/databroker/makepayment", payment);
+            var response = await client.PostAsJsonAsync("api/payment/makepayment", payment);
             if (response.IsSuccessStatusCode)
             {
                 return true;

@@ -67,6 +67,44 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             }
         }
 
+
+
+        [HttpPost("makepayment")]
+        public async Task<IActionResult> MakePayment([FromBody] DatabrokerPaymentCreateDto payment, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var yearQuery = new GenericQueryList<FinancialYear, FinancialYearDto>(
+                predicates: new List<Expression<Func<FinancialYear, bool>>>
+                    {
+                        u => u.Year == DateTime.Now.Year
+                    }
+                );
+
+                var finYearDto = await _mediator.Send(yearQuery, cancellationToken);
+
+                payment.FinancialYearId = finYearDto.Id;
+
+                var command = new CreateEntityCommand<DatabrokerPayment, DatabrokerPaymentCreateDto, Guid>(payment);
+                await _mediator.Send(command, cancellationToken);
+
+                var query = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerReadDto>(payment.DatabrokerId);
+                var dataBrokerDto = await _mediator.Send(query, cancellationToken);
+
+                dataBrokerDto.StatusCodeId = DataBrokerPaymentStatusIds.Paid;
+
+                var databrokerCommand = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerReadDto>(dataBrokerDto);
+                var response = await _mediator.Send(databrokerCommand, cancellationToken);
+
+                return Ok(true);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"DataBroker Create failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
+
         [HttpGet("Result")]
         [HttpPost("Result")]
         public IActionResult Result()
