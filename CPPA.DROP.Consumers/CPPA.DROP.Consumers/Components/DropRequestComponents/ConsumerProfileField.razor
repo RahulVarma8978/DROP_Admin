@@ -8,7 +8,6 @@ else
 {
     @if (!GetIsSavedStatus())
     {
-
         var noWrapClass = "";
 
         @if (NoWrap)
@@ -16,14 +15,12 @@ else
             noWrapClass = "flex-nowrap";
         }
 
-
         <div class="row form-group @noWrapClass">
 
-            @InputForms
+            @InputForms @* This is where your actual InputText and ValidationMessage components should be *@
 
             @if (GetIsVerifiedStatus() == VerificationStatus.UNVERIFIED)
             {
-
                 @if (CanSaveField)
                 {
                     <div class="col-auto d-flex align-items-center justify-content-center">
@@ -46,20 +43,17 @@ else
             }
             else if (GetIsVerifiedStatus() == VerificationStatus.VERIFIED)
             {
-
                 <div class="col-auto d-flex align-items-center justify-content-center">
                     <span class="badge bg-success">Verified</span>
                 </div>
-
             }
-
         </div>
 
-        <ValidationMessage For=@(() => GetValue()) />
+        @* REMOVED THE PROBLEMATIC LINE: <ValidationMessage For=@(() => GetValue()) /> *@
+        @* The individual ValidationMessages should be within your InputForms RenderFragment for each specific input field. *@
     }
     else
     {
-
         <div class="row min-height-10 flex-nowrap">
             <div class="col-auto wf-250px d-flex align-items-center">
                 <div> @(FilteredValue) </div>
@@ -88,11 +82,7 @@ else
     }
 }
 
-
-
-
 @code {
-
     [Parameter]
     public string SaveButtonText { get; set; } = "Save";
 
@@ -174,20 +164,21 @@ else
         };
     }
 
-    private string GetValue()
-    {
-        if (ConsumerField == null)
-            return string.Empty;
+    // REMOVED GetValue() method because it's no longer used
+    // private string GetValue()
+    // {
+    //     if (ConsumerField == null)
+    //         return string.Empty;
 
-        // Use extension methods to get the value
-        return ConsumerField switch
-        {
-            ConsumerNameDto name => name.GetValue(),
-            ConsumerEmailDto email => email.GetValue(),
-            ConsumerPhoneDto phone => phone.GetValue(),
-            ConsumerZipCodeDto zipCode => zipCode.GetValue(),
-            ConsumerDeviceDto device => device.GetValue(),
-            _ => string.Empty
-        };
-    }
+    //     // Use extension methods to get the value
+    //     return ConsumerField switch
+    //     {
+    //         ConsumerNameDto name => name.GetValue(),
+    //         ConsumerEmailDto email => email.GetValue(),
+    //         ConsumerPhoneDto phone => phone.GetValue(),
+    //         ConsumerZipCodeDto zipCode => zipCode.GetValue(),
+    //         ConsumerDeviceDto device => device.GetValue(),
+    //         _ => string.Empty
+    //     };
+    // }
 }
