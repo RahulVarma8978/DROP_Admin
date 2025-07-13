@@ -67,7 +67,7 @@ steps:
         cd "$(Build.SourcesDirectory)"
         docker build \
           -f $(dockerfilePath) \
-          -t $(imageName):validation$(tag) \
+          -t cppadrop.azurecr.io/v2-$(appname):validation$(tag) \
           .
 
   ## 2) Build & Push on $(branch)
