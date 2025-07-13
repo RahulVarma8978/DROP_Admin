@@ -6,7 +6,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
     public class ConsumerCreateDto
     {
         public Guid Id { get; set; }
-        public DateTime DateOfBirth { get; set; }
+        public string DateOfBirth { get; set; }
         public bool IsAuthorizedAgent { get; set; }
         public Guid ConsumerStatusId { get; set; }
 
@@ -16,6 +16,6 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         public List<ConsumerPhoneDto> Phones { get; set; } = new();
         public List<ConsumerDeviceDto> Devices { get; set; } = new();
         public List<ConsumerZipCodeDto> ZipCodes { get; set; } = new();
-        public List<ConsumerAgentDto> Agents { get; set; } = new();
+        public ConsumerAgentDto Agents { get; set; } = new();
     }
 }

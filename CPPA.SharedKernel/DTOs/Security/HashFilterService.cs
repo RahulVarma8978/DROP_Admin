@@ -1,4 +1,4 @@
-﻿namespace CPPA.DROP.Consumers.Services
+﻿namespace CPPA.SharedKernel.DTOs.Security
 {
     public class HashFilterService
     {

@@ -80,7 +80,7 @@
     {
 
         // Use BaseUri to avoid hardcoding the port — more portable for different environments
-        var loginUrl = $"{Navigation.BaseUri}authentication/login?returnUrl=/idgraph";
+        var loginUrl = $"{Navigation.BaseUri}authentication/login?returnUrl=/droprequest";
         Console.WriteLine(loginUrl);
         // Ensure trailing slash is not duplicated
         loginUrl = loginUrl.Replace("//", "/").Replace("https:/", "https://").Replace("http:/", "http://");

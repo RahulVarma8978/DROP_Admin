@@ -65,6 +65,12 @@ namespace CPPA.Persistence.Configurations.Consumers
                 .WithOne(n => n.Consumer)
                 .HasForeignKey(n => n.ConsumerGuid)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(c => c.Agents)
+            .WithOne(a => a.Consumer)
+            .HasForeignKey<ConsumerAgent>(a => a.ConsumerGuid)
+            .OnDelete(DeleteBehavior.Restrict);
+
         }
     }
 }

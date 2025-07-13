@@ -1,8 +1,7 @@
-﻿@using CPPA.DROP.Consumers.ViewModel
+﻿@using CPPA.SharedKernel.DTOs.Consumers
 
-@if (!(IdgField == null))
+@if (!(ConsumerField == null))
 {
-
     var noWrapClass = "";
 
     @if (NoWrap)
@@ -13,7 +12,7 @@
 
         @InputForms
 
-        @if (IdgField.isVerified == VerificationStatus.UNVERIFIED)
+        @if (GetIsVerifiedStatus() == VerificationStatus.UNVERIFIED)
         {
 
             @if (CanSaveField)
@@ -23,14 +22,14 @@
                 </div>
             }
         }
-        else if (IdgField.isVerified == VerificationStatus.VERIFYING)
+        else if (GetIsVerifiedStatus() == VerificationStatus.VERIFYING)
         {
             // show email field as "processing" or something similar
             <div class="col-auto align-self-end">
                 Processing...
             </div>
         }
-        else if (IdgField.isVerified == VerificationStatus.VERIFIED)
+        else if (GetIsVerifiedStatus() == VerificationStatus.VERIFIED)
         {
 
             <div class="col-auto align-self-end">
@@ -54,8 +53,6 @@ else
     <div> Field is null </div>
 }
 
-
-
 @code {
 
     [Parameter]
@@ -68,7 +65,7 @@ else
     public bool FirstField { get; set; } = false;
 
     [Parameter]
-    public IDGField? IdgField { get; set; }
+    public object? ConsumerField { get; set; }
 
     [Parameter]
     public string? InputId { get; set; }
@@ -85,9 +82,23 @@ else
     [Parameter]
     public EventCallback OnAfterBindValue { get; set; }
 
-
     [Parameter]
     public RenderFragment? InputForms { get; set; }
 
+    private VerificationStatus GetIsVerifiedStatus()
+    {
+        if (ConsumerField == null)
+            return VerificationStatus.UNVERIFIED;
 
+        // Use extension methods to get the verification status
+        return ConsumerField switch
+        {
+            ConsumerNameDto name => name.IsVerified(),
+            ConsumerEmailDto email => email.IsVerified(),
+            ConsumerPhoneDto phone => phone.IsVerified(),
+            ConsumerZipCodeDto zipCode => zipCode.IsVerified(),
+            ConsumerDeviceDto device => device.IsVerified(),
+            _ => VerificationStatus.UNVERIFIED
+        };
+    }
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using CPPA.SharedKernel.DTOs.Security;
+using System;
 using System.Collections.Generic;
 
 namespace CPPA.SharedKernel.DTOs.Consumers
@@ -6,9 +7,8 @@ namespace CPPA.SharedKernel.DTOs.Consumers
     public class ConsumerReadDto
     {
         public Guid Id { get; set; }
-        public DateTime DateOfBirth { get; set; }
+        public string DateOfBirth { get; set; }
         public bool IsAuthorizedAgent { get; set; }
-
         public List<ConsumerNameDto> Names { get; set; } = new();
         public List<ConsumerEmailDto> Emails { get; set; } = new();
         public List<ConsumerPhoneDto> Phones { get; set; } = new();
@@ -21,7 +21,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         public DateTime? UpdatedAt { get; set; }
 
         public byte[]? RowVersion { get; set; }
-
-        
     }
+
 }
+

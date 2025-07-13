@@ -7,8 +7,8 @@ public class ConsumerCreateDtoValidator : AbstractValidator<ConsumerCreateDto>
     public ConsumerCreateDtoValidator()
     {
         RuleFor(x => x.DateOfBirth)
-            .NotEmpty()
-            .LessThan(DateTime.UtcNow).WithMessage("Date of birth must be in the past.");
+        .NotEmpty()
+        .WithMessage("Date of birth must be in the past.");
 
         RuleFor(x => x.Names)
             .NotEmpty().WithMessage("At least one name is required.");

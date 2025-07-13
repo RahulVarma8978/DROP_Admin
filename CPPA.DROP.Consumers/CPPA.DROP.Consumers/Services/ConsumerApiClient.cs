@@ -5,7 +5,6 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Threading.Tasks;
 using CPPA.Domain.Entities.Consumer;
-using CPPA.DROP.Consumers.ViewModel;
 using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Results;
@@ -205,12 +204,12 @@ namespace CPPA.DROP.Consumers.Services
 
             throw new HttpRequestException($"Error updating drop request: {response.ReasonPhrase}");
         }
-        public async Task<Guid> PostIDGraphFormAsync(IDGraphForm idGraphForm)
+        public async Task<Guid> PostIDGraphFormAsync(ConsumerIdentityFormDto consumerIdentityFormDto)
         {
             try
             {
                 // Map IDGraphForm to ConsumerCreateDto
-                var consumerDto = MapIdGraphFormToConsumerCreateDto(idGraphForm);
+                var consumerDto = MapIdGraphFormToConsumerCreateDto(consumerIdentityFormDto);
 
                 // Create consumer first
                 var consumerGuid = await CreateConsumerAsync(consumerDto);
@@ -219,7 +218,7 @@ namespace CPPA.DROP.Consumers.Services
                 var dropRequestDto = new DropRequestSubmitDto
                 {
                     ConsumerGuid = consumerGuid,
-                    IsAuthorizedAgent = idGraphForm.AuthorizedAgent
+                    IsAuthorizedAgent = consumerIdentityFormDto.AuthorizedAgent
                 };
 
                 var dropRequestResponse = await SubmitDropRequestAsync(dropRequestDto);
@@ -253,17 +252,50 @@ namespace CPPA.DROP.Consumers.Services
             }
             catch (Exception ex)
             {
-                throw new HttpRequestException($"Error posting ID graph form: {ex.Message}");
+                throw new HttpRequestException($"Error posting Drop Request form: {ex.Message}");
             }
         }
+        public async Task<ConsumerIdentityFormDto?> UpdateConsumerDropRequestAsync(ConsumerIdentityFormDto consumerIdentityFormDto)
+        {
+            try
+            {
+                var client = _httpClientFactory.CreateClient("ConsumerApi");
+                var response = await client.PutAsJsonAsync("Consumer/UpdateDropRequest", consumerIdentityFormDto);
 
-        private ConsumerCreateDto MapIdGraphFormToConsumerCreateDto(IDGraphForm form)
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (string.IsNullOrEmpty(result))
+                    {
+                        return null;
+                    }
+                    else
+                    {
+                        // Return the updated ConsumerIdentityFormDto
+                        return await response.Content.ReadFromJsonAsync<ConsumerIdentityFormDto>();
+                    }
+                }
+
+                if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                {
+                    var errorResult = await response.Content.ReadAsStringAsync();
+                    throw new HttpRequestException($"Consumer identity update validation failed: {errorResult}");
+                }
+
+                throw new HttpRequestException($"Error updating consumer identity: {response.ReasonPhrase}");
+            }
+            catch (Exception ex)
+            {
+                throw new HttpRequestException($"Error updating consumer identity: {ex.Message}");
+            }
+        }
+        private ConsumerCreateDto MapIdGraphFormToConsumerCreateDto(ConsumerIdentityFormDto form)
         {
             var dto = new ConsumerCreateDto
             {
                 Id = form.ConsumerGuid,
                 IsAuthorizedAgent = form.AuthorizedAgent,
-                DateOfBirth = form.DateOfBirths.FirstOrDefault()?.Date.ToDateTime(TimeOnly.MinValue) ?? DateTime.MinValue,
+                DateOfBirth = form.DateOfBirth != default ? form.DateOfBirth : string.Empty,
                 Names = form.Names.Select(n => new ConsumerNameDto
                 {
                     FirstName = n.FirstName,
@@ -271,10 +303,15 @@ namespace CPPA.DROP.Consumers.Services
                     MiddleName = n.MiddleName,
                     Suffix = n.Suffix
                 }).ToList(),
-                Emails = form.EmailAddresses.Select(e => new ConsumerEmailDto { Email = e.Value }).ToList(),
-                Phones = form.PhoneNumbers.Select(p => new ConsumerPhoneDto { PhoneNumber = p.Value }).ToList(),
-                Devices = form.DeviceIdentifiers.Select(d => new ConsumerDeviceDto { DeviceIdentifier = d.Value }).ToList(),
-                ZipCodes = form.ZipCodes.Select(z => new ConsumerZipCodeDto { ZipCode = z.Value }).ToList()
+                Emails = form.EmailAddresses.Select(e => new ConsumerEmailDto { Email = e.Email }).ToList(),
+                Phones = form.PhoneNumbers.Select(p => new ConsumerPhoneDto { PhoneNumber = p.PhoneNumber }).ToList(),
+                Devices = form.DeviceIdentifiers.Select(d => new ConsumerDeviceDto { DeviceIdentifier = d.DeviceIdentifier }).ToList(),
+                ZipCodes = form.ZipCodes.Select(z => new ConsumerZipCodeDto { ZipCode = z.ZipCode }).ToList(),
+                Agents = form.Agents != null ? new ConsumerAgentDto
+                {
+                    RelationshipToIndividualId = form.Agents.RelationshipToIndividualId,
+                    BusinessName = form.Agents.BusinessName
+                } : null,
             };
             return dto;
         }

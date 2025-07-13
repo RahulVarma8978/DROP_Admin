@@ -1,6 +1,5 @@
 ﻿@if (VisibleCondition)
 {
-
     <div class="row mt-1">
         <div class="fixed">
             <div class="btn btn-light" @onclick="@(() => OnAdd.InvokeAsync())"> Add @FieldName </div>
@@ -10,7 +9,6 @@
 }
 
 @code {
-
 
     [Parameter]
     public EventCallback OnAdd { get; set; }

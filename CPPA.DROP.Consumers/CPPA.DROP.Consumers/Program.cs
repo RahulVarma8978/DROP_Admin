@@ -9,9 +9,11 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Components.Server;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using Microsoft.JSInterop;
 using Radzen;
 using System.IdentityModel.Tokens.Jwt;
 using static System.Net.WebRequestMethods;
@@ -56,9 +58,12 @@ builder.Services.AddScoped<ITokenService>(sp =>
 
 builder.Services.AddScoped<ConsumerApiClient>();
 builder.Services.AddScoped<SpinnerService>();
-builder.Services.AddScoped<HashFilterService>();
 builder.Services.AddScoped<SharedRequestService>();
+builder.Services.AddScoped<EmailVerificationApiService>();
+builder.Services.AddScoped<PhoneVerificationApiService>();
 builder.Services.ConfigureCookieOidcRefresh(CookieAuthenticationDefaults.AuthenticationScheme, oidcConfig.Instance!);
+builder.Services.AddServerSideBlazor();
+
 
 // ----------------------------
 // 3️⃣ Authentication & Authorization

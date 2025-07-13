@@ -1,12 +1,12 @@
-﻿@using CPPA.DROP.Consumers.ViewModel
+﻿@using CPPA.SharedKernel.DTOs.Consumers
 
-@if (IdgField == null)
+@if (ConsumerField == null)
 {
     <div> Field is null </div>
 }
 else
 {
-    @if (!IdgField.isSaved)
+    @if (!GetIsSavedStatus())
     {
 
         var noWrapClass = "";
@@ -21,7 +21,7 @@ else
 
             @InputForms
 
-            @if (IdgField.isVerified == VerificationStatus.UNVERIFIED)
+            @if (GetIsVerifiedStatus() == VerificationStatus.UNVERIFIED)
             {
 
                 @if (CanSaveField)
@@ -37,14 +37,14 @@ else
                     </div>
                 </div>
             }
-            else if (IdgField.isVerified == VerificationStatus.VERIFYING)
+            else if (GetIsVerifiedStatus() == VerificationStatus.VERIFYING)
             {
                 // show email field as "processing" or something similar
                 <div class="col-auto d-flex align-items-center justify-content-center">
                     Processing...
                 </div>
             }
-            else if (IdgField.isVerified == VerificationStatus.VERIFIED)
+            else if (GetIsVerifiedStatus() == VerificationStatus.VERIFIED)
             {
 
                 <div class="col-auto d-flex align-items-center justify-content-center">
@@ -55,7 +55,7 @@ else
 
         </div>
 
-        <ValidationMessage For=@(() => IdgField.Value) />
+        <ValidationMessage For=@(() => GetValue()) />
     }
     else
     {
@@ -65,7 +65,7 @@ else
                 <div> @(FilteredValue) </div>
             </div>
 
-            @if (IdgField.isVerified == VerificationStatus.VERIFIED)
+            @if (GetIsVerifiedStatus() == VerificationStatus.VERIFIED)
             {
                 <div class="col-auto d-flex align-items-center justify-content-center">
                     <span class="badge bg-success">Verified</span>
@@ -73,7 +73,7 @@ else
             }
 
             <div class="col-auto d-flex align-items-center justify-content-center">
-                @if (IdgField.ToDelete)
+                @if (GetToDeleteStatus())
                 {
                     <div>
                         <span class="badge bg-danger">Delete on next save</span>
@@ -93,7 +93,6 @@ else
 
 @code {
 
-
     [Parameter]
     public string SaveButtonText { get; set; } = "Save";
 
@@ -101,7 +100,7 @@ else
     public bool NoWrap { get; set; } = true;
 
     [Parameter]
-    public IDGField? IdgField { get; set; }
+    public object? ConsumerField { get; set; }
 
     [Parameter]
     public string? InputId { get; set; }
@@ -121,7 +120,74 @@ else
     [Parameter]
     public EventCallback OnAfterBindValue { get; set; }
 
-
     [Parameter]
     public RenderFragment? InputForms { get; set; }
+
+    private VerificationStatus GetIsVerifiedStatus()
+    {
+        if (ConsumerField == null)
+            return VerificationStatus.UNVERIFIED;
+
+        // Use extension methods to get the verification status
+        return ConsumerField switch
+        {
+            ConsumerNameDto name => name.IsVerified(),
+            ConsumerEmailDto email => email.IsVerified(),
+            ConsumerPhoneDto phone => phone.IsVerified(),
+            ConsumerZipCodeDto zipCode => zipCode.IsVerified(),
+            ConsumerDeviceDto device => device.IsVerified(),
+            _ => VerificationStatus.UNVERIFIED
+        };
+    }
+
+    private bool GetIsSavedStatus()
+    {
+        if (ConsumerField == null)
+            return false;
+
+        // Use extension methods to get the saved status
+        return ConsumerField switch
+        {
+            ConsumerNameDto name => name.IsSaved(),
+            ConsumerEmailDto email => email.IsSaved(),
+            ConsumerPhoneDto phone => phone.IsSaved(),
+            ConsumerZipCodeDto zipCode => zipCode.IsSaved(),
+            ConsumerDeviceDto device => device.IsSaved(),
+            _ => false
+        };
+    }
+
+    private bool GetToDeleteStatus()
+    {
+        if (ConsumerField == null)
+            return false;
+
+        // Use extension methods to get the to delete status
+        return ConsumerField switch
+        {
+            ConsumerNameDto name => name.ToDelete(),
+            ConsumerEmailDto email => email.ToDelete(),
+            ConsumerPhoneDto phone => phone.ToDelete(),
+            ConsumerZipCodeDto zipCode => zipCode.ToDelete(),
+            ConsumerDeviceDto device => device.ToDelete(),
+            _ => false
+        };
+    }
+
+    private string GetValue()
+    {
+        if (ConsumerField == null)
+            return string.Empty;
+
+        // Use extension methods to get the value
+        return ConsumerField switch
+        {
+            ConsumerNameDto name => name.GetValue(),
+            ConsumerEmailDto email => email.GetValue(),
+            ConsumerPhoneDto phone => phone.GetValue(),
+            ConsumerZipCodeDto zipCode => zipCode.GetValue(),
+            ConsumerDeviceDto device => device.GetValue(),
+            _ => string.Empty
+        };
+    }
 }
