@@ -12,33 +12,27 @@
 
 <div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
     <nav class="nav flex-column">
-        <div class="nav-item px-3">
+        @* <div class="nav-item px-3">
             <NavLink class="nav-link" href="terms">
-                <span class="oi oi-document"></span> Terms & Conditions
-            </NavLink>
-        </div>
-
-      @*   <div class="nav-item px-3">
-            <NavLink class="nav-link" href="/">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+                <span class="oi oi-document"></span> Home
             </NavLink>
         </div> *@
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="/" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+            </NavLink>
+        </div>
 
         <AuthorizeView>
             <Authorized>
                 <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="create-consumer">
-                        <span class="bi bi-person-plus-fill-nav-menu" aria-hidden="true"></span> ID Graph
+                    <NavLink class="nav-link" href="droprequest">
+                        <span class="bi bi-list-nested-nav-menu"></span> Drop Request
                     </NavLink>
                 </div>
             </Authorized>
-            <NotAuthorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link text-muted disabled" href="#">
-                        <span class="bi bi-person-plus-fill-nav-menu" aria-hidden="true"></span> ID Graph (Login required)
-                    </NavLink>
-                </div>
-            </NotAuthorized>
+            
         </AuthorizeView>
     </nav>
 </div>

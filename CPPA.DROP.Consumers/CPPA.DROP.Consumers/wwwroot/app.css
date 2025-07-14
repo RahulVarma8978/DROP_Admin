@@ -58,3 +58,50 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+/* Add buttons under form controls */
+
+.btn-light {
+    background-color: #e2e2e2;
+}
+
+    .btn-light:hover {
+        background-color: #d4d4d4;
+    }
+
+/* adds asterisk for forms with the required class */
+
+.required-label .control-label:after {
+    content: "*" !important;
+}
+
+/* Fixed width of 250px, using on bootstrap columns */
+.wf-250px {
+    -ms-flex: 0 0 250px;
+    flex: 0 0 250px;
+}
+
+.wf-150px {
+    -ms-flex: 0 0 150px;
+    flex: 0 0 150px;
+}
+
+
+.wf-100px {
+    -ms-flex: 0 0 100px;
+    flex: 0 0 100px;
+}
+
+.wf-50px {
+    -ms-flex: 0 0 50px;
+    flex: 0 0 50px;
+}
+
+.wf-25px {
+    -ms-flex: 0 0 25px;
+    flex: 0 0 25px;
+}
+
+.wf-75px {
+    -ms-flex: 0 0 75px;
+    flex: 0 0 75px;
+}

@@ -23,6 +23,8 @@ namespace CPPA.Persistence.Contexts
         public DbSet<ConsumerPhone> ConsumerPhones { get; set; }
         public DbSet<ConsumerDevice> ConsumerDevices { get; set; }
         public DbSet<ConsumerZipCode> ConsumerZipCodes { get; set; }
+        public DbSet<ConsumerAgent> ConsumerAgents { get; set; }
+
         public DbSet<CommunicationTemplate> CommunicationTemplates { get; set; }
         public DbSet<DataBroker> DataBrokers { get; set; }
         public DbSet<DataBrokerKey> DataBrokerKeys { get; set; }

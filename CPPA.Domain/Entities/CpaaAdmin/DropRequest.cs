@@ -18,12 +18,12 @@ namespace CPPA.Domain.Entities.CpaaAdmin
 
         public Guid DropRequestStatusId { get; set; }
 
-        public bool? SubmittedByAgent { get; set; }       
+        public bool? SubmittedByAgent { get; set; }
 
         //[ForeignKey("ConsumerGuid")]
         //public virtual CPPA.Domain.Entities.Consumer.Consumer Consumer { get; set; } = null!;
 
-        //public virtual ICollection<DropRequestExcludedDataBroker> DropRequestExcludedDataBrokers { get; set; } = new List<DropRequestExcludedDataBroker>();
+        public virtual ICollection<DropRequestExcludedDataBroker> DropRequestExcludedDataBrokers { get; set; } = new List<DropRequestExcludedDataBroker>();
 
         //[ForeignKey("DropRequestStatusId")]
         public virtual Status Status { get; set; } = null!;

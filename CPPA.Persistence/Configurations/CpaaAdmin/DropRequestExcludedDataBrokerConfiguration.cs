@@ -29,17 +29,17 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
                 .IsRowVersion()
                 .IsConcurrencyToken();
 
-            //builder.HasOne(x => x.DataBroker)
-            //    .WithMany(x => x.DropRequestExcludedDataBrokers)
-            //    .HasForeignKey(x => x.DataBrokerId)
-            //    .IsRequired()
-            //    .OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(x => x.DataBroker)
+                .WithMany(x => x.DropRequestExcludedDataBrokers)
+                .HasForeignKey(x => x.DataBrokerId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
 
-            //builder.HasOne(x => x.DropRequest)
-            //    .WithMany(x => x.DropRequestExcludedDataBrokers)
-            //    .HasForeignKey(x => x.DropRequestId)
-            //    .IsRequired()
-            //    .OnDelete(DeleteBehavior.Cascade);
+            builder.HasOne(x => x.DropRequest)
+                .WithMany(x => x.DropRequestExcludedDataBrokers)
+                .HasForeignKey(x => x.DropRequestId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
