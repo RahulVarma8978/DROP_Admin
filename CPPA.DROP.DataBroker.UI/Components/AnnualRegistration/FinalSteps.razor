@@ -88,12 +88,13 @@
     private async Task StartPayment()
     {
         var token = await HppService.GenerateHostedTokenAsync(request);
+        var encodedToken = Uri.EscapeDataString(token);
+
         if (!string.IsNullOrWhiteSpace(token))
         {
             try
             {
-                var fullPaymentUrl = $"{paymentUrl}?ssl_txn_auth_token={token}";
-                var paymentUrl1 = $"https://demo.convergepay.com/hosted-payments?ssl_txn_auth_token={token}";
+                var fullPaymentUrl = $"{paymentUrl}?ssl_txn_auth_token={encodedToken}";
                 NavigationManager.NavigateTo(fullPaymentUrl, true);
             }
             catch (Exception ex)
