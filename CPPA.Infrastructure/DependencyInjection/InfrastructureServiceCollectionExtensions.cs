@@ -1,4 +1,5 @@
-﻿using CPPA.Infrastructure.Caching;
+﻿using CPPA.Infrastructure.AzureCommunicationServices;
+using CPPA.Infrastructure.Caching;
 using CPPA.Infrastructure.Identity;
 using CPPA.Infrastructure.Messaging;
 using CPPA.Infrastructure.Notifications;
@@ -21,6 +22,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddHttpClient<IPaymentGateway, ElavonPaymentGateway>();
         services.AddScoped<ISecretProvider, AzureKeyVaultProvider>();
         services.AddScoped<IFileStorageService, AzureBlobStorageService>();
+        services.AddSingleton<VerificationSessionService>();
+        services.AddScoped<IVerificationService, VerificationService>();
 
         // Configuration binding from user-secrets or appsettings
         services.Configure<AzureServiceBusOptions>(configuration.GetSection("AzureServiceBus"));

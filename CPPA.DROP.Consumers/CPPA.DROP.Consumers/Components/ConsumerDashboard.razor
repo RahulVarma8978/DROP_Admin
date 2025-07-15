@@ -1,0 +1,449 @@
+﻿
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using CPPA.DROP.Consumers.Services
+@using CPPA.SharedKernel.DTOs.Consumers
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using CPPA.DROP.Consumers.Components.Templates
+@using CPPA.DROP.Consumers.Components.BaseComponent
+@using Blazored.FluentValidation
+@using CPPA.DROP.Consumers.Components.DropRequestComponents
+
+@inject SpinnerService SpinnerService
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+@inherits DropRequestBase
+
+@{
+    base.BuildRenderTree(__builder);
+}
+
+<h3>Data requested</h3>
+
+<EditForm EditContext="@editContext" OnValidSubmit=@HandleSubmitRequest>
+    <FluentValidationValidator />
+
+    <h5>Name(s)</h5>
+    <div class="mb-4">
+        @for (int i = 0; i < Consumer.Names.Count; i++)
+        {
+            var index = i;
+            var consumerName = Consumer.Names[index];
+
+            <ConsumerProfileField ConsumerField="@consumerName"
+                                  FilteredValue="@consumerName.GetFilteredNameValue()"
+                                  NoWrap="true"
+                                  CanSaveField="@(!string.IsNullOrEmpty(consumerName.FirstName) && !string.IsNullOrEmpty(consumerName.LastName))"
+                                  OnSave="@(() => formDto.MarkFieldAsSaved(consumerName))"
+                                  OnRemove="@(() => Consumer.Names.RemoveAt(index))">
+                <InputForms>
+                    <div class="col wf-250px">
+                        <InputText @bind-Value="consumerName.LastName" class="form-control" placeholder="Last Name" />
+                        <ValidationMessage For="@(() => consumerName.LastName)" />
+
+                        <InputText @bind-Value="consumerName.FirstName" class="form-control" placeholder="First Name" />
+                        <ValidationMessage For="@(() => consumerName.FirstName)" />
+
+                        <InputText @bind-Value="consumerName.MiddleName" class="form-control" placeholder="Middle Name" />
+                        <ValidationMessage For="@(() => consumerName.MiddleName)" />
+
+                        <InputText @bind-Value="consumerName.Suffix" class="form-control" placeholder="Suffix" />
+                        <ValidationMessage For="@(() => consumerName.Suffix)" />
+                    </div>
+                </InputForms>
+            </ConsumerProfileField>
+        }
+        <DropRequestAddButton OnAdd=@(() => formDto.AddName()) FieldName="@("Name")" VisibleCondition="@(Consumer.Names?.Count < MAX_NAME_FIELDS)"></DropRequestAddButton>
+    </div>
+
+    <div class="mb-4">
+        <h5>Date of Birth</h5>
+        @* Pass a concrete wrapper object for the date of birth string to ConsumerProfileField *@
+        <ConsumerProfileField ConsumerField="@_dateOfBirthWrapper"
+                              FilteredValue="@DateOfBirthExtensions.GetFilteredDateValue(_dateOfBirthWrapper.Value)"
+                              NoWrap="true"
+                              CanSaveField="false">
+            @* IMPORTANT: If your ConsumerProfileField *also* contains an <InputText> or similar
+                   for this field and expects to bind to it, you would typically pass its InputForms like this:
+                <InputForms>
+                    <div class="col wf-250px">
+                        <InputText @bind-Value="_dateOfBirthWrapper.Value" class="form-control" placeholder="MM/DD/YYYY" />
+                        <ValidationMessage For="@(() => _dateOfBirthWrapper.Value)" />
+                    </div>
+                </InputForms>
+                *@
+        </ConsumerProfileField>
+    </div>
+
+
+    <div class="mb-4">
+        <h5>Zip Code(s)</h5>
+        @for (int i = 0; i < Consumer.ZipCodes.Count; i++)
+        {
+            var index = i;
+            var consumerZip = Consumer.ZipCodes[index];
+
+            <ConsumerProfileField ConsumerField="@consumerZip"
+                                  FilteredValue="@consumerZip.GetFilteredZipCodeValue()"
+                                  NoWrap="true"
+                                  CanSaveField="@(!string.IsNullOrEmpty(consumerZip.ZipCode))"
+                                  OnSave="@(() => formDto.MarkFieldAsSaved(consumerZip))"
+                                  OnRemove="@(() => Consumer.ZipCodes.RemoveAt(index))">
+                <InputForms>
+                    <div class="col wf-250px">
+                        <InputText @bind-Value="consumerZip.ZipCode" class="form-control" placeholder="Zip Code" />
+                        <ValidationMessage For="@(() => consumerZip.ZipCode)" />
+                    </div>
+                </InputForms>
+            </ConsumerProfileField>
+        }
+        <DropRequestAddButton OnAdd=@(() => formDto.AddZipCode()) FieldName="@("Zip Code")" VisibleCondition="@(Consumer.ZipCodes?.Count < MAX_ZIP_FIELDS)"></DropRequestAddButton>
+    </div>
+
+    <div class="mb-4">
+       
+            <h5>Email(s)</h5>
+            @for (int i = 0; i < Consumer.Emails.Count; i++)
+            {
+                var email = Consumer.Emails[i]; // Create local variable
+                var emailLabel = i > 0 ? $"Email {i + 1}" : "Email";
+
+                <ConsumerProfileField ConsumerField="@email"
+                                      FilteredValue="@email.GetFilteredEmailValue()"
+                                      NoWrap="true"
+                                      SaveButtonText="@(email.IsVerifiedStatus == VerificationStatus.VERIFIED ? "Verified" : "Verify")"
+                                      CanSaveField="@(email.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
+                                    verificationComponent?.CanInitiateVerification(email.Email, false) == true)"
+                                      OnSave="@(() => verificationComponent?.InitiateVerification("email", email.Email))"
+                                      OnRemove="@(() => Consumer.Emails.RemoveAt(i))">
+                    <InputForms>
+                        <div class="col wf-250px">
+                            
+                            <InputText
+                                       disabled="@(email.IsVerifiedStatus == VerificationStatus.VERIFIED)"
+                                       id="@emailLabel" aria-label="@emailLabel"
+                                       @bind-Value="email.Email"
+                                       @bind-Value:after="CheckForDuplicateEmails"
+                                       class="form-control" />
+                            <ValidationMessage For="@(() => email.Email)" />
+                        </div>
+                    </InputForms>
+                </ConsumerProfileField>
+            }
+
+
+            <DropRequestAddButton OnAdd=@(() => formDto.AddEmailAddress()) FieldName="@("Email")" VisibleCondition="@(Consumer.Emails?.Count < MAX_EMAIL_FIELDS)"></DropRequestAddButton>
+        </div>
+    
+
+    <div class="mb-4">
+        
+            <h5>Phone Number(s)</h5>
+            @for (int i = 0; i < Consumer.Phones.Count; i++)
+            {
+                var phone = Consumer.Phones[i]; // Use a local variable
+                var phoneLabel = i > 0 ? $"Phone {i + 1}" : "Phone";
+
+                <ConsumerProfileField ConsumerField="@phone"
+                                      FilteredValue="@phone.GetFilteredPhoneValue()"
+                                      NoWrap="true"
+                                      SaveButtonText="@(phone.IsVerifiedStatus == VerificationStatus.VERIFIED ? "Verified" : "Verify")"
+                                      CanSaveField="@(phone.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
+                                   verificationComponent?.CanInitiateVerification(phone.PhoneNumber, false) == true)"
+                                      OnSave="@(() => verificationComponent?.InitiateVerification("phone", phone.PhoneNumber))"
+                                      OnRemove="@(() => Consumer.Phones.RemoveAt(i))">
+                    <InputForms>
+                        <div class="col wf-250px">
+                            
+                            <InputText 
+                                       disabled="@(phone.IsVerifiedStatus == VerificationStatus.VERIFIED)"
+                                       id="@phoneLabel" aria-label="@phoneLabel"
+                                       @bind-Value="phone.PhoneNumber"
+                                       @bind-Value:after="CheckForDuplicatePhoneNumbers"
+                                       class="form-control" />
+                            <ValidationMessage For="@(() => phone.PhoneNumber)" />
+                        </div>
+                    </InputForms>
+                </ConsumerProfileField>
+            }
+
+
+            <DropRequestAddButton OnAdd=@(() => formDto.AddPhoneNumber()) FieldName="@("Number")" VisibleCondition="@(Consumer.Phones?.Count < MAX_PHONE_FIELDS)"></DropRequestAddButton>
+        </div>
+    
+
+    <div class="mb-4">
+        <h5>Device ID(s)</h5>
+        @for (int i = 0; i < Consumer.Devices.Count; i++)
+        {
+            var index = i;
+            var consumerDevice = Consumer.Devices[index];
+
+            <ConsumerProfileField ConsumerField="@consumerDevice"
+                                  FilteredValue="@consumerDevice.GetFilteredDeviceValue()"
+                                  NoWrap="true"
+                                  CanSaveField="@(!string.IsNullOrEmpty(consumerDevice.DeviceIdentifier))"
+                                  OnSave="@(() => formDto.MarkFieldAsSaved(consumerDevice))"
+                                  OnRemove="@(() => Consumer.Devices.RemoveAt(index))">
+                <InputForms>
+                    <div class="col wf-250px">
+                        <InputText @bind-Value="consumerDevice.DeviceIdentifier" class="form-control" placeholder="Device ID" />
+                        <ValidationMessage For="@(() => consumerDevice.DeviceIdentifier)" />
+                    </div>
+                </InputForms>
+            </ConsumerProfileField>
+        }
+        <DropRequestAddButton OnAdd=@(() => formDto.AddDeviceIdentifier()) FieldName="@("Device ID")" VisibleCondition="@(Consumer.Devices?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
+    </div>
+
+    <div class="row mt-4 mb-3">
+        <div class="col-sm-auto">
+            <button type="button" class="btn btn-primary" @onclick="HandleSaveChanges">Save</button>
+        </div>
+        <div class="col-sm-auto">
+            <button type="submit" class="btn btn-success">Submit Request</button>
+        </div>
+        <div class="col-sm-auto">
+            <button type="button" class="btn btn-warning" @onclick="HandleWithdrawRequest">Withdraw Request</button>
+        </div>
+    </div>
+
+    <div class="col">
+        By default all current and future data brokers are included in your deletion request.<br />
+        If you would like to remove data brokers, it can be specified on our
+        <a href="/droprequest" @onclick="ShowDataBrokerList" class="text-decoration-underline text-primary">full list</a>
+    </div>
+</EditForm>
+
+@if (isDataBrokerListVisible)
+{
+    <DataBrokerListComponent IsVisible="true" IsVisibleChanged="HandleVisibilityChanged" OnDataBrokersUpdated="HandleDataBrokersUpdated" />
+}
+
+
+<DropRequestBase @ref="verificationComponent"
+                 Emails="@Consumer.Emails"
+                 Phones="@Consumer.Phones"
+                 GetUserId="@(() => userId)"
+                 OnMarkVerified="ClearVerifyingStates" />
+
+@code {
+    [CascadingParameter]
+    public ConsumerReadDto? Consumer { get; set; }
+
+       public class DateStringValue
+    {
+        public string? Value { get; set; }
+    }
+
+    private DateStringValue _dateOfBirthWrapper = new(); 
+    private bool isDataBrokerListVisible = false;
+    private DropRequestBase? verificationComponent;
+
+    private ConsumerIdentityFormDto formDto = new();
+
+    protected string userId = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        userId = await GetUserIdAsync();
+
+        
+        if (Consumer != null)
+        {
+            _dateOfBirthWrapper.Value = Consumer.DateOfBirth;
+        }
+
+        editContext = new EditContext(Consumer);
+        SharedRequestService.SetConsumerGuidId(Consumer.Id);
+        var dropRequest = await GetConsumerRequestId(Consumer.Id);
+        if (dropRequest != null)
+        {
+            SharedRequestService.SetRequestId(dropRequest.Id);
+        }
+    }
+
+    private async Task<DropRequestReadDto?> GetConsumerRequestId(Guid consumerGuid)
+    {
+        try
+        {
+            
+            var dropRequest = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumerGuid);
+            return dropRequest;
+        }
+        catch (Exception ex)
+        {
+            // Log the error and return null
+            var errorMessage = $"Error fetching ConsumerRequestId: {ex.Message}";
+            // You might want to log this error or handle it appropriately
+            return null;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JSRuntime.InvokeVoidAsync("eval", @"
+        window.submitLogoutForm = function() {
+            document.getElementById('logoutForm').submit();
+        }
+    ");
+        }
+    }
+
+    private async Task HandleSaveChanges()
+    {
+        try
+        {
+            SpinnerService.Show();
+
+            // Before validating/saving, ensure the Consumer.DateOfBirth (string) in the main model
+            // is updated from the wrapper's value. This is crucial if input forms inside
+            // ConsumerProfileField modify _dateOfBirthWrapper.Value.
+            if (Consumer != null)
+            {
+                Consumer.DateOfBirth = _dateOfBirthWrapper.Value;
+            }
+
+            if (editContext!.Validate() && formDto.UnsavedCount == 0)
+            {
+                // Create ConsumerIdentityFormDto from the current Consumer data
+                var consumerIdentityForm = new ConsumerIdentityFormDto
+                    {
+                        ConsumerGuid = Consumer!.Id,
+                        DateOfBirth = Consumer.DateOfBirth, // This will now have the updated string value
+                        AuthorizedAgent = Consumer.IsAuthorizedAgent,
+                        Names = Consumer.Names,
+                        EmailAddresses = Consumer.Emails,
+                        PhoneNumbers = Consumer.Phones,
+                        ZipCodes = Consumer.ZipCodes,
+                        DeviceIdentifiers = Consumer.Devices
+                    };
+
+                // Update the consumer identity using the correct API method
+                var updatedConsumerIdentityForm = await ConsumerApiClient.UpdateConsumerDropRequestAsync(consumerIdentityForm);
+                if (updatedConsumerIdentityForm != null)
+                {
+                    // Update the Consumer with the returned data
+                    UpdateConsumerFromForm(updatedConsumerIdentityForm);
+                    editContext = new EditContext(Consumer);
+                    StateHasChanged();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            var errorMessage = $"Failed to save changes: {ex.Message}";
+        }
+        finally
+        {
+            SpinnerService.Hide();
+        }
+    }
+
+    private void UpdateConsumerFromForm(ConsumerIdentityFormDto form)
+    {
+        if (Consumer == null) return;
+
+        Consumer.DateOfBirth = form.DateOfBirth;
+        _dateOfBirthWrapper.Value = form.DateOfBirth; // Update the wrapper's value from the form
+        Consumer.IsAuthorizedAgent = form.AuthorizedAgent;
+        Consumer.Names = form.Names;
+        Consumer.Emails = form.EmailAddresses;
+        Consumer.Phones = form.PhoneNumbers;
+        Consumer.ZipCodes = form.ZipCodes;
+        Consumer.Devices = form.DeviceIdentifiers;
+    }
+
+    private async Task HandleSubmitRequest()
+    {
+        try
+        {
+            SpinnerService.Show();
+            // Ensure Consumer.DateOfBirth is updated before submitting
+            if (Consumer != null)
+            {
+                Consumer.DateOfBirth = _dateOfBirthWrapper.Value;
+            }
+
+            var requestDto = new DropRequestSubmitDto
+                {
+                    ConsumerGuid = Consumer.Id,
+                    IsAuthorizedAgent = Consumer.IsAuthorizedAgent
+                };
+            await ConsumerApiClient.SubmitDropRequestAsync(requestDto);
+
+            // Get the updated drop request to get the new request ID
+            var dropRequest = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(Consumer.Id);
+            if (dropRequest != null)
+            {
+                SharedRequestService.SetRequestId(dropRequest.Id);
+                SharedRequestService.NotifyRequestIdChanged();
+
+                // If we have pending selections from the DataBrokerList, save them now
+                if (SharedRequestService.PendingSelections.Any())
+                {
+                    await ProcessPendingSelections(dropRequest.Id);
+                }
+            }
+
+            NavigationManager.NavigateTo("/success");
+        }
+        catch (Exception ex)
+        {
+            var errorMessage = $"Failed to SubmitDrop Request: {ex.Message}";
+        }
+        finally
+        {
+            SpinnerService.Hide();
+        }
+    }
+
+    private async Task HandleWithdrawRequest()
+    {
+        try
+        {
+            SpinnerService.Show();
+            var requestDto = new DropRequestUpdateDto
+                {
+                    ConsumerGuid = Consumer.Id,
+                    WithdrawRequest = true
+                };
+            await ConsumerApiClient.UpdateDropRequestAsync(requestDto);
+        }
+        catch (Exception ex)
+        {
+            var errorMessage = $"Failed to handle Withdrawn DropRequest: {ex.Message}";
+        }
+        finally
+        {
+            SpinnerService.Hide();
+        }
+    }
+
+    private void ShowDataBrokerList()
+    {
+        isDataBrokerListVisible = true;
+        StateHasChanged();
+    }
+
+    private void HandleVisibilityChanged(bool isVisible)
+    {
+        isDataBrokerListVisible = isVisible;
+        StateHasChanged();
+    }
+
+    private async Task HandleDataBrokersUpdated()
+    {
+        await Task.CompletedTask;
+    }
+
+    private void ClearVerifyingStates()
+    {
+        StateHasChanged();
+    }
+}

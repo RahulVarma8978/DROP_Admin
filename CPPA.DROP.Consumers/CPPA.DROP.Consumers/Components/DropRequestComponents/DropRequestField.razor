@@ -1,0 +1,104 @@
+﻿@using CPPA.SharedKernel.DTOs.Consumers
+
+@if (!(ConsumerField == null))
+{
+    var noWrapClass = "";
+
+    @if (NoWrap)
+    {
+        noWrapClass = "flex-nowrap";
+    }
+    <div class="row form-group @noWrapClass">
+
+        @InputForms
+
+        @if (GetIsVerifiedStatus() == VerificationStatus.UNVERIFIED)
+        {
+
+            @if (CanSaveField)
+            {
+                <div class="col-auto align-self-end">
+                    <button type="button" class="btn btn-light" @onclick=@(() => OnSave.InvokeAsync())> @SaveButtonText </button>
+                </div>
+            }
+        }
+        else if (GetIsVerifiedStatus() == VerificationStatus.VERIFYING)
+        {
+            // show email field as "processing" or something similar
+            <div class="col-auto align-self-end">
+                Processing...
+            </div>
+        }
+        else if (GetIsVerifiedStatus() == VerificationStatus.VERIFIED)
+        {
+
+            <div class="col-auto align-self-end">
+                <span class="badge bg-success">Verified</span>
+            </div>
+
+        }
+
+        @if (!FirstField)
+        {
+            <div class="col-auto align-self-end">
+                <div class="">
+                    <button type="button" class="btn btn-light" @onclick=@(() => OnRemove.InvokeAsync())> Remove </button>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div> Field is null </div>
+}
+
+@code {
+
+    [Parameter]
+    public string SaveButtonText { get; set; } = "Save";
+
+    [Parameter]
+    public bool NoWrap { get; set; } = true;
+
+    [Parameter]
+    public bool FirstField { get; set; } = false;
+
+    [Parameter]
+    public object? ConsumerField { get; set; }
+
+    [Parameter]
+    public string? InputId { get; set; }
+
+    [Parameter]
+    public bool CanSaveField { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnRemove { get; set; }
+
+    [Parameter]
+    public EventCallback OnSave { get; set; }
+
+    [Parameter]
+    public EventCallback OnAfterBindValue { get; set; }
+
+    [Parameter]
+    public RenderFragment? InputForms { get; set; }
+
+    private VerificationStatus GetIsVerifiedStatus()
+    {
+        if (ConsumerField == null)
+            return VerificationStatus.UNVERIFIED;
+
+        // Use extension methods to get the verification status
+        return ConsumerField switch
+        {
+            ConsumerNameDto name => name.IsVerified(),
+            ConsumerEmailDto email => email.IsVerified(),
+            ConsumerPhoneDto phone => phone.IsVerified(),
+            ConsumerZipCodeDto zipCode => zipCode.IsVerified(),
+            ConsumerDeviceDto device => device.IsVerified(),
+            _ => VerificationStatus.UNVERIFIED
+        };
+    }
+}

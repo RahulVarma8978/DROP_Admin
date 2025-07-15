@@ -9,6 +9,6 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
     public class DataBrokerListRequestDto
     {
         public int PageNumber { get; set; } = 1;
-        public int PageSize { get; set; } = 10;
+        public int PageSize { get; set; }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using CPPA.DROP.Consumers;
 using CPPA.DROP.Consumers.Components;
 using CPPA.DROP.Consumers.Identity;
+using CPPA.DROP.Consumers.Services;
 using CPPA.DROP.SharedKernel.Contracts.Identity;
 using CPPA.DROP.SharedKernel.Settings;
 using CPPA.Infrastructure.Identity;
@@ -8,11 +9,14 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Components.Server;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using Microsoft.JSInterop;
 using Radzen;
 using System.IdentityModel.Tokens.Jwt;
+using static System.Net.WebRequestMethods;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -52,7 +56,14 @@ builder.Services.AddScoped<ITokenService>(sp =>
     );
 });
 
+builder.Services.AddScoped<ConsumerApiClient>();
+builder.Services.AddScoped<SpinnerService>();
+builder.Services.AddScoped<SharedRequestService>();
+builder.Services.AddScoped<EmailVerificationApiService>();
+builder.Services.AddScoped<PhoneVerificationApiService>();
 builder.Services.ConfigureCookieOidcRefresh(CookieAuthenticationDefaults.AuthenticationScheme, oidcConfig.Instance!);
+builder.Services.AddServerSideBlazor();
+
 
 // ----------------------------
 // 3️⃣ Authentication & Authorization
@@ -141,8 +152,9 @@ builder.Services.AddHttpClient("RecaptchaApi", client =>
 
 builder.Services.AddHttpClient("ConsumerApi", http =>
 {
-    http.BaseAddress = new Uri(oidcConfig.BaseUrl ?? "https://localhost:5001/api");
+    http.BaseAddress = new Uri(apiBaseUrl ?? "https://localhost:5001/api/");
 });
+
 
 // ----------------------------
 // 5️⃣ Middleware Pipeline

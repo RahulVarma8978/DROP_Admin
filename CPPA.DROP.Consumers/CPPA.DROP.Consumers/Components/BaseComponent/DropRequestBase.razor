@@ -1,0 +1,378 @@
+﻿@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+@using CPPA.DROP.Consumers.Services
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Forms
+@using CPPA.DROP.Consumers.Components.Validators
+@using CPPA.SharedKernel.DTOs.Consumers
+
+@inherits ComponentBase
+
+<VerificationCodeModal @ref="verificationCodeModal"
+                       Id="verifyModal"
+                       Title="Verify"
+                       OnSubmit="@(async (channel) => await VerifyCodeAsync(channel, FieldIdentifier.Create(() => infoBeingVerified)))"
+                       OnResend="ResendCodeAsync"
+                       OnClose="CancelVerification" />
+
+@code {
+    public const int MAX_NAME_FIELDS = 3;
+    public const int MAX_DATE_FIELDS = 2;
+    public const int MAX_ZIP_FIELDS = 3;
+    public const int MAX_EMAIL_FIELDS = 5;
+    public const int MAX_PHONE_FIELDS = 3;
+    public const int MAX_DEVICE_FIELDS = 3;
+
+    [CascadingParameter] public EditContext? editContext { get; set; }
+
+    protected ConsumerNameValidator nameValidator = new ConsumerNameValidator();
+    protected ConsumerDateOfBirthValidator dateValidator = new ConsumerDateOfBirthValidator();
+    protected ConsumerZipCodeValidator zipValidator = new ConsumerZipCodeValidator();
+    protected ConsumerEmailAddressValidator emailValidator = new ConsumerEmailAddressValidator();
+    protected ConsumerPhoneNumberValidator numberValidator = new ConsumerPhoneNumberValidator();
+
+    public string? EmailAddWarning { get; private set; }
+    public string? PhoneAddWarning { get; private set; }
+
+    public VerificationCodeModal? verificationCodeModal;
+
+    public string? infoBeingVerified;
+    public bool isInfoBeingVerified = false;
+
+    [Parameter] public List<ConsumerEmailDto> Emails { get; set; } = new();
+    [Parameter] public List<ConsumerPhoneDto> Phones { get; set; } = new();
+    [Parameter] public List<ConsumerNameDto> Names { get; set; } = new();
+    [Parameter] public List<ConsumerZipCodeDto> ZipCodes { get; set; } = new();
+    [Parameter] public List<ConsumerDeviceDto> DeviceIdentifiers { get; set; } = new();
+    [Parameter] public DateTime DateOfBirth { get; set; }
+    [Parameter] public bool AuthorizedAgent { get; set; }
+    [Parameter] public ConsumerIdentityFormDto formDto { get; set; } = new();
+    [Inject] private EmailVerificationApiService EmailVerificationApiService { get; set; } = default!;
+    [Inject] private PhoneVerificationApiService PhoneVerificationApiService { get; set; } = default!;
+
+    [Parameter] public Func<string>? GetUserId { get; set; } = () => string.Empty;
+    [Parameter] public EventCallback OnMarkVerified { get; set; }
+
+    public string? errorMessage = string.Empty;
+
+    private IEnumerable<Claim> claims = Enumerable.Empty<Claim>();
+    [CascadingParameter]
+    public Task<AuthenticationState>? AuthState { get; set; }
+
+    [Inject]
+    public required ConsumerApiClient ConsumerApiClient { get; set; }
+
+    [Inject]
+    public required SharedRequestService SharedRequestService { get; set; }
+
+    /// <summary>
+    /// Initializes the component and sets up the authentication state and edit context.
+    /// </summary>
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        if (AuthState == null)
+            return;
+
+        var authState = await AuthState;
+        claims = authState.User.Claims;
+
+        string? guidStr = claims.FirstOrDefault(c => c.Type == "sub")?.Value;
+        guidStr = new string(guidStr?.Where(x => char.IsWhiteSpace(x) || char.IsLetterOrDigit(x)).ToArray());
+
+        Guid guid = Guid.Parse(guidStr);
+
+        formDto.ConsumerGuid = guid;
+
+        editContext = new EditContext(this);
+    }
+
+    /// <summary>
+    /// Checks for duplicate email addresses in the ID graph.
+    /// </summary>
+    public void CheckForDuplicateEmails()
+    {
+        MarkDuplicateEmails();
+
+        for (int i = 0; i < Emails.Count; i++)
+        {
+            if (!string.IsNullOrEmpty(Emails[i].Email))
+            {
+                FieldIdentifier fieldIdentifier = FieldIdentifier.Create(() => Emails[i].Email);
+                editContext?.NotifyFieldChanged(fieldIdentifier);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Checks for duplicate phone numbers in the ID graph.
+    /// </summary>
+    public void CheckForDuplicatePhoneNumbers()
+    {
+        MarkDuplicatePhoneNumbers();
+        for (int i = 0; i < Phones.Count; i++)
+        {
+            if (!string.IsNullOrEmpty(Phones[i].PhoneNumber))
+            {
+                FieldIdentifier fieldIdentifier = FieldIdentifier.Create(() => Phones[i].PhoneNumber);
+                editContext?.NotifyFieldChanged(fieldIdentifier);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Marks duplicate email addresses in the ID graph.
+    /// </summary>
+    public void MarkDuplicateEmails()
+    {
+        for (int i = 0; i < Emails.Count; i++)
+        {
+            Emails[i].isDuplicate = Emails.Count(x => x.Email == Emails[i].Email) > 1;
+        }
+    }
+
+    /// <summary>
+    /// Marks duplicate phone numbers in the ID graph.
+    /// </summary>
+    public void MarkDuplicatePhoneNumbers()
+    {
+        for (int i = 0; i < Phones.Count; i++)
+        {
+            Phones[i].isDuplicate = Phones.Count(x => x.PhoneNumber == Phones[i].PhoneNumber) > 1;
+        }
+    }
+
+    /// <summary>
+    /// Clones the ID graph, removing null or empty values.
+    /// </summary>
+    public ConsumerIdentityFormDto CloneIdGraphWithoutNullOrEmptyValues()
+    {
+        ConsumerIdentityFormDto clonedForm = new ConsumerIdentityFormDto
+            {
+                ConsumerGuid = formDto.ConsumerGuid,
+                Names = formDto.Names.Where(name => !string.IsNullOrEmpty(name.FirstName) && !string.IsNullOrEmpty(name.LastName)).ToList(),
+                DateOfBirth = formDto.DateOfBirth,
+                ZipCodes = formDto.ZipCodes.Where(zip => !string.IsNullOrEmpty(zip.ZipCode)).ToList(),
+                EmailAddresses = formDto.EmailAddresses.Where(email => !string.IsNullOrEmpty(email.Email)).ToList(),
+                PhoneNumbers = formDto.PhoneNumbers.Where(phone => !string.IsNullOrEmpty(phone.PhoneNumber)).ToList(),
+                DeviceIdentifiers = formDto.DeviceIdentifiers.Where(device => !string.IsNullOrEmpty(device.DeviceIdentifier)).ToList(),
+                Agents = formDto.Agents,
+                AuthorizedAgent = formDto.AuthorizedAgent
+            };
+        return clonedForm;
+    }
+    public async Task ProcessPendingSelections(Guid requestId)
+    {
+        try
+        {
+            var toInsertList = new List<DropRequestExcludedEntry>();
+
+            // Add unselected brokers to the excluded list
+            foreach (var selection in SharedRequestService.PendingSelections.Where(s => !s.IsSelected))
+            {
+                toInsertList.Add(new DropRequestExcludedEntry
+                    {
+                        RequestId = requestId,
+                        DataBrokerId = selection.DatabrokerId
+                    });
+            }
+
+            if (toInsertList.Any())
+            {
+                var updateData = new UpdateExcludedBrokersRequestDto
+                    {
+                        ToInsert = toInsertList,
+                        ToDelete = new List<DropRequestExcludedEntry>() // No deletes on initial submission
+                    };
+
+                await ConsumerApiClient.UpdateExcludedBrokersAsync(updateData);
+            }
+
+            // Clear pending selections after processing
+            SharedRequestService.ClearPendingSelections();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error processing data broker selections: {ex.Message}";
+        }
+    }
+    protected async Task<string> GetUserIdAsync()
+    {
+        var guid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
+        return guid?.ToString() ?? string.Empty;
+    }
+
+    public void ClearPhoneWarning()
+    {
+        if (!Phones.Any(p => !p.IsVerified))
+        {
+            PhoneAddWarning = null;
+        }
+    }
+
+    public void ClearEmailWarning()
+    {
+        if (!Emails.Any(e => !e.IsVerified))
+        {
+            EmailAddWarning = null;
+        }
+    }
+
+    public void OnAddEmail()
+    {
+        EmailAddWarning = null;
+
+        if (Emails.Any(e => !e.IsVerified))
+        {
+            EmailAddWarning = "Please verify all email addresses before adding a new one.";
+            return;
+        }
+
+        if (Emails.Count >= MAX_EMAIL_FIELDS)
+        {
+            EmailAddWarning = $"Maximum of {MAX_EMAIL_FIELDS} emails allowed.";
+            return;
+        }
+        Emails.Add(new ConsumerEmailDto());
+    }
+
+    public void OnAddPhone()
+    {
+        PhoneAddWarning = null;
+
+        if (Phones.Any(p => !p.IsVerified))
+        {
+            PhoneAddWarning = "Please verify all phone numbers before adding a new one.";
+            return;
+        }
+
+        if (Phones.Count >= MAX_PHONE_FIELDS)
+        {
+            PhoneAddWarning = $"Maximum of {MAX_PHONE_FIELDS} phone numbers allowed.";
+            return;
+        }
+
+        Phones.Add(new ConsumerPhoneDto());
+    }
+
+    public bool CanInitiateVerification(string contact, bool isVerified)
+        => !string.IsNullOrWhiteSpace(contact) && !isVerified && !isInfoBeingVerified;
+
+
+
+    public async Task InitiateVerification(string channel, string contact)
+    {
+        infoBeingVerified = contact;
+        isInfoBeingVerified = true;
+
+        var target = FindTarget(channel, contact);
+
+        if (target is ConsumerEmailDto email)
+        {
+            email.SetIsVerified(VerificationStatus.UNVERIFIED);
+        }
+        else if (target is ConsumerPhoneDto phone)
+        {
+            phone.SetIsVerified(VerificationStatus.UNVERIFIED);
+        }
+
+        await verificationCodeModal.SetChannel(channel);
+
+        try
+        {
+            // Initiate the actual verification
+            if (channel == "email")
+            {
+                await EmailVerificationApiService.InitiateVerificationAsync(GetUserId!(), contact);
+            }
+            else
+            {
+                await PhoneVerificationApiService.InitiateVerificationAsync(GetUserId!(), contact);
+            }
+
+            await verificationCodeModal.ShowModalAsync();
+        }
+        catch (Exception ex)
+        {
+            isInfoBeingVerified = false;
+            await verificationCodeModal.SetErrorMessage(ex.Message);
+        }
+    }
+
+
+
+
+    // Find target in the appropriate collection
+    private object? FindTarget(string channel, string contact) =>
+        channel switch
+        {
+            "email" => Emails.FirstOrDefault(e => e.Email == contact),
+            "phone" => Phones.FirstOrDefault(p => p.PhoneNumber == contact),
+            _ => null
+        };
+
+
+    protected async Task VerifyCodeAsync(string channel, FieldIdentifier fieldIdentifier)
+    {
+        var contact = infoBeingVerified ?? "";
+        var target = FindTarget(channel, contact);
+
+        try
+        {
+            if (channel == "email")
+                await EmailVerificationApiService.VerifyCodeAsync(GetUserId!(), contact, verificationCodeModal!.VerificationCode);
+            else
+                await PhoneVerificationApiService.VerifyCodeAsync(GetUserId!(), contact, verificationCodeModal!.VerificationCode);
+
+            if (target is ConsumerEmailDto email)
+            {
+                email.SetIsVerified(VerificationStatus.VERIFIED);
+            }
+            else if (target is ConsumerPhoneDto phone)
+            {
+                phone.SetIsVerified(VerificationStatus.VERIFIED);
+            }
+
+            editContext?.NotifyFieldChanged(fieldIdentifier);
+            isInfoBeingVerified = false;
+            await verificationCodeModal.HideModalAsync();
+            await OnMarkVerified.InvokeAsync();
+        }
+        catch (Exception ex)
+        {
+            await verificationCodeModal!.SetErrorMessage(ex.Message);
+        }
+    }
+
+    public async Task ResendCodeAsync(string channel)
+    {
+        try
+        {
+            var contact = infoBeingVerified ?? "";
+            verificationCodeModal!.ResendButtonDisabled = true;
+            await verificationCodeModal.SetMessage("Processing...");
+
+            if (channel == "email")
+                await EmailVerificationApiService.ResendVerificationAsync(GetUserId!(), contact);
+            else
+                await PhoneVerificationApiService.ResendVerificationAsync(GetUserId!(), contact);
+
+            await verificationCodeModal.SetMessage("Code resent");
+        }
+        catch (Exception ex)
+        {
+            await verificationCodeModal!.SetErrorMessage(ex.Message);
+        }
+    }
+
+    public void CancelVerification()
+    {
+        isInfoBeingVerified = false;
+        infoBeingVerified = null; // This resets the tracking
+        _ = OnMarkVerified.InvokeAsync();
+    }
+
+    private void MarkVerified() => OnMarkVerified.InvokeAsync();
+
+}

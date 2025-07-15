@@ -1,5 +1,6 @@
 ﻿@page "/basicprofile/{id:guid}"
 @attribute [Authorize(Policy = "ReadAccess")]
+@using BlazorBootstrap
 @using CPPA.DROP.Admin.UI.Components.Databroker
 @using CPPA.SharedKernel.DTOs.DataBrokers
 @using Microsoft.AspNetCore.Authorization
@@ -14,6 +15,7 @@
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
 @rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+
 
 
 @if (isLoading)
@@ -39,6 +41,18 @@ else
             </ol>
         </nav>
 
+        <!-- Spinner -->
+        @if (isSpinner)
+        {
+            <div class="spinner-overlay">
+                <div class="spinner-container">
+                    <div class="spinner-border text-primary custom-spinner" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>       
+
+        }
         <!-- Alert -->
         @if (!string.IsNullOrEmpty(successMessage))
         {
@@ -119,6 +133,7 @@ else
     private string successMessage = string.Empty;
     private bool isLoading = true;
     private bool isAuthorized = false;
+    private bool isSpinner = true;
 
 
     protected override async Task OnInitializedAsync()
@@ -140,6 +155,7 @@ else
         finally
         {
             isLoading = false;
+            isSpinner = false;
         }
     }
 
@@ -149,6 +165,7 @@ else
 
         try
         {
+            isSpinner = true;
             var profileUpdate = new DataBrokerProfileUpdateDto
             {
                 Id = dataBroker.Id,
@@ -183,10 +200,13 @@ else
         {
             successMessage = $"Error updating data broker: {ex.Message}";
         }
+        isSpinner = false;
+
     }
 
     private async Task ApproveAsync()
     {
+        isSpinner = true;
         if (dataBroker == null) return;
 
         var dto = new DataBrokerStatusUpdateDto
@@ -207,11 +227,17 @@ else
         catch (Exception ex)
         {
             successMessage = $"Error approving: {ex.Message}";
+            isSpinner = false;
+        }
+        finally
+        {
+            isSpinner = false;
         }
     }
 
     private async Task DeactivateAsync()
     {
+        isSpinner = true;
         if (dataBroker == null) return;
 
         var dto = new DataBrokerStatusUpdateDto
@@ -232,6 +258,11 @@ else
         catch (Exception ex)
         {
             successMessage = $"Error deactivating: {ex.Message}";
+            isSpinner = false;
+        }
+        finally
+        {
+            isSpinner = false;
         }
     }
 

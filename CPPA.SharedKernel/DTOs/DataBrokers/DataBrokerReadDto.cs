@@ -198,15 +198,17 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
     public class DropRequestExcludedDataBrokerDto
     {
         public Guid Id { get; set; }
+        [Required]
         public Guid RequestId { get; set; }
+        [Required]
         public Guid DataBrokerId { get; set; }
+
         [Required, MaxLength(200)]
-        public string AddedBy { get; set; } = null!;
-        public DateTime AddedAt { get; set; }
+        public string CreatedBy { get; set; } = null!;
+        public DateTime CreatedAt { get; set; }
         [MaxLength(200)]
         public string? UpdatedBy { get; set; }
         public DateTime? UpdatedAt { get; set; }
-        public byte[] RowVersion { get; set; } = null!;
     }
 
     //public class DropRequestStatusDto

@@ -1,8 +1,21 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
+﻿@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IAuthorizationService AuthorizationService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">CPPA.Drop.Admin</a>
     </div>
 </div>
+
+@if (!string.IsNullOrEmpty(userDisplayName))
+{
+    <div class="text-white px-3 mt-2">
+        👤 Logged in as: <strong>@userDisplayName</strong>
+    </div>
+}
+
 
 <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
 
@@ -15,15 +28,15 @@
         </div>
 
         <div class="nav-item px-3">
-            <NavLink class="nav-link text-white" href="tickets" >
+            <NavLink class="nav-link text-white" href="tickets">
                 <span class="bi bi-database-fill me-2 align-middle"></span> Tickets
             </NavLink>
         </div>
 
         <div class="nav-item px-3">
-                  <NavLink class="nav-link text-white" href="databrokers" @onclick:stopPropagation>
-            <span class="bi bi-database-fill me-2 align-middle"></span> Data Brokers
-        </NavLink>
+            <NavLink class="nav-link text-white" href="databrokers" @onclick:stopPropagation>
+                <span class="bi bi-database-fill me-2 align-middle"></span> Data Brokers
+            </NavLink>
         </div>
         <div class="nav-item px-3">
             <NavLink class="nav-link text-white" href="reports">
@@ -35,14 +48,17 @@
                 <span class="bi bi-database-fill me-2 align-middle"></span> Fees & Communications
             </NavLink>
         </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link text-white" href="useraccount">
+        @if (showAdminMenu)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link text-white" href="useraccount">
                 <span class="bi bi-database-fill me-2 align-middle"></span> Accounts
             </NavLink>
         </div>
+        }
         <div class="nav-item px-3">
             <NavLink class="nav-link text-white" href="Signout">
-                <span class="bi bi-database-fill me-2 align-middle"></span> Sing out
+                <span class="bi bi-database-fill me-2 align-middle"></span> Signout
             </NavLink>
         </div>
         @* <div class="nav-item px-3">
@@ -53,3 +69,34 @@
     </nav>
 </div>
 
+@code {
+
+    private bool showAdminMenu = false;
+    private string userDisplayName = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity?.IsAuthenticated == true)
+            {
+                userDisplayName = user.Identity.Name
+                                  ?? user.Claims.FirstOrDefault(c => c.Type == "name")?.Value
+                                  ?? user.Claims.FirstOrDefault(c => c.Type.Contains("email"))?.Value
+                                  ?? "User";
+            }
+
+
+            var result = await AuthorizationService.AuthorizeAsync(user, "AdminAccess");
+            showAdminMenu = result.Succeeded;
+
+        }
+        catch (Exception ex)
+        {
+
+        }
+    }
+}

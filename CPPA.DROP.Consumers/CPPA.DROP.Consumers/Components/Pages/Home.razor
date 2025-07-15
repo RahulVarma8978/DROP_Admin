@@ -1,10 +1,11 @@
-﻿@page "/Home"
+﻿@page "/"
 @rendermode InteractiveServer
 
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Authentication
 @using Microsoft.AspNetCore.Authentication.Cookies
 @using Microsoft.JSInterop
+@using CPPA.DROP.Consumers.Components.Pages
 @inject NavigationManager Navigation
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject IHttpContextAccessor HttpContextAccessor
@@ -14,94 +15,76 @@
 
 <PageTitle>Home</PageTitle>
 
-<div class="container mt-4">
-    <h1 class="mb-4">CPPA Deletion Request and Opt-out Platform</h1>
 
-    <p>Welcome to DROP, California’s official platform for submitting personal data deletion requests.</p>
-    <p>Start by accepting the terms and verifying your residency.</p>
 
-    <div class="form-check mt-4">
-        <input type="checkbox" class="form-check-input" id="terms" @bind="isTermsAccepted" disabled="@isAuthenticated" />
-        <label class="form-check-label" for="terms">
-            I accept the <a href="/terms" target="_blank">terms and conditions</a>
-        </label>
+<div class="container">
+    <br />
+    <h1 class="row text-left mb-3">CPPA Deletion Request and Opt-out Platform</h1>
+    
+    <div>
+        <p>
+            Welcome to DROP, California’s official platform for submitting personal data deletion requests to registered data brokers. Under the Delete Act (Senate Bill 362), you have the right to request the removal of your personal information from these entities in a single, streamlined process.
+
+        </p>
+        <p>
+            Our system securely manages your request and ensures compliance with California privacy laws. Get started by verifying your identity, then submit a deletion request to protect your privacy with just a few clicks
+
+
+        </p>
+    </div>
+    <div>
+        <p><strong>Legal Disclaimer:</strong></p>
+        <p>
+            You are accessing an official California State Government system authorized for use by individual users who have verified their identity under California law. This system is intended exclusively for submitting personal data deletion requests to registered data brokers under the Delete Act (SB 362).
+        </p>
+        <p>
+            By using this system, you expressly consent to security monitoring, auditing, and compliance tracking. Unauthorized access, including attempts to modify, delete, or misuse system data, is strictly prohibited and may be subject to civil and criminal penalties under California law and applicable federal statutes.
+        </p>
+        <p>
+            DROP does not guarantee the deletion of all personal data, as certain exemptions may apply under the law. Registered data brokers are required to process deletion requests within 45 days and may respond with classifications such as Deleted, Not Found, Exempt, or Opt-Out based on their legal obligations.
+        </p>
+        <p>
+            Any unauthorized use, including access for commercial gain, fraudulent activity, or violation of privacy laws, may result in enforcement actions and potential legal consequences. If system monitoring detects evidence of unlawful activity, such information may be provided to law enforcement agencies.
+        </p>
+        <p>
+            For more information, review the FAQs or contact support
+        </p>
+    </div>
+    <div class="row text-left mb-3 mt-3">
+        <div class="col text-left">
+            <div>
+                <input type="checkbox" @bind="isTermsAccepted" id="termsCheckbox" disabled="@isAuthenticated" />
+                <label for="termsCheckbox">I accept the <a href="/termsandconditions" target="_parent">terms and conditions</a></label>
+            </div>
+        </div>
+    </div>
+    <div class="row text-left mt-5 mb-3">
+        <div class="col text-left">
+            <button class="btn btn-primary" disabled="@true">Get started with PII</button>
+        </div>
+        <div class="col d-flex justify-content-end">
+            <button class="btn btn-primary me-5" @onclick="LoginUser" disabled="@(isTermsAccepted == false)">Use Login.gov</button>
+        </div>
     </div>
 
-    <div class="mt-4 d-flex gap-3">
-        <button class="btn btn-secondary" disabled>Get Started with PII</button>
-        <button class="btn btn-primary"
-               
-                @onclick="LoginAsync">
-            Continue with Identity Gateway
-        </button>
-    </div>
-
-    @if (!string.IsNullOrEmpty(errorMessage))
-    {
-        <div class="alert alert-danger mt-3">@errorMessage</div>
-    }
 </div>
-
 @code {
     private bool isTermsAccepted = false;
     private bool isAuthenticated = false;
     private string? errorMessage;
 
     private bool jsInitialized = false;
+    
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    private void LoginUser()
     {
-        if (firstRender && !jsInitialized)
-        {
-            jsInitialized = true;
 
-            try
-            {
-                // ✅ JS is safe to call here
-                var token = await JSRuntime.InvokeAsync<string>("executeRecaptcha");
+        // Use BaseUri to avoid hardcoding the port — more portable for different environments
+        var loginUrl = $"{Navigation.BaseUri}authentication/login?returnUrl=/droprequest";
+        Console.WriteLine(loginUrl);
+        // Ensure trailing slash is not duplicated
+        loginUrl = loginUrl.Replace("//", "/").Replace("https:/", "https://").Replace("http:/", "http://");
 
-                // You can now store token or call the API with it if needed
-                Console.WriteLine($"reCAPTCHA token: {token}");
-            }
-            catch (Exception ex)
-            {
-                errorMessage = $"reCAPTCHA failed: {ex.Message}";
-            }
-
-            StateHasChanged(); // to update UI if needed
-        }
-    }
-
-
-    private async Task LoginAsync()
-    {
-        try
-        {
-            // Optional: Verify reCAPTCHA token here
-            var token = await JSRuntime.InvokeAsync<string>("executeRecaptcha");
-            if (string.IsNullOrEmpty(token))
-            {
-                errorMessage = "reCAPTCHA verification failed.";
-                return;
-            }
-
-            // Optional: send token to API to validate
-            var client = HttpClientFactory.CreateClient("RecaptchaApi");
-            var response = await client.PostAsJsonAsync("api/recaptcha/verify", new { token });
-
-
-
-            if (!response.IsSuccessStatusCode)
-            {
-                errorMessage = "reCAPTCHA validation failed.";
-                return;
-            }
-
-            Navigation.NavigateTo("authentication/login", forceLoad: true);
-        }
-        catch (Exception ex)
-        {
-            errorMessage = $"Login failed: {ex.Message}";
-        }
+        Navigation.NavigateTo(loginUrl, forceLoad: true);
     }
 }

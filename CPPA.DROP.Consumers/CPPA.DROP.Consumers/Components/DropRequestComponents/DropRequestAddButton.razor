@@ -1,0 +1,22 @@
+﻿@if (VisibleCondition)
+{
+    <div class="row mt-1">
+        <div class="fixed">
+            <div class="btn btn-light" @onclick="@(() => OnAdd.InvokeAsync())"> Add @FieldName </div>
+        </div>
+    </div>
+
+}
+
+@code {
+
+    [Parameter]
+    public EventCallback OnAdd { get; set; }
+
+    [Parameter]
+    public string FieldName { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool VisibleCondition { get; set; } = false;
+
+}
