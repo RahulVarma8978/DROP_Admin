@@ -1,0 +1,137 @@
+﻿@using CPPA.DROP.Consumer.UI.Components.Templates
+
+@inherits StaticModal
+
+
+<StaticModal Id=@Id Title=@Title OnClose=@OnClose>
+
+    <BodyContent>
+        <p>
+            A verification message was sent to the
+            @Channel provided with a six digit code.
+            Unverified information will not be saved.
+
+            Please enter it below to verify your account:
+        </p>
+
+        <div class="row" style="justify-content:center">
+
+            @*  <div class="col" style="max-width:60px">
+                <InputText @bind-Value="Code1" id="code1" class="form-control" />
+            </div>
+
+            <div class="col" style="max-width:60px">
+                <InputText @bind-Value="Code2" id="code2" class="form-control" />
+            </div>
+
+            <div class="col" style="max-width:60px">
+                <InputText @bind-Value="Code3" id="code3" class="form-control" />
+            </div>
+
+            <div class="col" style="max-width:60px">
+                <InputText @bind-Value="Code4" id="code4" class="form-control" />
+            </div>
+
+            <div class="col" style="max-width:60px">
+                <InputText @bind-Value="Code5" id="code5" class="form-control" />
+            </div>
+
+            <div class="col" style="max-width:60px">
+                <InputText @bind-Value="Code6" id="code6" class="form-control" />
+            </div> *@
+
+            <div class="col" style="max-width:150px">
+                <InputText @bind-Value=@VerificationCode id="code" class="form-control" />
+            </div>
+        </div>
+
+    </BodyContent>
+
+    <FooterContent>
+
+        @if (!string.IsNullOrEmpty(ErrorMessage))
+        {
+            <p class="text-danger mr-5" style="white-space:pre-line;"> @ErrorMessage </p>
+        }
+        @if (!string.IsNullOrEmpty(Message))
+        {
+            <p class="text-success mr-5" style="white-space:pre-line;"> @Message </p>
+        }
+
+        <button type="button" class="btn btn-secondary" style="@ResendButtonDisplayStyle" @onclick=@(() => OnResend.InvokeAsync(Channel))>Resend</button>
+        <button type="button" class="btn btn-primary" @onclick=@(() => OnSubmit.InvokeAsync(Channel))>Submit</button>
+    </FooterContent>
+
+</StaticModal>
+
+@code {
+    [Parameter]
+    public EventCallback<string> OnSubmit { get; set; }
+    [Parameter]
+    public EventCallback<string> OnResend { get; set; }
+
+    public string Channel { get; set; } = string.Empty;
+
+    public bool ResendButtonDisabled { get; set; } = false;
+
+    public string ResendButtonDisplayStyle => ResendButtonDisabled ? "display:none" : string.Empty;
+
+    public virtual async Task SetErrorMessage(string message)
+    {
+        Message = string.Empty;
+        ErrorMessage = message;
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public virtual async Task SetMessage(string message)
+    {
+        ErrorMessage = string.Empty;
+        Message = message;
+
+       await InvokeAsync(StateHasChanged);
+    }
+
+    // Sticking with a single input for now
+
+    // private string Code1 { get; set; } = string.Empty;
+    // private string Code2 { get; set; } = string.Empty;
+    // private string Code3 { get; set; } = string.Empty;
+    // private string Code4 { get; set; } = string.Empty;
+    // private string Code5 { get; set; } = string.Empty;
+    // private string Code6 { get; set; } = string.Empty;
+
+
+    // TODO: Add validation for the code
+    public string VerificationCode { get; set; } = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+    }
+
+    public override async Task ShowModalAsync()
+    {
+        // Reset the code when showing the modal
+        await Reset();
+        await base.ShowModalAsync();
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+
+    public async Task SetChannel(string channel)
+    {
+        Channel = channel;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task Reset()
+    {
+        VerificationCode = string.Empty;
+        ErrorMessage = string.Empty;
+        Message = string.Empty;
+        ResendButtonDisabled = false;
+        await InvokeAsync(StateHasChanged);
+    }
+}
