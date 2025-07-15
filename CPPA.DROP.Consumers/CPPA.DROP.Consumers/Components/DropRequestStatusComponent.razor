@@ -4,7 +4,7 @@
 @inject ConsumerApiClient ConsumerApiClient
 @inject SharedRequestService SharedRequestService
 
-@if (IsVisible)
+@if (IsVisibleStatus)
 {
     <div>
         <div class="status-header">
@@ -32,12 +32,12 @@
 
 @code {
     [Parameter]
-    public bool IsVisible { get; set; }
+    public bool IsVisibleStatus { get; set; }
 
 
 
     [Parameter]
-    public EventCallback<bool> IsVisibleChanged { get; set; }
+    public EventCallback<bool> IsVisibleSatatusChanged { get; set; }
 
     private string DropRequestDate { get; set; }
     private int TotalDataBrokers { get; set; }

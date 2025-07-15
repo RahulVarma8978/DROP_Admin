@@ -20,7 +20,7 @@
 <div class="container">
     <h2 class="text-left mb-4">Submit your Drop Request</h2>
 
-    <EditForm EditContext="editContext" OnValidSubmit="HandleValidSubmit">
+    <EditForm EditContext="editContext" >
         <FluentValidationValidator />
 
         <!-- Names -->
@@ -273,18 +273,18 @@
         }
 
         <div class="mt-2 mb-3">
-            <button type="submit" class="btn btn-primary">Submit Request</button>
+            <button type="submit" class="btn btn-primary" @onclick="HandleValidSubmit">Submit Request</button>
         </div>
         <div class="col">
             By default all current and future data brokers are included in your deletion request.<br />
             If you would like to remove data brokers, it can be specified on our
-            <a href="droprequest" @onclick="ShowDataBrokerList" class="text-decoration-underline text-primary">full list</a>
+            <a href="javascript:void(0)" @onclick="ShowDataBrokerList" @onclick:preventDefault="true" class="text-decoration-underline text-primary">full list</a>
         </div>
     </EditForm>
 </div>
 @if (isDataBrokerListVisible)
 {
-    <DataBrokerListComponent IsVisible="true" IsVisibleChanged="HandleVisibilityChanged" />
+    <DataBrokerListComponent IsVisible="true"IsVisibleChanged="HandleVisibilityChanged" />
 }
 
 <p class="text-danger" style="white-space:pre-line;"> @errorMessage </p>

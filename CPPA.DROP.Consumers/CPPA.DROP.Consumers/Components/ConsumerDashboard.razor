@@ -230,7 +230,7 @@
     <div class="col">
         By default all current and future data brokers are included in your deletion request.<br />
         If you would like to remove data brokers, it can be specified on our
-        <a href="/droprequest" @onclick="ShowDataBrokerList" class="text-decoration-underline text-primary">full list</a>
+        <a href="/droprequest" @onclick="ShowDataBrokerList" @onclick:preventDefault="true" class="text-decoration-underline text-primary">full list</a>
     </div>
 </EditForm>
 

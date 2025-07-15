@@ -196,7 +196,7 @@
         try
         {
             isLoading = true;
-            SpinnerService.Show();
+            
             errorMessage = null;
             successMessage = null;
             StateHasChanged();
@@ -257,7 +257,7 @@
         finally
         {
             isLoading = false;
-            SpinnerService.Hide();
+            
             StateHasChanged();
         }
     }

@@ -13,7 +13,10 @@
 
 @page "/success"
 
-<h3>Your deletion request has been submitted</h3>
+<h2 class="mb-3">Deletion request submitted</h2>
+
+<h3 class="mb-3">You successfully submitted a request to delete your data.</h3>
+
 
 @if (consumerIdentity == null)
 {
@@ -21,7 +24,7 @@
 }
 else
 {
-    <div class="mt-5 mb-5">
+    <div class="mt-4 mb-4">
         <div class="row mb-3">
             <div class="col-1">
                 <div class="">Name</div>
@@ -104,7 +107,7 @@ else
         </div>
     </div>
 }
-<div class="container">
+<div class="container mb-3">
     <div class="text-left">
         <div>
             <h3>Whats next</h3>

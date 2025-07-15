@@ -156,7 +156,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
             if (string.IsNullOrEmpty(name.FirstName) || string.IsNullOrEmpty(name.LastName))
                 return "***";
 
-            return (name.FirstName.Length > 0 && name.LastName.Length > 0) ? $"{name.FirstName[0]}*****{name.LastName[^1]}" : "***";
+            return (name.FirstName.Length > 0 && name.LastName.Length > 0) ? $"{name.FirstName[0]}**************{name.LastName[^1]}" : "***";
         }
 
         public static bool IsSaved(this ConsumerNameDto name) => false; 
@@ -208,7 +208,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         public static string GetFilteredPhoneValue(this ConsumerPhoneDto phone)
         {
             return !string.IsNullOrEmpty(phone.PhoneNumber) && phone.PhoneNumber.Length > 1
-            ? $"{phone.PhoneNumber[0]}********{phone.PhoneNumber[^1]}"
+            ? $"{phone.PhoneNumber[2]}********{phone.PhoneNumber[^1]}"
             : "*";
 
         }

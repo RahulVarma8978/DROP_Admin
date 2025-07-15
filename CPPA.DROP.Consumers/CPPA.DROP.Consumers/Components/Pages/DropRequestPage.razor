@@ -29,7 +29,7 @@ else if (hasConsumerForm && requestMade)
                 <ConsumerDashboard />
             </div>
             <div class="col-auto">
-                <DropRequestStatusComponent IsVisible="true" IsVisibleChanged="HandleVisibilityChanged" />
+                <DropRequestStatusComponent IsVisibleStatus="true" IsVisibleSatatusChanged="HandleVisibilityStatusComponentChanged" />
             </div>
         </div>
     </CascadingValue>
@@ -42,7 +42,7 @@ else if (!hasConsumerForm && requestMade)
 @code {
     [CascadingParameter]
     private Task<AuthenticationState>? AuthState { get; set; }
-    private bool isDataBrokerListVisible = false;
+    private bool isDropStatusComponent = false;
     [CascadingParameter]
     public ConsumerIdentityFormDto? consumer { get; set; }
     private bool hasError = false;
@@ -117,9 +117,9 @@ else if (!hasConsumerForm && requestMade)
             }
         }
     }
-    private void HandleVisibilityChanged(bool isVisible)
+    private void HandleVisibilityStatusComponentChanged(bool isVisible)
     {
-        isDataBrokerListVisible = isVisible;
+        isDropStatusComponent = isVisible;
         StateHasChanged();
     }
 }

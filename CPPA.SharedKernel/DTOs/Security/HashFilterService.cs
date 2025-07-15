@@ -31,7 +31,7 @@
             string tldPart = input[dotIndex + 1].ToString();
             string tldPart2 = input[^1].ToString();
 
-            return $"{localPart}**{localPart2}@{domainPart}*{domainPart2}.{tldPart}{tldPart2}";
+            return $"{localPart}************{localPart2}@{domainPart}****{domainPart2}.{tldPart}{tldPart2}";
         }
     }
 }
