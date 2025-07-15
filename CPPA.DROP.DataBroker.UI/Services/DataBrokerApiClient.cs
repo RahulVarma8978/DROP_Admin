@@ -185,10 +185,30 @@ namespace CPPA.DROP.DataBroker.UI.Services
             throw new HttpRequestException($"Error saving data broker question answers: {response.ReasonPhrase}");
         }
 
+        public async Task<FinancialYearDto> GetDueAmountAsync()
+        {
+            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            var response = await client.GetAsync($"api/payment/dueAmount");
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadAsStringAsync();
+
+                if (string.IsNullOrEmpty(result))
+                {
+                    return null;
+                }
+                else
+                {
+                    return await response?.Content?.ReadFromJsonAsync<FinancialYearDto>();
+                }
+            }
+            throw new HttpRequestException($"Error fetching due amount");
+        }
+
         public async Task<bool> MakePaymentAsync(DatabrokerPaymentCreateDto payment)
         {
             var client = _httpClientFactory.CreateClient("DataBrokerApi");
-            var response = await client.PostAsJsonAsync("api/databroker/makepayment", payment);
+            var response = await client.PostAsJsonAsync("api/payment/makepayment", payment);
             if (response.IsSuccessStatusCode)
             {
                 return true;

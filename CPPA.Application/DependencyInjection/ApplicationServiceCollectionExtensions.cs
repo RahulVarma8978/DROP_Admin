@@ -34,6 +34,7 @@ namespace CPPA.Application.DependencyInjection
 
 
 
+            services.AddScoped<IRequestHandler<UpdateEntityCommand<DataBroker, DataBrokerReadDto>, Unit>, UpdateEntityCommandHandler<DataBroker, DataBrokerReadDto>>();
             services.AddScoped<IRequestHandler<UpdateEntityCommand<DataBroker, DataBrokerUpdateDto>, Unit>, UpdateEntityCommandHandler<DataBroker, DataBrokerUpdateDto>>();
             services.AddScoped<IRequestHandler<UpdateEntityCommand<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>, Unit>, UpdateEntityCommandHandler<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>>();
             services.AddScoped<IRequestHandler<UpdateEntityCommand<DropRequest, DropRequestUpdateDto>, Unit>, UpdateEntityCommandHandler<DropRequest, DropRequestUpdateDto>>();
@@ -54,6 +55,7 @@ namespace CPPA.Application.DependencyInjection
 
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<Consumer, ConsumerReadDto>, ConsumerReadDto>, GetEntityByIdQueryHandler<Consumer, ConsumerReadDto>>();
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBroker, DataBrokerDto>, DataBrokerDto>, GetEntityByIdQueryHandler<DataBroker, DataBrokerDto>>();
+            services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBroker, DataBrokerReadDto>, DataBrokerReadDto>, GetEntityByIdQueryHandler<DataBroker, DataBrokerReadDto>>();
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBroker, DataBrokerUpdateDto>, DataBrokerUpdateDto>, GetEntityByIdQueryHandler<DataBroker, DataBrokerUpdateDto>>();
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBrokerKey, DataBrokerKeyDto>, DataBrokerKeyDto>, GetEntityByIdQueryHandler<DataBrokerKey, DataBrokerKeyDto>>();
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>, DataBrokerQuestionAnswerDto>, GetEntityByIdQueryHandler<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>>();

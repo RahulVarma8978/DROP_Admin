@@ -1,0 +1,49 @@
+﻿@page "/success"
+@attribute [Authorize()]
+
+@inject IJSRuntime JS
+@inject NavigationManager NavigationManager
+
+<PageTitle>@PageTitle</PageTitle>
+
+<div class="container">
+
+    <nav aria-label="You are here" class="breadcrumbs">
+        <ol>
+            <li><a href="/">Home</a></li>
+            <li>Register</li>
+            <li class="active">Success</li>
+        </ol>
+    </nav>
+    <div class="text-left">
+        <h1>Your account has been created</h1>
+    </div>
+
+    <div>
+        <p>
+            <strong>Next steps:</strong>
+        </p>
+        <ul>
+            <li><p>You will be notified of account confirmation from CPPA.</p></li>
+            <li>
+                <p>You'll need to complete your annual registration form, with information about your business.</p>
+                <p>The annual registration period is Jan 1st through Jan 31st.</p>
+            </li>
+            <li><p>Pay the registration fees.</p></li>
+        </ul>
+    </div>
+    <div class="row text-left mt-3">
+        <div class="text-left">
+            <button class="btn btn-primary" @onclick="AccountHome">Account Home</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string PageTitle = "Success";
+
+    private async Task AccountHome()
+    {
+        NavigationManager.NavigateTo("/", forceLoad: true);
+    }
+}
