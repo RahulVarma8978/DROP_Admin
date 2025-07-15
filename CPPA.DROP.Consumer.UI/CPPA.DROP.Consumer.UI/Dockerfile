@@ -17,7 +17,7 @@ COPY CPPA.Infrastructure/CPPA.Infrastructure.csproj CPPA.Infrastructure/
 COPY CPPA.Application/CPPA.Application.csproj     CPPA.Application/
 COPY CPPA.CrossCuttingConcerns/CPPA.CrossCuttingConcerns.csproj CPPA.CrossCuttingConcerns/
 COPY CPPA.SharedKernel/CPPA.SharedKernel.csproj   CPPA.SharedKernel/
-COPY CPPA.DROP.Consumer.UI/CPPA.DROP.Consumer.UI.csproj CPPA.DROP.Consumer.UI/
+COPY CPPA.DROP.Consumer.UI/CPPA.DROP.Consumer.UI/CPPA.DROP.Consumer.UI.csproj CPPA.DROP.Consumer.UI/
  
 # Restore just the UI project (pulls in all layers via ProjectReference)
 RUN dotnet restore "./CPPA.Domain/CPPA.Domain.csproj"
