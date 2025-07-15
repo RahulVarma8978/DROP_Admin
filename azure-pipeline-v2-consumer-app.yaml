@@ -18,7 +18,7 @@ variables:
   tag: '$(Build.BuildId)'
   # Dockerfile relative to repo root
   ### Change this based on project ###
-  dockerfilePath: 'CPPA.DROP.Consumer.UI/Dockerfile'
+  dockerfilePath: 'CPPA.DROP.Consumers/CPPA.DROP.Consumers/Dockerfile'
   dockerregistry: 'cppadrop'
   ### Change this based on project ###
   appname: 'consumer-ui'
