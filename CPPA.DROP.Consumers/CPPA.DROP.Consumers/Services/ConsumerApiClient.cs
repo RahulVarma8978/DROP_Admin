@@ -204,12 +204,12 @@ namespace CPPA.DROP.Consumers.Services
 
             throw new HttpRequestException($"Error updating drop request: {response.ReasonPhrase}");
         }
-        public async Task<Guid> PostIDGraphFormAsync(ConsumerIdentityFormDto consumerIdentityFormDto)
+        public async Task<Guid> PostConsumerFormAsync(ConsumerIdentityFormDto consumerIdentityFormDto)
         {
             try
             {
                 // Map IDGraphForm to ConsumerCreateDto
-                var consumerDto = MapIdGraphFormToConsumerCreateDto(consumerIdentityFormDto);
+                var consumerDto = MapIdConsumerFormToConsumerCreateDto(consumerIdentityFormDto);
 
                 // Create consumer first
                 var consumerGuid = await CreateConsumerAsync(consumerDto);
@@ -289,7 +289,7 @@ namespace CPPA.DROP.Consumers.Services
                 throw new HttpRequestException($"Error updating consumer identity: {ex.Message}");
             }
         }
-        private ConsumerCreateDto MapIdGraphFormToConsumerCreateDto(ConsumerIdentityFormDto form)
+        private ConsumerCreateDto MapIdConsumerFormToConsumerCreateDto(ConsumerIdentityFormDto form)
         {
             var dto = new ConsumerCreateDto
             {

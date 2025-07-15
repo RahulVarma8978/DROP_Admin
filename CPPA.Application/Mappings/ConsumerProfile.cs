@@ -41,7 +41,7 @@ namespace CPPA.Application.Consumers.Mappings
             
             // Read Mappings
             CreateMap<Consumer, ConsumerReadDto>()
-                 .ForMember(dest => dest.DateOfBirth, opt => opt.MapFrom(src => ParseHashedDateOfBirth(src.DateOfBirth)))
+                 .ForMember(dest => dest.DateOfBirth, opt => opt.MapFrom(src =>src.DateOfBirth))
                 .ForMember(dest => dest.CreatedBy, opt => opt.MapFrom(src => src.CreatedBy))
                 .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt))
                 .ForMember(dest => dest.UpdatedBy, opt => opt.MapFrom(src => src.UpdatedBy))
@@ -57,56 +57,13 @@ namespace CPPA.Application.Consumers.Mappings
             CreateMap<ConsumerDevice, ConsumerDeviceDto>()
                 .ForMember(dest => dest.DeviceIdentifier, opt => opt.MapFrom(src => src.DeviceInfo));
             CreateMap<ConsumerZipCode, ConsumerZipCodeDto>();
+
+            CreateMap<ConsumerReadDto,ConsumerIdentityFormDto>()
+                .ForMember(dest => dest.ConsumerGuid, opt => opt.MapFrom(src => src.Id == Guid.Empty ? Guid.NewGuid() : src.Id));
+
         }
 
-        private DateTime ParseHashedDateOfBirth(string dateOfBirth)
-        {
-            if (string.IsNullOrEmpty(dateOfBirth))
-                return default(DateTime);
-
-            if (IsHashedValue(dateOfBirth))
-            {
-                return default(DateTime);
-            }
-
-
-            if (DateTime.TryParseExact(dateOfBirth, "MM/dd/yyyy", null, System.Globalization.DateTimeStyles.None, out DateTime result))
-            {
-                return result;
-            }
-            if (DateTime.TryParseExact(dateOfBirth, "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out result))
-            {
-                return result;
-            }
-            if (DateTime.TryParse(dateOfBirth, out result))
-            {
-                return result;
-            }
-
-
-            return default(DateTime);
-        }
-
-        private bool IsHashedValue(string value)
-        {
-
-            if (value.Length > 20)
-            {
-
-                if (value.Contains('=') || value.Contains('+') || value.Contains('/'))
-                {
-                    return true;
-                }
-
-                bool hasDateSeparators = value.Contains('/') || value.Contains('-') || value.Contains(' ');
-                if (!hasDateSeparators && value.Length > 15)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
+        
     }
 }
 

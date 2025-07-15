@@ -281,15 +281,64 @@ namespace CPPA.SharedKernel.DTOs.Consumers
     {
         public static string GetFilteredDateValue(this string dateOfBirth)
         {
-            if (string.IsNullOrWhiteSpace(dateOfBirth))
-                return "*//**";
+            if (string.IsNullOrEmpty(dateOfBirth))
+                return "//*";
 
-            if (!DateTime.TryParse(dateOfBirth, out DateTime dob))
-                return "*//**";
 
-            string lastDigit = dob.Year.ToString()[^1].ToString();
-            return $"*/**/**{lastDigit}";
+            if (IsHashedValue(dateOfBirth))
+            {
+
+                string lastDigit = ExtractLastDigitFromHash(dateOfBirth);
+                return $"**/**/***{lastDigit}";
+            }
+
+            return "//*";
+        }
+
+        private static bool IsHashedValue(string value)
+        {
+            if (string.IsNullOrEmpty(value) || value.Length <= 20)
+                return false;
+
+
+            if (value.Contains('=') || value.Contains('+') || value.Contains('/'))
+            {
+                return true;
+            }
+
+
+            bool hasDateSeparators = value.Contains('/') || value.Contains('-') || value.Contains(' ');
+            if (!hasDateSeparators && value.Length > 15)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        private static string ExtractLastDigitFromHash(string hashedValue)
+        {
+
+            int lastEqualsIndex = hashedValue.LastIndexOf('=');
+            if (lastEqualsIndex >= 0 && lastEqualsIndex < hashedValue.Length - 1)
+            {
+                string afterEquals = hashedValue.Substring(lastEqualsIndex + 1);
+                if (afterEquals.Length > 0 && char.IsDigit(afterEquals[0]))
+                {
+                    return afterEquals[0].ToString();
+                }
+            }
+
+
+            for (int i = hashedValue.Length - 1; i >= 0; i--)
+            {
+                if (char.IsDigit(hashedValue[i]))
+                {
+                    return hashedValue[i].ToString();
+                }
+            }
+
+            return "*";
         }
     }
-
 }

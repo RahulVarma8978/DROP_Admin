@@ -13,6 +13,7 @@ using System.Linq.Expressions;
 using System.Linq;
 using CPPA.SharedKernel.Interfaces;
 using Microsoft.Extensions.Options;
+using Microsoft.EntityFrameworkCore;
 
 namespace CPPA.DROP.Consumer.API.Controllers
 {
@@ -191,23 +192,20 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 // Handle deletions
                 foreach (var item in updateData.ToDelete)
                 {
-                    var predicates = new List<Expression<Func<DropRequestExcludedDataBroker, bool>>>
-                    {
-                        d => d.DropRequestId == item.RequestId && d.DataBrokerId == item.DataBrokerId
-                    };
+                   
+                    var repository = HttpContext.RequestServices.GetRequiredService<IGenericRepository<DropRequestExcludedDataBroker>>();
 
-                    var includes = new List<Expression<Func<DropRequestExcludedDataBroker, object>>>
-                    {
-                        d => d.DataBroker,
-                        d => d.DropRequest
-                    };
+                    
+                    var queryable = await repository.GetQueryable();
+                    var existingEntity = await queryable
+                        .Where(d => d.DropRequestId == item.RequestId && d.DataBrokerId == item.DataBrokerId)
+                        .Select(d => new { d.Id }) // Only select the ID
+                        .FirstOrDefaultAsync(cancellationToken);
 
-                    var existingQuery = new GenericQueryList<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto>(predicates, includes);
-                    var existingDto = await _mediator.Send(existingQuery, cancellationToken);
-
-                    if (existingDto != null)
+                    if (existingEntity != null)
                     {
-                        var deleteCommand = new DeleteEntityCommand<DropRequestExcludedDataBroker>(existingDto.Id);
+                        // Use DeleteEntityCommandHandler with just the ID
+                        var deleteCommand = new DeleteEntityCommand<DropRequestExcludedDataBroker>(existingEntity.Id);
                         await _mediator.Send(deleteCommand, cancellationToken);
                         deleteCount++;
                     }
@@ -427,7 +425,12 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 {
                     Id = consumerIdentityForm.ConsumerGuid,
                     DateOfBirth = consumerIdentityForm.DateOfBirth,
-                    IsAuthorizedAgent = consumerIdentityForm.AuthorizedAgent
+                    Names = consumerIdentityForm.Names,
+                    IsAuthorizedAgent = consumerIdentityForm.AuthorizedAgent,
+                    Emails = consumerIdentityForm.EmailAddresses,
+                    Phones = consumerIdentityForm.PhoneNumbers,
+                    Devices = consumerIdentityForm.DeviceIdentifiers,
+                    ZipCodes = consumerIdentityForm.ZipCodes
                 };
 
                 var updateCommand = new UpdateEntityCommand<CPPA.Domain.Entities.Consumer.Consumer, ConsumerReadDto>(consumerUpdateDto);

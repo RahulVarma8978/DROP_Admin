@@ -385,7 +385,7 @@
             var consumerIdentityForm = CloneIdGraphWithoutNullOrEmptyValues();
 
             // Create consumer and drop request
-            Guid requestId = await ConsumerApiClient.PostIDGraphFormAsync(consumerIdentityForm);
+            Guid requestId = await ConsumerApiClient.PostConsumerFormAsync(consumerIdentityForm);
 
             // Store the RequestId in the shared service
             SharedRequestService.SetRequestId(requestId);

@@ -20,20 +20,21 @@
         @errorMessage
     </div>
 }
-else if (consumer != null)
+else if (hasConsumerForm && requestMade)
 {
     <CascadingValue Value="consumer">
         <div class="row">
+            <h2>My Data Profile</h2>
             <div class="col-auto">
                 <ConsumerDashboard />
             </div>
             <div class="col-auto">
-                <DropRequestStatusComponent />
+                <DropRequestStatusComponent IsVisible="true" IsVisibleChanged="HandleVisibilityChanged" />
             </div>
         </div>
     </CascadingValue>
 }
-else
+else if (!hasConsumerForm && requestMade)
 {
     <DropRequestComponent />
 }
@@ -41,41 +42,84 @@ else
 @code {
     [CascadingParameter]
     private Task<AuthenticationState>? AuthState { get; set; }
+    private bool isDataBrokerListVisible = false;
     [CascadingParameter]
-    public ConsumerReadDto? consumer { get; set; }
+    public ConsumerIdentityFormDto? consumer { get; set; }
     private bool hasError = false;
+    private bool requestMade = false;
+    private bool hasConsumerForm = false;
     private string errorMessage = string.Empty;
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        try
+        base.OnAfterRender(firstRender);
+
+        if (AuthState == null)
         {
-            SpinnerService.Show();  // Show spinner at start
+            errorMessage = "Authstate could not be retrieved.";
+            return;
+        }
 
-            var authState = await AuthState;
-            var userId = authState?.User.FindFirst("sub")?.Value;
+        var authState = await AuthState;
+        string? guidStr = authState.User.Claims.FirstOrDefault(c => c.Type == "sub")?.Value;
 
-            if (string.IsNullOrEmpty(userId))
+        if (firstRender)
+        {
+            try
             {
-                errorMessage = "User authentication failed. Please sign in again.";
-                hasError = true;
-                return;
+                SpinnerService.Show();  
+
+                if (string.IsNullOrEmpty(guidStr))
+                {
+                    errorMessage = "User authentication failed. Please sign in again.";
+                    hasError = true;
+                    return;
+                }
+
+                var guid = Guid.Parse(guidStr);
+
+                var consumerData = await ConsumerApiClient.GetConsumerByIdAsync(guid);
+                if (consumerData != null)
+                {
+                    consumer = new ConsumerIdentityFormDto
+                        {
+                            ConsumerGuid = consumerData.Id,
+                            DateOfBirth = consumerData.DateOfBirth,
+                            AuthorizedAgent = consumerData.IsAuthorizedAgent,
+                            Names = consumerData.Names,
+                            EmailAddresses = consumerData.Emails,
+                            PhoneNumbers = consumerData.Phones,
+                            ZipCodes = consumerData.ZipCodes,
+                            DeviceIdentifiers = consumerData.Devices
+                        };
+                }
+                if (consumer != null)
+                {
+                    hasConsumerForm = true;
+                    requestMade = true;
+                }
+                else
+                {
+                    hasConsumerForm = false;
+                    requestMade = true;
+                }
+
             }
-
-            var cleanUserId = new string(userId.Where(x => char.IsWhiteSpace(x) || char.IsLetterOrDigit(x)).ToArray());
-            var guid = Guid.Parse(cleanUserId);
-
-            consumer = await ConsumerApiClient.GetConsumerByIdAsync(guid);
+            catch (Exception ex)
+            {
+                errorMessage = $"Error loading ID Graph: {ex.Message}";
+                hasError = true;
+            }
+            finally
+            {
+                SpinnerService.Hide();
+                StateHasChanged();
+            }
         }
-        catch (Exception ex)
-        {
-            errorMessage = $"Error loading ID Graph: {ex.Message}";
-            hasError = true;
-        }
-        finally
-        {
-            SpinnerService.Hide();  // Hide spinner when done
-            
-        }
+    }
+    private void HandleVisibilityChanged(bool isVisible)
+    {
+        isDataBrokerListVisible = isVisible;
+        StateHasChanged();
     }
 }
