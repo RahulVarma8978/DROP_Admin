@@ -22,7 +22,7 @@ variables:
   # your ACR path + repository
   imageName: 'cppadrop.azurecr.io/consumer-ui'
   # Dockerfile relative to repo root
-  dockerfilePath: 'CPPA.DROP.Consumers/CPPA.DROP.Consumers/Dockerfile'
+  dockerfilePath: 'CPPA.DROP.Consumer.UI/CPPA.DROP.Consumer.UI/Dockerfile'
  
 steps:
   # 1) PR validation: just build the image (optional) yes ss
@@ -42,7 +42,7 @@ steps:
 
   # 2) Build & Push on 'development'
   - task: AzureCLI@2
-    displayName: 'Build & Push: DEV consumers UI'
+    displayName: 'Build & Push: DEV consumer UI'
     # condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/development'),
     #                ne(variables['Build.Reason'], 'PullRequest'))
     inputs:
@@ -67,7 +67,7 @@ steps:
  # original deployment file 
   # 3) Deploy to DEV Container App
   - task: AzureContainerApps@1
-    displayName: 'Deploy: DEV consumers UI'
+    displayName: 'Deploy: DEV consumer UI'
     # condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/development'),
     #                ne(variables['Build.Reason'], 'PullRequest'))
     inputs:
