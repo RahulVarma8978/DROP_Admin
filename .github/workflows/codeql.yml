@@ -1,4 +1,4 @@
-# For most projects, this workflow file will not need changing; you simply need
+l# For most projects, this workflow file will not need changing; you simply need
 # to commit it to your repository.
 #
 # You may wish to alter this file to override the set of languages analyzed,
@@ -13,9 +13,9 @@ name: "CodeQL Advanced"
 
 on:
   push:
-    branches: [ "development","test","main" ]
+    branches: [ "development","test","main","codeqlscanning" ]
   pull_request:
-    branches: [ "development","test","main" ]
+    branches: [ "development","test","main","codeqlscanning" ]
   schedule:
     - cron: '44 4 * * 0'
 
