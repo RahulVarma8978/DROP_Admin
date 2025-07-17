@@ -248,7 +248,8 @@
 
 				if (AppState.DataBrokerSnapshot == null)
                     await AppState.LoadDataBrokerSnapshot(DataBrokerApiClient);
-
+				
+				// Make sure the databroker is loaded before running this check
 				if (!AppState.CanUseAnnualRegistrationForm())
 					NavigationManager.NavigateTo("/error");
 
