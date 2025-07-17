@@ -67,8 +67,8 @@ namespace CPPA.DROP.DataBroker.UI
 
 
 
-        // Adding some conditionals that's used in different parts of the app. Please let me know if you'd like it somewhere else
-        // or done in another way. - Arjun
+        // Adding some conditionals that's common in different parts of the app (mainly in various components and the Nav menu).
+        // Please let me know if you'd like it somewhere else or done in another way. - Arjun
 
 
         /// <summary>
