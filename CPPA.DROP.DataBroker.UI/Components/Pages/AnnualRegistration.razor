@@ -249,6 +249,9 @@
 				if (AppState.DataBrokerSnapshot == null)
                     await AppState.LoadDataBrokerSnapshot(DataBrokerApiClient);
 
+				if (!AppState.CanUseAnnualRegistrationForm())
+					NavigationManager.NavigateTo("/error");
+
 				if (AppState.DatabrokerQuestions == null || AppState.DatabrokerQuestions.Count == 0
 				|| AppState.DatabrokerQuestionAnswers == null || AppState.DatabrokerQuestionAnswers.Count ==0)
 				{
