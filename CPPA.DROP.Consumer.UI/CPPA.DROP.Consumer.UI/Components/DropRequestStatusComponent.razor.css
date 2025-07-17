@@ -1,0 +1,124 @@
+﻿.custom-modal-size {
+    max-width: 43%;
+    max-height: 100vh;
+    overflow-y: auto;
+    margin-top: 20px;
+}
+
+.status-header {
+    position: relative;
+    margin-bottom: 15px;
+}
+
+.status-submitted {
+    color: #666;
+    margin-top: 2px;
+}
+
+.close-button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    font-size: 1.5rem;
+    color: #666;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.status-circle {
+    display: flex;
+    justify-content: left;
+    margin: 20px 0;
+}
+
+.circle {
+    width: 176px;
+    height: 176px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    border: 29px solid #c3f2cb;
+    outline: 2px solid black;
+    background-color: white;
+    position: relative;
+    box-sizing: border-box;
+}
+
+    .circle:after {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        border-radius: 50%;
+        border: 2px solid black;
+        pointer-events: none;
+        box-sizing: border-box;
+    }
+
+.count {
+    font-size: 3rem;
+    font-weight: bold;
+    color: #333;
+    line-height: 1;
+    margin-bottom: 2px;
+}
+
+.text {
+    font-size: 0.8rem;
+    color: black;
+    line-height: 1.2;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    text-decoration: underline;
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
+.status-pending-for-submission {
+    background-color: #6c757d; /* Gray */
+}
+
+.status-posted-by-consumer {
+    background-color: #007bff; /* Blue */
+}
+
+.status-pulled-by-data-broker {
+    background-color: #17a2b8; /* Teal */
+}
+
+.status-acknowledged-by-data-broker {
+    background-color: #ffc107; /* Amber */
+}
+
+.status-completed-by-data-broker {
+    background-color: #28a745; /* Green */
+}
+
+.status-withdraw-by-consumer {
+    background-color: #dc3545; /* Red */
+}
+
+.status-label {
+    flex-grow: 1;
+    color: #333;
+}
+
+.status-count {
+    font-weight: 500;
+    color: #333;
+}

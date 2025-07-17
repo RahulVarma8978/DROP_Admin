@@ -1,0 +1,91 @@
+trigger:
+  branches:
+    include:
+      # - development
+      # - staging
+      # - main
+      # - test
+      # - Merge_DataBroker_DataBrokerAdmin
+        - ConsumerModule 
+ 
+pr:
+  branches:
+    include:
+      - ConsumerModule
+ 
+pool:
+  vmImage: ubuntu-latest
+ 
+variables:
+  # unique tag per build
+  tag: '$(Build.BuildId)'
+  # your ACR path + repository
+  imageName: 'cppadrop.azurecr.io/consumer-ui'
+  # Dockerfile relative to repo root
+  dockerfilePath: 'CPPA.DROP.Consumer.UI/CPPA.DROP.Consumer.UI/Dockerfile'
+ 
+steps:
+  # 1) PR validation: just build the image (optional) yes ss
+  # - task: AzureCLI@2
+  #   displayName: 'BuildValidation: consumer UI (PR)'
+  #   condition: eq(variables['Build.Reason'], 'PullRequest')
+  #   inputs:
+  #     azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+  #     scriptType: bash
+  #     scriptLocation: inlineScript
+  #     inlineScript: |
+  #       cd "$(Build.SourcesDirectory)"
+  #       docker build \
+  #         -f $(dockerfilePath) \
+  #         -t $(imageName):validation$(tag) \
+  #         .
+
+  # 2) Build & Push on 'development'
+  - task: AzureCLI@2
+    displayName: 'Build & Push: DEV consumer UI'
+    # condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/development'),
+    #                ne(variables['Build.Reason'], 'PullRequest'))
+    inputs:
+      azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        # ensure we’re in the repo root
+        cd "$(Build.SourcesDirectory)"
+
+        # log into ACR
+        az acr login -n cppadrop
+
+        # build & tag
+        docker build --progress=plain \
+          -f $(dockerfilePath) \
+          -t $(imageName):dev$(tag) \
+          .
+
+        # push
+        docker push $(imageName):dev$(tag)
+ # original deployment file 
+  # 3) Deploy to DEV Container App
+  - task: AzureContainerApps@1
+    displayName: 'Deploy: DEV consumer UI'
+    # condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/development'),
+    #                ne(variables['Build.Reason'], 'PullRequest'))
+    inputs:
+      azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+      resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-D-001'
+      containerAppName: 'aca-drop-consmr-web-dev'
+      imageToDeploy: '$(imageName):dev$(tag)'
+
+ # original deployment file 
+  # 3) Deploy to TEST Container App
+  - task: AzureContainerApps@1
+    displayName: 'Deploy: TEST consumer UI'
+    # condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/development'),
+    #                ne(variables['Build.Reason'], 'PullRequest'))
+    inputs:
+      azureSubscription: 'MANAGED-IDENTITY-CPPA-DEVELOPMENT-ADO'
+      resourceGroup: 'RG-CDT-ODS-DROP-PUB-SWEIS-W-T-001'
+      containerAppName: 'aca-drop-consmr-web-test' #need to check on the container app name
+      imageToDeploy: '$(imageName):dev$(tag)'
+
+  

@@ -10,8 +10,9 @@ namespace CPPA.Domain.Entities.Consumer
         public string DeviceInfo { get; set; }
         public Guid ConsumerGuid { get; set; }
         public Guid DeletionStatusId { get; set; }
-
-        //[ForeignKey("ConsumerGuid")]
-        //public Consumer Consumer { get; set; }
+        [ForeignKey("ConsumerGuid")]
+        public virtual Consumer Consumer { get; set; } = null!;
+        [ForeignKey("DeletionStatusId")]
+        public virtual DeletionStatus DeletionStatus { get; set; } = null!;
     }
 }

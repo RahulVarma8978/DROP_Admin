@@ -1,5 +1,6 @@
 ﻿using CPPA.Domain.Entities.Base;
 using System;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace CPPA.Domain.Entities.Consumer
 {
@@ -9,6 +10,9 @@ namespace CPPA.Domain.Entities.Consumer
         public string PhoneNumber { get; set; }
         public Guid ConsumerGuid { get; set; }
         public Guid DeletionStatusId { get; set; }
-        //public Consumer Consumer { get; set; }
+        [ForeignKey("ConsumerGuid")]
+        public virtual Consumer Consumer { get; set; } = null!;
+        [ForeignKey("DeletionStatusId")]
+        public virtual DeletionStatus DeletionStatus { get; set; } = null!;
     }
 }

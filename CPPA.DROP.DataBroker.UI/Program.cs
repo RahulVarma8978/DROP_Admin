@@ -1,9 +1,13 @@
 using Azure.Identity;
+using CPPA.Application.Validators.DataBrokers;
+using CPPA.DROP.DataBroker.UI;
 using CPPA.DROP.DataBroker.UI.Components;
 using CPPA.DROP.DataBroker.UI.Identity;
 using CPPA.DROP.DataBroker.UI.Services;
 using CPPA.Infrastructure.Identity;
+using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Interfaces;
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Components.Server;
 using Microsoft.AspNetCore.DataProtection;
@@ -11,9 +15,6 @@ using Microsoft.Graph;
 using Microsoft.Identity.Web;
 using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
-using FluentValidation;
-using CPPA.Application.Validators.DataBrokers;
-using CPPA.DROP.DataBroker.UI;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -45,6 +46,9 @@ builder.Services.AddScoped(sp =>
 
 //Add the AppState to share data between server and client components
 builder.Services.AddScoped<AppState>();
+builder.Services.AddScoped<ElavonHppService>();
+builder.Services.Configure<ElavonConfigDto>(builder.Configuration.GetSection("Elavon"));
+
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<RevalidatingServerAuthenticationStateProvider, RevalidatingAuthStateProvider>();

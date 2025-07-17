@@ -1,0 +1,410 @@
+﻿@using System.Security.Claims
+@using CPPA.Domain.Entities.Consumer
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using CPPA.DROP.Consumer.UI.Services
+@using CPPA.SharedKernel.DTOs.Consumers
+@using CPPA.DROP.Consumer.UI.Components.Templates
+@using CPPA.DROP.Consumer.UI.Components.BaseComponent
+@using Blazored.FluentValidation
+@using CPPA.DROP.Consumer.UI.Components.DropRequestComponents
+
+@inject NavigationManager NavigationManager
+@inject SpinnerService SpinnerService
+
+@inherits DropRequestBase
+
+<PageTitle>Drop Request</PageTitle>
+
+<div class="container">
+    <h2 class="text-left mb-4">Submit your Drop Request</h2>
+
+    <EditForm EditContext="editContext" >
+        <FluentValidationValidator />
+
+        <!-- Names -->
+        <h5></h5>
+        <div class="mb-4">
+            @* Removed mt-5 as it's no longer the first section after heading *@
+            <div class="row flex-nowrap">
+                <div class="col-auto">
+                    @for (int i = 0; i < Names.Count; i++)
+                    {
+                        var names = Names;
+                        var index = i;
+                        var name = names[index];
+
+                        var lastNameField = "lastName_" + i;
+                        var firstNameField = "firstName_" + i;
+                        var middleNameField = "middleName_" + i;
+                        var suffixField = "suffix_" + i;
+
+                        var lastNameLabel = index > 0 ? $"Last Name {i + 1}" : $"Last Name";
+                        var firstNameLabel = index > 0 ? $"First Name {i + 1}" : $"First Name";
+                        var middleNameLabel = index > 0 ? $"Middle Name {i + 1}" : $"Middle Name";
+                        var suffixLabel = index > 0 ? $"Suffix {i + 1}" : $"Suffix";
+
+                        <DropRequestField ConsumerField=@name
+                        NoWrap=@false
+                        CanSaveField=@false
+                        FirstField=@(index == 0)
+                        OnRemove=@(() => formDto.DeleteFieldFromCollection(names, index))>
+                            <InputForms>
+                                <div class="col-sm-3">
+                                    <label for="@firstNameField">@firstNameLabel</label>
+                                    <InputText id="@firstNameField" @bind-Value="name.FirstName" class="form-control" required />
+                                    <ValidationMessage For=@(() => name.FirstName) />
+                                </div>
+
+                                <div class="col-sm-3">
+                                    <label for="@middleNameField">@middleNameLabel</label>
+                                    <InputText id="@middleNameField" @bind-Value="name.MiddleName" class="form-control" />
+                                    <ValidationMessage For=@(() => name.MiddleName) />
+                                </div>
+                                <div class="col-sm-3">
+                                    <label for="@lastNameField">@lastNameLabel</label>
+                                    <InputText id="@lastNameField" @bind-Value="name.LastName" class="form-control" required />
+                                    <ValidationMessage For=@(() => name.LastName) />
+                                </div>
+                                <div class="col-sm-2">
+                                    <label for="@suffixField">@suffixLabel</label>
+                                    <InputText id="@suffixField" @bind-Value="name.Suffix" class="form-control" />
+                                    <ValidationMessage For=@(() => name.Suffix) />
+                                </div>
+                            </InputForms>
+                        </DropRequestField>
+                    }
+                    <DropRequestAddButton OnAdd=@(() => formDto.AddName()) FieldName="@("Name")" VisibleCondition="@(Names?.Count < MAX_NAME_FIELDS)"></DropRequestAddButton>
+                </div>
+            </div>
+        </div>
+        <div class="mb-4">
+            <div class="row flex-nowrap">
+
+                <div class="col-auto">
+                    <label for="dateOfBirth">Date of Birth:</label>
+                    <InputDate style="width:220px" id="dateOfBirth" @bind-Value="DateOfBirthInput" class="form-control" />
+                    <ValidationMessage For="@(() => DateOfBirthInput)" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Zip Codes -->
+        <div class="mb-4">
+            <div class="row flex-nowrap">
+
+                <div class="col-auto">
+                    @for (int i = 0; i < ZipCodes?.Count; i++)
+                    {
+                        var zipCodes = ZipCodes;
+                        var index = i;
+                        var zipCode = zipCodes[index];
+                        var zipCodeLabel = index > 0 ? $"Zip Code {index + 1}" : "Zip Code";
+
+                        <DropRequestField ConsumerField=@zipCode
+                        CanSaveField=@false
+                        FirstField=@(index == 0)
+                        OnRemove=@(() => formDto.DeleteFieldFromCollection(zipCodes, index))>
+                            <InputForms>
+                                <div class="col-auto">
+                                    <label for=@zipCodeLabel>@(zipCodeLabel):</label>
+                                    <InputText style="width:220px" id=@zipCodeLabel @bind-Value="zipCode.ZipCode" class="form-control" />
+                                    <ValidationMessage For=@(() => zipCode.ZipCode) />
+                                </div>
+                            </InputForms>
+                        </DropRequestField>
+                    }
+                    <DropRequestAddButton OnAdd=@(() => formDto.AddZipCode()) FieldName="@("Zip Code")" VisibleCondition="@(ZipCodes?.Count < MAX_ZIP_FIELDS)"></DropRequestAddButton>
+                </div>
+            </div>
+        </div>
+
+        <!-- Emails -->
+        <div class="mb-4">
+            <div class="row flex-nowrap">
+                <div class="col-auto">
+                    @for (int i = 0; i < EmailAddresses?.Count; i++)
+                    {
+                        var index = i;
+                        var emails = EmailAddresses;
+                        var email = emails[index];
+                        var emailLabel = index > 0 ? $"Email {index + 1}" : "Email";
+
+                        <DropRequestField ConsumerField=@email
+                        CanSaveField=@(email.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
+                                      verificationComponent?.CanInitiateVerification(email.Email, false) == true)
+                        SaveButtonText="Verify"
+                        OnSave=@(() => verificationComponent?.InitiateVerification("email", email.Email))
+                        FirstField=@(index == 0)
+                        OnRemove=@(() => formDto.DeleteFieldFromCollection(emails, index))>
+                            <InputForms>
+                                <div class="col wf-250px">
+                                    <label for=@emailLabel>@(emailLabel):</label>
+                                    <InputText style="width:300px"
+                                    disabled="@(email.IsVerifiedStatus != VerificationStatus.UNVERIFIED)"
+                                    id=@emailLabel aria-label=@emailLabel
+                                    @bind-Value="email.Email"
+                                    @bind-Value:after=CheckForDuplicateEmails
+                                    class="form-control" />
+                                    <ValidationMessage For=@(() => email.Email) />
+                                </div>
+                            </InputForms>
+                        </DropRequestField>
+                    }
+                    <DropRequestAddButton OnAdd=@(() => formDto.AddEmailAddress()) FieldName="@("Email")" VisibleCondition="@(EmailAddresses?.Count < MAX_EMAIL_FIELDS)"></DropRequestAddButton>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phone Numbers -->
+        <div class="mb-4">
+            <div class="row flex-nowrap">
+
+                <div class="col-auto">
+                    @for (int i = 0; i < PhoneNumbers?.Count; i++)
+                    {
+                        var numbers = PhoneNumbers;
+                        var index = i;
+                        var number = numbers[index];
+                        var numberLabel = index > 0 ? $"Phone Number {index + 1}" : "Phone Number";
+
+                        <DropRequestField ConsumerField=@number
+                        CanSaveField=@(number.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
+                                      verificationComponent?.CanInitiateVerification(number.PhoneNumber, false) == true)
+                        SaveButtonText="Verify"
+                        OnSave=@(() => verificationComponent?.InitiateVerification("phone", number.PhoneNumber))
+                        FirstField=@(index == 0)
+                        OnRemove=@(() => formDto.DeleteFieldFromCollection(numbers, index))>
+                            <InputForms>
+                                <div class="col wf-250px">
+                                    <label for=@numberLabel>@(numberLabel):</label>
+                                    <InputText style="width:300px"
+                                    id=@numberLabel aria-label=@numberLabel
+                                    disabled="@(number.IsVerifiedStatus != VerificationStatus.UNVERIFIED)"
+                                    @bind-Value="number.PhoneNumber"
+                                    @bind-Value:after=CheckForDuplicatePhoneNumbers
+                                    class="form-control" />
+                                    <ValidationMessage For=@(() => number.PhoneNumber) />
+                                </div>
+                            </InputForms>
+                        </DropRequestField>
+                    }
+
+                    <DropRequestAddButton OnAdd=@(() => formDto.AddPhoneNumber()) FieldName="@("Number")" VisibleCondition="@(PhoneNumbers?.Count < MAX_PHONE_FIELDS)"></DropRequestAddButton>
+                </div>
+            </div>
+        </div>
+
+        <!-- Device Identifiers -->
+        <div class="mb-4">
+            <div class="row flex-nowrap">
+
+                <div class="col-auto">
+                    @for (int i = 0; i < DeviceIdentifiers?.Count; i++)
+                    {
+                        var deviceIdentifiers = DeviceIdentifiers;
+                        var index = i;
+                        var deviceId = deviceIdentifiers[index];
+                        var deviceIdLabel = index > 0 ? $"Device Identifier {index + 1}" : "Device Identifier";
+
+                        <DropRequestField ConsumerField=@deviceId
+                        CanSaveField=@false
+                        FirstField=@(index == 0)
+                        OnRemove=@(() => formDto.DeleteFieldFromCollection(deviceIdentifiers, index))>
+                            <InputForms>
+                                <div class="col wf-250px">
+                                    <label for=@deviceIdLabel>@(deviceIdLabel):</label>
+                                    <InputText style="width:300px" id=@deviceIdLabel @bind-Value=@deviceId.DeviceIdentifier class="form-control" />
+                                    <ValidationMessage For=@(() => deviceId.DeviceIdentifier) />
+                                </div>
+                            </InputForms>
+                        </DropRequestField>
+                    }
+                    <DropRequestAddButton OnAdd=@(() => formDto.AddDeviceIdentifier()) FieldName="@("Device ID")" VisibleCondition="@(DeviceIdentifiers?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
+                </div>
+            </div>
+        </div>
+
+        <div class="row text-left mb-4">
+            <div class="col text-left">
+                <div>
+                    <InputCheckbox type="checkbox" @bind-Value="AuthorizedAgent" id="IsAuthorizedAgentSubmit" />
+                    <label for="IsAuthorizedAgentSubmit">
+                        I am submitting this information as an authorized agent of the above individual
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        @if (AuthorizedAgent)
+        {
+            <div class="mb-3">
+            <div class="row flex-nowrap">
+                <div class="col-auto">
+                    <div class="col wf-250px">
+                    <label for="relationshipToIndividual">Relationship to the individual</label>
+                            <select id="relationshipToIndividual" class="form-select"
+                            @bind="formDto.Agents.RelationshipToIndividualId">
+                        
+                        @foreach (var option in RelationshipOptions)
+                        {
+                            <option value="@option.Id">@option.Description</option>
+                        }
+                    </select>
+                </div>
+                </div>
+            </div>
+            </div>
+
+            @if (formDto.Agents.RelationshipToIndividualId == ConsumerAgentCodesIds.Business)
+            {
+                <div class="mb-4">
+                <div class="row flex-nowrap">
+                    <div class="col-auto">
+                        <div class="col wf-250px">
+                        <label for="businessName">Business Name</label>
+                                <InputText id="businessName" class="form-control" style="width:300px" @bind-Value="formDto.Agents.BusinessName" />
+                        </div>
+                    </div>
+                </div>
+                </div>
+            }
+        }
+
+        <div class="mt-2 mb-3">
+            <button type="submit" class="btn btn-primary" @onclick="HandleValidSubmit">Submit Request</button>
+        </div>
+        <div class="col">
+            By default all current and future data brokers are included in your deletion request.<br />
+            If you would like to remove data brokers, it can be specified on our
+            <a href="javascript:void(0)" @onclick="ShowDataBrokerList" @onclick:preventDefault="true" class="text-decoration-underline text-primary">full list</a>
+        </div>
+    </EditForm>
+</div>
+@if (isDataBrokerListVisible)
+{
+    <DataBrokerListComponent IsVisible="true"IsVisibleChanged="HandleVisibilityChanged" />
+}
+
+<p class="text-danger" style="white-space:pre-line;"> @errorMessage </p>
+
+
+    <DropRequestBase @ref="verificationComponent"
+    Emails="@EmailAddresses"
+    Phones="@PhoneNumbers"
+    GetUserId="@(() => userId)"
+    OnMarkVerified="ClearVerifyingStates" />
+
+@code {
+    private bool isDataBrokerListVisible = false;
+    private DropRequestBase? verificationComponent;
+
+    protected string userId = string.Empty;
+   
+
+    // Expose collections for binding
+    private List<ConsumerNameDto> Names => formDto.Names;
+    private List<ConsumerZipCodeDto> ZipCodes => formDto.ZipCodes;
+    private List<ConsumerEmailDto> EmailAddresses => formDto.EmailAddresses;
+    private List<ConsumerPhoneDto> PhoneNumbers => formDto.PhoneNumbers;
+    private List<ConsumerDeviceDto> DeviceIdentifiers => formDto.DeviceIdentifiers;
+    private ConsumerAgentDto consumerAgentDto => formDto.Agents;
+
+    private List<(Guid Id, string Description)> RelationshipOptions => new()
+        {
+            (ConsumerAgentCodesIds.ParentorGuardian, "Parent Or Guardian"),
+            (ConsumerAgentCodesIds.Business, "Business")
+        };
+    private String DateOfBirth
+    {
+        get => formDto.DateOfBirth;
+        set => formDto.DateOfBirth = value;
+    }
+
+    private DateTime? _dateOfBirthInput;
+
+    // This property binds directly to InputDate component
+    public DateTime? DateOfBirthInput
+    {
+        get => _dateOfBirthInput;
+        set
+        {
+            if (_dateOfBirthInput != value)
+            {
+                _dateOfBirthInput = value;
+                // Sync string property in formDto with the formatted date
+                formDto.DateOfBirth = _dateOfBirthInput?.ToString("MM/dd/yyyy") ?? string.Empty;
+            }
+        }
+    }
+
+    private void ShowDataBrokerList()
+    {
+        isDataBrokerListVisible = true;
+        StateHasChanged();
+    }
+
+    private void HandleVisibilityChanged(bool isVisible)
+    {
+        isDataBrokerListVisible = isVisible;
+        StateHasChanged();
+    }
+
+    private void ClearVerifyingStates()
+    {
+        StateHasChanged();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        // Add initial fields using the DTO's methods
+        formDto.AddName();
+        formDto.AddZipCode();
+        formDto.AddEmailAddress();
+        formDto.AddPhoneNumber();
+        formDto.AddDeviceIdentifier();
+        userId = await GetUserIdAsync();
+        if (DateTime.TryParse(formDto.DateOfBirth, out var parsedDate))
+        {
+            _dateOfBirthInput = parsedDate;
+        }
+        else
+        {
+            _dateOfBirthInput = DateTime.Today;
+            formDto.DateOfBirth = _dateOfBirthInput.Value.ToString("MM/dd/yyyy");
+        }
+    }
+    private async Task HandleValidSubmit()
+    {
+        try
+        {
+            SpinnerService.Show();
+            var consumerIdentityForm = CloneIdGraphWithoutNullOrEmptyValues();
+
+            // Create consumer and drop request
+            Guid requestId = await ConsumerApiClient.PostConsumerFormAsync(consumerIdentityForm);
+
+            // Store the RequestId in the shared service
+            SharedRequestService.SetRequestId(requestId);
+            SharedRequestService.NotifyRequestIdChanged();
+
+            // If we have pending selections from the DataBrokerList, save them now
+            if (SharedRequestService.PendingSelections.Any())
+            {
+                await ProcessPendingSelections(requestId);
+            }
+            SpinnerService.Hide();
+            NavigationManager.NavigateTo("/success");
+        }
+        catch (Exception ex)
+        {
+            SpinnerService.Hide();
+            errorMessage = $"Exception posting DropRequest data (DropRequestComponent):\n{ex.Message}";
+        }
+
+        StateHasChanged();
+    }
+}

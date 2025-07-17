@@ -1,0 +1,344 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using CPPA.SharedKernel.DTOs.Security;
+
+namespace CPPA.SharedKernel.DTOs.Consumers
+{
+    /// <summary>
+    /// DTO for managing consumer identity information in forms
+    /// </summary>
+    public class ConsumerIdentityFormDto
+    {
+        public Guid ConsumerGuid { get; set; }
+
+        public int UnsavedCount { get; set; } = 0;
+
+        public List<ConsumerNameDto> Names { get; set; } = new();
+
+        public string DateOfBirth { get; set; }
+
+        public List<ConsumerZipCodeDto> ZipCodes { get; set; } = new();
+
+        public List<ConsumerEmailDto> EmailAddresses { get; set; } = new();
+
+        public List<ConsumerPhoneDto> PhoneNumbers { get; set; } = new();
+
+        public List<ConsumerDeviceDto> DeviceIdentifiers { get; set; } = new();
+
+        public ConsumerAgentDto Agents { get; set; } = new();
+
+        public bool AuthorizedAgent { get; set; } = false;
+
+        public void AddName()
+        {
+            Names?.Add(new ConsumerNameDto());
+            AddUnsavedCount();
+        }
+
+        public void AddZipCode()
+        {
+            ZipCodes?.Add(new ConsumerZipCodeDto());
+            AddUnsavedCount();
+        }
+
+        public void AddEmailAddress()
+        {
+            EmailAddresses?.Add(new ConsumerEmailDto());
+            AddUnsavedCount();
+        }
+
+        public void AddPhoneNumber()
+        {
+            PhoneNumbers?.Add(new ConsumerPhoneDto());
+            AddUnsavedCount();
+        }
+
+        public void AddDeviceIdentifier()
+        {
+            DeviceIdentifiers?.Add(new ConsumerDeviceDto());
+            AddUnsavedCount();
+        }
+
+        public void AddUnsavedCount()
+        {
+            UnsavedCount++;
+        }
+
+        public void RemoveUnsavedCount()
+        {
+            UnsavedCount--;
+        }
+
+        public void MarkFieldAsSaved(object field)
+        {
+            
+            RemoveUnsavedCount();
+        }
+
+        public void DeleteFieldFromCollection<T>(List<T> collection, int index) where T : class
+        {
+            if (index < 0 || index >= collection.Count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(index), "Index is out of range.");
+            }
+            var field = collection[index];
+            if (field != null)
+            {
+                collection.Remove(field);
+                RemoveUnsavedCount();
+            }
+        }
+
+    }
+
+    public enum VerificationStatus
+    {
+        UNVERIFIED,
+        VERIFYING,
+        VERIFIED
+    }
+
+    public enum ConsumerFieldType
+    {
+        NAME,
+        DOB,
+        ZIPCODE,
+        EMAIL,
+        PHONE,
+        DEVICEINFO
+    }
+
+    /// <summary>
+    /// Interface for consumer fields to provide common functionality
+    /// </summary>
+    public interface IConsumerField
+    {
+        bool IsSaved { get; set; }
+        VerificationStatus IsVerified { get; set; }
+        bool ToDelete { get; set; }
+        ConsumerFieldType FieldType { get; set; }
+        string GetValue();
+        string GetFilteredValue();
+    }
+
+    /// <summary>
+    /// Base class for consumer fields with common functionality
+    /// </summary>
+    public abstract class ConsumerFieldBase : IConsumerField
+    {
+        public bool IsSaved { get; set; } = false;
+        public VerificationStatus IsVerified { get; set; } = VerificationStatus.UNVERIFIED;
+        public bool ToDelete { get; set; } = false;
+        public ConsumerFieldType FieldType { get; set; }
+
+        protected ConsumerFieldBase(ConsumerFieldType type)
+        {
+            FieldType = type;
+        }
+
+        public abstract string GetValue();
+        public abstract string GetFilteredValue();
+    }
+
+    /// <summary>
+    /// Extension methods for ConsumerNameDto to implement IConsumerField
+    /// </summary>
+    public static class ConsumerNameExtensions
+    {
+        public static string GetValue(this ConsumerNameDto name)
+        {
+            return $"{name.FirstName} {name.LastName}".Trim();
+        }
+
+        public static string GetFilteredNameValue(this ConsumerNameDto name)
+        {
+            if (string.IsNullOrEmpty(name.FirstName) || string.IsNullOrEmpty(name.LastName))
+                return "***";
+
+            return (name.FirstName.Length > 0 && name.LastName.Length > 0) ? $"{name.FirstName[0]}**************{name.LastName[^1]}" : "***";
+        }
+
+        public static bool IsSaved(this ConsumerNameDto name) => false; 
+
+        public static VerificationStatus IsVerified(this ConsumerNameDto name) => name.IsVerifiedStatus;
+        public static void SetIsVerified(this ConsumerNameDto name, VerificationStatus value) => name.IsVerifiedStatus = value;
+
+        public static bool ToDelete(this ConsumerNameDto name) => false;
+
+        public static ConsumerFieldType FieldType(this ConsumerNameDto name) => ConsumerFieldType.NAME;
+    }
+
+    /// <summary>
+    /// Extension methods for ConsumerEmailDto to implement IConsumerField
+    /// </summary>
+    public static class ConsumerEmailExtensions
+    {
+        public static string GetValue(this ConsumerEmailDto email)
+        {
+            return email.Email;
+        }
+
+        public static string GetFilteredEmailValue(this ConsumerEmailDto email)
+        {
+            return !string.IsNullOrEmpty(email.Email) ? HashFilterService.ComputeEmailFilter(email.Email) : "*";
+        }
+
+        public static bool IsSaved(this ConsumerEmailDto email) => false;
+
+        public static VerificationStatus IsVerified(this ConsumerEmailDto email) => email.IsVerifiedStatus;
+
+        public static void SetIsVerified(this ConsumerEmailDto email, VerificationStatus value) => email.IsVerifiedStatus = value;
+
+        public static bool ToDelete(this ConsumerEmailDto email) => false;
+
+        public static ConsumerFieldType FieldType(this ConsumerEmailDto email) => ConsumerFieldType.EMAIL;
+    }
+
+    /// <summary>
+    /// Extension methods for ConsumerPhoneDto to implement IConsumerField
+    /// </summary>
+    public static class ConsumerPhoneExtensions
+    {
+        public static string GetValue(this ConsumerPhoneDto phone)
+        {
+            return phone.PhoneNumber;
+        }
+
+        public static string GetFilteredPhoneValue(this ConsumerPhoneDto phone)
+        {
+            return !string.IsNullOrEmpty(phone.PhoneNumber) && phone.PhoneNumber.Length > 1
+            ? $"{phone.PhoneNumber[2]}********{phone.PhoneNumber[^1]}"
+            : "*";
+
+        }
+
+        public static string GetAreaCode(this ConsumerPhoneDto phone)
+        {
+            return phone.PhoneNumber.Length >= 3 ? phone.PhoneNumber.Substring(0, 3) : string.Empty;
+        }
+        public static bool IsSaved(this ConsumerPhoneDto phone) => false;
+        public static VerificationStatus IsVerified(this ConsumerPhoneDto phone) => phone.IsVerifiedStatus;
+        public static void SetIsVerified(this ConsumerPhoneDto phone, VerificationStatus value) => phone.IsVerifiedStatus = value;
+        public static bool ToDelete(this ConsumerPhoneDto phone) => false;
+
+        public static ConsumerFieldType FieldType(this ConsumerPhoneDto phone) => ConsumerFieldType.PHONE;
+    }
+
+    /// <summary>
+    /// Extension methods for ConsumerZipCodeDto to implement IConsumerField
+    /// </summary>
+    public static class ConsumerZipCodeExtensions
+    {
+        public static string GetValue(this ConsumerZipCodeDto zipCode)
+        {
+            return zipCode.ZipCode;
+        }
+
+        public static string GetFilteredZipCodeValue(this ConsumerZipCodeDto zipCode)
+        {
+            return !string.IsNullOrEmpty(zipCode.ZipCode) && zipCode.ZipCode.Length > 1
+            ? $"{zipCode.ZipCode[0]}***{zipCode.ZipCode[^1]}"
+            : "**";
+
+        }
+
+        public static bool IsSaved(this ConsumerZipCodeDto zipCode) => false; 
+
+        public static VerificationStatus IsVerified(this ConsumerZipCodeDto zipCode) => zipCode.IsVerifiedStatus;
+        public static void SetIsVerified(this ConsumerZipCodeDto zipCode, VerificationStatus value) => zipCode.IsVerifiedStatus = value;
+        public static bool ToDelete(this ConsumerZipCodeDto zipCode) => false;
+
+        public static ConsumerFieldType FieldType(this ConsumerZipCodeDto zipCode) => ConsumerFieldType.ZIPCODE;
+    }
+
+    /// <summary>
+    /// Extension methods for ConsumerDeviceDto to implement IConsumerField
+    /// </summary>
+    public static class ConsumerDeviceExtensions
+    {
+        public static string GetValue(this ConsumerDeviceDto device)
+        {
+            return device.DeviceIdentifier;
+        }
+
+        public static string GetFilteredDeviceValue(this ConsumerDeviceDto device)
+        {
+            return !string.IsNullOrEmpty(device.DeviceIdentifier) && device.DeviceIdentifier.Length > 1
+            ? $"{device.DeviceIdentifier[0]}************{device.DeviceIdentifier[^1]}"
+            : "";
+
+        }
+
+        public static bool IsSaved(this ConsumerDeviceDto device) => false; 
+        public static VerificationStatus IsVerified(this ConsumerDeviceDto device) => device.IsVerifiedStatus;
+        public static void SetIsVerified(this ConsumerDeviceDto device, VerificationStatus value) => device.IsVerifiedStatus = value;
+        public static bool ToDelete(this ConsumerDeviceDto device) => false;
+
+        public static ConsumerFieldType FieldType(this ConsumerDeviceDto device) => ConsumerFieldType.DEVICEINFO;
+    }
+    public static class DateOfBirthExtensions
+    {
+        public static string GetFilteredDateValue(this string dateOfBirth)
+        {
+            if (string.IsNullOrEmpty(dateOfBirth))
+                return "//*";
+
+
+            if (IsHashedValue(dateOfBirth))
+            {
+
+                string lastDigit = ExtractLastDigitFromHash(dateOfBirth);
+                return $"**/**/***{lastDigit}";
+            }
+
+            return "//*";
+        }
+
+        private static bool IsHashedValue(string value)
+        {
+            if (string.IsNullOrEmpty(value) || value.Length <= 20)
+                return false;
+
+
+            if (value.Contains('=') || value.Contains('+') || value.Contains('/'))
+            {
+                return true;
+            }
+
+
+            bool hasDateSeparators = value.Contains('/') || value.Contains('-') || value.Contains(' ');
+            if (!hasDateSeparators && value.Length > 15)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        private static string ExtractLastDigitFromHash(string hashedValue)
+        {
+
+            int lastEqualsIndex = hashedValue.LastIndexOf('=');
+            if (lastEqualsIndex >= 0 && lastEqualsIndex < hashedValue.Length - 1)
+            {
+                string afterEquals = hashedValue.Substring(lastEqualsIndex + 1);
+                if (afterEquals.Length > 0 && char.IsDigit(afterEquals[0]))
+                {
+                    return afterEquals[0].ToString();
+                }
+            }
+
+
+            for (int i = hashedValue.Length - 1; i >= 0; i--)
+            {
+                if (char.IsDigit(hashedValue[i]))
+                {
+                    return hashedValue[i].ToString();
+                }
+            }
+
+            return "*";
+        }
+    }
+}

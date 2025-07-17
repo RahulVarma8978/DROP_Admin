@@ -1,0 +1,138 @@
+﻿
+.custom-modal-size {
+    max-width: 43%;
+    max-height: 100vh;
+    overflow-y: auto;
+    margin-top: 20px;
+}
+
+.modal-content {
+    padding: 0.5rem;
+}
+
+.selected-column {
+    width: 40px !important;
+    max-width: 40px !important;
+    padding: 2px 0 !important;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    font-size: 0.8rem;
+}
+
+.selected-column-cell {
+    width: 40px !important;
+    max-width: 40px !important;
+    padding: 0 !important;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.checkbox-sm {
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.modal-title {
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.table {
+    border: 2px solid #343a40;
+    font-size: 0.85rem;
+    margin-top: 0px !important;
+}
+
+    .table td, .table th {
+        padding: 8px 6px;
+        line-height: 1.3;
+        vertical-align: middle;
+        white-space: normal;
+    }
+
+    .table tbody tr {
+        min-height: 40px; /* Ensures minimum height for each row */
+    }
+
+    /* Ensure multi-line text wraps properly */
+    .table td {
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+
+        .table td:first-child, .table th:first-child {
+            padding: 0 !important;
+            width: 20px !important;
+        }
+
+.status-indicator {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 4px;
+}
+
+.status-pending-for-submission {
+    background-color: #6c757d; /* Gray */
+}
+
+.status-posted-by-consumer {
+    background-color: #007bff; /* Blue */
+}
+
+.status-pulled-by-data-broker {
+    background-color: #17a2b8; /* Teal */
+}
+
+.status-acknowledged-by-data-broker {
+    background-color: #ffc107; /* Amber */
+}
+
+.status-completed-by-data-broker {
+    background-color: #28a745; /* Green */
+}
+
+.status-withdraw-by-consumer {
+    background-color: #dc3545; /* Red */
+}
+
+.pagination-container {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.page-link {
+    background-color: white;
+    border: 1px solid #dee2e6;
+    padding: 2px 6px;
+    font-size: 0.85rem;
+}
+
+.page-item.active .page-link {
+    background-color: #b8daff;
+    border-color: #b8daff;
+    color: #000;
+}
+
+.sortable-header {
+    cursor: pointer;
+    position: relative;
+}
+
+.sort-icon {
+    position: absolute;
+    right: 6px;
+}
+
+.btn-primary.rounded-pill, .btn-secondary.rounded-pill {
+    border-radius: 50px;
+    padding-left: 14px;
+    padding-right: 14px;
+    font-size: 0.85rem;
+}
+

@@ -1,0 +1,184 @@
+﻿@using CPPA.SharedKernel.DTOs.Consumers
+
+@if (ConsumerField == null)
+{
+    <div> Field is null </div>
+}
+else
+{
+    @if (!GetIsSavedStatus())
+    {
+        var noWrapClass = "";
+
+        @if (NoWrap)
+        {
+            noWrapClass = "flex-nowrap";
+        }
+
+        <div class="row form-group @noWrapClass">
+
+            @InputForms @* This is where your actual InputText and ValidationMessage components should be *@
+
+            @if (GetIsVerifiedStatus() == VerificationStatus.UNVERIFIED)
+            {
+                @if (CanSaveField)
+                {
+                    <div class="col-auto d-flex align-items-center justify-content-center">
+                        <button type="button" class="btn btn-light" @onclick=@(() => OnSave.InvokeAsync())> @SaveButtonText </button>
+                    </div>
+                }
+
+                <div class="col-auto d-flex align-items-center justify-content-center">
+                    <div class="">
+                        <button type="button" class="btn btn-light" @onclick=@(() => OnRemove.InvokeAsync())> Cancel </button>
+                    </div>
+                </div>
+            }
+            else if (GetIsVerifiedStatus() == VerificationStatus.VERIFYING)
+            {
+                // show email field as "processing" or something similar
+                <div class="col-auto d-flex align-items-center justify-content-center">
+                    Processing...
+                </div>
+            }
+            else if (GetIsVerifiedStatus() == VerificationStatus.VERIFIED)
+            {
+                <div class="col-auto d-flex align-items-center justify-content-center">
+                    <span class="badge bg-success">Verified</span>
+                </div>
+            }
+        </div>
+
+        @* REMOVED THE PROBLEMATIC LINE: <ValidationMessage For=@(() => GetValue()) /> *@
+        @* The individual ValidationMessages should be within your InputForms RenderFragment for each specific input field. *@
+    }
+    else
+    {
+        <div class="row min-height-10 flex-nowrap">
+            <div class="col-auto wf-250px d-flex align-items-center">
+                <div> @(FilteredValue) </div>
+            </div>
+
+            @if (GetIsVerifiedStatus() == VerificationStatus.VERIFIED)
+            {
+                <div class="col-auto d-flex align-items-center justify-content-center">
+                    <span class="badge bg-success">Verified</span>
+                </div>
+            }
+
+            <div class="col-auto d-flex align-items-center justify-content-center">
+                @if (GetToDeleteStatus())
+                {
+                    <div>
+                        <span class="badge bg-danger">Delete on next save</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="btn btn-light" @onclick=@(() => OnRemove.InvokeAsync())> Remove </div>
+                }
+            </div>
+        </div>
+    }
+}
+
+@code {
+    [Parameter]
+    public string SaveButtonText { get; set; } = "Save";
+
+    [Parameter]
+    public bool NoWrap { get; set; } = true;
+
+    [Parameter]
+    public object? ConsumerField { get; set; }
+
+    [Parameter]
+    public string? InputId { get; set; }
+
+    [Parameter]
+    public string? FilteredValue { get; set; }
+
+    [Parameter]
+    public bool CanSaveField { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnRemove { get; set; }
+
+    [Parameter]
+    public EventCallback OnSave { get; set; }
+
+    [Parameter]
+    public EventCallback OnAfterBindValue { get; set; }
+
+    [Parameter]
+    public RenderFragment? InputForms { get; set; }
+
+    private VerificationStatus GetIsVerifiedStatus()
+    {
+        if (ConsumerField == null)
+            return VerificationStatus.UNVERIFIED;
+
+        // Use extension methods to get the verification status
+        return ConsumerField switch
+        {
+            ConsumerNameDto name => name.IsVerified(),
+            ConsumerEmailDto email => email.IsVerified(),
+            ConsumerPhoneDto phone => phone.IsVerified(),
+            ConsumerZipCodeDto zipCode => zipCode.IsVerified(),
+            ConsumerDeviceDto device => device.IsVerified(),
+            _ => VerificationStatus.UNVERIFIED
+        };
+    }
+
+    private bool GetIsSavedStatus()
+    {
+        if (ConsumerField == null)
+            return false;
+
+        // Use extension methods to get the saved status
+        return ConsumerField switch
+        {
+            ConsumerNameDto name => name.IsSaved(),
+            ConsumerEmailDto email => email.IsSaved(),
+            ConsumerPhoneDto phone => phone.IsSaved(),
+            ConsumerZipCodeDto zipCode => zipCode.IsSaved(),
+            ConsumerDeviceDto device => device.IsSaved(),
+            _ => false
+        };
+    }
+
+    private bool GetToDeleteStatus()
+    {
+        if (ConsumerField == null)
+            return false;
+
+        // Use extension methods to get the to delete status
+        return ConsumerField switch
+        {
+            ConsumerNameDto name => name.ToDelete(),
+            ConsumerEmailDto email => email.ToDelete(),
+            ConsumerPhoneDto phone => phone.ToDelete(),
+            ConsumerZipCodeDto zipCode => zipCode.ToDelete(),
+            ConsumerDeviceDto device => device.ToDelete(),
+            _ => false
+        };
+    }
+
+    // REMOVED GetValue() method because it's no longer used
+    // private string GetValue()
+    // {
+    //     if (ConsumerField == null)
+    //         return string.Empty;
+
+    //     // Use extension methods to get the value
+    //     return ConsumerField switch
+    //     {
+    //         ConsumerNameDto name => name.GetValue(),
+    //         ConsumerEmailDto email => email.GetValue(),
+    //         ConsumerPhoneDto phone => phone.GetValue(),
+    //         ConsumerZipCodeDto zipCode => zipCode.GetValue(),
+    //         ConsumerDeviceDto device => device.GetValue(),
+    //         _ => string.Empty
+    //     };
+    // }
+}

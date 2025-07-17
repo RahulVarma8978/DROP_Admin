@@ -2,6 +2,7 @@
 using CPPA.Application.DependencyInjection;
 using CPPA.CrossCutting.Middleware;
 using CPPA.CrossCuttingConcerns.Authorization;
+using CPPA.Application.Common.CQRS.Consumer;
 using CPPA.Domain.Entities.Consumer;
 using CPPA.Persistence.DependencyInjection;
 using CPPA.SharedKernel.DTOs.Consumers;
@@ -14,13 +15,19 @@ using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // 🔐 Load user secrets
 builder.Configuration.AddUserSecrets<Program>();
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+        options.JsonSerializerOptions.MaxDepth = 64;
+    });
 builder.Services.AddEndpointsApiExplorer();
 
 // 🔐 Swagger with Bearer auth support
@@ -92,30 +99,28 @@ builder.Services.AddCors(options =>
     });
 });
 
+
+
 // 🧩 Register Application, Infrastructure, and Persistence layers
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddPersistenceServices(builder.Configuration);
 
 // ✅ Register MediatR for CQRS handlers
-// ✅ Register MediatR for CQRS handlers
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssemblies(
         typeof(CreateEntityCommand<,,>).Assembly,
-        typeof(ListEntitiesQueryHandler<,>).Assembly
+        typeof(ListEntitiesQueryHandler<,>).Assembly,
+        typeof(GenericQueryHandler<,>).Assembly,
+        typeof(UpdateEntityCommand<,>).Assembly,
+        typeof(DeleteEntityCommand<>).Assembly,
+        typeof(GetEntityByIdQueryHandler<,>).Assembly,
+        typeof(GetAllDataBrokersQueryHandler).Assembly,
+        typeof(GetDropRequestSummaryQueryHandler).Assembly
+
     );
 });
-
-// ✅ Explicitly register open generic handler
-builder.Services.AddTransient<
-    IRequestHandler<
-        ListEntitiesQuery<CPPA.Domain.Entities.Consumer.Consumer, CPPA.SharedKernel.DTOs.Consumers.ConsumerReadDto>,
-        PaginatedResult<CPPA.SharedKernel.DTOs.Consumers.ConsumerReadDto>
->,
-    ListEntitiesQueryHandler<CPPA.Domain.Entities.Consumer.Consumer, CPPA.SharedKernel.DTOs.Consumers.ConsumerReadDto>
->();
-
 
 // 🔁 AutoMapper
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());

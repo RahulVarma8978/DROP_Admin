@@ -28,7 +28,7 @@ namespace CPPA.Application.Common.CQRS
                 request.Includes);
 
             if (entity == null)
-                throw new Exception($"{typeof(TEntity).Name} with Id {request.Id} not found.");
+                return null;
 
             return _mapper.Map<TDto>(entity);
         }

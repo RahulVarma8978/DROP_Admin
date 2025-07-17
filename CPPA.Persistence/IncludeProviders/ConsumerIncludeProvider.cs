@@ -8,11 +8,12 @@ public class ConsumerIncludeProvider : IIncludeProvider<Consumer>
     {
         return new Expression<Func<Consumer, object>>[]
         {
-            //c => c.Names,
-            //c => c.Emails,
-            //c => c.Phones,
-            //c => c.Devices,
-            //c => c.ZipCodes
+            c => c.Names,
+            c => c.Emails,
+            c => c.Phones,
+            c => c.Devices,
+            c => c.ZipCodes
+
         };
     }
 }

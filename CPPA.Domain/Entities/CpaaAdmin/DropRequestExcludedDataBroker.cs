@@ -15,12 +15,12 @@ namespace CPPA.Domain.Entities.CpaaAdmin
 
         public Guid DropRequestId { get; set; }
 
-        public Guid DataBrokerId { get; set; }    
+        public Guid DataBrokerId { get; set; }
 
-        //[ForeignKey("DataBrokerId")]
-        //public virtual DataBroker DataBroker { get; set; } = null!;
+        [ForeignKey("DataBrokerId")]
+        public  DataBroker DataBroker { get; set; } = null!;
 
-        //[ForeignKey("DropRequestId")]
-        //public virtual DropRequest DropRequest { get; set; } = null!;
+        [ForeignKey("DropRequestId")]
+        public DropRequest DropRequest { get; set; } = null!;
     }
 }
