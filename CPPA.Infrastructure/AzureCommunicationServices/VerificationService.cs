@@ -96,7 +96,22 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
         {
             await InitiateVerificationAsync(userId, contact, channel);
         }
+        public async Task SendConfirmationEmailAsync(string userId, string email, string message)
+        {
+            if (!IsValidEmail(email))
+                throw new ArgumentException("Invalid email format");
 
+            var emailRecipients = new EmailRecipients(new[] { new Azure.Communication.Email.EmailAddress(email) });
+            var emailMessage = new EmailMessage(
+                senderAddress: _configuration["AzureCommunicationServices:SenderEmail"],
+                content: new EmailContent("DROP Request Confirmation") { PlainText = message },
+                recipients: emailRecipients);
+
+            await _emailClient.SendAsync(wait: WaitUntil.Completed, message: emailMessage);
+
+            string logMessage = $"ConfirmationEmailSent|{userId}|Email sent to {email}|{DateTime.UtcNow}";
+
+        }
         private bool IsValidPhoneNumber(string phoneNumber) => Regex.IsMatch(phoneNumber, @"^\+1\d{10}$");
         private bool IsValidEmail(string email) => Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$");
         private string GenerateVerificationCode() => new Random().Next(100000, 999999).ToString();

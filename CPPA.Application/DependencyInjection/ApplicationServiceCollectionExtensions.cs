@@ -31,6 +31,11 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<CreateEntityCommand<DatabrokerPayment, DatabrokerPaymentCreateDto, Guid>, Guid>, CreateEntityCommandHandler<DatabrokerPayment, DatabrokerPaymentCreateDto, Guid>>();
             services.AddScoped<IRequestHandler<CreateEntityCommand<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto, Guid>, Guid>, CreateEntityCommandHandler<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto, Guid>>();
             services.AddScoped<IRequestHandler<CreateEntityCommand<DropRequest, DropRequestCreateDto, Guid>, Guid>, CreateEntityCommandHandler<DropRequest, DropRequestCreateDto, Guid>>();
+            services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerName, ConsumerNameDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerName, ConsumerNameDto, Guid>>();
+            services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerEmail, ConsumerEmailDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerEmail, ConsumerEmailDto, Guid>>();
+            services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerPhone, ConsumerPhoneDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerPhone, ConsumerPhoneDto, Guid>>();
+            services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerZipCode, ConsumerZipCodeDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerZipCode, ConsumerZipCodeDto, Guid>>();
+            services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerDevice, ConsumerDeviceDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerDevice, ConsumerDeviceDto, Guid>>();
 
 
 
@@ -52,6 +57,11 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<GenericQuery<DataBrokerUser, DataBrokerUserDto>, DataBrokerUserDto>, GenericQueryHandler<DataBrokerUser, DataBrokerUserDto>>();
             services.AddScoped<IRequestHandler<GenericQuery<FinancialYear, FinancialYearDto>, FinancialYearDto>, GenericQueryHandler<FinancialYear, FinancialYearDto>>();
             services.AddScoped<IRequestHandler<GenericQueryList<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto>, DropRequestExcludedDataBrokerDto>, GenericQueryListHandler<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto>>();
+            services.AddScoped<IRequestHandler<GenericQueryList<ConsumerName, ConsumerNameDto>, ConsumerNameDto>, GenericQueryListHandler<ConsumerName, ConsumerNameDto>>();
+            services.AddScoped<IRequestHandler<GenericQueryList<ConsumerEmail, ConsumerEmailDto>, ConsumerEmailDto>, GenericQueryListHandler<ConsumerEmail, ConsumerEmailDto>>();
+            services.AddScoped<IRequestHandler<GenericQueryList<ConsumerPhone, ConsumerPhoneDto>, ConsumerPhoneDto>, GenericQueryListHandler<ConsumerPhone, ConsumerPhoneDto>>();
+            services.AddScoped<IRequestHandler<GenericQueryList<ConsumerZipCode, ConsumerZipCodeDto>, ConsumerZipCodeDto>, GenericQueryListHandler<ConsumerZipCode, ConsumerZipCodeDto>>();
+            services.AddScoped<IRequestHandler<GenericQueryList<ConsumerDevice, ConsumerDeviceDto>, ConsumerDeviceDto>, GenericQueryListHandler<ConsumerDevice, ConsumerDeviceDto>>();
 
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<Consumer, ConsumerReadDto>, ConsumerReadDto>, GetEntityByIdQueryHandler<Consumer, ConsumerReadDto>>();
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBroker, DataBrokerDto>, DataBrokerDto>, GetEntityByIdQueryHandler<DataBroker, DataBrokerDto>>();

@@ -299,8 +299,9 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 {
                     if (existingDropRequest.DropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
                     {
-                        var addedDate = existingDropRequest.CreatedAt.ToString();
-                        return BadRequest($"Only one request can be processed every 45 days, \r\nYour last request has been submitted and will be processed: {addedDate}");
+                        var addedDate = existingDropRequest.CreatedAt.ToString("MM/dd/yyyy");
+                        var nextAllowedDate = existingDropRequest.CreatedAt.AddDays(45).ToString("MM/dd/yyyy");
+                        return BadRequest($"You already submitted a drop request. Next drop request can be submitted after 45 days on {nextAllowedDate}");
                     }
                     else
                     {
@@ -387,7 +388,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
             }
         }
 
-        private async Task<DropRequest?> GetActiveDropRequestWithin45Days(Guid consumerGuid, CancellationToken cancellationToken)
+        private async Task<DropRequestReadDto?> GetActiveDropRequestWithin45Days(Guid consumerGuid, CancellationToken cancellationToken)
         {
             var predicates = new List<Expression<Func<DropRequest, bool>>>
             {
@@ -397,21 +398,11 @@ namespace CPPA.DROP.Consumer.API.Controllers
             var query = new GenericQueryList<DropRequest, DropRequestReadDto>(predicates, new List<Expression<Func<DropRequest, object>>>());
             var result = await _mediator.Send(query, cancellationToken);
 
-            if (result != null)
-            {
-                return new DropRequest
-                {
-                    Id = result.Id,
-                    ConsumerGuid = consumerGuid,
-                    DropRequestStatusId = result.DropRequestStatusId,
-                    CreatedAt = result.CreatedAt
-                };
-            }
-
-            return null;
+            return result;
         }
-        [HttpPut("UpdateDropRequest")]
-        public async Task<IActionResult> UpdateDropRequest([FromBody] ConsumerIdentityFormDto consumerIdentityForm, CancellationToken cancellationToken)
+
+        [HttpPost("UpdateDropRequestConsumerInfo")]
+        public async Task<IActionResult> UpdateDropRequestConsumerInfo([FromBody] ConsumerIdentityFormDto consumerIdentityForm, CancellationToken cancellationToken)
         {
             try
             {
@@ -420,191 +411,97 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     return BadRequest(new { message = "Consumer identity form data cannot be null" });
                 }
 
-                // Update main consumer entity
-                var consumerUpdateDto = new ConsumerReadDto
-                {
-                    Id = consumerIdentityForm.ConsumerGuid,
-                    DateOfBirth = consumerIdentityForm.DateOfBirth,
-                    Names = consumerIdentityForm.Names,
-                    IsAuthorizedAgent = consumerIdentityForm.AuthorizedAgent,
-                    Emails = consumerIdentityForm.EmailAddresses,
-                    Phones = consumerIdentityForm.PhoneNumbers,
-                    Devices = consumerIdentityForm.DeviceIdentifiers,
-                    ZipCodes = consumerIdentityForm.ZipCodes
-                };
+                // Process only new items (without DbId) to avoid duplicates
+                await ProcessNewItemsOnly(consumerIdentityForm, cancellationToken);
 
-                var updateCommand = new UpdateEntityCommand<CPPA.Domain.Entities.Consumer.Consumer, ConsumerReadDto>(consumerUpdateDto);
-                await _mediator.Send(updateCommand, cancellationToken);
-
-                // Process child entities (names, emails, phones, etc.)
-                await ProcessChildEntities(consumerIdentityForm, cancellationToken);
-
-                // Return the updated ConsumerIdentityFormDto
+                // Return the updated ConsumerIdentityFormDto with DbIds populated
                 return Ok(consumerIdentityForm);
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { message = "An error occurred while updating consumer identity", error = ex.Message });
+                return StatusCode(500, new { message = "An error occurred while saving new items", error = ex.Message });
             }
         }
 
-        private async Task ProcessChildEntities(ConsumerIdentityFormDto consumerIdentityForm, CancellationToken cancellationToken)
+        private async Task ProcessNewItemsOnly(ConsumerIdentityFormDto consumerIdentityForm, CancellationToken cancellationToken)
         {
-            // Process Names
-            foreach (var nameDto in consumerIdentityForm.Names)
+            // Process only new Names (without DbId)
+            var newNames = consumerIdentityForm.Names.Where(n => n.DbId == null).ToList();
+            foreach (var nameDto in newNames)
             {
-                if (nameDto.DbId.HasValue)
+                if (await IsDuplicateName(consumerIdentityForm.ConsumerGuid, nameDto, cancellationToken))
                 {
-                    if (nameDto.ToDelete)
-                    {
-                        var deleteCommand = new DeleteEntityCommand<ConsumerName>(nameDto.DbId.Value);
-                        await _mediator.Send(deleteCommand, cancellationToken);
-                    }
-                    else
-                    {
-                        // Update existing name
-                        nameDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                        var updateCommand = new UpdateEntityCommand<ConsumerName, ConsumerNameDto>(nameDto);
-                        await _mediator.Send(updateCommand, cancellationToken);
-                    }
+                    continue; // Skip duplicates
                 }
-                else
-                {
-                    if (await IsDuplicateName(consumerIdentityForm.ConsumerGuid, nameDto, cancellationToken))
-                    {
-                        continue;
-                    }
-                    // Create new name
-                    nameDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                    var createCommand = new CreateEntityCommand<ConsumerName, ConsumerNameDto, Guid>(nameDto);
-                    await _mediator.Send(createCommand, cancellationToken);
-                }
+
+                nameDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
+                var createCommand = new CreateEntityCommand<ConsumerName, ConsumerNameDto, Guid>(nameDto);
+                var newId = await _mediator.Send(createCommand, cancellationToken);
+                nameDto.DbId = newId; // Set the DbId for the created item
             }
 
-            // Process Emails
-            foreach (var emailDto in consumerIdentityForm.EmailAddresses)
+            // Process only new Emails (without DbId)
+            var newEmails = consumerIdentityForm.EmailAddresses.Where(e => e.DbId == null).ToList();
+            foreach (var emailDto in newEmails)
             {
-                if (emailDto.DbId.HasValue)
+                if (await IsDuplicateEmail(consumerIdentityForm.ConsumerGuid, emailDto, cancellationToken))
                 {
-                    if (emailDto.ToDelete)
-                    {
-                        var deleteCommand = new DeleteEntityCommand<ConsumerEmail>(emailDto.DbId.Value);
-                        await _mediator.Send(deleteCommand, cancellationToken);
-                    }
-                    else
-                    {
-                        // Update existing email
-                        emailDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                        var updateCommand = new UpdateEntityCommand<ConsumerEmail, ConsumerEmailDto>(emailDto);
-                        await _mediator.Send(updateCommand, cancellationToken);
-                    }
+                    continue; // Skip duplicates
                 }
-                else
-                {
-                    if (await IsDuplicateEmail(consumerIdentityForm.ConsumerGuid, emailDto, cancellationToken))
-                    {
-                        continue;
-                    }
-                    // Create new email
-                    emailDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                    var createCommand = new CreateEntityCommand<ConsumerEmail, ConsumerEmailDto, Guid>(emailDto);
-                    await _mediator.Send(createCommand, cancellationToken);
-                }
+
+                emailDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
+                var createCommand = new CreateEntityCommand<ConsumerEmail, ConsumerEmailDto, Guid>(emailDto);
+                var newId = await _mediator.Send(createCommand, cancellationToken);
+                emailDto.DbId = newId; // Set the DbId for the created item
             }
 
-            // Process Phone Numbers
-            foreach (var phoneDto in consumerIdentityForm.PhoneNumbers)
+            // Process only new Phone Numbers (without DbId)
+            var newPhones = consumerIdentityForm.PhoneNumbers.Where(p => p.DbId == null).ToList();
+            foreach (var phoneDto in newPhones)
             {
-                if (phoneDto.DbId.HasValue)
+                if (await IsDuplicatePhone(consumerIdentityForm.ConsumerGuid, phoneDto, cancellationToken))
                 {
-                    if (phoneDto.ToDelete)
-                    {
-                        var deleteCommand = new DeleteEntityCommand<ConsumerPhone>(phoneDto.DbId.Value);
-                        await _mediator.Send(deleteCommand, cancellationToken);
-                    }
-                    else
-                    {
-                        // Update existing phone
-                        phoneDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                        var updateCommand = new UpdateEntityCommand<ConsumerPhone, ConsumerPhoneDto>(phoneDto);
-                        await _mediator.Send(updateCommand, cancellationToken);
-                    }
+                    continue; // Skip duplicates
                 }
-                else
-                {
-                    if (await IsDuplicatePhone(consumerIdentityForm.ConsumerGuid, phoneDto, cancellationToken))
-                    {
-                        continue; 
-                    }
-                    // Create new phone
-                    phoneDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                    var createCommand = new CreateEntityCommand<ConsumerPhone, ConsumerPhoneDto, Guid>(phoneDto);
-                    await _mediator.Send(createCommand, cancellationToken);
-                }
+
+                phoneDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
+                var createCommand = new CreateEntityCommand<ConsumerPhone, ConsumerPhoneDto, Guid>(phoneDto);
+                var newId = await _mediator.Send(createCommand, cancellationToken);
+                phoneDto.DbId = newId; // Set the DbId for the created item
             }
 
-            // Process Zip Codes
-            foreach (var zipCodeDto in consumerIdentityForm.ZipCodes)
+            // Process only new Zip Codes (without DbId)
+            var newZipCodes = consumerIdentityForm.ZipCodes.Where(z => z.DbId == null).ToList();
+            foreach (var zipCodeDto in newZipCodes)
             {
-                if (zipCodeDto.DbId.HasValue)
+                if (await IsDuplicateZipCode(consumerIdentityForm.ConsumerGuid, zipCodeDto, cancellationToken))
                 {
-                    if (zipCodeDto.ToDelete)
-                    {
-                        var deleteCommand = new DeleteEntityCommand<ConsumerZipCode>(zipCodeDto.DbId.Value);
-                        await _mediator.Send(deleteCommand, cancellationToken);
-                    }
-                    else
-                    {
-                        // Update existing zip code
-                        zipCodeDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                        var updateCommand = new UpdateEntityCommand<ConsumerZipCode, ConsumerZipCodeDto>(zipCodeDto);
-                        await _mediator.Send(updateCommand, cancellationToken);
-                    }
+                    continue; // Skip duplicates
                 }
-                else
-                {
-                    if (await IsDuplicateZipCode(consumerIdentityForm.ConsumerGuid, zipCodeDto, cancellationToken))
-                    {
-                        continue; 
-                    }
-                    // Create new zip code
-                    zipCodeDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                    var createCommand = new CreateEntityCommand<ConsumerZipCode, ConsumerZipCodeDto, Guid>(zipCodeDto);
-                    await _mediator.Send(createCommand, cancellationToken);
-                }
+
+                zipCodeDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
+                var createCommand = new CreateEntityCommand<ConsumerZipCode, ConsumerZipCodeDto, Guid>(zipCodeDto);
+                var newId = await _mediator.Send(createCommand, cancellationToken);
+                zipCodeDto.DbId = newId; // Set the DbId for the created item
             }
 
-            // Process Device Identifiers
-            foreach (var deviceDto in consumerIdentityForm.DeviceIdentifiers)
+            // Process only new Device Identifiers (without DbId)
+            var newDevices = consumerIdentityForm.DeviceIdentifiers.Where(d => d.DbId == null).ToList();
+            foreach (var deviceDto in newDevices)
             {
-                if (deviceDto.DbId.HasValue)
+                if (await IsDuplicateDevice(consumerIdentityForm.ConsumerGuid, deviceDto, cancellationToken))
                 {
-                    if (deviceDto.ToDelete)
-                    {
-                        var deleteCommand = new DeleteEntityCommand<ConsumerDevice>(deviceDto.DbId.Value);
-                        await _mediator.Send(deleteCommand, cancellationToken);
-                    }
-                    else
-                    {
-                        if (await IsDuplicateDevice(consumerIdentityForm.ConsumerGuid, deviceDto, cancellationToken))
-                        {
-                            continue; 
-                        }
-                        // Update existing device
-                        deviceDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                        var updateCommand = new UpdateEntityCommand<ConsumerDevice, ConsumerDeviceDto>(deviceDto);
-                        await _mediator.Send(updateCommand, cancellationToken);
-                    }
+                    continue; // Skip duplicates
                 }
-                else
-                {
-                    // Create new device
-                    deviceDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                    var createCommand = new CreateEntityCommand<ConsumerDevice, ConsumerDeviceDto, Guid>(deviceDto);
-                    await _mediator.Send(createCommand, cancellationToken);
-                }
+
+                deviceDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
+                var createCommand = new CreateEntityCommand<ConsumerDevice, ConsumerDeviceDto, Guid>(deviceDto);
+                var newId = await _mediator.Send(createCommand, cancellationToken);
+                deviceDto.DbId = newId; // Set the DbId for the created item
             }
         }
+
+
         private async Task<bool> IsDuplicateName(Guid consumerGuid, ConsumerNameDto nameDto, CancellationToken cancellationToken)
         {
             var predicates = new List<Expression<Func<ConsumerName, bool>>>

@@ -17,6 +17,14 @@
 
 <h3 class="mb-3">You successfully submitted a request to delete your data.</h3>
 
+@if (requestId != Guid.Empty)
+{
+    <div class="mb-3">
+        <p>Your status ID is <strong>@requestId.ToString("N").ToUpperInvariant()</strong>.</p>
+        <p>You can use this ID to check your <a href="/success" class="text-decoration-underline text-primary">DROP status</a>. Be sure to keep this number.</p>
+    </div>
+}
+
 
 @if (consumerIdentity == null)
 {
@@ -138,7 +146,8 @@ else
     private IEnumerable<Claim> claims = Enumerable.Empty<Claim>();
     private string? errorMessage = string.Empty;
     private ConsumerIdentityFormDto? consumerIdentity;
-
+    private Guid requestId = Guid.Empty;
+    
     protected override async Task OnInitializedAsync()
     {
         // Initialize if needed
@@ -189,6 +198,11 @@ else
                         ZipCodes = consumer.ZipCodes,
                         DeviceIdentifiers = consumer.Devices
                     };
+                }
+                var dropRequest = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumer.Id);
+                if (dropRequest != null)
+                {
+                    requestId = dropRequest.Id;
                 }
 
                 if (consumerIdentity == null)
