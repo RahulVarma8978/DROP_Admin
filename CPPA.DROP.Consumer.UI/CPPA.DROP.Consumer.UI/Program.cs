@@ -101,7 +101,9 @@ builder.Services.AddAuthentication(options =>
 
     options.Events.OnRedirectToIdentityProvider = ctx =>
     {
-        ctx.ProtocolMessage.Parameters.Add("scheme", oidcConfig.AuthnScheme);
+        var scheme = ctx.Request.Cookies["authn_scheme"] ?? oidcConfig.AuthnScheme;
+
+        ctx.ProtocolMessage.Parameters.Add("scheme", scheme);
         return Task.CompletedTask;
     };
 
