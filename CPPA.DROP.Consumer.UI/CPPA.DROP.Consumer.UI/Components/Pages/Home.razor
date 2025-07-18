@@ -94,7 +94,7 @@
 
             // Set the cookie for the scheme
             await JSRuntime.InvokeVoidAsync("eval", $"document.cookie = 'authn_scheme={scheme}; path=/'");
-            Navigation.NavigateTo("authentication/login", forceLoad: true);
+            Navigation.NavigateTo("authentication/login?returnUrl=/droprequest", forceLoad: true);
             
         }
         catch (Exception ex)
@@ -106,11 +106,11 @@
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         if (authState?.User?.Identity != null && !authState.User.Identity.IsAuthenticated)
         {
-            Navigation.NavigateTo("authentication/login", forceLoad: true);
+            Navigation.NavigateTo("authentication/login?returnUrl=/droprequest", forceLoad: true);
         }
         else
         {
-            Navigation.NavigateTo("/DropRequest", forceLoad: true);
+            Navigation.NavigateTo("/dropRequest", forceLoad: true);
         }
 
         //         //Use BaseUri to avoid hardcoding the port — more portable for different environments

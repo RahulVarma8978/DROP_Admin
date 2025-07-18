@@ -31,8 +31,8 @@
                     </div>
                     @if (ShouldShowCrossIcon(name))
                     {
-                        <button type="button" class="btn btn-link p-0 ms-2" @onclick="() => RemoveName(name)">
-                            <i class="bi bi-x"></i>
+                        <button type="button" class="btn btn-link" @onclick="() => RemoveName(name)">
+                            <i class="bi bi-x fs-3 text-danger"></i>
                         </button>
                     }
                 </div>
@@ -91,8 +91,8 @@
                     </div>
                     @if (ShouldShowCrossIcon(zip))
                     {
-                        <button type="button" class="btn btn-link p-0 ms-2" @onclick="() => RemoveZip(zip)">
-                            <i class="bi bi-x"></i>
+                        <button type="button" class="btn btn-link" @onclick="() => RemoveZip(zip)">
+                            <i class="bi bi-x fs-3 text-danger"></i>
                         </button>
                     }
                 </div>
@@ -132,8 +132,8 @@
                     </div>
                     @if (ShouldShowCrossIcon(email))
                     {
-                        <button type="button" class="btn btn-link p-0 ms-2" @onclick="() => RemoveEmail(email)">
-                            <i class="bi bi-x"></i>
+                        <button type="button" class="btn btn-link" @onclick="() => RemoveEmail(email)">
+                            <i class="bi bi-x fs-3 text-danger"></i>
                         </button>
                     }
                 </div>
@@ -178,8 +178,8 @@
                     </div>
                     @if (ShouldShowCrossIcon(phone))
                     {
-                        <button type="button" class="btn btn-link p-0 ms-2" @onclick="() => RemovePhone(phone)">
-                            <i class="bi bi-x"></i>
+                        <button type="button" class="btn btn-link" @onclick="() => RemovePhone(phone)">
+                            <i class="bi bi-x fs-3 text-danger"></i>
                         </button>
                     }
                 </div>
@@ -224,8 +224,8 @@
                     </div>
                     @if (ShouldShowCrossIcon(device))
                     {
-                        <button type="button" class="btn btn-link p-0 ms-2" @onclick="() => RemoveDevice(device)">
-                            <i class="bi bi-x"></i>
+                        <button type="button" class="btn btn-link" @onclick="() => RemoveDevice(device)">
+                            <i class="bi bi-x fs-3 text-danger"></i>
                         </button>
                     }
                 </div>
@@ -272,14 +272,15 @@
     }
 
     <div class="row mt-4 mb-3">
+        
+        <div class="col-sm-auto">
+            <button type="submit" class="btn btn-success" @onclick="HandleSubmitRequest">Submit New Request</button>
+        </div>
         <div class="col-sm-auto">
             <button type="button" class="btn btn-primary" @onclick="HandleSaveChanges">Save</button>
         </div>
         <div class="col-sm-auto">
-            <button type="submit" class="btn btn-success">Submit Request</button>
-        </div>
-        <div class="col-sm-auto">
-            <button type="button" class="btn btn-warning" @onclick="HandleWithdrawRequest">Withdraw Request</button>
+            <a href="/droprequest" class="text-decoration-underline text-primary" @onclick="HandleWithdrawRequest" @onclick:preventDefault>Cancel Previous Request</a>
         </div>
     </div>
 

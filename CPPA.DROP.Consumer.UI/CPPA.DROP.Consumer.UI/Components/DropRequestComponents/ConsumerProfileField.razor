@@ -77,8 +77,8 @@ else
                 {
                     @if (ShowCrossIcon)
                     {
-                        <button type="button" class="btn btn-link p-0" @onclick=@(() => OnRemove.InvokeAsync())>
-                            <i class="bi bi-x fs-5 text-dark"></i>
+                        <button type="button" class="btn btn-link p-0" @onclick="@(() => OnRemove.InvokeAsync())">
+                            <i class="bi bi-x fs-3 text-danger"></i> 
                         </button>
                     }
                     else
