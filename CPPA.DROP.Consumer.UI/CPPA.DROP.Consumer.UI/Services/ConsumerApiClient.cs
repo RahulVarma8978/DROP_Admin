@@ -255,12 +255,12 @@ namespace CPPA.DROP.Consumer.UI.Services
                 throw new HttpRequestException($"Error posting Drop Request form: {ex.Message}");
             }
         }
-        public async Task<ConsumerIdentityFormDto?> UpdateConsumerDropRequestAsync(ConsumerIdentityFormDto consumerIdentityFormDto)
+        public async Task<ConsumerIdentityFormDto?> UpdateDropRequestConsumerInfoAsync(ConsumerIdentityFormDto consumerIdentityFormDto)
         {
             try
             {
                 var client = _httpClientFactory.CreateClient("ConsumerApi");
-                var response = await client.PutAsJsonAsync("Consumer/UpdateDropRequest", consumerIdentityFormDto);
+                var response = await client.PostAsJsonAsync("Consumer/UpdateDropRequestConsumerInfo", consumerIdentityFormDto);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -279,16 +279,17 @@ namespace CPPA.DROP.Consumer.UI.Services
                 if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
                 {
                     var errorResult = await response.Content.ReadAsStringAsync();
-                    throw new HttpRequestException($"Consumer identity update validation failed: {errorResult}");
+                    throw new HttpRequestException($"Consumer identity save validation failed: {errorResult}");
                 }
 
-                throw new HttpRequestException($"Error updating consumer identity: {response.ReasonPhrase}");
+                throw new HttpRequestException($"Error saving consumer identity: {response.ReasonPhrase}");
             }
             catch (Exception ex)
             {
-                throw new HttpRequestException($"Error updating consumer identity: {ex.Message}");
+                throw new HttpRequestException($"Error saving consumer identity: {ex.Message}");
             }
         }
+
         private ConsumerCreateDto MapIdConsumerFormToConsumerCreateDto(ConsumerIdentityFormDto form)
         {
             var dto = new ConsumerCreateDto

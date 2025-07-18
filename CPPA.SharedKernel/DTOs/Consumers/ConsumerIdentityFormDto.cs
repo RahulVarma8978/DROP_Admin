@@ -5,9 +5,7 @@ using CPPA.SharedKernel.DTOs.Security;
 
 namespace CPPA.SharedKernel.DTOs.Consumers
 {
-    /// <summary>
-    /// DTO for managing consumer identity information in forms
-    /// </summary>
+   
     public class ConsumerIdentityFormDto
     {
         public Guid ConsumerGuid { get; set; }
@@ -17,6 +15,8 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         public List<ConsumerNameDto> Names { get; set; } = new();
 
         public string DateOfBirth { get; set; }
+
+        public string? ConfirmationEmail { get; set; }
 
         public List<ConsumerZipCodeDto> ZipCodes { get; set; } = new();
 
@@ -159,7 +159,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
             return (name.FirstName.Length > 0 && name.LastName.Length > 0) ? $"{name.FirstName[0]}**************{name.LastName[^1]}" : "***";
         }
 
-        public static bool IsSaved(this ConsumerNameDto name) => false; 
+        public static bool IsSaved(this ConsumerNameDto name) => name.DbId != null;
 
         public static VerificationStatus IsVerified(this ConsumerNameDto name) => name.IsVerifiedStatus;
         public static void SetIsVerified(this ConsumerNameDto name, VerificationStatus value) => name.IsVerifiedStatus = value;
@@ -208,7 +208,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         public static string GetFilteredPhoneValue(this ConsumerPhoneDto phone)
         {
             return !string.IsNullOrEmpty(phone.PhoneNumber) && phone.PhoneNumber.Length > 1
-            ? $"{phone.PhoneNumber[2]}********{phone.PhoneNumber[^1]}"
+            ? $"{phone.PhoneNumber[0]}********{phone.PhoneNumber[^1]}"
             : "*";
 
         }
@@ -217,7 +217,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         {
             return phone.PhoneNumber.Length >= 3 ? phone.PhoneNumber.Substring(0, 3) : string.Empty;
         }
-        public static bool IsSaved(this ConsumerPhoneDto phone) => false;
+        public static bool IsSaved(this ConsumerPhoneDto phone) => phone.DbId != null;
         public static VerificationStatus IsVerified(this ConsumerPhoneDto phone) => phone.IsVerifiedStatus;
         public static void SetIsVerified(this ConsumerPhoneDto phone, VerificationStatus value) => phone.IsVerifiedStatus = value;
         public static bool ToDelete(this ConsumerPhoneDto phone) => false;
@@ -243,7 +243,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
 
         }
 
-        public static bool IsSaved(this ConsumerZipCodeDto zipCode) => false; 
+        public static bool IsSaved(this ConsumerZipCodeDto zipCode) => zipCode.DbId != null;
 
         public static VerificationStatus IsVerified(this ConsumerZipCodeDto zipCode) => zipCode.IsVerifiedStatus;
         public static void SetIsVerified(this ConsumerZipCodeDto zipCode, VerificationStatus value) => zipCode.IsVerifiedStatus = value;
@@ -270,7 +270,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
 
         }
 
-        public static bool IsSaved(this ConsumerDeviceDto device) => false; 
+        public static bool IsSaved(this ConsumerDeviceDto device) => device.DbId != null;
         public static VerificationStatus IsVerified(this ConsumerDeviceDto device) => device.IsVerifiedStatus;
         public static void SetIsVerified(this ConsumerDeviceDto device, VerificationStatus value) => device.IsVerifiedStatus = value;
         public static bool ToDelete(this ConsumerDeviceDto device) => false;

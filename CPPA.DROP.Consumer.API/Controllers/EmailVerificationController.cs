@@ -56,5 +56,18 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return BadRequest(ex.Message);
             }
         }
+        [HttpPost("send-confirmation")]
+        public async Task<IActionResult> SendConfirmationEmail([FromBody] ConfirmationEmailRequest request)
+        {
+            try
+            {
+                await _verificationService.SendConfirmationEmailAsync(request.UserId, request.Email, request.Message);
+                return Ok("Confirmation email sent");
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
     }
 }

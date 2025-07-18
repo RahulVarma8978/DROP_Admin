@@ -62,5 +62,17 @@ namespace CPPA.DROP.Consumer.UI.Services
                 throw new ArgumentException(errorMessage);
             }
         }
+        public virtual async Task SendConfirmationEmailAsync(string userId, string email, string message)
+        {
+            var requestBody = new ConfirmationEmailRequest { UserId = userId, Email = email, Message = message };
+            var response = await _httpClient.PostAsJsonAsync($"{_baseUrl}email-verification/send-confirmation", requestBody);
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorMessage = GenerateErrorMessage(response);
+                _logger.LogError(errorMessage);
+
+                throw new ArgumentException(errorMessage);
+            }
+        }
     }
 }

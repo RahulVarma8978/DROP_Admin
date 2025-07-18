@@ -60,5 +60,50 @@ namespace CPPA.DROP.Consumer.UI.Services
             }
         }
 
+        // Landline Phone Verification
+
+        public virtual async Task InitiateVoiceVerificationAsync(string userId, string phoneNumber)
+        {
+            var requestBody = new PhoneVerificationRequest { UserId = userId, PhoneNumber = phoneNumber, Code = "" };
+            var response = await _httpClient.PostAsJsonAsync($"{_baseUrl}voice-verification/initiate", requestBody);
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorMessage = GenerateErrorMessage(response);
+                _logger.LogError(errorMessage);
+
+                throw new ArgumentException(errorMessage);
+            }
+        }
+        public virtual async Task<bool> VerifyVoiceCodeAsync(string userId, string phoneNumber, string code)
+        {
+            var requestBody = new PhoneVerificationRequest { UserId = userId, PhoneNumber = phoneNumber, Code = code };
+            var response = await _httpClient.PostAsJsonAsync($"{_baseUrl}voice-verification/verify", requestBody);
+            if (response.IsSuccessStatusCode)
+            {
+                return true; // Verification successful
+            }
+            else
+            {
+                var errorMessage = GenerateErrorMessage(response);
+                _logger.LogError(errorMessage);
+
+                throw new InvalidOperationException(errorMessage);
+            }
+        }
+        public virtual async Task ResendVoiceVerificationAsync(string userId, string phoneNumber)
+        {
+            var requestBody = new PhoneVerificationRequest { UserId = userId, PhoneNumber = phoneNumber, Code = "" };
+            var response = await _httpClient.PostAsJsonAsync($"{_baseUrl}voice-verification/resend", requestBody);
+            if (!response.IsSuccessStatusCode)
+            {
+
+                var errorMessage = GenerateErrorMessage(response);
+                _logger.LogError(errorMessage);
+
+                throw new ArgumentException(errorMessage);
+            }
+        }
+
+
     }
 }
