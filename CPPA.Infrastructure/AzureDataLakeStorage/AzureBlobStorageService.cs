@@ -1,69 +1,57 @@
 ﻿using Azure.Storage.Blobs;
-using Azure.Storage.Blobs.Specialized;
 using CPPA.SharedKernel.Interfaces;
 using Microsoft.Extensions.Options;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace CPPA.Infrastructure.AzureDataLakeStorage
 {
-    public class AzureBlobStorageService : IAzureDataLakeService
+    public class BlobStorageService : IBlobStorageService
     {
         private readonly BlobContainerClient _container;
-        private readonly AzureBlobStorageOptions _opts;
+        private readonly string _directory;
 
-        public AzureBlobStorageService(IOptions<AzureBlobStorageOptions> opts)
+        public BlobStorageService(IOptions<DataUploadOptions> opts)
         {
-            _opts = opts.Value;
-            _container = new BlobContainerClient(
-                _opts.ConnectionString,
-                _opts.ContainerName);
+            var o = opts.Value;
+            _directory = string.IsNullOrWhiteSpace(o.Directory)
+                ? string.Empty
+                : o.Directory.TrimEnd('/');
 
+            _container = new BlobContainerClient(
+                o.ConnectionString,
+                o.ContainerName);
             _container.CreateIfNotExists();
         }
 
-        public async Task UploadLogFileAsync(string directoryPath, string fileName, Stream content, CancellationToken cancellationToken = default)
+        public async Task UploadAsync(string blobName, Stream data, CancellationToken cancellationToken)
         {
-            // directoryPath can be empty or e.g. "logs/critical"
-            var blobName = string.IsNullOrWhiteSpace(directoryPath)
-                ? fileName
-                : $"{directoryPath.TrimEnd('/')}/{fileName}";
+            data.Position = 0;
+            var path = string.IsNullOrWhiteSpace(_directory)
+                ? blobName
+                : $"{_directory}/{blobName}";
 
-            var blob = _container.GetBlobClient(blobName);
-            await blob.UploadAsync(content, overwrite: true, cancellationToken);
+            var blobClient = _container.GetBlobClient(path);
+            await blobClient.UploadAsync(
+                data, overwrite: true, cancellationToken);
         }
 
-        public async Task AppendToLogFileAsync(string filePath, string logEntry, CancellationToken cancellationToken = default)
+        public async Task<IEnumerable<string>> ListFilesAsync(string prefix, CancellationToken cancellationToken)
         {
-            // filePath = e.g. "logs/critical/2025-06-23.log"
-            var appendBlob = _container.GetAppendBlobClient(filePath);
-
-            // Create the append‐blob if it doesn't exist
-            if (!await appendBlob.ExistsAsync(cancellationToken))
-                await appendBlob.CreateIfNotExistsAsync(cancellationToken: cancellationToken);
-
-            // Append the new entry
-            using var ms = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(logEntry));
-            await appendBlob.AppendBlockAsync(ms, cancellationToken: cancellationToken);
+            var results = new List<string>();
+            var searchPrefix = string.IsNullOrWhiteSpace(_directory) ? prefix : $"{_directory}/{prefix}";
+            await foreach (var blobItem in _container.GetBlobsAsync(prefix: searchPrefix, cancellationToken: cancellationToken))
+            {
+                var name = blobItem.Name;
+                results.Add(string.IsNullOrWhiteSpace(_directory) ? name : name.Substring(_directory.Length + 1));
+            }
+            return results;
         }
 
-        public async Task<IReadOnlyList<string>> ListFilesAsync(string directoryPath, CancellationToken cancellationToken = default)
+        public async Task<Stream> DownloadAsync(string blobName, CancellationToken cancellationToken)
         {
-            // lists blob names under a virtual folder
-            var items = _container.GetBlobsAsync(prefix: directoryPath, cancellationToken: cancellationToken);
-            var list = new List<string>();
-            await foreach (var b in items)
-                list.Add(b.Name);
-            return list;
-        }
-
-        public async Task DeleteLogFileAsync(string filePath, CancellationToken cancellationToken = default)
-        {
-            var blob = _container.GetBlobClient(filePath);
-            await blob.DeleteIfExistsAsync(cancellationToken: cancellationToken);
+            var path = string.IsNullOrWhiteSpace(_directory) ? blobName : $"{_directory}/{blobName}";
+            var client = _container.GetBlobClient(path);
+            var response = await client.DownloadAsync(cancellationToken);
+            return response.Value.Content;
         }
     }
 }
