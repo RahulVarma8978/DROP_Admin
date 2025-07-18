@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using CPPA.Domain.Entities.Consumers;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
+﻿using CPPA.Domain.Entities.Consumers;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace CPPA.Persistence.Configurations.Consumers
 {
@@ -54,6 +49,15 @@ namespace CPPA.Persistence.Configurations.Consumers
                 .HasForeignKey(e => e.RequestId)
                 .HasConstraintName("FK_ConsumerNamesDeletionStatus_DropRequests")
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Property(e => e.HashTypeId)
+                .IsRequired();
+
+            builder.HasOne(e => e.LookUpCode)
+                .WithMany()  // or .WithMany(l => l.ConsumerNamesDeletionStatuses) if configured
+                .HasForeignKey(e => e.HashTypeId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK_ConsumerNamesDeletionStatus_LookUpCode");
         }
     }
 }

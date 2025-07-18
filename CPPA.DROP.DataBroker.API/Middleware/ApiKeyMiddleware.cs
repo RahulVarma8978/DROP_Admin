@@ -1,10 +1,8 @@
 ﻿using CPPA.Application.Common.CQRS.DataBroker;
-using System.Threading;
 using CPPA.Application.Common.CQRS.DataDownload;
 using CPPA.Infrastructure.Messaging;
 using CPPA.SharedKernel.Interfaces;
 using MediatR;
-using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.Options;
 
 namespace CPPA.DROP.DataBroker.API.Middleware
@@ -16,9 +14,9 @@ namespace CPPA.DROP.DataBroker.API.Middleware
         private readonly IMessageBusService _messageBusService;
         private readonly AzureServiceBusOptions _azureServiceBusOptions;
 
-        public ApiKeyMiddleware(RequestDelegate next, 
-            ILogger<ApiKeyMiddleware> logger, 
-            IMessageBusService messageBusService, 
+        public ApiKeyMiddleware(RequestDelegate next,
+            ILogger<ApiKeyMiddleware> logger,
+            IMessageBusService messageBusService,
             IOptions<AzureServiceBusOptions> azureServiceBusOptions)
         {
             _next = next;
@@ -34,7 +32,7 @@ namespace CPPA.DROP.DataBroker.API.Middleware
 
             var path = context.Request.Path.Value;
 
-            if (path.StartsWith("/api/data/download"))
+            if (path.StartsWith("/api/data/download") || path.StartsWith("/api/data/ExportData"))
             {
                 var apiKey = context.Request.Headers["X-API-KEY"].FirstOrDefault();
 
@@ -57,13 +55,13 @@ namespace CPPA.DROP.DataBroker.API.Middleware
                 var query = new DataBrokerSnapshotQuery(dataBrokerKey.DataBrokerId);
                 var result = await mediator.Send(query);
 
-                if(result == null)
+                if (result == null)
                 {
                     context.Response.StatusCode = StatusCodes.Status403Forbidden;
                     await context.Response.WriteAsync("Invalid data broker key");
                     return;
-                } 
-                else if(result.PaymentAmount > 0 && result.PaymentDueDate <= DateTime.Now)
+                }
+                else if (result.PaymentAmount > 0 && result.PaymentDueDate <= DateTime.Now)
                 {
                     context.Response.StatusCode = StatusCodes.Status403Forbidden;
                     await context.Response.WriteAsync("Payment Due!!!");
