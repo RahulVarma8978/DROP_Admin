@@ -23,7 +23,7 @@ namespace CPPA.DROP.Consumer.UI.Services
         public async Task<Guid> CreateConsumerAsync(ConsumerCreateDto consumerDto)
         {
             var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.PostAsJsonAsync("Consumer/CreateConsumer", consumerDto);
+            var response = await client.PostAsJsonAsync("Consumer/CreateConsumerDropRequest", consumerDto);
 
             if (response.IsSuccessStatusCode)
             {

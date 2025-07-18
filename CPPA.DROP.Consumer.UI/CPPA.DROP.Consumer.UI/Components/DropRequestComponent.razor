@@ -22,7 +22,7 @@
 
 <div class="container">
     <h2 class="text-left mt-4 mb-4">Submit your Drop Request</h2>
-
+    
     <EditForm EditContext="editContext">
         <FluentValidationValidator />
 
@@ -56,19 +56,23 @@
                             <InputForms>
                                 <div class="col-sm-3">
                                     <div class="d-flex align-items-center">
-                                        <label for="@firstNameField">@firstNameLabel</label>
+                                        <span class="text-danger">*</span><label for="@firstNameField">@firstNameLabel:</label>
                                         <i class="bi bi-question-circle ms-1"
                                            data-bs-toggle="tooltip"
                                            data-bs-placement="top"
                                            title="Enter your first name as it appears on official documents"></i>
                                     </div>
-                                    <InputText id="@firstNameField" @bind-Value="name.FirstName" class="form-control" required />
+                                    <InputText id="@firstNameField" @bind-Value="name.FirstName" @bind-Value:after="() => CheckRequiredField(name.FirstName)" class="form-control" required />
+                                    @if (string.IsNullOrWhiteSpace(name.FirstName) && showRequiredErrors)
+                                    {
+                                        <div class="text-danger small">First Name is required.</div>
+                                    }
                                     <ValidationMessage For=@(() => name.FirstName) />
                                 </div>
 
                                 <div class="col-sm-3">
                                     <div class="d-flex align-items-center">
-                                        <label for="@middleNameField">@middleNameLabel</label>
+                                        <label for="@middleNameField">@middleNameLabel:</label>
                                         <i class="bi bi-question-circle ms-1"
                                            data-bs-toggle="tooltip"
                                            data-bs-placement="top"
@@ -79,18 +83,22 @@
                                 </div>
                                 <div class="col-sm-3">
                                     <div class="d-flex align-items-center">
-                                        <label for="@lastNameField">@lastNameLabel</label>
+                                        <span class="text-danger">*</span><label for="@lastNameField">@lastNameLabel:</label>
                                         <i class="bi bi-question-circle ms-1"
                                            data-bs-toggle="tooltip"
                                            data-bs-placement="top"
                                            title="Enter your last name as it appears on official documents"></i>
                                     </div>
-                                    <InputText id="@lastNameField" @bind-Value="name.LastName" class="form-control" required />
+                                    <InputText id="@lastNameField" @bind-Value="name.LastName" @bind-Value:after="() => CheckRequiredField(name.LastName)" class="form-control" required />
+                                    @if (string.IsNullOrWhiteSpace(name.LastName) && showRequiredErrors)
+                                    {
+                                        <div class="text-danger small">Last Name is required.</div>
+                                    }
                                     <ValidationMessage For=@(() => name.LastName) />
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="d-flex align-items-center">
-                                        <label for="@suffixField">@suffixLabel</label>
+                                        <label for="@suffixField">@suffixLabel:</label>
                                         <i class="bi bi-question-circle ms-1"
                                            data-bs-toggle="tooltip"
                                            data-bs-placement="top"
@@ -111,13 +119,17 @@
 
                 <div class="col-auto">
                     <div class="d-flex align-items-center">
-                        <label for="dateOfBirth">Date of Birth:</label>
+                        <span class="text-danger">*</span><label for="dateOfBirth">Date of Birth:</label>
                         <i class="bi bi-question-circle ms-1"
                            data-bs-toggle="tooltip"
                            data-bs-placement="top"
                            title="Enter your date of birth in MM/DD/YYYY format"></i>
                     </div>
-                    <InputDate style="width:220px" id="dateOfBirth" @bind-Value="DateOfBirthInput" class="form-control" />
+                    <InputDate style="width:220px" id="dateOfBirth" @bind-Value="DateOfBirthInput" @bind-Value:after="() => CheckRequiredField(DateOfBirthInput)" class="form-control" />
+                    @if (DateOfBirthInput == null && showRequiredErrors)
+                    {
+                        <div class="text-danger small">Date of Birth is required.</div>
+                    }
                     <ValidationMessage For="@(() => DateOfBirthInput)" />
                 </div>
             </div>
@@ -328,8 +340,12 @@
                     <div class="row flex-nowrap">
                         <div class="col-auto">
                             <div class="col wf-250px">
-                                <label for="businessName">Business Name</label>
-                                <InputText id="businessName" class="form-control" style="width:300px" @bind-Value="formDto.Agents.BusinessName" />
+                                <span class="text-danger">*</span><label for="businessName">Business Name</label>
+                                <InputText id="businessName" class="form-control" style="width:300px" @bind-Value="formDto.Agents.BusinessName" @bind-Value:after="() => CheckRequiredField(formDto.Agents.BusinessName)" />
+                                @if (string.IsNullOrWhiteSpace(formDto.Agents.BusinessName) && showRequiredErrors)
+                                {
+                                    <div class="text-danger small">Business Name is required when Business relationship is selected.</div>
+                                }
                             </div>
                         </div>
                     </div>
@@ -342,10 +358,15 @@
             <div class="row flex-nowrap">
                 <div class="col-auto">
                     <div class="d-flex align-items-center">
-                        <label for="confirmationEmail">Email for confirmation</label>
+                        <span class="text-danger">*</span><label for="confirmationEmail">Email for confirmation:</label>
 
                     </div>
-                    <InputText style="width:300px" id="confirmationEmail" @bind-Value="ConfirmationEmail" class="form-control" />
+                    <InputText style="width:300px" id="confirmationEmail" @bind-Value="ConfirmationEmail" @bind-Value:after="() => CheckRequiredField(ConfirmationEmail)" class="form-control" />
+                    @if (string.IsNullOrWhiteSpace(ConfirmationEmail) && showRequiredErrors)
+                    {
+                        <div class="text-danger small">Email for confirmation is required.</div>
+                    }
+
                     <ValidationMessage For=@(() => ConfirmationEmail) />
                     <div class="mt-1 text-muted small">
                         This email will only be used to send a confirmation of the request and not be stored in our system
@@ -355,7 +376,7 @@
         </div>
 
         <div class="mt-2 mb-3">
-            <button type="submit" class="btn btn-primary" @onclick="ShowReviewModal">Submit Request</button>
+            <button type="submit" class="btn btn-primary" @onclick="async () => await ShowReviewModal()">Submit Request</button>
         </div>
         @if (!string.IsNullOrEmpty(customValidationMessage))
         {
@@ -402,6 +423,7 @@
     private bool isReviewModalVisible = false;
     private DropRequestBase? verificationComponent;
     private List<bool> landlineCheckboxes = new();
+    private bool showRequiredErrors = false;
 
     protected string userId = string.Empty;
     private string customValidationMessage = string.Empty;
@@ -465,24 +487,69 @@
         isReviewModalVisible = isVisible;
         StateHasChanged();
     }
-
-    private void ShowReviewModal()
+    private void CheckRequiredField<T>(T value)
+    {
+        showRequiredErrors = true;
+        StateHasChanged();
+    }
+    private async Task ShowReviewModal()
     {
         // Clear previous validation message
         customValidationMessage = string.Empty;
 
-        // Validate that at least one contact method is provided
-        if (!ValidateAtLeastOneContactMethod())
+        // Show required field errors
+        showRequiredErrors = true;
+
+        
+        bool requiredFieldsValid = ValidateAllRequiredFields();
+        bool contactMethodValid = ValidateAtLeastOneContactMethod();
+
+       
+        if (requiredFieldsValid && contactMethodValid)
         {
-            customValidationMessage = "At least one of the following is required: Zip Code, Email, Phone Number, or Device ID.";
+            isReviewModalVisible = true;
             StateHasChanged();
-            return;
+        }
+        else
+        {
+            
+            if (!contactMethodValid)
+            {
+                customValidationMessage = "At least one of the following is required: Zip Code, Email, Phone Number, or Device ID.";
+            }
+            StateHasChanged();
+        }
+    }
+    private bool ValidateAllRequiredFields()
+    {
+        // Check if at least one name has required fields
+        bool hasValidName = Names.Any(n => !string.IsNullOrWhiteSpace(n.FirstName) && !string.IsNullOrWhiteSpace(n.LastName));
+        if (!hasValidName)
+        {
+            return false;
         }
 
-        isReviewModalVisible = true;
-        StateHasChanged();
-    }
+        // Check if Date of Birth is provided
+        if (DateOfBirthInput == null)
+        {
+            return false;
+        }
 
+        // Check if Business Name is provided when Business is selected
+        if (AuthorizedAgent && formDto.Agents.RelationshipToIndividualId == ConsumerAgentCodesIds.Business &&
+            string.IsNullOrWhiteSpace(formDto.Agents.BusinessName))
+        {
+            return false;
+        }
+
+        // Check if Confirmation Email is provided
+        if (string.IsNullOrWhiteSpace(ConfirmationEmail))
+        {
+            return false;
+        }
+
+        return true;
+    }
     private string GetRelationshipDescription()
     {
         if (!AuthorizedAgent || formDto.Agents.RelationshipToIndividualId == Guid.Empty)
