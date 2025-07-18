@@ -42,7 +42,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
             _actor = $"{currentUserService?.UserId}:{currentUserService?.UserName}";
         }
 
-        [HttpPost("CreateConsumer")]
+        [HttpPost("CreateConsumerDropRequest")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateConsumer([FromBody] ConsumerCreateDto dto, CancellationToken cancellationToken)
         {
@@ -52,7 +52,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 var createConsumerCommand = new CreateEntityCommand<Domain.Entities.Consumer.Consumer, ConsumerCreateDto, Guid>(dto);
                 var consumerResult = await _mediator.Send(createConsumerCommand, cancellationToken);
                 await _messageBusService.PublishAsync(
-                    message: $"ConsumerCreated|{_actor}",
+                    message: $"CreateConsumerDropRequest|{_actor}",
                     payload: consumerResult,
                     topicName: _azureServiceBusOptions.TopicName
                 );
@@ -60,6 +60,11 @@ namespace CPPA.DROP.Consumer.API.Controllers
             }
             catch (Exception ex)
             {
+                await _messageBusService.PublishAsync(
+                    message: $"CreateConsumerDropRequestError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
                 return StatusCode(500, new { message = "An error occurred while creating consumer", error = ex.Message });
             }
         }
