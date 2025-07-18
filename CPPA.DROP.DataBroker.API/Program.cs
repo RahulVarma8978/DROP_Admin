@@ -1,4 +1,3 @@
-using System.IdentityModel.Tokens.Jwt;
 using CPPA.Application.Common.CQRS;
 using CPPA.Application.Common.CQRS.DataBroker;
 using CPPA.Application.Common.CQRS.DataDownload;
@@ -7,8 +6,10 @@ using CPPA.CrossCutting.Middleware;
 using CPPA.DROP.DataBroker.API.Middleware;
 using CPPA.Infrastructure.AzureBlobStorage;
 using CPPA.Infrastructure.AzureDataLakeStorage;
+using CPPA.Infrastructure.DataExport;
 using CPPA.Infrastructure.Messaging;
 using CPPA.Persistence.DependencyInjection;
+using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Interfaces;
 using CPPA.SharedKernel.Settings;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -16,6 +17,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Web;
 using Microsoft.OpenApi.Models;
+using System.IdentityModel.Tokens.Jwt;
+using System.Threading.Channels;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,7 +32,6 @@ builder.Configuration.AddUserSecrets<Program>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-
 // Swagger with Bearer auth support
 builder.Services.AddSwaggerGen(c =>
 {
@@ -155,9 +157,13 @@ builder.Services.AddSingleton<IMessageBusService, AzureServiceBusService>();
 
 // ADLS
 builder.Services.Configure<AzureBlobStorageOptions>(builder.Configuration.GetSection("AzureDataLakeStorage"));
-//builder.Services.AddSingleton<IAzureDataLakeService, AzureBlobStorageService>();
 builder.Services.AddSingleton<ILogMessageHandler, AzureBlobLogHandler>();
 builder.Services.AddHostedService<ServiceBusLogSubscriber>();
+
+// DataExport
+// Register a singleton channel for work items
+builder.Services.AddSingleton(Channel.CreateUnbounded<DataExportWorkItem>());
+builder.Services.AddHostedService<DataExportBackgroundService>();
 
 // Redis Caching
 builder.Services.AddStackExchangeRedisCache(options =>
@@ -166,7 +172,7 @@ builder.Services.AddStackExchangeRedisCache(options =>
 });
 
 #if DEBUG
-    Microsoft.IdentityModel.Logging.IdentityModelEventSource.ShowPII = true;
+Microsoft.IdentityModel.Logging.IdentityModelEventSource.ShowPII = true;
 #endif
 
 var app = builder.Build();

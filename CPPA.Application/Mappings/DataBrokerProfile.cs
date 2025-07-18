@@ -163,6 +163,8 @@ namespace CPPA.ApplicationMetadata.Mappings
              .ForMember(dest => dest.FinancialYear, opt => opt.Ignore())
              .ForMember(dest => dest.StatusCode, opt => opt.Ignore());
 
+            CreateMap<DataDownloadStatusDto, DataDownload>().ReverseMap();
+
             // Update DataBrokerUserCreateDto to DataBrokerUser mapping
             CreateMap<DataBrokerUserCreateDto, DataBrokerUser>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())

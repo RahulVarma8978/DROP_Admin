@@ -10,15 +10,15 @@
 @inject SpinnerService SpinnerService
 
 <div class="container">
-	<div class="card p-3">
+    <div class="card p-3">
         <div class="text-center mb-2">
             <h2>API Request Key</h2>
         </div>
         <div class="card p-5 mb-3 text-center">
-			<h5>Legal disclaimer about API lists</h5>
-		</div>
-		<div class="mb-3">
-			<h5 class="text-decoration-underline mb-3">Select the list you require added to your API:</h5>
+            <h5>Legal disclaimer about API lists</h5>
+        </div>
+        <div class="mb-3">
+            <h5 class="text-decoration-underline mb-3">Select the list you require added to your API:</h5>
             <div class="mb-4">
                 @if (PreferenceOptions != null && PreferenceOptions.Any())
                 {
@@ -26,15 +26,15 @@
                     {
                         <div class="form-check api-option mb-3">
                             <input class="form-check-input"
-                            type="checkbox"
-                            name="apiOption"
-                            id="option_@option.Id"
-                            value="@option.Id"
-                            checked="@(IsOptionSelected(option.Id))"
-                            @onchange="@((e) => OnSelectionChanged(e, option.Id))" />
+                                   type="checkbox"
+                                   name="apiOption"
+                                   id="option_@option.Id"
+                                   value="@option.Id"
+                                   checked="@(IsOptionSelected(option.Id))"
+                                   @onchange="@((e) => OnSelectionChanged(e, option.Id))" />
 
                             <label class="form-check-label ms-2 text-decoration-underline fw-normal"
-                            for="option_@option.Id">
+                                   for="option_@option.Id">
                                 @option.Description
                             </label>
                         </div>
@@ -44,9 +44,9 @@
         </div>
         <div class="form-check mb-4">
             <input type="checkbox"
-            id="termsConfirm"
-            @bind="termsAgreed"
-            class="form-check-input mt-1" /> 
+                   id="termsConfirm"
+                   @bind="termsAgreed"
+                   class="form-check-input mt-1" />
             <label for="termsConfirm" class="form-check-label ms-2 label-light">
                 <span class="text-danger">*</span> I confirm I have read and agree to follow
                 the terms and conditions for list access and use
@@ -54,7 +54,7 @@
         </div>
         <div class="d-flex justify-content-between mb-4">
             <button class="btn btn-primary" @onclick="CreateApiKey" disabled="@(DisableCreateKey())">
-                @(updateMode ? "Update API": "Create API")
+                Create API Key
             </button>
             <button class="btn btn-secondary" @onclick="GoToDashboard">
                 Go To Dashboard
@@ -86,7 +86,7 @@
     private string successMessage = "";
     private string errorMessage = "";
 
-    private bool updateMode = false;
+    //private bool updateMode = false;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -106,13 +106,13 @@
                 if (keyId != null && keyId.HasValue)
                 {
                     dataBrokerKey = await DataBrokerApiClient.GetDataBrokerKeyAsync(keyId.Value);
-                    updateMode = true;
+                    //updateMode = true;
                 }
                 else
                 {
                     dataBrokerKey.DataBrokerId = AppState.DataBrokerUser.DatabrokerId;
                     dataBrokerKey.DataBrokerKeyPreferences = new List<DataBrokerKeyPreferenceDto>();
-                    updateMode = false;
+                    //updateMode = false;
                 }
             }
             catch (Exception ex)
@@ -141,14 +141,14 @@
     {
         bool isChecked = (bool)e.Value;
 
-        if(isChecked)
+        if (isChecked)
         {
             if (!IsOptionSelected(preferenceId))
                 dataBrokerKey.DataBrokerKeyPreferences.Add(new DataBrokerKeyPreferenceDto
-                    {
-                        DataBrokerKeyId = dataBrokerKey.Id,
-                        DataPreferenceCodeId = preferenceId
-                    });
+                {
+                    DataBrokerKeyId = dataBrokerKey.Id,
+                    DataPreferenceCodeId = preferenceId
+                });
         }
         else
         {
@@ -162,7 +162,7 @@
 
         try
         {
-            if(await DataBrokerApiClient.CreateRequestKeyAsync(dataBrokerKey))
+            if (await DataBrokerApiClient.CreateRequestKeyAsync(dataBrokerKey))
             {
                 successMessage = "API key was generated successfully!";
                 errorMessage = "";
