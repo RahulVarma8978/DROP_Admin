@@ -9,11 +9,11 @@
 @inherits ComponentBase
 
 <VerificationCodeModal @ref="verificationCodeModal"
-                       Id="verifyModal"
-                       Title="Verify"
-                       OnSubmit="@(async (channel) => await VerifyCodeAsync(channel, FieldIdentifier.Create(() => infoBeingVerified)))"
-                       OnResend="ResendCodeAsync"
-                       OnClose="CancelVerification" />
+Id="verifyModal"
+Title="Verify"
+OnSubmit="@(async (channel) => await VerifyCodeAsync(channel, FieldIdentifier.Create(() => infoBeingVerified)))"
+OnResend="ResendCodeAsync"
+OnClose="CancelVerification" />
 
 @code {
     public const int MAX_NAME_FIELDS = 3;
@@ -286,6 +286,10 @@
             {
                 await EmailVerificationApiService.InitiateVerificationAsync(GetUserId!(), contact);
             }
+            else if (channel == "voice")
+            {
+                await PhoneVerificationApiService.InitiateVoiceVerificationAsync(GetUserId!(), contact);
+            }
             else
             {
                 await PhoneVerificationApiService.InitiateVerificationAsync(GetUserId!(), contact);
@@ -309,6 +313,7 @@
         {
             "email" => Emails.FirstOrDefault(e => e.Email == contact),
             "phone" => Phones.FirstOrDefault(p => p.PhoneNumber == contact),
+            "voice" => Phones.FirstOrDefault(p => p.PhoneNumber == contact),
             _ => null
         };
 
@@ -322,6 +327,10 @@
         {
             if (channel == "email")
                 await EmailVerificationApiService.VerifyCodeAsync(GetUserId!(), contact, verificationCodeModal!.VerificationCode);
+            else if (channel == "voice")
+            {
+                await PhoneVerificationApiService.VerifyVoiceCodeAsync(GetUserId!(), contact, verificationCodeModal!.VerificationCode);
+            }
             else
                 await PhoneVerificationApiService.VerifyCodeAsync(GetUserId!(), contact, verificationCodeModal!.VerificationCode);
 
@@ -355,6 +364,8 @@
 
             if (channel == "email")
                 await EmailVerificationApiService.ResendVerificationAsync(GetUserId!(), contact);
+            else if (channel == "voice")
+                await PhoneVerificationApiService.ResendVoiceVerificationAsync(GetUserId!(), contact);
             else
                 await PhoneVerificationApiService.ResendVerificationAsync(GetUserId!(), contact);
 

@@ -51,15 +51,15 @@
                                           OnRemove="@(() => CancelAddName())">
                         <InputForms>
                             <div class="col wf-250px">
-                                <InputText @bind-Value="newName.LastName" class="form-control" placeholder="Last Name" />
-                                <ValidationMessage For="@(() => newName.LastName)" />
-
                                 <InputText @bind-Value="newName.FirstName" class="form-control" placeholder="First Name" />
                                 <ValidationMessage For="@(() => newName.FirstName)" />
 
                                 <InputText @bind-Value="newName.MiddleName" class="form-control" placeholder="Middle Name" />
                                 <ValidationMessage For="@(() => newName.MiddleName)" />
 
+                                <InputText @bind-Value="newName.LastName" class="form-control" placeholder="Last Name" />
+                                <ValidationMessage For="@(() => newName.LastName)" />
+                                
                                 <InputText @bind-Value="newName.Suffix" class="form-control" placeholder="Suffix" />
                                 <ValidationMessage For="@(() => newName.Suffix)" />
                             </div>
@@ -136,6 +136,12 @@
                             <i class="bi bi-x fs-3 text-danger"></i>
                         </button>
                     }
+                    @if (ShouldShowVerificationBadge(email))
+                    {
+                        <div class="col-auto d-flex align-items-center justify-content-center">
+                            <span class="badge bg-success">Verified</span>
+                        </div>
+                    }
                 </div>
             </div>
         }
@@ -176,12 +182,21 @@
                     <div class="flex-grow-1">
                         @(ShouldShowActualValue(phone) ? phone.GetValue() : phone.GetFilteredPhoneValue())
                     </div>
+                    @if (ShouldShowVerificationBadge(phone))
+                    {
+                        <div class="col-auto d-flex align-items-center justify-content-center">
+                            <span class="badge bg-success">Verified</span>
+                        </div>
+                    }
                     @if (ShouldShowCrossIcon(phone))
                     {
+                    <div class="col-auto d-flex align-items-center justify-content-center">
                         <button type="button" class="btn btn-link" @onclick="() => RemovePhone(phone)">
                             <i class="bi bi-x fs-3 text-danger"></i>
                         </button>
+                    </div>
                     }
+                    
                 </div>
             </div>
         }
@@ -204,10 +219,15 @@
                                            @bind-Value:after="CheckForDuplicatePhoneNumbers"
                                            class="form-control" />
                                 <ValidationMessage For="@(() => newPhone.PhoneNumber)" />
+                                
                             </div>
                         </InputForms>
                     </ConsumerProfileField>
                 </div>
+            </div>
+            <div class="mt-2">
+                <InputCheckbox @bind-Value="newPhoneLandline" id="newPhoneLandline" />
+                <label for="newPhoneLandline" class="ms-1">Select this if it is landline</label>
             </div>
         }
         <DropRequestAddButton OnAdd=@(() => StartAddPhone()) FieldName="@("Number")" VisibleCondition="@(Consumer.PhoneNumbers?.Count < MAX_PHONE_FIELDS)"></DropRequestAddButton>
@@ -256,18 +276,21 @@
 
     @if (showSubmitError)
     {
-        <div class="text-danger mt-3">
-            @if (submitErrorMessage.Contains("Drop request validation failed:"))
-            {
-                <span>Drop request validation failed:</span>
+        <div class="text-danger mt-3 d-flex justify-content-between align-items-start">
+            <div>
+                @if (submitErrorMessage.Contains("Drop request validation failed:"))
+                {
+                    <span>Validation failed:</span>
 
-                <br />
-                <span>@submitErrorMessage.Replace("Drop request validation failed:", "").Trim()</span>
-            }
-            else
-            {
-                @submitErrorMessage
-            }
+                    <br />
+                    <span>@submitErrorMessage.Replace("Drop request validation failed:", "").Trim()</span>
+                }
+                else
+                {
+                    @submitErrorMessage
+                }
+            </div>
+            <button type="button" class="btn-close" @onclick="() => { showSubmitError = false; submitErrorMessage = string.Empty; }" aria-label="Close"></button>
         </div>
     }
 
@@ -310,6 +333,7 @@
     private DropRequestBase? verificationComponent;
     private ConsumerIdentityFormDto formDto = new();
     protected string userId = string.Empty;
+    private bool newPhoneLandline = false;
 
     // Track newly added items that should show cross icon
     private HashSet<Guid> newlyAddedFieldIds = new();
@@ -398,13 +422,13 @@
     private void StartAddName() { isAddingName = true; newName = new(); }
     private void StartAddZip() { isAddingZip = true; newZip = new(); }
     private void StartAddEmail() { isAddingEmail = true; newEmail = new(); }
-    private void StartAddPhone() { isAddingPhone = true; newPhone = new(); }
+    private void StartAddPhone() { isAddingPhone = true; newPhone = new(); newPhoneLandline = false; }
     private void StartAddDevice() { isAddingDevice = true; newDevice = new(); }
 
     private void CancelAddName() { isAddingName = false; newName = new(); }
     private void CancelAddZip() { isAddingZip = false; newZip = new(); }
     private void CancelAddEmail() { isAddingEmail = false; newEmail = new(); }
-    private void CancelAddPhone() { isAddingPhone = false; newPhone = new(); }
+    private void CancelAddPhone() { isAddingPhone = false; newPhone = new(); newPhoneLandline = false; }
     private void CancelAddDevice() { isAddingDevice = false; newDevice = new(); }
 
     private void SaveAddName()
@@ -462,7 +486,8 @@
 
         if (!string.IsNullOrEmpty(phoneToSave))
         {
-            verificationComponent?.InitiateVerification("phone", phoneToSave);
+            var channel = newPhoneLandline ? "voice" : "phone";
+            verificationComponent?.InitiateVerification(channel, phoneToSave);
         }
     }
 
@@ -697,9 +722,31 @@
 
     private void ClearVerifyingStates()
     {
-        StateHasChanged();
-    }
 
+        StateHasChanged();
+
+        // Notify edit context to trigger validation updates
+        if (editContext != null)
+        {
+            foreach (var email in Consumer?.EmailAddresses ?? new List<ConsumerEmailDto>())
+            {
+                if (!string.IsNullOrEmpty(email.Email))
+                {
+                    var fieldIdentifier = FieldIdentifier.Create(() => email.Email);
+                    editContext.NotifyFieldChanged(fieldIdentifier);
+                }
+            }
+
+            foreach (var phone in Consumer?.PhoneNumbers ?? new List<ConsumerPhoneDto>())
+            {
+                if (!string.IsNullOrEmpty(phone.PhoneNumber))
+                {
+                    var fieldIdentifier = FieldIdentifier.Create(() => phone.PhoneNumber);
+                    editContext.NotifyFieldChanged(fieldIdentifier);
+                }
+            }
+        }
+    }
     // Method to determine if cross icon should be shown
     private bool ShouldShowCrossIcon(object item)
     {
@@ -724,6 +771,15 @@
             ConsumerEmailDto email => email.DbId == null && (email.TempId.HasValue && newlyAddedFieldIds.Contains(email.TempId.Value)),
             ConsumerPhoneDto phone => phone.DbId == null && (phone.TempId.HasValue && newlyAddedFieldIds.Contains(phone.TempId.Value)),
             ConsumerDeviceDto device => device.DbId == null && (device.TempId.HasValue && newlyAddedFieldIds.Contains(device.TempId.Value)),
+            _ => false
+        };
+    }
+    private bool ShouldShowVerificationBadge(object item)
+    {
+        return item switch
+        {
+            ConsumerEmailDto email => email.IsVerifiedStatus == VerificationStatus.VERIFIED,
+            ConsumerPhoneDto phone => phone.IsVerifiedStatus == VerificationStatus.VERIFIED,
             _ => false
         };
     }

@@ -218,7 +218,7 @@
                                           CanSaveField=@(number.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
                                       verificationComponent?.CanInitiateVerification(number.PhoneNumber, false) == true)
                                           SaveButtonText="Verify"
-                                          OnSave=@(() => verificationComponent?.InitiateVerification("phone", number.PhoneNumber))
+                                          OnSave=@(() => verificationComponent?.InitiateVerification(landlineCheckboxes[index] ? "voice" : "phone", number.PhoneNumber))
                                           FirstField=@(index == 0)
                                           OnRemove=@(() => formDto.DeleteFieldFromCollection(numbers, index))>
                             <InputForms>
@@ -237,9 +237,14 @@
                                                @bind-Value:after=CheckForDuplicatePhoneNumbers
                                                class="form-control" />
                                     <ValidationMessage For=@(() => number.PhoneNumber) />
+                                    
                                 </div>
                             </InputForms>
                         </DropRequestField>
+                        <div class="mt-2">
+                            <InputCheckbox @bind-Value="landlineCheckboxes[index]" id="@($"landline_{index}")" />
+                            <label for="@($"landline_{index}")" class="ms-1">Select this if it is landline</label>
+                        </div>
                     }
 
                     <DropRequestAddButton OnAdd=@(() => formDto.AddPhoneNumber()) FieldName="@("Number")" VisibleCondition="@(PhoneNumbers?.Count < MAX_PHONE_FIELDS)"></DropRequestAddButton>
@@ -396,6 +401,7 @@
     private bool isDataBrokerListVisible = false;
     private bool isReviewModalVisible = false;
     private DropRequestBase? verificationComponent;
+    private List<bool> landlineCheckboxes = new();
 
     protected string userId = string.Empty;
     private string customValidationMessage = string.Empty;
@@ -494,6 +500,26 @@
     private void ClearVerifyingStates()
     {
         StateHasChanged();
+        if (editContext != null)
+        {
+            foreach (var email in EmailAddresses)
+            {
+                if (!string.IsNullOrEmpty(email.Email))
+                {
+                    var fieldIdentifier = FieldIdentifier.Create(() => email.Email);
+                    editContext.NotifyFieldChanged(fieldIdentifier);
+                }
+            }
+
+            foreach (var phone in PhoneNumbers)
+            {
+                if (!string.IsNullOrEmpty(phone.PhoneNumber))
+                {
+                    var fieldIdentifier = FieldIdentifier.Create(() => phone.PhoneNumber);
+                    editContext.NotifyFieldChanged(fieldIdentifier);
+                }
+            }
+        }
     }
 
     protected override async Task OnInitializedAsync()
@@ -507,6 +533,11 @@
         formDto.AddPhoneNumber();
         formDto.AddDeviceIdentifier();
         userId = await GetUserIdAsync();
+        landlineCheckboxes = new List<bool>(PhoneNumbers.Count);
+        for (int i = 0; i < PhoneNumbers.Count; i++)
+        {
+            landlineCheckboxes.Add(false);
+        }
         if (DateTime.TryParse(formDto.DateOfBirth, out var parsedDate))
         {
             _dateOfBirthInput = parsedDate;
@@ -516,6 +547,7 @@
             _dateOfBirthInput = DateTime.Today;
             formDto.DateOfBirth = _dateOfBirthInput.Value.ToString("MM/dd/yyyy");
         }
+        editContext = new EditContext(formDto);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

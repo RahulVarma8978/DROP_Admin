@@ -300,8 +300,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     if (existingDropRequest.DropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
                     {
                         var addedDate = existingDropRequest.CreatedAt.ToString("MM/dd/yyyy");
-                        var nextAllowedDate = existingDropRequest.CreatedAt.AddDays(45).ToString("MM/dd/yyyy");
-                        return BadRequest($"You already submitted a drop request. Next drop request can be submitted after 45 days on {nextAllowedDate}");
+                        return BadRequest($"You have submitted a drop request on {addedDate}. Next drop request can be submitted after  45 days.");
                     }
                     else
                     {
