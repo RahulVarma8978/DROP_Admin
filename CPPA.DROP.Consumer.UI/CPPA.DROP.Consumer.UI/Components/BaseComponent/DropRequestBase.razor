@@ -148,20 +148,46 @@ OnClose="CancelVerification" />
     /// </summary>
     public ConsumerIdentityFormDto CloneIdGraphWithoutNullOrEmptyValues()
     {
-        ConsumerIdentityFormDto clonedForm = new ConsumerIdentityFormDto
+        var clonedForm = new ConsumerIdentityFormDto
             {
                 ConsumerGuid = formDto.ConsumerGuid,
-                Names = formDto.Names.Where(name => !string.IsNullOrEmpty(name.FirstName) && !string.IsNullOrEmpty(name.LastName)).ToList(),
+                Names = formDto.Names
+                    .Where(name => !string.IsNullOrWhiteSpace(name.FirstName) && !string.IsNullOrWhiteSpace(name.LastName))
+                    .ToList(),
+
                 DateOfBirth = formDto.DateOfBirth,
-                ZipCodes = formDto.ZipCodes.Where(zip => !string.IsNullOrEmpty(zip.ZipCode)).ToList(),
-                EmailAddresses = formDto.EmailAddresses.Where(email => !string.IsNullOrEmpty(email.Email)).ToList(),
-                PhoneNumbers = formDto.PhoneNumbers.Where(phone => !string.IsNullOrEmpty(phone.PhoneNumber)).ToList(),
-                DeviceIdentifiers = formDto.DeviceIdentifiers.Where(device => !string.IsNullOrEmpty(device.DeviceIdentifier)).ToList(),
-                Agents = formDto.Agents,
+
+                ZipCodes = formDto.ZipCodes
+                    .Where(zip => !string.IsNullOrWhiteSpace(zip.ZipCode))
+                    .ToList(),
+
+                EmailAddresses = formDto.EmailAddresses
+                    .Where(email => !string.IsNullOrWhiteSpace(email.Email))
+                    .ToList(),
+
+                PhoneNumbers = formDto.PhoneNumbers
+                    .Where(phone => !string.IsNullOrWhiteSpace(phone.PhoneNumber))
+                    .ToList(),
+
+                DeviceIdentifiers = formDto.DeviceIdentifiers
+                    .Where(device => !string.IsNullOrWhiteSpace(device.DeviceIdentifier))
+                    .ToList(),
+
                 AuthorizedAgent = formDto.AuthorizedAgent
             };
+
+        if (formDto.AuthorizedAgent && formDto.Agents != null && formDto.Agents.RelationshipToIndividualId != Guid.Empty)
+        {
+            clonedForm.Agents = new ConsumerAgentDto
+                {
+                    RelationshipToIndividualId = formDto.Agents!.RelationshipToIndividualId,
+                    BusinessName = formDto.Agents!.BusinessName
+                };
+        }
+
         return clonedForm;
     }
+
     public async Task ProcessPendingSelections(Guid requestId)
     {
         try

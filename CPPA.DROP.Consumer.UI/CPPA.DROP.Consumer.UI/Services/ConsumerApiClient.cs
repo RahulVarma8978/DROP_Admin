@@ -307,14 +307,19 @@ namespace CPPA.DROP.Consumer.UI.Services
                 Emails = form.EmailAddresses.Select(e => new ConsumerEmailDto { Email = e.Email }).ToList(),
                 Phones = form.PhoneNumbers.Select(p => new ConsumerPhoneDto { PhoneNumber = p.PhoneNumber }).ToList(),
                 Devices = form.DeviceIdentifiers.Select(d => new ConsumerDeviceDto { DeviceIdentifier = d.DeviceIdentifier }).ToList(),
-                ZipCodes = form.ZipCodes.Select(z => new ConsumerZipCodeDto { ZipCode = z.ZipCode }).ToList(),
-                Agents = form.Agents != null ? new ConsumerAgentDto
-                {
-                    RelationshipToIndividualId = form.Agents.RelationshipToIndividualId,
-                    BusinessName = form.Agents.BusinessName
-                } : null,
+                ZipCodes = form.ZipCodes.Select(z => new ConsumerZipCodeDto { ZipCode = z.ZipCode }).ToList()
             };
+
+            if (form.AuthorizedAgent && form.Agents != null && form.Agents.RelationshipToIndividualId != Guid.Empty)
+            {
+                dto.Agents = new ConsumerAgentDto
+                {
+                    RelationshipToIndividualId = form.Agents!.RelationshipToIndividualId,
+                    BusinessName = form.Agents!.BusinessName
+                };
+            }
             return dto;
         }
+
     }
 }

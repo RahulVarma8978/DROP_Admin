@@ -35,7 +35,7 @@ namespace CPPA.Domain.Entities.Consumer
         public ICollection<ConsumerZipCode> ZipCodes { get; set; } = new List<ConsumerZipCode>();
 
         [InverseProperty("Consumer")]
-        public ConsumerAgent Agents { get; set; } = new ConsumerAgent();
+        public ConsumerAgent? Agents { get; set; } = null;
 
     }
 }

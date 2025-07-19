@@ -14,6 +14,7 @@ using System.Linq;
 using CPPA.SharedKernel.Interfaces;
 using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace CPPA.DROP.Consumer.API.Controllers
 {
@@ -34,21 +35,21 @@ namespace CPPA.DROP.Consumer.API.Controllers
             ILogger<ConsumerController> logger,
             ICurrentUserService currentUserService
         )
-         {
+        {
             _mediator = mediator;
             _messageBusService = messageBusService;
             _azureServiceBusOptions = azureServiceBusOptions.Value;
             _logger = logger;
             _actor = $"{currentUserService?.UserId}:{currentUserService?.UserName}";
         }
-
+        //1.pass droprequst and related tables in ConsumerCreateDto in this method
+        //2.Change this method to allow to create 2nd droprequest after 45 days and same for 3rd ,4th etc. after every 45 days
         [HttpPost("CreateConsumerDropRequest")]
-        [AllowAnonymous]
-        public async Task<IActionResult> CreateConsumer([FromBody] ConsumerCreateDto dto, CancellationToken cancellationToken)
+        public async Task<IActionResult> CreateConsumerDropRequest([FromBody] ConsumerCreateDto dto, CancellationToken cancellationToken)
         {
             try
             {
-                
+
                 var createConsumerCommand = new CreateEntityCommand<Domain.Entities.Consumer.Consumer, ConsumerCreateDto, Guid>(dto);
                 var consumerResult = await _mediator.Send(createConsumerCommand, cancellationToken);
                 await _messageBusService.PublishAsync(
@@ -60,6 +61,8 @@ namespace CPPA.DROP.Consumer.API.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError($"Consumer Create failed: {ex.Message}");
+
                 await _messageBusService.PublishAsync(
                     message: $"CreateConsumerDropRequestError|{_actor}",
                     payload: ex.Message,
@@ -74,38 +77,66 @@ namespace CPPA.DROP.Consumer.API.Controllers
                                 [FromBody] ConsumerListRequestDto request,
                                 CancellationToken cancellationToken = default)
         {
-            var query = new ListEntitiesQuery<Domain.Entities.Consumer.Consumer, ConsumerReadDto>(
-                request.PageNumber,
-                request.PageSize);
+            try
+            {
+                var query = new ListEntitiesQuery<Domain.Entities.Consumer.Consumer, ConsumerReadDto>(
+                    request.PageNumber,
+                    request.PageSize);
 
-            var result = await _mediator.Send(query, cancellationToken);
-            await _messageBusService.PublishAsync(
-           message: $"ConsumersListFetched|{_actor}", 
-           payload: result,
-           topicName: _azureServiceBusOptions.TopicName
-       );
-            return Ok(result);
+                var result = await _mediator.Send(query, cancellationToken);
+                await _messageBusService.PublishAsync(
+                    message: $"ConsumersListFetched|{_actor}",
+                    payload: result,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Consumers List Get failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"ConsumersListFetchedError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while fetching consumers list", error = ex.Message });
+            }
         }
 
 
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
         {
-            var query = new GetEntityByIdQuery<Domain.Entities.Consumer.Consumer, ConsumerReadDto>(id);
+            try
+            {
+                var query = new GetEntityByIdQuery<Domain.Entities.Consumer.Consumer, ConsumerReadDto>(id);
 
-            var result = await _mediator.Send(query, cancellationToken);
-            HashConsumerData(result);
-            await _messageBusService.PublishAsync(
-            message: $"ConsumerFetchedById|{_actor}",
-            payload: result,
-            topicName: _azureServiceBusOptions.TopicName
-            );
-            return Ok(result);
+                var result = await _mediator.Send(query, cancellationToken);
+                HashConsumerData(result);
+                await _messageBusService.PublishAsync(
+                    message: $"ConsumerFetchedById|{_actor}",
+                    payload: result,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Consumer Get failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"ConsumerFetchedByIdError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while fetching consumer", error = ex.Message });
+            }
         }
 
         private void HashConsumerData(ConsumerReadDto consumer)
         {
-            if(consumer == null) return;
+            if (consumer == null) return;
 
             HashCollection(consumer.Emails, e => e.Email, (e, value) => e.Email = value);
             HashCollection(consumer.Phones, p => p.PhoneNumber, (p, value) => p.PhoneNumber = value);
@@ -147,6 +178,8 @@ namespace CPPA.DROP.Consumer.API.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError($"Get All DataBrokers failed: {ex.Message}");
+
                 return StatusCode(500, new { message = "An error occurred", error = ex.Message });
             }
         }
@@ -197,10 +230,10 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 // Handle deletions
                 foreach (var item in updateData.ToDelete)
                 {
-                   
+
                     var repository = HttpContext.RequestServices.GetRequiredService<IGenericRepository<DropRequestExcludedDataBroker>>();
 
-                    
+
                     var queryable = await repository.GetQueryable();
                     var existingEntity = await queryable
                         .Where(d => d.DropRequestId == item.RequestId && d.DataBrokerId == item.DataBrokerId)
@@ -231,6 +264,8 @@ namespace CPPA.DROP.Consumer.API.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError($"UpdateExcludedBrokers failed: {ex.Message}");
+
                 return StatusCode(500, new { message = "An error occurred", error = ex.Message });
             }
         }
@@ -258,7 +293,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 {
                     return NoContent();
                 }
-                await _messageBusService.PublishAsync<object,DropRequestReadDto>(
+                await _messageBusService.PublishAsync<object, DropRequestReadDto>(
                     messageType: $"DropRequestRead|{_actor}",
                     oldPayload: null,
                     newPayload: result,
@@ -269,6 +304,8 @@ namespace CPPA.DROP.Consumer.API.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError($"GetDropRequestByConsumerGuid failed: {ex.Message}");
+
                 return StatusCode(500, new { message = "An error occurred", error = ex.Message });
             }
         }
@@ -282,16 +319,35 @@ namespace CPPA.DROP.Consumer.API.Controllers
 
                 if (result == null)
                 {
+                    await _messageBusService.PublishAsync(
+                        message: $"DropRequestSummaryNotFound|{_actor}",
+                        payload: new { ConsumerGuid = consumerGuid },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
                     return NotFound(new { message = "No DropRequest found for the given ConsumerGuid" });
                 }
+
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestSummaryFetched|{_actor}",
+                    payload: result,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
 
                 return Ok(result);
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { message = "An error occurred", error = ex.Message });
+                _logger.LogError($"GetDropRequestSummary failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestSummaryFetchedError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while fetching drop request summary", error = ex.Message });
             }
         }
+        //Remove this method and combine the login with createConsumerDropRequest method
         [HttpPost("DropRequest")]
         public async Task<IActionResult> PostDropRequest([FromBody] DropRequestSubmitDto requestDto, CancellationToken cancellationToken)
         {
@@ -305,6 +361,13 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     if (existingDropRequest.DropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
                     {
                         var addedDate = existingDropRequest.CreatedAt.ToString("MM/dd/yyyy");
+
+                        await _messageBusService.PublishAsync(
+                            message: $"DropRequestSubmitRejectedActiveExists|{_actor}",
+                            payload: new { ConsumerGuid = requestDto.ConsumerGuid, ExistingRequestDate = addedDate },
+                            topicName: _azureServiceBusOptions.TopicName
+                        );
+
                         return BadRequest($"You have submitted a drop request on {addedDate}. Next drop request can be submitted after  45 days.");
                     }
                     else
@@ -319,6 +382,12 @@ namespace CPPA.DROP.Consumer.API.Controllers
 
                         var updateCommand = new UpdateEntityCommand<DropRequest, DropRequestUpdateDto>(updateDto);
                         await _mediator.Send(updateCommand, cancellationToken);
+
+                        await _messageBusService.PublishAsync(
+                            message: $"DropRequestReactivated|{_actor}",
+                            payload: new { RequestId = existingDropRequest.Id, ConsumerGuid = requestDto.ConsumerGuid },
+                            topicName: _azureServiceBusOptions.TopicName
+                        );
 
                         return Ok(new { message = "Your deletion request has been reactivated", RequestId = existingDropRequest.Id });
                     }
@@ -337,15 +406,29 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     var createCommand = new CreateEntityCommand<DropRequest, DropRequestCreateDto, Guid>(createDto);
                     var result = await _mediator.Send(createCommand, cancellationToken);
 
+                    await _messageBusService.PublishAsync(
+                        message: $"DropRequestCreated|{_actor}",
+                        payload: new { RequestId = result, ConsumerGuid = requestDto.ConsumerGuid, SubmittedByAgent = requestDto.IsAuthorizedAgent },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+
                     return Ok(new { message = "Your deletion request has been submitted", RequestId = result });
                 }
             }
             catch (Exception ex)
             {
+                _logger.LogError($"PostDropRequest failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestSubmitError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
                 return StatusCode(500, new { message = "An error occurred while processing drop request", error = ex.Message });
             }
         }
 
+        //use this for cancel Previous request link , remove 45 days condition
         [HttpPut("DropRequest")]
         public async Task<IActionResult> PutDropRequest([FromBody] DropRequestUpdateDto requestDto, CancellationToken cancellationToken)
         {
@@ -356,6 +439,11 @@ namespace CPPA.DROP.Consumer.API.Controllers
 
                 if (existingDropRequest == null)
                 {
+                    await _messageBusService.PublishAsync(
+                        message: $"DropRequestUpdateNotFound|{_actor}",
+                        payload: new { ConsumerGuid = requestDto.ConsumerGuid },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
                     return BadRequest("A drop request submitted within 45 days was not found");
                 }
 
@@ -364,6 +452,11 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     existingDropRequest.DropRequestStatusId == DropRequestStatusIds.AcknowledgedByDataBroker ||
                     existingDropRequest.DropRequestStatusId == DropRequestStatusIds.CompletedByDataBroker)
                 {
+                    await _messageBusService.PublishAsync(
+                        message: $"DropRequestUpdateAccessedByBroker|{_actor}",
+                        payload: new { ConsumerGuid = requestDto.ConsumerGuid, CurrentStatus = existingDropRequest.DropRequestStatusId },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
                     return BadRequest("Drop request has already been accessed by a data broker");
                 }
 
@@ -384,10 +477,24 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     ? "Your deletion request has been withdrawn"
                     : "Your deletion request has been reactivated";
 
+                await _messageBusService.PublishAsync<DropRequestReadDto, DropRequestUpdateDto>(
+                    messageType: $"DropRequestUpdated|{_actor}",
+                    oldPayload: existingDropRequest,
+                    newPayload: updateDto,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
                 return Ok(new { message = message });
             }
             catch (Exception ex)
             {
+                _logger.LogError($"PutDropRequest failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestUpdateError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
                 return StatusCode(500, new { message = "An error occurred while updating drop request", error = ex.Message });
             }
         }
@@ -404,7 +511,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
 
             return result;
         }
-
+        //rename this to PostConsumerProfile and call this in save button
         [HttpPost("UpdateDropRequestConsumerInfo")]
         public async Task<IActionResult> UpdateDropRequestConsumerInfo([FromBody] ConsumerIdentityFormDto consumerIdentityForm, CancellationToken cancellationToken)
         {
@@ -412,17 +519,43 @@ namespace CPPA.DROP.Consumer.API.Controllers
             {
                 if (consumerIdentityForm == null)
                 {
+                    await _messageBusService.PublishAsync(
+                        message: $"UpdateDropRequestConsumerInfoBadRequest|{_actor}",
+                        payload: "Consumer identity form data is null",
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
                     return BadRequest(new { message = "Consumer identity form data cannot be null" });
                 }
 
                 // Process only new items (without DbId) to avoid duplicates
                 await ProcessNewItemsOnly(consumerIdentityForm, cancellationToken);
 
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestConsumerInfoUpdated|{_actor}",
+                    payload: new
+                    {
+                        ConsumerGuid = consumerIdentityForm.ConsumerGuid,
+                        NewNamesCount = consumerIdentityForm.Names.Count(n => n.DbId != null),
+                        NewEmailsCount = consumerIdentityForm.EmailAddresses.Count(e => e.DbId != null),
+                        NewPhonesCount = consumerIdentityForm.PhoneNumbers.Count(p => p.DbId != null),
+                        NewZipCodesCount = consumerIdentityForm.ZipCodes.Count(z => z.DbId != null),
+                        NewDevicesCount = consumerIdentityForm.DeviceIdentifiers.Count(d => d.DbId != null)
+                    },
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
                 // Return the updated ConsumerIdentityFormDto with DbIds populated
                 return Ok(consumerIdentityForm);
             }
             catch (Exception ex)
             {
+                _logger.LogError($"UpdateDropRequestConsumerInfo failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"UpdateDropRequestConsumerInfoError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
                 return StatusCode(500, new { message = "An error occurred while saving new items", error = ex.Message });
             }
         }

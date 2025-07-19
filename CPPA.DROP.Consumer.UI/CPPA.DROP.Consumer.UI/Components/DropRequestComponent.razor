@@ -322,7 +322,7 @@
                         <div class="col wf-250px">
                             <label for="relationshipToIndividual">Relationship to the individual</label>
                             <select id="relationshipToIndividual" class="form-select"
-                                    @bind="formDto.Agents.RelationshipToIndividualId">
+                                    @bind="formDto.Agents!.RelationshipToIndividualId">
 
                                 @foreach (var option in RelationshipOptions)
                                 {
@@ -334,15 +334,16 @@
                 </div>
             </div>
 
-            @if (formDto.Agents.RelationshipToIndividualId == ConsumerAgentCodesIds.Business)
+            @if (formDto.Agents?.RelationshipToIndividualId == ConsumerAgentCodesIds.Business)
+
             {
                 <div class="mb-4">
                     <div class="row flex-nowrap">
                         <div class="col-auto">
                             <div class="col wf-250px">
                                 <span class="text-danger">*</span><label for="businessName">Business Name</label>
-                                <InputText id="businessName" class="form-control" style="width:300px" @bind-Value="formDto.Agents.BusinessName" @bind-Value:after="() => CheckRequiredField(formDto.Agents.BusinessName)" />
-                                @if (string.IsNullOrWhiteSpace(formDto.Agents.BusinessName) && showRequiredErrors)
+                                <InputText id="businessName" class="form-control" style="width:300px" @bind-Value="formDto.Agents!.BusinessName" @bind-Value:after="() => CheckRequiredField(formDto.Agents!.BusinessName)" />
+                                @if (string.IsNullOrWhiteSpace(formDto.Agents?.BusinessName) && showRequiredErrors)
                                 {
                                     <div class="text-danger small">Business Name is required when Business relationship is selected.</div>
                                 }
@@ -407,7 +408,7 @@
              DeviceIdentifiers="@DeviceIdentifiers"
              AuthorizedAgent="@AuthorizedAgent"
              RelationshipToIndividual="@GetRelationshipDescription()"
-             BusinessName="@formDto.Agents.BusinessName" />
+             BusinessName="@(formDto.Agents?.BusinessName ?? string.Empty)" />
 
 <p class="text-danger" style="white-space:pre-line;"> @errorMessage </p>
 
@@ -469,7 +470,32 @@
             }
         }
     }
+    private bool AuthorizedAgent
+    {
+        get => formDto.AuthorizedAgent;
+        set
+        {
+            if (formDto.AuthorizedAgent != value)
+            {
+                formDto.AuthorizedAgent = value;
 
+                if (value)
+                {
+                    // Create Agents object when checkbox is checked
+                    formDto.Agents = new ConsumerAgentDto
+                        {
+                            RelationshipToIndividualId = Guid.Empty,
+                            BusinessName = string.Empty
+                        };
+                }
+                else
+                {
+
+                    formDto.Agents = null;
+                }
+            }
+        }
+    }
     private void ShowDataBrokerList()
     {
         isDataBrokerListVisible = true;
@@ -535,9 +561,8 @@
             return false;
         }
 
-        // Check if Business Name is provided when Business is selected
-        if (AuthorizedAgent && formDto.Agents.RelationshipToIndividualId == ConsumerAgentCodesIds.Business &&
-            string.IsNullOrWhiteSpace(formDto.Agents.BusinessName))
+        if (AuthorizedAgent && formDto.Agents?.RelationshipToIndividualId == ConsumerAgentCodesIds.Business &&
+           string.IsNullOrWhiteSpace(formDto.Agents?.BusinessName))
         {
             return false;
         }
@@ -552,13 +577,13 @@
     }
     private string GetRelationshipDescription()
     {
-        if (!AuthorizedAgent || formDto.Agents.RelationshipToIndividualId == Guid.Empty)
+        if (!AuthorizedAgent || formDto.Agents == null || formDto.Agents.RelationshipToIndividualId == Guid.Empty)
             return string.Empty;
 
-        if (formDto.Agents.RelationshipToIndividualId == ConsumerAgentCodesIds.ParentorGuardian)
+        if (formDto.Agents!.RelationshipToIndividualId == ConsumerAgentCodesIds.ParentorGuardian)
             return "Parent Or Guardian";
 
-        if (formDto.Agents.RelationshipToIndividualId == ConsumerAgentCodesIds.Business)
+        if (formDto.Agents!.RelationshipToIndividualId == ConsumerAgentCodesIds.Business)
             return "Business";
 
         return string.Empty;
