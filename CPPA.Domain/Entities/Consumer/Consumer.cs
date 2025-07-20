@@ -1,4 +1,5 @@
 ﻿using CPPA.Domain.Entities.Base;
+using CPPA.Domain.Entities.CpaaAdmin;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -36,6 +37,8 @@ namespace CPPA.Domain.Entities.Consumer
 
         [InverseProperty("Consumer")]
         public ConsumerAgent? Agents { get; set; } = null;
+        [InverseProperty("Consumer")]
+        public ICollection<DropRequest> DropRequests { get; set; } = new List<DropRequest>();
 
     }
 }

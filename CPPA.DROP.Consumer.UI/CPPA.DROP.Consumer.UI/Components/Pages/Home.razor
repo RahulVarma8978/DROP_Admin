@@ -71,10 +71,10 @@
 @code {
     private bool isTermsAccepted = false;
     private bool isAuthenticated = false;
+    private string? baseUrl;
     private string? errorMessage;
+    private bool isLogged = false;
 
-    private bool jsInitialized = false;
-    
     private record AuthOption(string Display, string ConfigSection);
 
     private List<AuthOption> AuthOptions = new()
@@ -83,42 +83,98 @@
         new AuthOption("Use Login.gov", "OidcConfig")
     };
 
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity != null && user.Identity.IsAuthenticated && user.FindFirst("res_us_ca")?.Value == "1")
+        {
+            isAuthenticated = true;
+        }
+        else if (user.Identity != null && !user.Identity.IsAuthenticated && isLogged)
+        {
+            isAuthenticated = false;
+            await JSRuntime.InvokeVoidAsync("localStorage.clear");
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("console.log", "Checking reCAPTCHA v3 initialization");
+                var grecaptchaExists = await JSRuntime.InvokeAsync<bool>("eval", "typeof grecaptcha !== 'undefined'");
+                if (!grecaptchaExists)
+                {
+                    errorMessage = "reCAPTCHA v3 failed to load. Please check your network or try again.";
+                    StateHasChanged();
+                }
+                else
+                {
+                    await JSRuntime.InvokeVoidAsync("console.log", "reCAPTCHA v3 initialized successfully");
+                }
+            }
+            catch (Exception ex)
+            {
+                errorMessage = $"reCAPTCHA v3 initialization error: {ex.Message}";
+                StateHasChanged();
+            }
+
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity != null && user.Identity.IsAuthenticated)
+            {
+                var californiaResident = user.FindFirst("res_us_ca")?.Value ?? string.Empty;
+                var uri = new Uri(Navigation.Uri);
+                var queryParams = System.Web.HttpUtility.ParseQueryString(uri.Query);
+                var previousPage = queryParams["prev"];
+
+                if (californiaResident != "1" && (string.IsNullOrEmpty(previousPage) || previousPage?.Contains("NonCAResident") == false))
+                {
+                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
+                    Navigation.NavigateTo("/NonCAResident", forceLoad: true);
+                    Console.WriteLine(errorMessage);
+                    return;
+                }
+
+                var isLogged = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "isLogged");
+                if (string.IsNullOrEmpty(isLogged) && californiaResident == "1")
+                {
+                    await LoginUser(AuthOptions[0].ConfigSection);
+                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
+                }
+            }
+        }
+    }
+
     private async Task LoginUser(string configSection)
     {
         try
         {
-           
-
             // Get the scheme from the config section in secrets.json
             var scheme = Configuration[$"{configSection}:AuthnScheme"];
 
             // Set the cookie for the scheme
             await JSRuntime.InvokeVoidAsync("eval", $"document.cookie = 'authn_scheme={scheme}; path=/'");
-            Navigation.NavigateTo("authentication/login?returnUrl=/droprequest", forceLoad: true);
-            
+
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            if (authState?.User?.Identity != null && !authState.User.Identity.IsAuthenticated)
+            {
+                Navigation.NavigateTo("authentication/login?returnUrl=/droprequest", forceLoad: true);
+            }
+            else
+            {
+                Navigation.NavigateTo("/dropRequest", forceLoad: true);
+            }
         }
         catch (Exception ex)
         {
             errorMessage = $"Login error: {ex.Message}";
             StateHasChanged();
         }
-
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        if (authState?.User?.Identity != null && !authState.User.Identity.IsAuthenticated)
-        {
-            Navigation.NavigateTo("authentication/login?returnUrl=/droprequest", forceLoad: true);
-        }
-        else
-        {
-            Navigation.NavigateTo("/dropRequest", forceLoad: true);
-        }
-
-        //         //Use BaseUri to avoid hardcoding the port — more portable for different environments
-        // var loginUrl = $"{Navigation.BaseUri}authentication/login?returnUrl=/droprequest";
-        // Console.WriteLine(loginUrl);
-        // // Ensure trailing slash is not duplicated
-        // loginUrl = loginUrl.Replace("//", "/").Replace("https:/", "https://").Replace("http:/", "http://");
-
-        // Navigation.NavigateTo(loginUrl, forceLoad: true);
     }
 }

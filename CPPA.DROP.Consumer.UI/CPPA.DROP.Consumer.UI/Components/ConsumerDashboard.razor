@@ -44,11 +44,11 @@
             <div class="row mb-2">
                 <div class="col d-flex align-items-center">
                     <ConsumerProfileField ConsumerField="@newName"
-                                          FilteredValue="@newName.GetFilteredNameValue()"
-                                          NoWrap="true"
-                                          CanSaveField="@(!string.IsNullOrEmpty(newName.FirstName) && !string.IsNullOrEmpty(newName.LastName))"
-                                          OnSave="@(() => SaveAddName())"
-                                          OnRemove="@(() => CancelAddName())">
+                    FilteredValue="@newName.GetFilteredNameValue()"
+                    NoWrap="true"
+                    CanSaveField="@(!string.IsNullOrEmpty(newName.FirstName) && !string.IsNullOrEmpty(newName.LastName))"
+                    OnSave="@(() => SaveAddName())"
+                    OnRemove="@(() => CancelAddName())">
                         <InputForms>
                             <div class="col wf-250px">
                                 <InputText @bind-Value="newName.FirstName" class="form-control" placeholder="First Name" />
@@ -59,7 +59,7 @@
 
                                 <InputText @bind-Value="newName.LastName" class="form-control" placeholder="Last Name" />
                                 <ValidationMessage For="@(() => newName.LastName)" />
-                                
+
                                 <InputText @bind-Value="newName.Suffix" class="form-control" placeholder="Suffix" />
                                 <ValidationMessage For="@(() => newName.Suffix)" />
                             </div>
@@ -103,11 +103,11 @@
             <div class="row mb-2">
                 <div class="col d-flex align-items-center">
                     <ConsumerProfileField ConsumerField="@newZip"
-                                          FilteredValue="@newZip.GetFilteredZipCodeValue()"
-                                          NoWrap="true"
-                                          CanSaveField="@(!string.IsNullOrEmpty(newZip.ZipCode))"
-                                          OnSave="@(() => SaveAddZip())"
-                                          OnRemove="@(() => CancelAddZip())">
+                    FilteredValue="@newZip.GetFilteredZipCodeValue()"
+                    NoWrap="true"
+                    CanSaveField="@(!string.IsNullOrEmpty(newZip.ZipCode))"
+                    OnSave="@(() => SaveAddZip())"
+                    OnRemove="@(() => CancelAddZip())">
                         <InputForms>
                             <div class="col wf-250px">
                                 <InputText @bind-Value="newZip.ZipCode" class="form-control" placeholder="Zip Code" />
@@ -150,19 +150,23 @@
             <div class="row mb-2">
                 <div class="col d-flex align-items-center">
                     <ConsumerProfileField ConsumerField="@newEmail"
-                                          FilteredValue="@newEmail.GetFilteredEmailValue()"
-                                          NoWrap="true"
-                                          SaveButtonText="Verify"
-                                          CanSaveField="@(!string.IsNullOrEmpty(newEmail.Email))"
-                                          OnSave="@(() => SaveAddEmail())"
-                                          OnRemove="@(() => CancelAddEmail())">
+                    FilteredValue="@newEmail.GetFilteredEmailValue()"
+                    NoWrap="true"
+                    SaveButtonText="Verify"
+                                          CanSaveField="@(!string.IsNullOrEmpty(newEmail.Email) && !IsNewPhoneDuplicate(newEmail.Email))"
+                    OnSave="@(() => SaveAddEmail())"
+                    OnRemove="@(() => CancelAddEmail())">
                         <InputForms>
                             <div class="col wf-250px">
                                 <InputText disabled="@(newEmail.IsVerifiedStatus == VerificationStatus.VERIFIED)"
-                                           id="email1" aria-label="Email 1"
-                                           @bind-Value="newEmail.Email"
-                                           @bind-Value:after="CheckForDuplicateEmails"
-                                           class="form-control" />
+                                id="email1" aria-label="Email 1"
+                                @bind-Value="newEmail.Email"
+                                @bind-Value:after="CheckForDuplicateEmails"
+                                class="form-control" />
+                                @if (IsNewEmailDuplicate(newEmail.Email))
+                                {
+                                    <div class="text-danger small">Email Duplicate Not Allowed</div>
+                                }
                                 <ValidationMessage For="@(() => newEmail.Email)" />
                             </div>
                         </InputForms>
@@ -190,13 +194,13 @@
                     }
                     @if (ShouldShowCrossIcon(phone))
                     {
-                    <div class="col-auto d-flex align-items-center justify-content-center">
-                        <button type="button" class="btn btn-link" @onclick="() => RemovePhone(phone)">
-                            <i class="bi bi-x fs-3 text-danger"></i>
-                        </button>
-                    </div>
+                        <div class="col-auto d-flex align-items-center justify-content-center">
+                            <button type="button" class="btn btn-link" @onclick="() => RemovePhone(phone)">
+                                <i class="bi bi-x fs-3 text-danger"></i>
+                            </button>
+                        </div>
                     }
-                    
+
                 </div>
             </div>
         }
@@ -205,21 +209,25 @@
             <div class="row mb-2">
                 <div class="col d-flex align-items-center">
                     <ConsumerProfileField ConsumerField="@newPhone"
-                                          FilteredValue="@newPhone.GetFilteredPhoneValue()"
-                                          NoWrap="true"
-                                          SaveButtonText="Verify"
-                                          CanSaveField="@(!string.IsNullOrEmpty(newPhone.PhoneNumber))"
-                                          OnSave="@(() => SaveAddPhone())"
-                                          OnRemove="@(() => CancelAddPhone())">
+                    FilteredValue="@newPhone.GetFilteredPhoneValue()"
+                    NoWrap="true"
+                    SaveButtonText="Verify"
+                    CanSaveField="@(!string.IsNullOrEmpty(newPhone.PhoneNumber) && !IsNewPhoneDuplicate(newPhone.PhoneNumber))"
+                    OnSave="@(() => SaveAddPhone())"
+                    OnRemove="@(() => CancelAddPhone())">
                         <InputForms>
                             <div class="col wf-250px">
                                 <InputText disabled="@(newPhone.IsVerifiedStatus == VerificationStatus.VERIFIED)"
-                                           id="phone1" aria-label="Phone 1"
-                                           @bind-Value="newPhone.PhoneNumber"
-                                           @bind-Value:after="CheckForDuplicatePhoneNumbers"
-                                           class="form-control" />
+                                id="phone1" aria-label="Phone 1"
+                                @bind-Value="newPhone.PhoneNumber"
+                                @bind-Value:after="CheckForDuplicatePhoneNumbers"
+                                class="form-control" />
+                                @if (IsNewPhoneDuplicate(newPhone.PhoneNumber))
+                                {
+                                    <div class="text-danger small">Phone Number Duplicate Not Allowed</div>
+                                }
                                 <ValidationMessage For="@(() => newPhone.PhoneNumber)" />
-                                
+
                             </div>
                         </InputForms>
                     </ConsumerProfileField>
@@ -256,11 +264,11 @@
             <div class="row mb-2">
                 <div class="col d-flex align-items-center">
                     <ConsumerProfileField ConsumerField="@newDevice"
-                                          FilteredValue="@newDevice.GetFilteredDeviceValue()"
-                                          NoWrap="true"
-                                          CanSaveField="@(!string.IsNullOrEmpty(newDevice.DeviceIdentifier))"
-                                          OnSave="@(() => SaveAddDevice())"
-                                          OnRemove="@(() => CancelAddDevice())">
+                    FilteredValue="@newDevice.GetFilteredDeviceValue()"
+                    NoWrap="true"
+                    CanSaveField="@(!string.IsNullOrEmpty(newDevice.DeviceIdentifier))"
+                    OnSave="@(() => SaveAddDevice())"
+                    OnRemove="@(() => CancelAddDevice())">
                         <InputForms>
                             <div class="col wf-250px">
                                 <InputText @bind-Value="newDevice.DeviceIdentifier" class="form-control" placeholder="Device ID" />
@@ -278,24 +286,24 @@
     {
         <div class="text-danger mt-3 d-flex justify-content-between align-items-start">
             <div>
-                @if (submitErrorMessage.Contains("Drop request validation failed:"))
+                @if (submitErrorMessage.Contains("Error creating consumer with drop request:"))
                 {
                     <span>Validation failed:</span>
 
                     <br />
-                    <span>@submitErrorMessage.Replace("Drop request validation failed:", "").Trim()</span>
+                    <span>@submitErrorMessage.Replace("Error creating consumer with drop request:", "").Trim()</span>
                 }
                 else
                 {
                     @submitErrorMessage
                 }
             </div>
-            <button type="button" class="btn-close" @onclick="() => { showSubmitError = false; submitErrorMessage = string.Empty; }" aria-label="Close"></button>
+            <button type="button" class="text-danger btn-close" @onclick="() => { showSubmitError = false; submitErrorMessage = string.Empty; }" aria-label="Close"></button>
         </div>
     }
 
     <div class="row mt-4 mb-3">
-        
+
         <div class="col-sm-auto">
             <button type="submit" class="btn btn-success" @onclick="HandleSubmitRequest">Submit New Request</button>
         </div>
@@ -320,10 +328,10 @@
 }
 
 <DropRequestBase @ref="verificationComponent"
-                 Emails="@Consumer.EmailAddresses"
-                 Phones="@Consumer.PhoneNumbers"
-                 GetUserId="@(() => userId)"
-                 OnMarkVerified="ClearVerifyingStates" />
+Emails="@Consumer.EmailAddresses"
+Phones="@Consumer.PhoneNumbers"
+GetUserId="@(() => userId)"
+OnMarkVerified="ClearVerifyingStates" />
 
 @code {
     [CascadingParameter]
@@ -560,7 +568,7 @@
                     Agents = formDto.Agents
                 };
 
-            var updatedConsumerIdentityForm = await ConsumerApiClient.UpdateDropRequestConsumerInfoAsync(newItemsDto);
+            var updatedConsumerIdentityForm = await ConsumerApiClient.PostConsumerProfile(newItemsDto);
             if (updatedConsumerIdentityForm != null)
             {
                 // Update DbIds for newly saved items
@@ -643,13 +651,7 @@
             {
                 Consumer.DateOfBirth = formDto.DateOfBirth;
             }
-
-            var requestDto = new DropRequestSubmitDto
-                {
-                    ConsumerGuid = Consumer.ConsumerGuid,
-                    IsAuthorizedAgent = Consumer.AuthorizedAgent
-                };
-            await ConsumerApiClient.SubmitDropRequestAsync(requestDto);
+            await ConsumerApiClient.CreateConsumerWithDropRequestAsync(formDto);
 
             var dropRequest = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(Consumer.ConsumerGuid);
             if (dropRequest != null)
@@ -691,7 +693,7 @@
                     ConsumerGuid = Consumer.ConsumerGuid,
                     WithdrawRequest = true
                 };
-            await ConsumerApiClient.UpdateDropRequestAsync(requestDto);
+            await ConsumerApiClient.CancelDropRequest(requestDto);
         }
         catch (Exception ex)
         {
@@ -782,5 +784,24 @@
             ConsumerPhoneDto phone => phone.IsVerifiedStatus == VerificationStatus.VERIFIED,
             _ => false
         };
+    }
+    private bool IsNewEmailDuplicate(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email)) return false;
+
+        // Check against existing emails in Consumer
+        var existingEmails = Consumer?.EmailAddresses ?? new List<ConsumerEmailDto>();
+        return existingEmails.Any(e => !string.IsNullOrWhiteSpace(e.Email) &&
+                                     e.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private bool IsNewPhoneDuplicate(string phone)
+    {
+        if (string.IsNullOrWhiteSpace(phone)) return false;
+
+        // Check against existing phones in Consumer
+        var existingPhones = Consumer?.PhoneNumbers ?? new List<ConsumerPhoneDto>();
+        return existingPhones.Any(p => !string.IsNullOrWhiteSpace(p.PhoneNumber) &&
+                                     p.PhoneNumber.Equals(phone, StringComparison.OrdinalIgnoreCase));
     }
 }

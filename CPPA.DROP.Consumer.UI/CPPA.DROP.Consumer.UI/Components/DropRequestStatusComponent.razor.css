@@ -122,3 +122,45 @@
     font-weight: 500;
     color: #333;
 }
+
+/* Modal styles - same as DataBrokerListComponent */
+.modal-content {
+    padding: 0.5rem;
+}
+
+.table {
+    border: 2px solid #343a40;
+    font-size: 0.85rem;
+    margin-top: 0px !important;
+}
+
+    .table td, .table th {
+        padding: 8px 6px;
+        line-height: 1.3;
+        vertical-align: middle;
+        white-space: normal;
+    }
+
+    .table tbody tr {
+        min-height: 40px;
+    }
+
+    .table td {
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+
+.status-indicator {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 4px;
+}
+
+.btn-secondary.rounded-pill {
+    border-radius: 50px;
+    padding-left: 14px;
+    padding-right: 14px;
+    font-size: 0.85rem;
+}

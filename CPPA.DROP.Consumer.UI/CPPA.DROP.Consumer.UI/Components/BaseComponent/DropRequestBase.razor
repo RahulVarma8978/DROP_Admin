@@ -88,9 +88,7 @@ OnClose="CancelVerification" />
         editContext = new EditContext(this);
     }
 
-    /// <summary>
-    /// Checks for duplicate email addresses in the ID graph.
-    /// </summary>
+   
     public void CheckForDuplicateEmails()
     {
         MarkDuplicateEmails();
@@ -105,9 +103,7 @@ OnClose="CancelVerification" />
         }
     }
 
-    /// <summary>
-    /// Checks for duplicate phone numbers in the ID graph.
-    /// </summary>
+    
     public void CheckForDuplicatePhoneNumbers()
     {
         MarkDuplicatePhoneNumbers();
@@ -121,9 +117,7 @@ OnClose="CancelVerification" />
         }
     }
 
-    /// <summary>
-    /// Marks duplicate email addresses in the ID graph.
-    /// </summary>
+    
     public void MarkDuplicateEmails()
     {
         for (int i = 0; i < Emails.Count; i++)
@@ -132,9 +126,7 @@ OnClose="CancelVerification" />
         }
     }
 
-    /// <summary>
-    /// Marks duplicate phone numbers in the ID graph.
-    /// </summary>
+    
     public void MarkDuplicatePhoneNumbers()
     {
         for (int i = 0; i < Phones.Count; i++)
@@ -143,9 +135,7 @@ OnClose="CancelVerification" />
         }
     }
 
-    /// <summary>
-    /// Clones the ID graph, removing null or empty values.
-    /// </summary>
+   
     public ConsumerIdentityFormDto CloneIdGraphWithoutNullOrEmptyValues()
     {
         var clonedForm = new ConsumerIdentityFormDto

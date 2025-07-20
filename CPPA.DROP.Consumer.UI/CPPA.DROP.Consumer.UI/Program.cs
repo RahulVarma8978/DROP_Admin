@@ -19,7 +19,7 @@ using static System.Net.WebRequestMethods;
 using FluentValidation;
 using CPPA.DROP.Consumer.UI.Components.Validators;
 using CPPA.SharedKernel.DTOs.Consumers;
-
+using CPPA.Infrastructure.AzureCommunicationServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -66,6 +66,7 @@ builder.Services.AddScoped<SpinnerService>();
 builder.Services.AddScoped<SharedRequestService>();
 builder.Services.AddScoped<EmailVerificationApiService>();
 builder.Services.AddScoped<PhoneVerificationApiService>();
+builder.Services.AddScoped<EmailService>();
 builder.Services.ConfigureCookieOidcRefresh(CookieAuthenticationDefaults.AuthenticationScheme, oidcConfig.Instance!);
 builder.Services.AddServerSideBlazor();
 

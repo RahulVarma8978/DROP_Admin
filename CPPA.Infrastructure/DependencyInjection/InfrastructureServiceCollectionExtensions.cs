@@ -28,6 +28,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IBlobStorageService, BlobStorageService>();
         services.AddSingleton<VerificationSessionService>();
         services.AddScoped<IVerificationService, VerificationService>();
+        services.AddScoped<IEmailService, EmailService>();
 
         // Configuration binding from user-secrets or appsettings
         services.Configure<AzureServiceBusOptions>(configuration.GetSection("AzureServiceBus"));

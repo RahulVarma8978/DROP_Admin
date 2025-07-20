@@ -30,6 +30,8 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public ConsumerAgentDto? Agents { get; set; } = null;
 
+        public List<DropRequestCreateDto> DropRequests { get; set; } = new();
+
         public bool AuthorizedAgent { get; set; } = false;
 
         public void AddName()

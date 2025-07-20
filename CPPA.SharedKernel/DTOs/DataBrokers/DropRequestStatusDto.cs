@@ -14,5 +14,7 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public Guid DropRequestStatusId { get; set; } // FK to Status.Id
 
         public string? DatabrokerComments { get; set; }
+        public string? DataBrokerName { get; set; }
+        public DateTime DateUpdated { get; set; }
     }
 }

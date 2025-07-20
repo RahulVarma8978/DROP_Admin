@@ -1,19 +1,35 @@
-﻿@inherits LayoutComponentBase
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@inherits LayoutComponentBase
 
 <div class="page">
     <div class="sidebar">
         <NavMenu />
     </div>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="" target="_blank">Translate</a>
-        </div>
+    <div class="main-content">
+        <AuthorizeView>
+            <Authorized>
+                <div class="top-row px-4">
+                    <TopMenu />
+                </div>
+            </Authorized>
+            <NotAuthorized>
+                <div class="top-row px-4">
+                    <span class="translate-section">
+                        <h5 class="translate-text">
+                            <a href="/translate" style="color: inherit; text-decoration: none;">Translate</a>
+                        </h5>
+                    </span>
+                </div>
+            </NotAuthorized>
+        </AuthorizeView>
 
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
+        <main>
+            <article class="content px-4">
+                @Body
+            </article>
+        </main>
+    </div>
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
@@ -22,3 +38,19 @@
     <span class="dismiss">🗙</span>
 </div>
 <GlobalSpinner />
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private bool isCaliforniaResident = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthState != null)
+        {
+            var authState = await AuthState;
+            var user = authState.User;
+            var californiaResident = user.FindFirst("res_us_ca")?.Value ?? string.Empty;
+            isCaliforniaResident = californiaResident == "1";
+        }
+    }
+}

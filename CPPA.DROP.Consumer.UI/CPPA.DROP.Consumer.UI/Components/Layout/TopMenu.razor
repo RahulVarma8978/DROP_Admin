@@ -1,0 +1,116 @@
+﻿@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IJSRuntime JSRuntime
+
+
+
+<div class="top-actions">
+    <div class="action-buttons">
+        <span class="translate-section">
+            <h5 class="translate-text">
+                <a href="/translate" style="color: inherit; text-decoration: none;">Translate</a>
+            </h5>
+        </span>
+        <div class="user-circle @randomColorClass" title="@fullName">
+            @firstInitial
+        </div>
+        <ExitDropComponent OnExitRequested="HandleFormSubmit" />
+    </div>
+</div>
+@if (showExitDialog)
+{
+    <div class="modal-overlay">
+        <div class="modal-content">
+            <p>You are about to exit the DROP Application. All unsubmitted data will be deleted</p>
+            <div class="modal-buttons">
+                <button class="modal-button" @onclick="ConfirmExit">Exit</button>
+                <button class="modal-button" @onclick="CancelExit">Stay</button>
+            </div>
+        </div>
+    </div>
+}
+@code {
+    private string? fullName;
+    private string randomColorClass = "bg-color-1";
+    private IEnumerable<Claim> claims = Enumerable.Empty<Claim>();
+    private AuthenticationState? authState;
+    private Random random = new Random();
+    private string firstInitial;
+    private bool showExitDialog = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        claims = authState.User.Claims;
+
+        var firstName = claims.FirstOrDefault(c => c.Type == "given_name")?.Value ?? "";
+        var lastName = claims.FirstOrDefault(c => c.Type == "family_name")?.Value ?? "";
+
+        fullName = $"{firstName} {lastName}".Trim();
+
+        // Set first initial to the first letter of the given name if available, otherwise "X"
+        if (!string.IsNullOrEmpty(firstName))
+        {
+            firstInitial = firstName.Substring(0, 1).ToUpper();
+        }
+        else
+        {
+            firstInitial = "X";
+        }
+
+        // Get or generate consistent color class for the user
+        await GetOrSetUserColor();
+    }
+
+    private async Task GetOrSetUserColor()
+    {
+        try
+        {
+            // Try to get existing color from localStorage
+            var existingColor = await JSRuntime.InvokeAsync<string>("localStorage.getItem", $"userColor_{fullName}");
+
+            if (!string.IsNullOrEmpty(existingColor))
+            {
+                // Use existing color
+                randomColorClass = existingColor;
+            }
+            else
+            {
+                // Generate new color and store it
+                int colorIndex = random.Next(1, 9); // 8 colors defined
+                randomColorClass = $"bg-color-{colorIndex}";
+
+                // Store the color in localStorage
+                await JSRuntime.InvokeVoidAsync("localStorage.setItem", $"userColor_{fullName}", randomColorClass);
+            }
+        }
+        catch (Exception ex)
+        {
+            // Fallback to random color if localStorage fails
+            int colorIndex = random.Next(1, 9);
+            randomColorClass = $"bg-color-{colorIndex}";
+        }
+    }
+
+    private Task HandleFormSubmit()
+    {
+        showExitDialog = true;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+    private void CancelExit()
+    {
+        showExitDialog = false;
+    }
+
+
+    private async Task ConfirmExit()
+    {
+        showExitDialog = false;
+        await JSRuntime.InvokeVoidAsync("submitLogoutForm");
+    }
+}

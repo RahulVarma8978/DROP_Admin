@@ -184,7 +184,8 @@
 
                         <DropRequestField ConsumerField=@email
                                           CanSaveField=@(email.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
-                                      verificationComponent?.CanInitiateVerification(email.Email, false) == true)
+                                      verificationComponent?.CanInitiateVerification(email.Email, false) == true &&
+                                      !IsEmailDuplicate(email.Email, index))
                                           SaveButtonText="Verify"
                                           OnSave=@(() => verificationComponent?.InitiateVerification("email", email.Email))
                                           FirstField=@(index == 0)
@@ -204,6 +205,10 @@
                                                @bind-Value="email.Email"
                                                @bind-Value:after=CheckForDuplicateEmails
                                                class="form-control" />
+                                    @if (IsEmailDuplicate(email.Email, index))
+                                    {
+                                        <div class="text-danger small">Email Duplicate Not Allowed</div>
+                                    }
                                     <ValidationMessage For=@(() => email.Email) />
                                 </div>
                             </InputForms>
@@ -228,7 +233,8 @@
 
                         <DropRequestField ConsumerField=@number
                                           CanSaveField=@(number.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
-                                      verificationComponent?.CanInitiateVerification(number.PhoneNumber, false) == true)
+                                      verificationComponent?.CanInitiateVerification(number.PhoneNumber, false) == true &&
+                                      !IsPhoneDuplicate(number.PhoneNumber, index))
                                           SaveButtonText="Verify"
                                           OnSave=@(() => verificationComponent?.InitiateVerification(landlineCheckboxes[index] ? "voice" : "phone", number.PhoneNumber))
                                           FirstField=@(index == 0)
@@ -248,6 +254,10 @@
                                                @bind-Value="number.PhoneNumber"
                                                @bind-Value:after=CheckForDuplicatePhoneNumbers
                                                class="form-control" />
+                                    @if (IsPhoneDuplicate(number.PhoneNumber, index))
+                                    {
+                                        <div class="invalid-feedback">Phone Number Duplicate Not Allowed</div>
+                                    }
                                     <ValidationMessage For=@(() => number.PhoneNumber) />
                                     
                                 </div>
@@ -455,7 +465,23 @@
     }
 
     private DateTime? _dateOfBirthInput;
+    private bool IsEmailDuplicate(string email, int currentIndex)
+    {
+        if (string.IsNullOrWhiteSpace(email)) return false;
 
+        return EmailAddresses
+            .Where((e, i) => i != currentIndex && !string.IsNullOrWhiteSpace(e.Email))
+            .Any(e => e.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private bool IsPhoneDuplicate(string phone, int currentIndex)
+    {
+        if (string.IsNullOrWhiteSpace(phone)) return false;
+
+        return PhoneNumbers
+            .Where((p, i) => i != currentIndex && !string.IsNullOrWhiteSpace(p.PhoneNumber))
+            .Any(p => p.PhoneNumber.Equals(phone, StringComparison.OrdinalIgnoreCase));
+    }
     // This property binds directly to InputDate component
     public DateTime? DateOfBirthInput
     {
@@ -674,7 +700,7 @@
             var consumerIdentityForm = CloneIdGraphWithoutNullOrEmptyValues();
 
             // Create consumer and drop request
-            Guid requestId = await ConsumerApiClient.PostConsumerFormAsync(consumerIdentityForm);
+            Guid requestId = await ConsumerApiClient.CreateConsumerWithDropRequestAsync(consumerIdentityForm);
 
             // Store the RequestId in the shared service
             SharedRequestService.SetRequestId(requestId);
