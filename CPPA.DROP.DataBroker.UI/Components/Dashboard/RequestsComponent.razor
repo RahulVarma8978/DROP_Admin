@@ -183,11 +183,18 @@
 
     private bool IsRequestEnabled()
     {
-        var currentYear = DateTime.Now.Year;
+        bool hasPaidStatus = false;
+        if (Broker.StatusCodeId == DataBrokerPaymentStatusIds.Paid)
+        {
+            hasPaidStatus = true;
+        }
+        return hasPaidStatus;
 
-        bool hasPaidStatus = AppState.DataBrokerSnapshot.PaymentAmount == 0
-            || (AppState.DataBrokerSnapshot.PaymentAmount > 0 && AppState.DataBrokerSnapshot.PaymentDueDate >= DateTime.Now);
+        // var currentYear = DateTime.Now.Year;
 
-        return (Broker.StatusCodeId == DataBrokerStatusIds.Paid) || hasPaidStatus; //TODO: enabling RequestKey always, this needs to be removed when payment is implemented
+        // bool hasPaidStatus = AppState.DataBrokerSnapshot.PaymentAmount == 0
+        //     || (AppState.DataBrokerSnapshot.PaymentAmount > 0 && AppState.DataBrokerSnapshot.PaymentDueDate >= DateTime.Now);
+
+        // return (Broker.StatusCodeId == DataBrokerPaymentStatusIds.Paid) || hasPaidStatus; //TODO: enabling RequestKey always, this needs to be removed when payment is implemented
     }
 }
