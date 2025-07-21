@@ -32,6 +32,7 @@ namespace CPPA.Application.Common.CQRS
                 Guid,               // ← join key is Guid
                 TEntity             // we project back the entity itself
             >(
+                request.OuterFilter,
                 request.PageNumber,
                 request.PageSize,
 
