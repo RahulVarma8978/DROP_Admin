@@ -1,7 +1,11 @@
 ﻿@attribute [Authorize()]
 
+@using BlazorBootstrap
 @using CPPA.Domain.Entities.CpaaAdmin
 @using CPPA.SharedKernel.DTOs.DataBrokers;
+@inject IConfiguration Configuration
+@inject DataBrokerApiClient DataBrokerApiClient
+@inject IJSRuntime JS
 
 @inject NavigationManager NavigationManager
 @inject AppState AppState
@@ -49,12 +53,39 @@
                     <span class="date-label">Last upload: </span>
                     <span class="info-value date-value">@FormatLastUploadDate()</span>
                 </div>
+                <div class="mt-2">
+                    <Accordion disabled="@(!HasApiKey())">
+                        <AccordionItem Title="View Curl Command To Export Data">
+                            <Content>
+                                <pre>
+                                <code>@GetCurlCommandToExportData()</code>
+                                        </pre>
+                            </Content>
+                        </AccordionItem>
+                        <AccordionItem Title="View Curl Command To Download JSON File">
+                            <Content>
+                                <pre>
+                                <code>@GetCurlCommandToDownloadJson()</code>
+                                                </pre>
+                            </Content>
+                        </AccordionItem>
+                        <AccordionItem Title="View Curl Command To Download CSV Files">
+                            <Content>
+                                <pre>
+                                <code>@GetCurlCommandToDownloadCSV()</code>
+                                                </pre>
+                            </Content>
+                        </AccordionItem>
+                    </Accordion>
+                </div>
             }
 
-            <a class="mt-4 inline-block @(IsRequestEnabled() ? "cursor-pointer" : "disabled")"
-            @onclick="@(IsRequestEnabled() ? ManualRequestProcess : null)">
-                Request manual list download
-            </a>
+            @* <div class="mt-2">
+                 <a class="mt-4 inline-block @(IsRequestEnabled() ? "cursor-pointer" : "disabled")"
+                    @onclick="@(IsRequestEnabled() ? ManualRequestProcess : null)">
+                    Request manual list download
+                </a>
+            </div> *@
         </div>
     }
 </div>
@@ -63,8 +94,6 @@
     [Parameter]
     public DataBrokerDto Broker { get; set; }
     private bool isLoading = true;
-
-
 
     // protected override async Task OnInitializedAsync()
     // {
@@ -88,6 +117,13 @@
     //     }
     // }
 
+    private string? baseUrl;
+
+    protected override void OnInitialized()
+    {
+        baseUrl = Configuration["Api:BaseUrl"] ?? "https://localhost:5001";
+    }
+
     private async Task CreateApiKey()
     {
         NavigationManager.NavigateTo($"/RequestKey");
@@ -98,10 +134,37 @@
         return Broker != null && !string.IsNullOrEmpty(Broker?.DataBrokerKeys.FirstOrDefault()?.BrokerKey);
     }
 
-    private async Task ManualRequestProcess()
+    private string GetCurlCommandToExportData()
     {
-        NavigationManager.NavigateTo($"/ManualRequestProcess/{Broker.Id}", forceLoad: true);
+        return
+        $@"curl -X 'GET' \
+        'https://{baseUrl}/api/data/ExportData' \
+        -H 'accept: */*' \
+        -H 'X-API-KEY: {Broker?.DataBrokerKeys.FirstOrDefault()?.BrokerKey}'";
     }
+
+    private string GetCurlCommandToDownloadJson()
+    {
+        return
+        $@"curl -X 'GET' \
+        'https://{baseUrl}/api/data/downloadJSON' \
+        -H 'accept: */*' \
+        -H 'X-API-KEY: {Broker?.DataBrokerKeys.FirstOrDefault()?.BrokerKey}'";
+    }
+
+    public string GetCurlCommandToDownloadCSV()
+    {
+        return
+        $@"curl -X 'GET' \
+        'https://{baseUrl}/api/data/downloadCSV' \
+        -H 'accept: */*' \
+        -H 'X-API-KEY: {Broker?.DataBrokerKeys.FirstOrDefault()?.BrokerKey}'";
+    }
+
+    // private async Task ManualRequestProcess()
+    // {
+    //     NavigationManager.NavigateTo($"/ManualRequestProcess/{Broker.Id}", forceLoad: true);
+    // }
 
     private string FormatApiKey()
     {
@@ -120,11 +183,18 @@
 
     private bool IsRequestEnabled()
     {
-        var currentYear = DateTime.Now.Year;
+        bool hasPaidStatus = false;
+        if (Broker.StatusCodeId == DataBrokerPaymentStatusIds.Paid)
+        {
+            hasPaidStatus = true;
+        }
+        return hasPaidStatus;
 
-        bool hasPaidStatus = AppState.DataBrokerSnapshot.PaymentAmount == 0
-            || (AppState.DataBrokerSnapshot.PaymentAmount > 0 && AppState.DataBrokerSnapshot.PaymentDueDate >= DateTime.Now);
+        // var currentYear = DateTime.Now.Year;
 
-        return (Broker.StatusCodeId == DataBrokerStatusIds.Paid) || hasPaidStatus; //TODO: enabling RequestKey always, this needs to be removed when payment is implemented
+        // bool hasPaidStatus = AppState.DataBrokerSnapshot.PaymentAmount == 0
+        //     || (AppState.DataBrokerSnapshot.PaymentAmount > 0 && AppState.DataBrokerSnapshot.PaymentDueDate >= DateTime.Now);
+
+        // return (Broker.StatusCodeId == DataBrokerPaymentStatusIds.Paid) || hasPaidStatus; //TODO: enabling RequestKey always, this needs to be removed when payment is implemented
     }
 }

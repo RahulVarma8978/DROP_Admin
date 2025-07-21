@@ -20,7 +20,7 @@
 <div class="container">
     <br />
     <h1 class="row text-left mb-3">CPPA Deletion Request and Opt-out Platform</h1>
-    
+
     <div>
         <p>
             Welcome to DROP, California’s official platform for submitting personal data deletion requests to registered data brokers. Under the Delete Act (Senate Bill 362), you have the right to request the removal of your personal information from these entities in a single, streamlined process.
@@ -60,10 +60,10 @@
     </div>
     <div class="row text-left mt-5 mb-3">
         <div class="col text-left">
-            <button class="btn btn-primary" disabled="@true">Get started with PII</button>
+            <button class="btn btn-primary" @onclick="() => LoginUser(AuthOptions[0].ConfigSection)" disabled="@(isTermsAccepted == false)">Get started with PII</button>
         </div>
         <div class="col d-flex justify-content-end">
-            <button class="btn btn-primary me-5" @onclick="LoginUser" disabled="@(isTermsAccepted == false)">Use Login.gov</button>
+            <button class="btn btn-primary me-5" @onclick="() => LoginUser(AuthOptions[1].ConfigSection)" disabled="@(isTermsAccepted == false)">Use Login.gov</button>
         </div>
     </div>
 
@@ -75,16 +75,50 @@
 
     private bool jsInitialized = false;
     
+    private record AuthOption(string Display, string ConfigSection);
 
-    private void LoginUser()
+    private List<AuthOption> AuthOptions = new()
     {
+        new AuthOption("Get started with PII", "OidcPIIConfig"),
+        new AuthOption("Use Login.gov", "OidcConfig")
+    };
 
-        // Use BaseUri to avoid hardcoding the port — more portable for different environments
-        var loginUrl = $"{Navigation.BaseUri}authentication/login?returnUrl=/droprequest";
-        Console.WriteLine(loginUrl);
-        // Ensure trailing slash is not duplicated
-        loginUrl = loginUrl.Replace("//", "/").Replace("https:/", "https://").Replace("http:/", "http://");
+    private async Task LoginUser(string configSection)
+    {
+        try
+        {
+           
 
-        Navigation.NavigateTo(loginUrl, forceLoad: true);
+            // Get the scheme from the config section in secrets.json
+            var scheme = Configuration[$"{configSection}:AuthnScheme"];
+
+            // Set the cookie for the scheme
+            await JSRuntime.InvokeVoidAsync("eval", $"document.cookie = 'authn_scheme={scheme}; path=/'");
+            Navigation.NavigateTo("authentication/login?returnUrl=/droprequest", forceLoad: true);
+            
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Login error: {ex.Message}";
+            StateHasChanged();
+        }
+
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        if (authState?.User?.Identity != null && !authState.User.Identity.IsAuthenticated)
+        {
+            Navigation.NavigateTo("authentication/login?returnUrl=/droprequest", forceLoad: true);
+        }
+        else
+        {
+            Navigation.NavigateTo("/dropRequest", forceLoad: true);
+        }
+
+        //         //Use BaseUri to avoid hardcoding the port — more portable for different environments
+        // var loginUrl = $"{Navigation.BaseUri}authentication/login?returnUrl=/droprequest";
+        // Console.WriteLine(loginUrl);
+        // // Ensure trailing slash is not duplicated
+        // loginUrl = loginUrl.Replace("//", "/").Replace("https:/", "https://").Replace("http:/", "http://");
+
+        // Navigation.NavigateTo(loginUrl, forceLoad: true);
     }
 }

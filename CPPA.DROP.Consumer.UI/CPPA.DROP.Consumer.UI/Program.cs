@@ -16,6 +16,10 @@ using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.JSInterop;
 using System.IdentityModel.Tokens.Jwt;
 using static System.Net.WebRequestMethods;
+using FluentValidation;
+using CPPA.DROP.Consumer.UI.Components.Validators;
+using CPPA.SharedKernel.DTOs.Consumers;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -54,6 +58,8 @@ builder.Services.AddScoped<ITokenService>(sp =>
         oidcConfig.ClientSecret!
     );
 });
+
+builder.Services.AddScoped<IValidator<ConsumerIdentityFormDto>, ConsumerIdentityFormValidator>();
 
 builder.Services.AddScoped<ConsumerApiClient>();
 builder.Services.AddScoped<SpinnerService>();
@@ -101,7 +107,9 @@ builder.Services.AddAuthentication(options =>
 
     options.Events.OnRedirectToIdentityProvider = ctx =>
     {
-        ctx.ProtocolMessage.Parameters.Add("scheme", oidcConfig.AuthnScheme);
+        var scheme = ctx.Request.Cookies["authn_scheme"] ?? oidcConfig.AuthnScheme;
+
+        ctx.ProtocolMessage.Parameters.Add("scheme", scheme);
         return Task.CompletedTask;
     };
 

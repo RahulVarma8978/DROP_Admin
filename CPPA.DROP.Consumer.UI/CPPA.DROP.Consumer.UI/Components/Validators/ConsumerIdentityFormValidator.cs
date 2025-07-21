@@ -108,10 +108,6 @@ namespace CPPA.DROP.Consumer.UI.Components.Validators
                 .WithMessage("Duplicate phone numbers are not allowed.")
                 .When(PhoneNumber => !PhoneNumber.IsSaved());
 
-            RuleFor(PhoneNumber => PhoneNumber.PhoneNumber).NotNull()
-                .NotEmpty()
-                .WithMessage("\'Phone Number\' must not be empty.");
-
             RuleFor(PhoneNumber => PhoneNumber.PhoneNumber)
             .Matches(@"^\+1\d{10}$")
             .WithMessage("Enter the Phone Number with the Country Code ")
