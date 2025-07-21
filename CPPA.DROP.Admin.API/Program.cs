@@ -4,6 +4,8 @@ using CPPA.CrossCutting.Middleware;
 using CPPA.CrossCuttingConcerns.Authorization;
 using CPPA.Domain.Entities.Consumer;
 using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.Infrastructure.Identity;
+using CPPA.Infrastructure.Messaging;
 using CPPA.Persistence.Contexts;
 using CPPA.Persistence.DependencyInjection;
 using CPPA.SharedKernel.DTOs.Consumers;
@@ -244,6 +246,9 @@ builder.Services.AddStackExchangeRedisCache(options =>
 {
     options.Configuration = builder.Configuration.GetConnectionString("Redis");
 });
+builder.Services.Configure<AzureServiceBusOptions>(builder.Configuration.GetSection("AzureServiceBus"));
+builder.Services.AddSingleton<IMessageBusService, AzureServiceBusService>();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 var app = builder.Build();
 
