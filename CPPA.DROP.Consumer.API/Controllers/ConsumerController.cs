@@ -860,6 +860,44 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return StatusCode(500, new { message = "An error occurred while creating complaint", error = ex.Message });
             }
         }
+        [HttpGet("GetComplaintsByConsumerGuid")]
+        public async Task<IActionResult> GetComplaintsByConsumerGuid([FromQuery] Guid consumerGuid, CancellationToken cancellationToken)
+        {
+            try
+            {
+                // Use GenericQuery to find the complaint by ConsumerGuId and map it to DTO
+                var query = new GenericQuery<Complaint, ComplaintDto>(consumerGuid, "ConsumerGuId", "Status,ContactReasonLookup");
+                var result = await _mediator.Send(query, cancellationToken);
+
+                if (result == null)
+                {
+                    await _messageBusService.PublishAsync(
+                        message: $"ComplaintsNotFound|{_actor}",
+                        payload: new { ConsumerGuid = consumerGuid },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+                    return NotFound(new { message = "No complaints found for the given ConsumerGuid" });
+                }
+
+                await _messageBusService.PublishAsync(
+                    message: $"ComplaintsFetched|{_actor}",
+                    payload: result,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"GetComplaintsByConsumerGuid failed: {ex.Message}");
+                await _messageBusService.PublishAsync(
+                    message: $"GetComplaintsByConsumerGuidError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while fetching complaints", error = ex.Message });
+            }
+        }
 
     }
 }

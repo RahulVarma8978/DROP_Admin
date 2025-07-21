@@ -37,6 +37,7 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerPhone, ConsumerPhoneDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerPhone, ConsumerPhoneDto, Guid>>();
             services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerZipCode, ConsumerZipCodeDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerZipCode, ConsumerZipCodeDto, Guid>>();
             services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerDevice, ConsumerDeviceDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerDevice, ConsumerDeviceDto, Guid>>();
+            services.AddScoped<IRequestHandler<CreateEntityCommand<Complaint, ComplaintDto, Guid>, Guid>, CreateEntityCommandHandler<Complaint, ComplaintDto, Guid>>();
 
             services.AddScoped<IRequestHandler<UpdateEntityCommand<DataBroker, DataBrokerReadDto>, Unit>, UpdateEntityCommandHandler<DataBroker, DataBrokerReadDto>>();
             services.AddScoped<IRequestHandler<UpdateEntityCommand<DataBroker, DataBrokerUpdateDto>, Unit>, UpdateEntityCommandHandler<DataBroker, DataBrokerUpdateDto>>();
@@ -56,6 +57,9 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<GenericQueryList<FinancialYear, FinancialYearDto>, FinancialYearDto>, GenericQueryListHandler<FinancialYear, FinancialYearDto>>();
             services.AddScoped<IRequestHandler<GenericQuery<DataBrokerUser, DataBrokerUserDto>, DataBrokerUserDto>, GenericQueryHandler<DataBrokerUser, DataBrokerUserDto>>();
             services.AddScoped<IRequestHandler<GenericQuery<FinancialYear, FinancialYearDto>, FinancialYearDto>, GenericQueryHandler<FinancialYear, FinancialYearDto>>();
+            services.AddScoped<IRequestHandler<GenericQuery<Complaint, ComplaintDto>, ComplaintDto>, GenericQueryHandler<Complaint, ComplaintDto>>();
+
+
             services.AddScoped<IRequestHandler<GenericQueryList<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto>, DropRequestExcludedDataBrokerDto>, GenericQueryListHandler<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto>>();
             services.AddScoped<IRequestHandler<GenericQueryList<DataDownload, DataDownloadStatusDto>, DataDownloadStatusDto>, GenericQueryListHandler<DataDownload, DataDownloadStatusDto>>();
             services.AddScoped<IRequestHandler<GenericQueryList<ConsumerName, ConsumerNameDto>, ConsumerNameDto>, GenericQueryListHandler<ConsumerName, ConsumerNameDto>>();
@@ -63,6 +67,7 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<GenericQueryList<ConsumerPhone, ConsumerPhoneDto>, ConsumerPhoneDto>, GenericQueryListHandler<ConsumerPhone, ConsumerPhoneDto>>();
             services.AddScoped<IRequestHandler<GenericQueryList<ConsumerZipCode, ConsumerZipCodeDto>, ConsumerZipCodeDto>, GenericQueryListHandler<ConsumerZipCode, ConsumerZipCodeDto>>();
             services.AddScoped<IRequestHandler<GenericQueryList<ConsumerDevice, ConsumerDeviceDto>, ConsumerDeviceDto>, GenericQueryListHandler<ConsumerDevice, ConsumerDeviceDto>>();
+            services.AddScoped<IRequestHandler<GenericQueryList<Complaint, ComplaintDto>, ComplaintDto>, GenericQueryListHandler<Complaint, ComplaintDto>>();
 
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<Consumer, ConsumerReadDto>, ConsumerReadDto>, GetEntityByIdQueryHandler<Consumer, ConsumerReadDto>>();
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBroker, DataBrokerDto>, DataBrokerDto>, GetEntityByIdQueryHandler<DataBroker, DataBrokerDto>>();
@@ -70,6 +75,7 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBroker, DataBrokerUpdateDto>, DataBrokerUpdateDto>, GetEntityByIdQueryHandler<DataBroker, DataBrokerUpdateDto>>();
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBrokerKey, DataBrokerKeyDto>, DataBrokerKeyDto>, GetEntityByIdQueryHandler<DataBrokerKey, DataBrokerKeyDto>>();
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>, DataBrokerQuestionAnswerDto>, GetEntityByIdQueryHandler<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>>();
+            services.AddScoped<IRequestHandler<GetEntityByIdQuery<Complaint, ComplaintDto>, ComplaintDto>, GetEntityByIdQueryHandler<Complaint, ComplaintDto>>();
 
             services.AddScoped<IRequestHandler<ListEntitiesQuery<Consumer, ConsumerReadDto>, PaginatedResult<ConsumerReadDto>>, ListEntitiesQueryHandler<Consumer, ConsumerReadDto>>();
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DataBrokerQuestion, DataBrokerQuestionDto>, PaginatedResult<DataBrokerQuestionDto>>, ListEntitiesQueryHandler<DataBrokerQuestion, DataBrokerQuestionDto>>();

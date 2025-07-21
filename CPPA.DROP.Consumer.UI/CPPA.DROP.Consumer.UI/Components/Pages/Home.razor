@@ -164,7 +164,8 @@
             var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
             if (authState?.User?.Identity != null && !authState.User.Identity.IsAuthenticated)
             {
-                Navigation.NavigateTo("authentication/login?returnUrl=/droprequest", forceLoad: true);
+                //Navigation.NavigateTo("authentication/login?returnUrl=/droprequest", forceLoad: true);
+                Navigation.NavigateTo("authentication/login", forceLoad: true);
             }
             else
             {

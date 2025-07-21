@@ -297,7 +297,7 @@ namespace CPPA.DROP.Consumer.UI.Services
             try
             {
                 var client = _httpClientFactory.CreateClient("ConsumerApi");
-                var response = await client.PostAsJsonAsync("Complaint/CreateComplaint", complaintDto);
+                var response = await client.PostAsJsonAsync("Consumer/CreateComplaint", complaintDto);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -324,7 +324,38 @@ namespace CPPA.DROP.Consumer.UI.Services
                 throw new HttpRequestException($"Error creating complaint: {ex.Message}");
             }
         }
+        public async Task<ComplaintDto?> GetComplaintsByConsumerGuidAsync(Guid consumerGuid)
+        {
+            try
+            {
+                var client = _httpClientFactory.CreateClient("ConsumerApi");
+                var response = await client.GetAsync($"Consumer/GetComplaintsByConsumerGuid?consumerGuid={consumerGuid}");
 
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (string.IsNullOrEmpty(result))
+                    {
+                        return null;
+                    }
+                    else
+                    {
+                        return await response.Content.ReadFromJsonAsync<ComplaintDto>();
+                    }
+                }
+
+                if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    return null;
+                }
+
+                throw new HttpRequestException($"Error getting complaints: {response.ReasonPhrase}");
+            }
+            catch (Exception ex)
+            {
+                throw new HttpRequestException($"Error getting complaints: {ex.Message}");
+            }
+        }
         private ConsumerCreateDto MapConsumerFormToCreateDto(ConsumerIdentityFormDto form)
         {
             var dto = new ConsumerCreateDto
