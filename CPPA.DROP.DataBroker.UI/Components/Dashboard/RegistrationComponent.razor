@@ -31,7 +31,7 @@
             </div>
         }
         else if (Broker.StatusCodeId == DataBrokerStatusIds.Registered || Broker.StatusCodeId == DataBrokerStatusIds.PendingPayment
-            || Snapshot?.PaymentAmount > 0)
+            || Snapshot?.PaymentAmount > 0 || !Snapshot!.CurrentFinYearPaymentMade)
         {
             <div class="banner access-fee">
                 <div class="banner-content">
