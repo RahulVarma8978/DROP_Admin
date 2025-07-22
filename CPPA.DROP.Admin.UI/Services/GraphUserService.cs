@@ -265,10 +265,10 @@ namespace CPPA.DROP.Admin.UI.Services
 
                 switch (role)
                 {
-                    case "Admin":
+                    case "CPPA-Admin":
                         groupId = _configuration["DropAdminGroupClaim"];
                         break;
-                    case "General Staff":
+                    case "CPPA-User":
                         groupId = _configuration["DropDataBrokerGroupClaim"];
                         break;
                     default:
