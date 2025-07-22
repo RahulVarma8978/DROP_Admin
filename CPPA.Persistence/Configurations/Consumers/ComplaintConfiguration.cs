@@ -54,7 +54,7 @@ namespace CPPA.Persistence.Configurations.Consumers
 
             builder.HasOne(c => c.ContactReasonLookup)
                 .WithMany()
-                .HasForeignKey(c => c.ContactReason)
+                .HasForeignKey(c => c.ContactReasonId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(c => c.Status)

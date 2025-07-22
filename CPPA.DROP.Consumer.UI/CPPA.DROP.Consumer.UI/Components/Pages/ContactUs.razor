@@ -60,20 +60,9 @@
             <div class="mb-4">
                 <h5>Your information</h5>
                 <div class="row g-3">
+                    
                     <div class="col-md-3">
-                        <label for="lastName" class="form-label fw-semibold">Last</label>
-                        @if (existingComplaint != null)
-                        {
-                            <div class="form-control-plaintext">@existingComplaint.ContactLastName</div>
-                        }
-                        else
-                        {
-                            <InputText id="lastName" class="form-control" @bind-Value="complaint.ContactLastName" />
-                            <ValidationMessage For="@(() => complaint.ContactLastName)" />
-                        }
-                    </div>
-                    <div class="col-md-3">
-                        <label for="firstName" class="form-label fw-semibold">First</label>
+                        <span class="text-danger">*</span><label for="firstName" class="form-label fw-semibold">First</label>
                         @if (existingComplaint != null)
                         {
                             <div class="form-control-plaintext">@existingComplaint.ContactFirstName</div>
@@ -96,6 +85,18 @@
                             <ValidationMessage For="@(() => complaint.ContactMiddleName)" />
                         }
                     </div>
+                    <div class="col-md-3">
+                        <span class="text-danger">*</span><label for="lastName" class="form-label fw-semibold">Last</label>
+                        @if (existingComplaint != null)
+                        {
+                            <div class="form-control-plaintext">@existingComplaint.ContactLastName</div>
+                        }
+                        else
+                        {
+                            <InputText id="lastName" class="form-control" @bind-Value="complaint.ContactLastName" />
+                            <ValidationMessage For="@(() => complaint.ContactLastName)" />
+                        }
+                    </div>
                     <div class="col-md-1 d-flex-column align-items-end">
                         <label for="Suffix" class="form-label fw-semibold">Suffix</label>
                         @if (existingComplaint != null)
@@ -115,7 +116,7 @@
             <div class="row">
                 <div class="col-md-7">
                     <div class="mb-3">
-                        <label for="email" class="form-label fw-semibold">Email</label>
+                        <span class="text-danger">*</span><label for="email" class="form-label fw-semibold">Email</label>
                         @if (existingComplaint != null)
                         {
                             <div class="form-control-plaintext">@existingComplaint.ContactEmail</div>
@@ -128,7 +129,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="phoneNumber" class="form-label fw-semibold">Phone number</label>
+                        <span class="text-danger">*</span><label for="phoneNumber" class="form-label fw-semibold">Phone number</label>
                         @if (existingComplaint != null)
                         {
                             <div class="form-control-plaintext">@existingComplaint.ContactPhoneNumber</div>
@@ -141,14 +142,15 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="reason" class="form-label fw-semibold">Reason</label>
+                        <span class="text-danger">*</span><label for="reason" class="form-label fw-semibold">Reason</label>
                         @if (existingComplaint != null)
                         {
-                            <div class="form-control-plaintext">@GetReasonDisplayText(existingComplaint.ContactReason)</div>
+                            <div class="form-control-plaintext">@GetReasonDisplayText(existingComplaint.ContactReasonId)</div>
                         }
                         else
                         {
-                            <select id="reason" class="form-select" @bind="complaint.ContactReason">
+                            <select id="reason" class="form-select" @bind="complaint.ContactReasonId">
+                                <option value="">-- Select a reason --</option>
                                 <option value="@ComplaintReasonIds.Issueswitheligibilityverification">Issues with eligibility verification</option>
                                 <option value="@ComplaintReasonIds.Appealeligibilityverification">Appeal eligibility verification</option>
                                 <option value="@ComplaintReasonIds.IssueswithDropStatus">Issues with DROP status</option>
@@ -156,7 +158,8 @@
                                 <option value="@ComplaintReasonIds.Feedbackandsuggestions">Feedback and suggestions</option>
                                 <option value="@ComplaintReasonIds.Others">Other</option>
                             </select>
-                            <ValidationMessage For="@(() => complaint.ContactReason)" />
+                            <ValidationMessage For="@(() => complaint.ContactReasonId)" />
+
                         }
                     </div>
                 </div>
@@ -164,7 +167,7 @@
             <div class="row">
                 <div class="col-md-8">
                     <div class="mb-4">
-                        <label for="additionalInfo" class="form-label fw-semibold">Additional information</label>
+                        <label for="additionalInfo" class="form-label fw-semibold">Your Question</label>
                         @if (existingComplaint != null)
                         {
                             <div class="form-control-plaintext">@existingComplaint.AdditonalInformation</div>
@@ -306,6 +309,7 @@ else
                 complaint.ConsumerGuId = consumerGuid.Value;
             }
             complaint.StatusId = ComplaintStatusIds.PendingApproval;
+            complaint.Category = "Consumer"; 
 
             await ConsumerApiClient.CreateComplaintAsync(complaint);
             isSubmitted = true;

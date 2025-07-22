@@ -45,11 +45,12 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         public string ContactEmail { get; set; } = null!;
 
         [Required(ErrorMessage = "Contact Reason is required.")]
-        public Guid ContactReason { get; set; }
+        public Guid ContactReasonId { get; set; } 
 
-        [Required(ErrorMessage = "Additional Information is required.")]
-        public string AdditonalInformation { get; set; } = null!;
+        public string AdditonalInformation { get; set; }
 
         public Guid StatusId { get; set; }
+
+        public string? Category { get; set; }
     }
 }

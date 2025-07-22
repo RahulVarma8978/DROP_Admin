@@ -36,7 +36,7 @@ namespace CPPA.Domain.Entities.Consumer
         [StringLength(200)]
         public string? ContactEmail { get; set; }
 
-        public Guid? ContactReason { get; set; }
+        public Guid? ContactReasonId { get; set; }
 
         public string? AdditonalInformation { get; set; }
 
@@ -49,12 +49,11 @@ namespace CPPA.Domain.Entities.Consumer
         [StringLength(50)]
         public string? Category { get; set; }
 
-        [ForeignKey("ContactReason")]
+        [ForeignKey("ContactReasonId")]
         public LookUpCode? ContactReasonLookup { get; set; }
 
         [ForeignKey("StatusId")]
         public Status Status { get; set; } = null!;
-
 
     }
 
