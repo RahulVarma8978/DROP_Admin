@@ -39,13 +39,13 @@
             @if (isCaliforniaResident)
             {
                 <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="droprequest">
+                    <NavLink class="nav-link" @onclick=@(() => Navigation.NavigateTo("/droprequest", true) )>
                         <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Drop Request
                     </NavLink>
                 </div>
             }
             <div class="nav-item px-3">
-                <NavLink class="nav-link" href="user-claims">
+                <NavLink class="nav-link" @onclick=@(() => Navigation.NavigateTo("/user-claim", true) )>
                     <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> User Claims
                 </NavLink>
             </div>
