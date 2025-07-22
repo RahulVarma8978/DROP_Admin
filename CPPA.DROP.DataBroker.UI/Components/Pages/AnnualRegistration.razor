@@ -248,6 +248,10 @@
 
 				if (AppState.DataBrokerSnapshot == null)
                     await AppState.LoadDataBrokerSnapshot(DataBrokerApiClient);
+				
+                // Make sure LoadDatabroker() is called before running this, as it sets the DataBrokerUser that's used in this check
+				if (!AppState.CanUseAnnualRegistrationForm())
+					NavigationManager.NavigateTo("/error");
 
 				if (AppState.DatabrokerQuestions == null || AppState.DatabrokerQuestions.Count == 0
 				|| AppState.DatabrokerQuestionAnswers == null || AppState.DatabrokerQuestionAnswers.Count ==0)

@@ -86,6 +86,15 @@ namespace CPPA.Application.Common.CQRS.DataBroker
             var currentYear = finYears.FirstOrDefault(x => x.Year == DateTime.Now.Year);
             var annualRegistration = entity.DataBrokerQuestionAnswers.FirstOrDefault(x => x.Question.FinancialYearId == currentYear.Id);
             var lastPayment = entity.DatabrokerPayments.OrderByDescending(x => x.FinancialYear).FirstOrDefault();
+
+            // check if last payment was within current financial year
+            var paymentMadeInCurrentFinYear = false;
+            if (currentYear != null && lastPayment != null)
+            {
+                paymentMadeInCurrentFinYear = (lastPayment.FinancialYearId == currentYear.Id);
+            }
+
+
             var dataBrokerSnapshot = new DataBrokerSnapshotDto
             {
                 AccountStatus = entity.StatusCode.CodeName,
@@ -100,7 +109,8 @@ namespace CPPA.Application.Common.CQRS.DataBroker
                 LastPaymentDate = lastPayment?.CreatedAt,
                 LastPayment = lastPayment?.Amount,
                 LastPaymentMethod = lastPayment?.PaymentType?.CodeName ?? "",
-                LastPaymentReceiptNumber = lastPayment?.ReceiptNumber ?? ""
+                LastPaymentReceiptNumber = lastPayment?.ReceiptNumber ?? "",
+                CurrentFinYearPaymentMade = paymentMadeInCurrentFinYear
             };
 
             return dataBrokerSnapshot;
