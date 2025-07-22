@@ -23,7 +23,7 @@
         <div class="status-list">
             @foreach (var status in StatusCounts)
             {
-                <h5 class="status-item" @onclick="() => OpenStatusModal(status.Status)" style="cursor: pointer;">
+                <h5 class="status-item"  style="cursor: pointer;">
                     <span class="status-dot @GetStatusColor(status.Status)"></span>
                     <span class="status-label">@GetDisplayLabel(status.Status):@status.Count/@TotalDataBrokers</span>
                 </h5>
