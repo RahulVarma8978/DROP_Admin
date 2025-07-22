@@ -2,6 +2,7 @@
 @inject IJSRuntime JSRuntime
 
 <form id="logoutForm" action="authentication/logout" method="post" @onsubmit="OnFormSubmit">
+    <AntiforgeryToken/>
     <button type="submit" class="exit-drop-btn">
         Exit Drop
     </button>
@@ -14,11 +15,12 @@
     {
         if (firstRender)
         {
-            await JSRuntime.InvokeVoidAsync("eval", @"
-                window.submitLogoutForm = function() {
-                    window.location.href = 'authentication/logout';
-                }
-            ");
+            // await JSRuntime.InvokeVoidAsync("eval", @"
+            //     window.submitLogoutForm = function() {
+            //         window.location.href = 'authentication/logout';
+            //     }
+            // ");
+            await JSRuntime.InvokeVoidAsync("logout");
         }
     }
 

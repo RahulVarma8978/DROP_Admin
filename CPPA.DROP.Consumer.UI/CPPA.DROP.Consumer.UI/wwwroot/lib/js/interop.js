@@ -23,3 +23,12 @@ function closeModal() {
         modalBackdrop.remove();
     }
 }
+
+
+function logout() {
+    var logout_form = document.getElementById("logoutForm");
+
+    if (logout_form) {
+        logout_form.submit();
+    }
+}
