@@ -47,6 +47,9 @@ namespace CPPA.Application.Mappings
 
             CreateMap<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto>()
                 .ForMember(dest => dest.RequestId, opt => opt.MapFrom(src => src.DropRequestId));
+
+            CreateMap<DropRequestUpdateDto, DropRequest>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore());
         }
     }
 }

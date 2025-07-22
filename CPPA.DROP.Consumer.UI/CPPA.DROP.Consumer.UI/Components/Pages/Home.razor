@@ -129,23 +129,18 @@
             if (user.Identity != null && user.Identity.IsAuthenticated)
             {
                 var californiaResident = user.FindFirst("res_us_ca")?.Value ?? string.Empty;
-                var uri = new Uri(Navigation.Uri);
-                var queryParams = System.Web.HttpUtility.ParseQueryString(uri.Query);
-                var previousPage = queryParams["prev"];
 
-                if (californiaResident != "1" && (string.IsNullOrEmpty(previousPage) || previousPage?.Contains("NonCAResident") == false))
+                if (californiaResident == "1")
                 {
+                    // California resident
                     await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
-                    Navigation.NavigateTo("/NonCAResident", forceLoad: true);
-                    Console.WriteLine(errorMessage);
-                    return;
+                    Navigation.NavigateTo("authentication/login?returnUrl=/dropRequest", forceLoad: true);
                 }
-
-                var isLogged = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "isLogged");
-                if (string.IsNullOrEmpty(isLogged) && californiaResident == "1")
+                else
                 {
-                    await LoginUser(AuthOptions[0].ConfigSection);
+                    // Non-California resident
                     await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
+                    Navigation.NavigateTo("authentication/login?returnUrl=/NonCAResident", forceLoad: true);
                 }
             }
         }

@@ -15,6 +15,7 @@ using CPPA.SharedKernel.Interfaces;
 using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using AutoMapper;
 
 namespace CPPA.DROP.Consumer.API.Controllers
 {
@@ -388,7 +389,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
         //            }
         //            else
         //            {
-                       
+
         //                var updateDto = new DropRequestUpdateDto
         //                {
         //                    Id = existingDropRequest.Id,
@@ -444,16 +445,89 @@ namespace CPPA.DROP.Consumer.API.Controllers
         //    }
         //}
 
-        
+
+        //[HttpPut("CancelDropRequest")]
+        //public async Task<IActionResult> CancelDropRequest([FromBody] DropRequestUpdateDto requestDto, CancellationToken cancellationToken)
+        //{
+        //    try
+        //    {
+        //        // Get the active drop request within 45 days
+
+        //        var existingDropRequest = await GetActiveDropRequestWithin45Days(requestDto.ConsumerGuid, cancellationToken);
+
+        //        if (existingDropRequest == null)
+        //        {
+        //            await _messageBusService.PublishAsync(
+        //                message: $"DropRequestUpdateNotFound|{_actor}",
+        //                payload: new { ConsumerGuid = requestDto.ConsumerGuid },
+        //                topicName: _azureServiceBusOptions.TopicName
+        //            );
+        //            return BadRequest("A drop request submitted within 45 days was not found");
+        //        }
+
+        //        // Check if request was accessed by data broker
+        //        if (existingDropRequest.DropRequestStatusId == DropRequestStatusIds.PulledByDataBroker ||
+        //            existingDropRequest.DropRequestStatusId == DropRequestStatusIds.AcknowledgedByDataBroker ||
+        //            existingDropRequest.DropRequestStatusId == DropRequestStatusIds.CompletedByDataBroker)
+        //        {
+        //            await _messageBusService.PublishAsync(
+        //                message: $"DropRequestUpdateAccessedByBroker|{_actor}",
+        //                payload: new { ConsumerGuid = requestDto.ConsumerGuid, CurrentStatus = existingDropRequest.DropRequestStatusId },
+        //                topicName: _azureServiceBusOptions.TopicName
+        //            );
+        //            return BadRequest("Drop request has already been accessed by a data broker");
+        //        }
+
+        //        // Update the status
+        //var updateDto = new DropRequestUpdateDto
+        //{
+        //    Id = existingDropRequest.Id,
+        //    ConsumerGuid = requestDto.ConsumerGuid,
+        //    DropRequestStatusId = requestDto.WithdrawRequest
+        //        ? DropRequestStatusIds.WithDrawByConsumer
+        //        : DropRequestStatusIds.PostedByConsumer
+        //};
+
+        ////var updateCommand = new UpdateEntityCommand<DropRequest, DropRequestUpdateDto>(updateDto);
+        //var updateCommand = new UpdateEntityCommand<DropRequest, DropRequestUpdateDto>(updateDto);
+        //await _mediator.Send(updateCommand, cancellationToken);
+
+        //        var message = requestDto.WithdrawRequest
+        //            ? "Your deletion request has been withdrawn"
+        //            : "Your deletion request has been reactivated";
+
+        //        var getUpdatedQuery = new GetEntityByIdQuery<DropRequest, DropRequestReadDto>(existingDropRequest.Id);
+        //        var updatedDropRequest = await _mediator.Send(getUpdatedQuery, cancellationToken);
+
+        //        await _messageBusService.PublishAsync<DropRequestReadDto, DropRequestReadDto>(
+        //            messageType: $"DropRequestUpdated|{_actor}",
+        //            oldPayload: existingDropRequest,
+        //            newPayload: updatedDropRequest,
+        //            topicName: _azureServiceBusOptions.TopicName
+        //        );
+
+        //        return Ok(new { message = message });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError($"PutDropRequest failed: {ex.Message}");
+
+        //        await _messageBusService.PublishAsync(
+        //            message: $"DropRequestUpdateError|{_actor}",
+        //            payload: ex.Message,
+        //            topicName: _azureServiceBusOptions.TopicName
+        //        );
+        //        return StatusCode(500, new { message = "An error occurred while updating drop request", error = ex.Message });
+        //    }
+        //}
+
         [HttpPut("CancelDropRequest")]
         public async Task<IActionResult> CancelDropRequest([FromBody] DropRequestUpdateDto requestDto, CancellationToken cancellationToken)
         {
             try
             {
                 // Get the active drop request within 45 days
-
                 var existingDropRequest = await GetActiveDropRequestWithin45Days(requestDto.ConsumerGuid, cancellationToken);
-
                 if (existingDropRequest == null)
                 {
                     await _messageBusService.PublishAsync(
@@ -468,7 +542,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 if (existingDropRequest.DropRequestStatusId == DropRequestStatusIds.PulledByDataBroker ||
                     existingDropRequest.DropRequestStatusId == DropRequestStatusIds.AcknowledgedByDataBroker ||
                     existingDropRequest.DropRequestStatusId == DropRequestStatusIds.CompletedByDataBroker)
-                {
+                    {
                     await _messageBusService.PublishAsync(
                         message: $"DropRequestUpdateAccessedByBroker|{_actor}",
                         payload: new { ConsumerGuid = requestDto.ConsumerGuid, CurrentStatus = existingDropRequest.DropRequestStatusId },
@@ -477,23 +551,28 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     return BadRequest("Drop request has already been accessed by a data broker");
                 }
 
-                // Update the status
+                // Use tracked update via foreign key: ConsumerGuid
                 var updateDto = new DropRequestUpdateDto
                 {
-                    Id = existingDropRequest.Id,
                     ConsumerGuid = requestDto.ConsumerGuid,
                     DropRequestStatusId = requestDto.WithdrawRequest
                         ? DropRequestStatusIds.WithDrawByConsumer
                         : DropRequestStatusIds.PostedByConsumer
                 };
 
-                var updateCommand = new UpdateEntityCommand<DropRequest, DropRequestUpdateDto>(updateDto);
+                var updateCommand = new UpdateEntityCommandTracking<DropRequest, DropRequestUpdateDto>(
+                    updateDto,
+                    lookupPropertyName: nameof(DropRequest.ConsumerGuid),
+                    lookupValue: requestDto.ConsumerGuid
+                );
+
                 await _mediator.Send(updateCommand, cancellationToken);
 
                 var message = requestDto.WithdrawRequest
                     ? "Your deletion request has been withdrawn"
                     : "Your deletion request has been reactivated";
 
+                // Re-fetch the updated entity to ensure latest state
                 var getUpdatedQuery = new GetEntityByIdQuery<DropRequest, DropRequestReadDto>(existingDropRequest.Id);
                 var updatedDropRequest = await _mediator.Send(getUpdatedQuery, cancellationToken);
 
@@ -504,7 +583,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     topicName: _azureServiceBusOptions.TopicName
                 );
 
-                return Ok(new { message = message });
+                return Ok(new { message });
             }
             catch (Exception ex)
             {
@@ -515,10 +594,10 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     payload: ex.Message,
                     topicName: _azureServiceBusOptions.TopicName
                 );
+
                 return StatusCode(500, new { message = "An error occurred while updating drop request", error = ex.Message });
             }
         }
-
         private async Task<DropRequestReadDto?> GetActiveDropRequestWithin45Days(Guid consumerGuid, CancellationToken cancellationToken)
         {
             var predicates = new List<Expression<Func<DropRequest, bool>>>
