@@ -24,5 +24,6 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public decimal? LastPayment { get; set; }
         public string LastPaymentMethod { get; set; }
         public string LastPaymentReceiptNumber { get; set; }
+        public bool CurrentFinYearPaymentMade { get; set; }
     }
 }
