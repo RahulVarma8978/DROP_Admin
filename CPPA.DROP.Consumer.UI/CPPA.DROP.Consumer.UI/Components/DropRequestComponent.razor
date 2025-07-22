@@ -184,7 +184,8 @@
 
                         <DropRequestField ConsumerField=@email
                                           CanSaveField=@(email.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
-                                      verificationComponent?.CanInitiateVerification(email.Email, false) == true)
+                                      verificationComponent?.CanInitiateVerification(email.Email, false) == true &&
+                                      !IsEmailDuplicate(email.Email, index))
                                           SaveButtonText="Verify"
                                           OnSave=@(() => verificationComponent?.InitiateVerification("email", email.Email))
                                           FirstField=@(index == 0)
@@ -204,6 +205,10 @@
                                                @bind-Value="email.Email"
                                                @bind-Value:after=CheckForDuplicateEmails
                                                class="form-control" />
+                                    @if (IsEmailDuplicate(email.Email, index))
+                                    {
+                                        <div class="text-danger small">Email Duplicate Not Allowed</div>
+                                    }
                                     <ValidationMessage For=@(() => email.Email) />
                                 </div>
                             </InputForms>
@@ -228,7 +233,8 @@
 
                         <DropRequestField ConsumerField=@number
                                           CanSaveField=@(number.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
-                                      verificationComponent?.CanInitiateVerification(number.PhoneNumber, false) == true)
+                                      verificationComponent?.CanInitiateVerification(number.PhoneNumber, false) == true &&
+                                      !IsPhoneDuplicate(number.PhoneNumber, index))
                                           SaveButtonText="Verify"
                                           OnSave=@(() => verificationComponent?.InitiateVerification(landlineCheckboxes[index] ? "voice" : "phone", number.PhoneNumber))
                                           FirstField=@(index == 0)
@@ -248,6 +254,10 @@
                                                @bind-Value="number.PhoneNumber"
                                                @bind-Value:after=CheckForDuplicatePhoneNumbers
                                                class="form-control" />
+                                    @if (IsPhoneDuplicate(number.PhoneNumber, index))
+                                    {
+                                        <div class="invalid-feedback">Phone Number Duplicate Not Allowed</div>
+                                    }
                                     <ValidationMessage For=@(() => number.PhoneNumber) />
                                     
                                 </div>
@@ -322,7 +332,7 @@
                         <div class="col wf-250px">
                             <label for="relationshipToIndividual">Relationship to the individual</label>
                             <select id="relationshipToIndividual" class="form-select"
-                                    @bind="formDto.Agents.RelationshipToIndividualId">
+                                    @bind="formDto.Agents!.RelationshipToIndividualId">
 
                                 @foreach (var option in RelationshipOptions)
                                 {
@@ -334,15 +344,16 @@
                 </div>
             </div>
 
-            @if (formDto.Agents.RelationshipToIndividualId == ConsumerAgentCodesIds.Business)
+            @if (formDto.Agents?.RelationshipToIndividualId == ConsumerAgentCodesIds.Business)
+
             {
                 <div class="mb-4">
                     <div class="row flex-nowrap">
                         <div class="col-auto">
                             <div class="col wf-250px">
                                 <span class="text-danger">*</span><label for="businessName">Business Name</label>
-                                <InputText id="businessName" class="form-control" style="width:300px" @bind-Value="formDto.Agents.BusinessName" @bind-Value:after="() => CheckRequiredField(formDto.Agents.BusinessName)" />
-                                @if (string.IsNullOrWhiteSpace(formDto.Agents.BusinessName) && showRequiredErrors)
+                                <InputText id="businessName" class="form-control" style="width:300px" @bind-Value="formDto.Agents!.BusinessName" @bind-Value:after="() => CheckRequiredField(formDto.Agents!.BusinessName)" />
+                                @if (string.IsNullOrWhiteSpace(formDto.Agents?.BusinessName) && showRequiredErrors)
                                 {
                                     <div class="text-danger small">Business Name is required when Business relationship is selected.</div>
                                 }
@@ -407,7 +418,7 @@
              DeviceIdentifiers="@DeviceIdentifiers"
              AuthorizedAgent="@AuthorizedAgent"
              RelationshipToIndividual="@GetRelationshipDescription()"
-             BusinessName="@formDto.Agents.BusinessName" />
+             BusinessName="@(formDto.Agents?.BusinessName ?? string.Empty)" />
 
 <p class="text-danger" style="white-space:pre-line;"> @errorMessage </p>
 
@@ -454,7 +465,23 @@
     }
 
     private DateTime? _dateOfBirthInput;
+    private bool IsEmailDuplicate(string email, int currentIndex)
+    {
+        if (string.IsNullOrWhiteSpace(email)) return false;
 
+        return EmailAddresses
+            .Where((e, i) => i != currentIndex && !string.IsNullOrWhiteSpace(e.Email))
+            .Any(e => e.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private bool IsPhoneDuplicate(string phone, int currentIndex)
+    {
+        if (string.IsNullOrWhiteSpace(phone)) return false;
+
+        return PhoneNumbers
+            .Where((p, i) => i != currentIndex && !string.IsNullOrWhiteSpace(p.PhoneNumber))
+            .Any(p => p.PhoneNumber.Equals(phone, StringComparison.OrdinalIgnoreCase));
+    }
     // This property binds directly to InputDate component
     public DateTime? DateOfBirthInput
     {
@@ -469,7 +496,32 @@
             }
         }
     }
+    private bool AuthorizedAgent
+    {
+        get => formDto.AuthorizedAgent;
+        set
+        {
+            if (formDto.AuthorizedAgent != value)
+            {
+                formDto.AuthorizedAgent = value;
 
+                if (value)
+                {
+                    // Create Agents object when checkbox is checked
+                    formDto.Agents = new ConsumerAgentDto
+                        {
+                            RelationshipToIndividualId = Guid.Empty,
+                            BusinessName = string.Empty
+                        };
+                }
+                else
+                {
+
+                    formDto.Agents = null;
+                }
+            }
+        }
+    }
     private void ShowDataBrokerList()
     {
         isDataBrokerListVisible = true;
@@ -535,9 +587,8 @@
             return false;
         }
 
-        // Check if Business Name is provided when Business is selected
-        if (AuthorizedAgent && formDto.Agents.RelationshipToIndividualId == ConsumerAgentCodesIds.Business &&
-            string.IsNullOrWhiteSpace(formDto.Agents.BusinessName))
+        if (AuthorizedAgent && formDto.Agents?.RelationshipToIndividualId == ConsumerAgentCodesIds.Business &&
+           string.IsNullOrWhiteSpace(formDto.Agents?.BusinessName))
         {
             return false;
         }
@@ -552,13 +603,13 @@
     }
     private string GetRelationshipDescription()
     {
-        if (!AuthorizedAgent || formDto.Agents.RelationshipToIndividualId == Guid.Empty)
+        if (!AuthorizedAgent || formDto.Agents == null || formDto.Agents.RelationshipToIndividualId == Guid.Empty)
             return string.Empty;
 
-        if (formDto.Agents.RelationshipToIndividualId == ConsumerAgentCodesIds.ParentorGuardian)
+        if (formDto.Agents!.RelationshipToIndividualId == ConsumerAgentCodesIds.ParentorGuardian)
             return "Parent Or Guardian";
 
-        if (formDto.Agents.RelationshipToIndividualId == ConsumerAgentCodesIds.Business)
+        if (formDto.Agents!.RelationshipToIndividualId == ConsumerAgentCodesIds.Business)
             return "Business";
 
         return string.Empty;
@@ -649,7 +700,7 @@
             var consumerIdentityForm = CloneIdGraphWithoutNullOrEmptyValues();
 
             // Create consumer and drop request
-            Guid requestId = await ConsumerApiClient.PostConsumerFormAsync(consumerIdentityForm);
+            Guid requestId = await ConsumerApiClient.CreateConsumerWithDropRequestAsync(consumerIdentityForm);
 
             // Store the RequestId in the shared service
             SharedRequestService.SetRequestId(requestId);

@@ -224,8 +224,8 @@ namespace CPPA.Application.Common.CQRS.DataDownload
                                 foreach (var name in names)
                                 {
                                     var fullName = string.IsNullOrEmpty(name.MiddleName)
-                                        ? $"{name.FirstName} {name.LastName}"
-                                        : $"{name.FirstName} {name.MiddleName} {name.LastName}";
+                                        ? $"{name.FirstName}{name.LastName}"
+                                        : $"{name.FirstName}{name.MiddleName}{name.LastName}";
 
                                     foreach (var zip in zipCodes)
                                     {
@@ -251,8 +251,8 @@ namespace CPPA.Application.Common.CQRS.DataDownload
                                 foreach (var name in names)
                                 {
                                     var fullName = string.IsNullOrEmpty(name.MiddleName)
-                                        ? $"{name.FirstName} {name.LastName}"
-                                        : $"{name.FirstName} {name.MiddleName} {name.LastName}";
+                                        ? $"{name.FirstName}{name.LastName}"
+                                        : $"{name.FirstName}{name.MiddleName}{name.LastName}";
 
                                     foreach (var phone in phones)
                                     {
@@ -308,10 +308,10 @@ namespace CPPA.Application.Common.CQRS.DataDownload
         }
 
         private async Task ProcessInBatchesWithRetry<T>(
-    IQueryable<T> query,
-    Func<List<T>, Task> processBatch,
-    CancellationToken cancellationToken)
-    where T : class
+        IQueryable<T> query,
+        Func<List<T>, Task> processBatch,
+        CancellationToken cancellationToken)
+        where T : class
         {
             const int BatchSize = 1000;
             const int MaxRetries = 3;

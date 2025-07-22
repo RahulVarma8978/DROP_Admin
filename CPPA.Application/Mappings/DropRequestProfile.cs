@@ -36,6 +36,10 @@ namespace CPPA.Application.Mappings
                 .ForMember(dest => dest.DropRequestId, opt => opt.MapFrom(src => src.DropRequestId))
                 .ForMember(dest => dest.DropRequestStatusId, opt => opt.MapFrom(src => src.DropRequestStatusId));
 
+            CreateMap<DropRequestStatus, DropRequestStatusDto>()
+                .ForMember(dest => dest.DataBrokerName, opt => opt.MapFrom(src => src.DataBroker.OrganizationName))
+                .ForMember(dest => dest.DateUpdated, opt => opt.MapFrom(src => src.UpdatedAt ?? src.CreatedAt));
+
             // DropRequestExcludedDataBroker mappings with proper field mapping and ignoring auto-generated fields
             CreateMap<DropRequestExcludedDataBrokerDto, DropRequestExcludedDataBroker>()
                 .ForMember(dest => dest.DropRequestId, opt => opt.MapFrom(src => src.RequestId));

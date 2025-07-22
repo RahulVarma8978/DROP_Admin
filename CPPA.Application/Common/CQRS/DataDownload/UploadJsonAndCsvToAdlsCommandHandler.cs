@@ -2,7 +2,6 @@
 using CPPA.Domain.Entities.Consumers;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.SharedKernel.DTOs.DataBrokers;
-using CPPA.SharedKernel.Filtering;
 using CPPA.SharedKernel.Interfaces;
 using MediatR;
 using Microsoft.Extensions.Logging;
@@ -54,23 +53,6 @@ namespace CPPA.Application.Common.CQRS.DataDownload
 
                 var dataDictionary = new Dictionary<string, List<DataDownloadDto>>();
 
-                var dataFilters = new List<FilterCondition>
-                {
-                    new FilterCondition
-                    {
-                        PropertyName = "DataBrokerId",
-                        Operator = FilterOperator.Equals,
-                        Value = dataBrokerKeyDto.DataBrokerId,
-                        LogicalConnector = "AND"
-                    },
-                    new FilterCondition
-                    {
-                        PropertyName = "DropRequestStatusId",
-                        Operator = FilterOperator.Equals,
-                        Value = DropRequestStatusIds.PostedByConsumer,
-                    }
-                };
-
                 // Determine Name-type preferences
                 var prefs = dataBrokerKeyDto.DataBrokerKeyPreferences.Select(p => p.DataPreferenceCodeId).ToHashSet();
                 bool wantNameDOBZip = prefs.Contains(DataPreferenceCodeIds.Name);
@@ -81,7 +63,7 @@ namespace CPPA.Application.Common.CQRS.DataDownload
                     //Get Consumer devices
                     if (dataBrokerKeyDto.DataBrokerKeyPreferences.Any(p => p.DataPreferenceCodeId == DataPreferenceCodeIds.MobileAdvertizingId))
                     {
-                        var devices = await FetchAllAsync<ConsumerDeviceDeletionStatus>(command.DataBrokerId, cancellationToken);
+                        var devices = await FetchAllAsync<ConsumerDeviceDeletionStatus>(command.DataBrokerId, e => true, cancellationToken);
 
                         dataDictionary[DEVICES] = devices;
                     }
@@ -89,7 +71,7 @@ namespace CPPA.Application.Common.CQRS.DataDownload
                     //Get Consumer emails
                     if (dataBrokerKeyDto.DataBrokerKeyPreferences.Any(p => p.DataPreferenceCodeId == DataPreferenceCodeIds.Email))
                     {
-                        var emails = await FetchAllAsync<ConsumerEmailDeletionStatus>(command.DataBrokerId, cancellationToken);
+                        var emails = await FetchAllAsync<ConsumerEmailDeletionStatus>(command.DataBrokerId, e => true, cancellationToken);
 
                         dataDictionary[EMAILS] = emails;
                     }
@@ -98,21 +80,13 @@ namespace CPPA.Application.Common.CQRS.DataDownload
                     {
                         if (wantNameDOBZip)
                         {
-                            var nameDobZipFilters = new List<FilterCondition>(dataFilters)
-                            {
-                                new FilterCondition { PropertyName = "HashTypeId", Operator = FilterOperator.Equals, Value = ConcatenatedHashCodeIds.NameDOBZip, LogicalConnector = "AND"}
-                            };
-                            var namesDOBZipCodes = await FetchAllAsync<ConsumerNamesDeletionStatus>(command.DataBrokerId, cancellationToken);
+                            var namesDOBZipCodes = await FetchAllAsync<ConsumerNamesDeletionStatus>(command.DataBrokerId, n => n.HashTypeId == ConcatenatedHashCodeIds.NameDOBZip, cancellationToken);
                             dataDictionary[NAMES_DOB_ZIPCODES] = namesDOBZipCodes;
                         }
 
                         if (wantNamePhoneNumber)
                         {
-                            var namePhoneNumberFilters = new List<FilterCondition>(dataFilters)
-                            {
-                                new FilterCondition { PropertyName = "HashTypeId", Operator = FilterOperator.Equals, Value = ConcatenatedHashCodeIds.NamePhoneNumber, LogicalConnector = "AND"}
-                            };
-                            var namesPhoneNumbers = await FetchAllAsync<ConsumerNamesDeletionStatus>(command.DataBrokerId, cancellationToken);
+                            var namesPhoneNumbers = await FetchAllAsync<ConsumerNamesDeletionStatus>(command.DataBrokerId, n => n.HashTypeId == ConcatenatedHashCodeIds.NamePhoneNumber, cancellationToken);
                             dataDictionary[NAMES_PHONENUMBERS] = namesPhoneNumbers;
                         }
                     }
@@ -120,7 +94,7 @@ namespace CPPA.Application.Common.CQRS.DataDownload
                     //Get consumer phones
                     if (dataBrokerKeyDto.DataBrokerKeyPreferences.Any(p => p.DataPreferenceCodeId == DataPreferenceCodeIds.PhoneNumber))
                     {
-                        var phones = await FetchAllAsync<ConsumerPhonesDeletionStatus>(command.DataBrokerId, cancellationToken);
+                        var phones = await FetchAllAsync<ConsumerPhonesDeletionStatus>(command.DataBrokerId, e => true, cancellationToken);
                         dataDictionary[PHONES] = phones;
                     }
                 }
@@ -238,6 +212,7 @@ namespace CPPA.Application.Common.CQRS.DataDownload
 
         private async Task<List<DataDownloadDto>> FetchAllAsync<TEntity>(
             Guid dataBrokerId,
+            Expression<Func<TEntity, bool>> outerFilter,
             CancellationToken ct) where TEntity : class
         {
             const int pageSize = 1000;
@@ -255,7 +230,8 @@ namespace CPPA.Application.Common.CQRS.DataDownload
                             page,
                             DropRequestStatusIds.PostedByConsumer,
                             pageSize,
-                            dataBrokerId
+                            dataBrokerId,
+                            outerFilter
                     ));
 
                     if (pageResult.Items == null || pageResult.Items.Count == 0 || pageResult.Items.Count == 100000)

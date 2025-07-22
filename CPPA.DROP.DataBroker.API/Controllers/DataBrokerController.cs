@@ -486,7 +486,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 {
                     Id = newApiKeyId,
                     BrokerKey = Guid.NewGuid().ToString(),
-                    StartDate = DateTime.Now,
+                    StartDate = DateTime.UtcNow,
                     EndDate = new DateTime(DateTime.UtcNow.Year, 12, 31), // need to decide on this
                     DataBrokerId = brokerKeyDto.DataBrokerId,
                     StatusCodeId = DataBrokerStatusIds.Approved,

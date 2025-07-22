@@ -55,15 +55,16 @@ namespace CPPA.SharedKernel.Interfaces
             CancellationToken cancellationToken = default);
 
         Task<PaginatedResult<TResult>> ListWithJoinAsync<TOther, TKey, TResult>(
-    int pageNumber,
-    int pageSize,
-    Expression<Func<T, TKey>> outerKeySelector,
-    Expression<Func<TOther, TKey>> innerKeySelector,
-    Expression<Func<TOther, bool>> innerFilter,
-    Expression<Func<T, TOther, TResult>> resultSelector,
-    CancellationToken cancellationToken = default
-)
-    where TOther : class;
+        Expression<Func<T, bool>> outerFilter,
+        int pageNumber,
+        int pageSize,
+        Expression<Func<T, TKey>> outerKeySelector,
+        Expression<Func<TOther, TKey>> innerKeySelector,
+        Expression<Func<TOther, bool>> innerFilter,
+        Expression<Func<T, TOther, TResult>> resultSelector,
+        CancellationToken cancellationToken = default
+            )
+        where TOther : class;
     }
 
 }
