@@ -1,6 +1,8 @@
 ﻿@using Microsoft.AspNetCore.Components.Authorization
 @inject NavigationManager Navigation
 
+@rendermode InteractiveServer
+
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">CPPA.DROP.Consumer.UI</a>
@@ -19,36 +21,36 @@
         </div> *@
 
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="/" Match="NavLinkMatch.All">
+            <NavLink class="nav-link" Match="NavLinkMatch.All" @onclick=@(() => Navigation.NavigateTo("/", true) )>
                 <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
             </NavLink>
         </div>
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="about">
+            <NavLink class="nav-link" @onclick=@(() => Navigation.NavigateTo("/about", true) )>
                 <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> About
             </NavLink>
         </div>
-        @* <div class="nav-item px-3">
-            <NavLink class="nav-link" href="translate">
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" @onclick=@(() => Navigation.NavigateTo("/translate", true) )>
                 <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Translate
             </NavLink>
-        </div> *@
+        </div>
         <AuthorizeView>
             @if (isCaliforniaResident)
             {
                 <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="droprequest">
+                    <NavLink class="nav-link" @onclick=@(() => Navigation.NavigateTo("/droprequest", true) )>
                         <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Drop Request
                     </NavLink>
                 </div>
             }
             <div class="nav-item px-3">
-                <NavLink class="nav-link" href="user-claims">
+                <NavLink class="nav-link" @onclick=@(() => Navigation.NavigateTo("/user-claim", true) )>
                     <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> User Claims
                 </NavLink>
             </div>
         </AuthorizeView>
-        @* <LogInOrOut /> *@
+        <LogInOrOut />
     </nav>
 </div>
 

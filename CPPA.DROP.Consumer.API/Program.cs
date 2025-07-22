@@ -21,6 +21,7 @@ using CPPA.Infrastructure.AzureDataLakeStorage;
 using CPPA.Infrastructure.Messaging;
 using Azure.Identity;
 using Microsoft.AspNetCore.DataProtection;
+using CPPA.Domain.Entities.CpaaAdmin;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -130,9 +131,14 @@ builder.Services.AddMediatR(cfg =>
         typeof(GetEntityByIdQueryHandler<,>).Assembly,
         typeof(GetAllDataBrokersQueryHandler).Assembly,
         typeof(GetDropRequestSummaryQueryHandler).Assembly
-
+        //typeof(UpdateEntityCommandTrackingHandler<,>).Assembly
     );
 });
+
+builder.Services.AddTransient(
+    typeof(IRequestHandler<UpdateEntityCommandTracking<DropRequest, DropRequestUpdateDto>, Unit>),
+    typeof(UpdateEntityCommandTrackingHandler<DropRequest, DropRequestUpdateDto>)
+);
 
 // 🔁 AutoMapper
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
