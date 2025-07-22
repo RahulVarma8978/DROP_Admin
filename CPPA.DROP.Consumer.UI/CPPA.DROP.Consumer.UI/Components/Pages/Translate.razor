@@ -54,13 +54,20 @@
         The web pages currently in English on this website are the official and accurate sources. Any discrepancies or differences created in the translation are not binding and have no legal effect for compliance or enforcement purposes. If any questions arise related to the information contained in the translated website, please refer to the English version.
     </p>
 </div>
-<script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
-<script type="text/javascript">
+<script>
+
     function googleTranslateElementInit() {
-      new google.translate.TranslateElement({pageLanguage: 'en'}, 'google_translate_element');
+        new google.translate.TranslateElement({
+            pageLanguage: 'en'
+        }, 'google_translate_element');
     }
+
 </script>
+
+<script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+
 
 @* <script>
     function googleTranslateElementInit() {
@@ -122,7 +129,7 @@
         if (firstRender)
         {
             // await JS.InvokeVoidAsync("focusSkipToContent"); // TODO
-            await JS.InvokeVoidAsync("loadGoogleTranslateScript");
+            // await JS.InvokeVoidAsync("googleTranslateElementInit");
         }
     }
 }

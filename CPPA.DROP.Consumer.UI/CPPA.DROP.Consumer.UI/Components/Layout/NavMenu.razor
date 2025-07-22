@@ -1,6 +1,8 @@
 ﻿@using Microsoft.AspNetCore.Components.Authorization
 @inject NavigationManager Navigation
 
+@rendermode InteractiveServer
+
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">CPPA.DROP.Consumer.UI</a>
@@ -19,17 +21,17 @@
         </div> *@
 
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="/" Match="NavLinkMatch.All">
+            <NavLink class="nav-link" Match="NavLinkMatch.All" @onclick=@(() => Navigation.NavigateTo("/", true) )>
                 <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
             </NavLink>
         </div>
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="about">
+            <NavLink class="nav-link" @onclick=@(() => Navigation.NavigateTo("/about", true) )>
                 <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> About
             </NavLink>
         </div>
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="translate">
+            <NavLink class="nav-link" @onclick=@(() => Navigation.NavigateTo("/translate", true) )>
                 <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Translate
             </NavLink>
         </div>
