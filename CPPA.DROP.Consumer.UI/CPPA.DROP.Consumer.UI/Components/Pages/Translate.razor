@@ -2,7 +2,8 @@
 @using CPPA.DROP.Consumers.Client
 @inject IJSRuntime JS
 @inject NavigationManager NavigationManager
-@rendermode InteractiveWebAssembly
+
+@rendermode InteractiveServer
 
 <PageTitle>@(Title + PageCommonMetadata.PageTitleExtension)</PageTitle>
 
@@ -53,7 +54,20 @@
         The web pages currently in English on this website are the official and accurate sources. Any discrepancies or differences created in the translation are not binding and have no legal effect for compliance or enforcement purposes. If any questions arise related to the information contained in the translated website, please refer to the English version.
     </p>
 </div>
+
 <script>
+
+    function googleTranslateElementInit() {
+        new google.translate.TranslateElement({
+            pageLanguage: 'en'
+        }, 'google_translate_element');
+    }
+
+</script>
+
+
+
+@* <script>
     function googleTranslateElementInit() {
     if (typeof google !== 'undefined' && google.translate) {
     new google.translate.TranslateElement({ pageLanguage: 'en' }, 'google_translate_element');
@@ -73,29 +87,32 @@
 
     function addGoogleTranslateLabels() {
     var form = document.getElementById("goog-gt-votingForm");
-    if (form) {
-    var labels = [
-    { id: "goog-gt-votingInputSrcLang", text: "Source Language" },
-    { id: "goog-gt-votingInputTrgLang", text: "Target Language" },
-    { id: "goog-gt-votingInputSrcText", text: "Source Text" },
-    { id: "goog-gt-votingInputTrgText", text: "Translated Text" },
-    { id: "goog-gt-votingInputVote", text: "Vote" }
-    ];
+    if (form) 
+        {
+            var labels = [
+            { id: "goog-gt-votingInputSrcLang", text: "Source Language" },
+            { id: "goog-gt-votingInputTrgLang", text: "Target Language" },
+            { id: "goog-gt-votingInputSrcText", text: "Source Text" },
+            { id: "goog-gt-votingInputTrgText", text: "Translated Text" },
+            { id: "goog-gt-votingInputVote", text: "Vote" }
+            ];
 
-    labels.forEach(function (label) {
-    var input = document.getElementById(label.id);
-    if (input) {
-    var labelElement = document.createElement("label");
-    labelElement.setAttribute("for", label.id);
-    labelElement.textContent = label.text;
-    input.parentNode.insertBefore(labelElement, input);
+            labels.forEach(function (label) {
+            var input = document.getElementById(label.id);
+            if (input) {
+            var labelElement = document.createElement("label");
+            labelElement.setAttribute("for", label.id);
+            labelElement.textContent = label.text;
+            input.parentNode.insertBefore(labelElement, input);
+            }
+            });
+        } 
+    else 
+        {
+        console.error('Google Translate form not found');
+        }
     }
-    });
-    } else {
-    console.error('Google Translate form not found');
-    }
-    }
-</script>
+</script> *@
 
 @code {
 
@@ -110,7 +127,7 @@
         if (firstRender)
         {
             // await JS.InvokeVoidAsync("focusSkipToContent"); // TODO
-            await JS.InvokeVoidAsync("loadGoogleTranslateScript");
+            await JS.InvokeVoidAsync("googleTranslateElementInit");
         }
     }
 }

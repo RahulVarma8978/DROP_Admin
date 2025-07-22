@@ -288,12 +288,10 @@ namespace CPPA.SharedKernel.DTOs.Consumers
             if (string.IsNullOrEmpty(dateOfBirth))
                 return "//*";
 
-
             if (IsHashedValue(dateOfBirth))
             {
-
-                string lastDigit = ExtractLastDigitFromHash(dateOfBirth);
-                return $"**/**/***{lastDigit}";
+                var (firstDigit, lastDigit) = ExtractFirstAndLastDigitFromHash(dateOfBirth);
+                return $"{firstDigit}*/**/***{lastDigit}";
             }
 
             return "//*";
@@ -320,29 +318,43 @@ namespace CPPA.SharedKernel.DTOs.Consumers
             return false;
         }
 
-        private static string ExtractLastDigitFromHash(string hashedValue)
+        private static (string firstDigit, string lastDigit) ExtractFirstAndLastDigitFromHash(string hashedValue)
         {
+            string firstDigit = "*";
+            string lastDigit = "*";
 
+            // Find first digit
+            for (int i = 0; i < hashedValue.Length; i++)
+            {
+                if (char.IsDigit(hashedValue[i]))
+                {
+                    firstDigit = hashedValue[i].ToString();
+                    break;
+                }
+            }
+
+            // Find last digit
             int lastEqualsIndex = hashedValue.LastIndexOf('=');
             if (lastEqualsIndex >= 0 && lastEqualsIndex < hashedValue.Length - 1)
             {
                 string afterEquals = hashedValue.Substring(lastEqualsIndex + 1);
                 if (afterEquals.Length > 0 && char.IsDigit(afterEquals[0]))
                 {
-                    return afterEquals[0].ToString();
+                    lastDigit = afterEquals[0].ToString();
+                    return (firstDigit, lastDigit);
                 }
             }
-
 
             for (int i = hashedValue.Length - 1; i >= 0; i--)
             {
                 if (char.IsDigit(hashedValue[i]))
                 {
-                    return hashedValue[i].ToString();
+                    lastDigit = hashedValue[i].ToString();
+                    break;
                 }
             }
 
-            return "*";
+            return (firstDigit, lastDigit);
         }
     }
 }
