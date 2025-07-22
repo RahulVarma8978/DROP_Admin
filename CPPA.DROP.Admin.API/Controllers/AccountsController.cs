@@ -1,16 +1,12 @@
 ﻿using CPPA.Application.Common.CQRS;
 using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.Infrastructure.Messaging;
 using CPPA.SharedKernel.DTOs.CppaUsers;
-using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Interfaces;
 using MediatR;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using System;
+using Microsoft.Extensions.Options;
 using System.Linq.Expressions;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace CPPA.DROP.Admin.API.Controllers.AccountsController
 {
@@ -20,16 +16,24 @@ namespace CPPA.DROP.Admin.API.Controllers.AccountsController
     {
         private readonly IMediator _mediator;
         private readonly ILogger<AccountsController> _logger;
+        private readonly IMessageBusService _messageBusService;
+        private readonly ICurrentUserService _currentUserService;
         private INotificationService _notificationService;
         private readonly IConfiguration _configuration;
+        private readonly string _actor;
+        private readonly AzureServiceBusOptions _azureServiceBusOptions;
 
-        public AccountsController(IMediator mediator, ILogger<AccountsController> logger, INotificationService notificationService, IConfiguration configuration)
+        public AccountsController(IMediator mediator, ILogger<AccountsController> logger, IMessageBusService messageBusService, ICurrentUserService currentUserService, INotificationService notificationService, IConfiguration configuration,
+            IOptions<AzureServiceBusOptions> azureServiceBusOptions)
         {
             _mediator = mediator;
             _logger = logger;
+            _messageBusService = messageBusService;
+            _currentUserService = currentUserService;
             _notificationService = notificationService;
             _configuration = configuration;
-
+            _azureServiceBusOptions = azureServiceBusOptions.Value;
+            _actor = $"{_currentUserService.UserId}:{_currentUserService.UserName}";
         }
 
         [HttpPost("create")]
@@ -43,6 +47,12 @@ namespace CPPA.DROP.Admin.API.Controllers.AccountsController
             {
                 var command = new CreateEntityCommand<CppaUser, CppaUserCreateDto, Guid>(cppaUsersDto);
                 var result = await _mediator.Send(command, cancellationToken);
+
+                await _messageBusService.PublishAsync(
+                message: $"CppaUserCreated|{_actor}",
+                payload: result,
+                topicName: _azureServiceBusOptions.TopicName);
+
                 return Ok(result);
             }
             catch (Exception ex)
@@ -60,15 +70,30 @@ namespace CPPA.DROP.Admin.API.Controllers.AccountsController
                 e => e.StatusCode
             };
 
-            var query = new ListEntitiesQuery<CppaUser, CppaUserReadDto>(
+            try
+            {
+
+                var query = new ListEntitiesQuery<CppaUser, CppaUserReadDto>(
                 pageNumber: request.PageNumber,
                 pageSize: request.PageSize,
                 filters: null,
                 includes: includes);
 
-            var result = await _mediator.Send(query, cancellationToken);
+                var result = await _mediator.Send(query, cancellationToken);
 
-            return Ok(result);
+                await _messageBusService.PublishAsync(
+                   message: $"GetCppaUsers|{_actor}",
+                   payload: result,
+                   topicName: _azureServiceBusOptions.TopicName);
+
+                return Ok(result);
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"GetCppaUsers failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
         }
     }
 }
