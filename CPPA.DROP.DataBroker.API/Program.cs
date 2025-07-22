@@ -1,3 +1,4 @@
+using Azure.Identity;
 using CPPA.Application.Common.CQRS;
 using CPPA.Application.Common.CQRS.DataBroker;
 using CPPA.Application.Common.CQRS.DataDownload;
@@ -14,6 +15,7 @@ using CPPA.SharedKernel.Interfaces;
 using CPPA.SharedKernel.Settings;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Web;
 using Microsoft.OpenApi.Models;
@@ -26,9 +28,16 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddUserSecrets<Program>();
 
 // Add services to the container.
+if (!builder.Environment.IsDevelopment())
+{
 
-//builder.Services.AddDbContext<CPPADbContext>(options =>
-//    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    builder.Services.AddDataProtection()
+       .PersistKeysToFileSystem(new DirectoryInfo(builder.Configuration.GetValue<string>("FileMountPoint")))
+       .ProtectKeysWithAzureKeyVault(new Uri(builder.Configuration.GetValue<string>("DataProtectionKeyUrl")),
+                                    new DefaultAzureCredential())
+                                    .SetApplicationName("CppaDropDbrkAdminApi");
+}
+
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
