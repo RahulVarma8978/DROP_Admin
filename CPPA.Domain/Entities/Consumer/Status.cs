@@ -25,4 +25,5 @@ namespace CPPA.Domain.Entities.Consumer
         public static readonly Guid AcknowledgedByDataBroker = new Guid("829B807F-B184-4218-9E4B-D03FE9C6DBAD");
         public static readonly Guid PulledByDataBroker = new Guid("B2DF094E-E8E0-48B6-B65A-D1E2F4DD2754");
     }
+    
 }
