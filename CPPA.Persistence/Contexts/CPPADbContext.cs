@@ -47,6 +47,7 @@ namespace CPPA.Persistence.Contexts
         public DbSet<DatabrokerPayment> DatabrokerPayments { get; set; }
         public DbSet<CppaUser> CppaUsers { get; set; }
         public DbSet<DataDownload> DataDownloads { get; set; }
+        public DbSet<Complaint> Complaints { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

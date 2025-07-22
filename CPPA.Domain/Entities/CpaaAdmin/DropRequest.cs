@@ -20,8 +20,8 @@ namespace CPPA.Domain.Entities.CpaaAdmin
 
         public bool? SubmittedByAgent { get; set; }
 
-        //[ForeignKey("ConsumerGuid")]
-        //public virtual CPPA.Domain.Entities.Consumer.Consumer Consumer { get; set; } = null!;
+        [ForeignKey("ConsumerGuid")]
+        public virtual CPPA.Domain.Entities.Consumer.Consumer Consumer { get; set; } = null!;
 
         public virtual ICollection<DropRequestExcludedDataBroker> DropRequestExcludedDataBrokers { get; set; } = new List<DropRequestExcludedDataBroker>();
 

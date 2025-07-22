@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using CPPA.SharedKernel.DTOs.Security;
 
 namespace CPPA.SharedKernel.DTOs.Consumers
@@ -26,7 +27,10 @@ namespace CPPA.SharedKernel.DTOs.Consumers
 
         public List<ConsumerDeviceDto> DeviceIdentifiers { get; set; } = new();
 
-        public ConsumerAgentDto Agents { get; set; } = new();
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public ConsumerAgentDto? Agents { get; set; } = null;
+
+        public List<DropRequestCreateDto> DropRequests { get; set; } = new();
 
         public bool AuthorizedAgent { get; set; } = false;
 

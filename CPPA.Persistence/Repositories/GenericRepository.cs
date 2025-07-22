@@ -302,18 +302,20 @@ namespace CPPA.Persistence.Repositories
             => await _dbSet.AnyAsync(predicate, cancellationToken);
 
         public async Task<PaginatedResult<TResult>> ListWithJoinAsync<TOther, TKey, TResult>(
+        Expression<Func<T, bool>> outerFilter,
         int pageNumber,
         int pageSize,
         Expression<Func<T, TKey>> outerKeySelector,
         Expression<Func<TOther, TKey>> innerKeySelector,
         Expression<Func<TOther, bool>> innerFilter,
         Expression<Func<T, TOther, TResult>> resultSelector,
-        CancellationToken ct = default
-        ) where TOther : class
+        CancellationToken ct = default)
+        where TOther : class
         {
             var otherSet = _context.Set<TOther>().Where(innerFilter);
+            var outerSet = _dbSet.Where(outerFilter);
 
-            var joined = _dbSet.Join(
+            var joined = outerSet.Join(
                 otherSet,
                 outerKeySelector,
                 innerKeySelector,

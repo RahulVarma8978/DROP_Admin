@@ -18,7 +18,7 @@ namespace CPPA.Domain.Entities.CpaaAdmin
 
         public string? DatabrokerComments { get; set; }
 
-        //public DataBroker DataBroker { get; set; } = null!;
+        public DataBroker DataBroker { get; set; } = null!;
 
         public DropRequest DropRequest { get; set; } = null!;
 

@@ -94,7 +94,7 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
                     while (attempt < maxAttempts && !isEstablished)
                     {
                         var callProperties = await callConnection.GetCallConnectionPropertiesAsync();
-                        Console.WriteLine($"Call state after attempt {attempt + 1}: {callProperties.Value.CallConnectionState}");
+                        
                         if (callProperties.Value.CallConnectionState == CallConnectionState.Connected)
                         {
                             isEstablished = true;
@@ -108,12 +108,12 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
 
                     if (!isEstablished)
                     {
-                        Console.WriteLine($"Call failed to establish for user {userId} at {DateTime.UtcNow}");
+                        
                         await callConnection.HangUpAsync(forEveryone: true);
                         throw new InvalidOperationException("Failed to establish call within timeout period.");
                     }
 
-                    Console.WriteLine($"Call established for user {userId} at {DateTime.UtcNow}");
+                    
 
                     code = string.Join(". ", code.ToCharArray());
 
@@ -125,32 +125,32 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
 
                     try
                     {
-                        Console.WriteLine($"Playing TTS message for user {userId} at {DateTime.UtcNow}");
+                        
                         maxAttempts = 3;
                         attempt = 0;
                         while (attempt < maxAttempts)
                         {
                             attempt++;
                             await callConnection.GetCallMedia().PlayToAllAsync(textSource);
-                            Console.WriteLine($"TTS message played successfully for user {userId} at {DateTime.UtcNow}");
+                            
                             await Task.Delay(7000);
                         }
                     }
                     catch (Exception ex)
                     {
-                        Console.WriteLine($"Failed to play TTS message for user {userId}: {ex.Message} at {DateTime.UtcNow}");
+                       
                         throw new InvalidOperationException($"Failed to play TTS message: {ex.Message}", ex);
                     }
 
                     var finalCallProperties = await callConnection.GetCallConnectionPropertiesAsync();
-                    Console.WriteLine($"Call state before hang-up: {finalCallProperties.Value.CallConnectionState} at {DateTime.UtcNow}");
+                    
 
                     await callConnection.HangUpAsync(forEveryone: true);
-                    Console.WriteLine($"Call hung up for user {userId} at {DateTime.UtcNow}");
+                    
                 }
                 catch (RequestFailedException ex)
                 {
-                    Console.WriteLine($"Call failed for user {userId}: {ex.Message} (Status: {ex.Status}, ErrorCode: {ex.ErrorCode}) at {DateTime.UtcNow}");
+                    
                     throw new InvalidOperationException($"Failed to initiate voice verification: {ex.Message} (Status: {ex.Status}, ErrorCode: {ex.ErrorCode})", ex);
                 }
             }
