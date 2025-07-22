@@ -130,18 +130,19 @@
                     <div class="flex-grow-1">
                         @(ShouldShowActualValue(email) ? email.GetValue() : email.GetFilteredEmailValue())
                     </div>
-                    @if (ShouldShowCrossIcon(email))
-                    {
-                        <button type="button" class="btn btn-link" @onclick="() => RemoveEmail(email)">
-                            <i class="bi bi-x fs-3 text-danger"></i>
-                        </button>
-                    }
                     @if (ShouldShowVerificationBadge(email))
                     {
                         <div class="col-auto d-flex align-items-center justify-content-center">
                             <span class="badge bg-success">Verified</span>
                         </div>
                     }
+                    @if (ShouldShowCrossIcon(email))
+                    {
+                        <button type="button" class="btn btn-link" @onclick="() => RemoveEmail(email)">
+                            <i class="bi bi-x fs-3 text-danger"></i>
+                        </button>
+                    }
+                    
                 </div>
             </div>
         }

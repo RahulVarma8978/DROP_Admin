@@ -19,6 +19,8 @@ using System.Text.Json.Serialization;
 using CPPA.Infrastructure.AzureBlobStorage;
 using CPPA.Infrastructure.AzureDataLakeStorage;
 using CPPA.Infrastructure.Messaging;
+using Azure.Identity;
+using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -102,7 +104,14 @@ builder.Services.AddCors(options =>
     });
 });
 
-
+if (!builder.Environment.IsDevelopment())
+{
+    builder.Services.AddDataProtection()
+        .PersistKeysToFileSystem(new DirectoryInfo(builder.Configuration.GetValue<string>("FileMountPoint")))
+        .ProtectKeysWithAzureKeyVault(new Uri(builder.Configuration.GetValue<string>("DataProtectionKeyUrl")),
+                                      new DefaultAzureCredential())
+        .SetApplicationName("Consumer.API");
+}
 
 // 🧩 Register Application, Infrastructure, and Persistence layers
 builder.Services.AddApplicationServices();

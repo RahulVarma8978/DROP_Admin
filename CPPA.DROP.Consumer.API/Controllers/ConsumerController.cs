@@ -42,8 +42,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
             _logger = logger;
             _actor = $"{currentUserService?.UserId}:{currentUserService?.UserName}";
         }
-        //1.pass droprequst and related tables in ConsumerCreateDto in this method
-        //2.Change this method to allow to create 2nd droprequest after 45 days and same for 3rd ,4th etc. after every 45 days
+        
         [HttpPost("CreateConsumerDropRequest")]
         public async Task<IActionResult> CreateConsumerDropRequest([FromBody] ConsumerCreateDto dto, CancellationToken cancellationToken)
         {
