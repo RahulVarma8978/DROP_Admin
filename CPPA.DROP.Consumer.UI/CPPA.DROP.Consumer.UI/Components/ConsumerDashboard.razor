@@ -289,9 +289,6 @@
             <div>
                 @if (submitErrorMessage.Contains("Error creating consumer with drop request:"))
                 {
-                    <span>Validation failed:</span>
-
-                    <br />
                     <span>@submitErrorMessage.Replace("Error creating consumer with drop request:", "").Trim()</span>
                 }
                 else
