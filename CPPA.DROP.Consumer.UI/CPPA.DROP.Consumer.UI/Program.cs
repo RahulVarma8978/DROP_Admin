@@ -67,9 +67,9 @@ builder.Services.AddScoped<IValidator<ConsumerIdentityFormDto>, ConsumerIdentity
 builder.Services.AddScoped<ConsumerApiClient>();
 builder.Services.AddScoped<SpinnerService>();
 builder.Services.AddScoped<SharedRequestService>();
-builder.Services.AddScoped<EmailVerificationApiService>();
-builder.Services.AddScoped<PhoneVerificationApiService>();
-builder.Services.AddScoped<EmailService>();
+builder.Services.AddSingleton<EmailVerificationApiService>();
+builder.Services.AddSingleton<PhoneVerificationApiService>();
+builder.Services.AddSingleton<EmailService>();
 builder.Services.ConfigureCookieOidcRefresh(CookieAuthenticationDefaults.AuthenticationScheme, oidcConfig.Instance!);
 builder.Services.AddServerSideBlazor();
 
