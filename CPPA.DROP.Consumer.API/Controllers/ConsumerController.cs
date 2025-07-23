@@ -43,7 +43,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
             _logger = logger;
             _actor = $"{currentUserService?.UserId}:{currentUserService?.UserName}";
         }
-        
+
         [HttpPost("CreateConsumerDropRequest")]
         public async Task<IActionResult> CreateConsumerDropRequest([FromBody] ConsumerCreateDto dto, CancellationToken cancellationToken)
         {
@@ -63,17 +63,49 @@ namespace CPPA.DROP.Consumer.API.Controllers
                             topicName: _azureServiceBusOptions.TopicName
                         );
 
-                        return BadRequest($"You have submitted a drop request on {addedDate}. Next drop request can be submitted after  45 days.");
+                        return BadRequest($"You have submitted a drop request on {addedDate}. Next drop request can be submitted after 45 days.");
                     }
                 }
-                var createConsumerCommand = new CreateEntityCommand<Domain.Entities.Consumer.Consumer, ConsumerCreateDto, Guid>(dto);
-                var consumerResult = await _mediator.Send(createConsumerCommand, cancellationToken);
-                await _messageBusService.PublishAsync(
-                    message: $"CreateConsumerDropRequest|{_actor}",
-                    payload: consumerResult,
-                    topicName: _azureServiceBusOptions.TopicName
-                );
-                return Ok(consumerResult);
+
+                
+                if (dto.NewItems != null)
+                {
+                    await ProcessNewItemsOnly(dto.NewItems, cancellationToken);
+                }
+
+                var existingConsumer = await GetConsumerByGuid(dto.Id, cancellationToken);
+
+                if (existingConsumer != null)
+                {
+                    var dropRequestCreateDto = new DropRequestCreateDto
+                    {
+                        Id = Guid.NewGuid(),
+                        ConsumerGuid = dto.Id,
+                        DropRequestStatusId = DropRequestStatusIds.PostedByConsumer,
+                        SubmittedByAgent = dto.IsAuthorizedAgent
+                    };
+
+                    var createDropRequestCommand = new CreateEntityCommand<DropRequest, DropRequestCreateDto, Guid>(dropRequestCreateDto);
+                    var dropRequestResult = await _mediator.Send(createDropRequestCommand, cancellationToken);
+
+                    await _messageBusService.PublishAsync(
+                        message: $"CreateDropRequest|{_actor}",
+                        payload: dropRequestResult,
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+                    return Ok(dropRequestResult);
+                }
+                else
+                {
+                    var createConsumerCommand = new CreateEntityCommand<Domain.Entities.Consumer.Consumer, ConsumerCreateDto, Guid>(dto);
+                    var consumerResult = await _mediator.Send(createConsumerCommand, cancellationToken);
+                    await _messageBusService.PublishAsync(
+                        message: $"CreateConsumerDropRequest|{_actor}",
+                        payload: consumerResult,
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+                    return Ok(consumerResult);
+                }
             }
 
             catch (Exception ex)
@@ -291,37 +323,46 @@ namespace CPPA.DROP.Consumer.API.Controllers
         {
             try
             {
-                var predicates = new List<Expression<Func<DropRequest, bool>>>
-                {
-                    dr => dr.ConsumerGuid == consumerGuid
-                };
-
-                var includes = new List<Expression<Func<DropRequest, object>>>
-                {
+                // Use ListEntitiesQuery to get all drop requests for the consumer
+                var query = new ListEntitiesQuery<DropRequest, DropRequestReadDto>(
+                    pageNumber: 1,
+                    pageSize: 100, // Get all drop requests for the consumer
+                    filters: new List<CPPA.SharedKernel.Filtering.FilterCondition>
+                    {
+                        new CPPA.SharedKernel.Filtering.FilterCondition
+                        {
+                            PropertyName = "ConsumerGuid",
+                            Operator = CPPA.SharedKernel.Filtering.FilterOperator.Equals,
+                            Value = consumerGuid
+                        }
+                    },
                     dr => dr.Status,
                     dr => dr.Status.StatusType,
                     dr => dr.DropRequestStatuses
-                };
+                );
 
-                var query = new GenericQueryList<DropRequest, DropRequestReadDto>(predicates, includes);
                 var result = await _mediator.Send(query, cancellationToken);
 
-                if (result == null)
+                if (result == null || !result.Items.Any())
                 {
                     return NoContent();
                 }
+
+                // Get the most recent drop request (latest CreatedAt)
+                var mostRecentDropRequest = result.Items.OrderByDescending(dr => dr.CreatedAt).First();
+
                 await _messageBusService.PublishAsync<object, DropRequestReadDto>(
-                    messageType: $"DropRequestRead|{_actor}",
+                    messageType: $"MostRecentDropRequestRead|{_actor}",
                     oldPayload: null,
-                    newPayload: result,
+                    newPayload: mostRecentDropRequest,
                     topicName: _azureServiceBusOptions.TopicName
                 );
 
-                return Ok(result);
+                return Ok(mostRecentDropRequest);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"GetDropRequestByConsumerGuid failed: {ex.Message}");
+                _logger.LogError($"GetMostRecentDropRequestByConsumerGuid failed: {ex.Message}");
 
                 return StatusCode(500, new { message = "An error occurred", error = ex.Message });
             }
@@ -687,7 +728,18 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return StatusCode(500, new { message = "An error occurred while saving new items", error = ex.Message });
             }
         }
+        private async Task<ConsumerReadDto?> GetConsumerByGuid(Guid consumerGuid, CancellationToken cancellationToken)
+        {
+            var predicates = new List<Expression<Func<Domain.Entities.Consumer.Consumer, bool>>>
+            {
+                c => c.Id == consumerGuid
+            };
 
+            var query = new GenericQueryList<Domain.Entities.Consumer.Consumer, ConsumerReadDto>(predicates, new List<Expression<Func<Domain.Entities.Consumer.Consumer, object>>>());
+            var result = await _mediator.Send(query, cancellationToken);
+
+            return result;
+        }
         private async Task ProcessNewItemsOnly(ConsumerIdentityFormDto consumerIdentityForm, CancellationToken cancellationToken)
         {
             // Process only new Names (without DbId)

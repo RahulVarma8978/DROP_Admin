@@ -395,7 +395,41 @@ namespace CPPA.DROP.Consumer.UI.Services
                 };
             }
 
+            // Add new items that need to be saved to child tables
+            var newItems = GetNewItemsOnly(form);
+            if (newItems != null && (newItems.Names.Any() || newItems.EmailAddresses.Any() ||
+                                   newItems.PhoneNumbers.Any() || newItems.ZipCodes.Any() ||
+                                   newItems.DeviceIdentifiers.Any()))
+            {
+                dto.NewItems = newItems;
+            }
+
             return dto;
+        }
+        private ConsumerIdentityFormDto? GetNewItemsOnly(ConsumerIdentityFormDto form)
+        {
+            var newItems = new ConsumerIdentityFormDto
+            {
+                ConsumerGuid = form.ConsumerGuid,
+                DateOfBirth = form.DateOfBirth,
+                AuthorizedAgent = form.AuthorizedAgent,
+                Names = form.Names.Where(n => n.DbId == null && n.TempId.HasValue).ToList(),
+                EmailAddresses = form.EmailAddresses.Where(e => e.DbId == null && e.TempId.HasValue).ToList(),
+                PhoneNumbers = form.PhoneNumbers.Where(p => p.DbId == null && p.TempId.HasValue).ToList(),
+                ZipCodes = form.ZipCodes.Where(z => z.DbId == null && z.TempId.HasValue).ToList(),
+                DeviceIdentifiers = form.DeviceIdentifiers.Where(d => d.DbId == null && d.TempId.HasValue).ToList(),
+                Agents = form.Agents
+            };
+
+            // Return null if no new items
+            if (!newItems.Names.Any() && !newItems.EmailAddresses.Any() &&
+                !newItems.PhoneNumbers.Any() && !newItems.ZipCodes.Any() &&
+                !newItems.DeviceIdentifiers.Any())
+            {
+                return null;
+            }
+
+            return newItems;
         }
 
     }
