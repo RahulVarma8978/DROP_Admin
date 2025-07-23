@@ -726,7 +726,7 @@ OnMarkVerified="ClearVerifyingStates" />
                     ConsumerGuid = Consumer.ConsumerGuid,
                     WithdrawRequest = true
                 };
-            await ConsumerApiClient.CancelDropRequest(requestDto);
+            var result = await ConsumerApiClient.CancelDropRequest(requestDto);
              showWithdrawMessage = true;
              withdrawMessage = "Cancel Request Successfully";
             StateHasChanged();

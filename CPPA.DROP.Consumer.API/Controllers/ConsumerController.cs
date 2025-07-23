@@ -67,7 +67,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     }
                 }
 
-                
+
                 if (dto.NewItems != null)
                 {
                     await ProcessNewItemsOnly(dto.NewItems, cancellationToken);
@@ -583,7 +583,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 if (existingDropRequest.DropRequestStatusId == DropRequestStatusIds.PulledByDataBroker ||
                     existingDropRequest.DropRequestStatusId == DropRequestStatusIds.AcknowledgedByDataBroker ||
                     existingDropRequest.DropRequestStatusId == DropRequestStatusIds.CompletedByDataBroker)
-                    {
+                {
                     await _messageBusService.PublishAsync(
                         message: $"DropRequestUpdateAccessedByBroker|{_actor}",
                         payload: new { ConsumerGuid = requestDto.ConsumerGuid, CurrentStatus = existingDropRequest.DropRequestStatusId },
@@ -596,6 +596,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 var updateDto = new DropRequestUpdateDto
                 {
                     ConsumerGuid = requestDto.ConsumerGuid,
+                    Id = existingDropRequest.Id,
                     DropRequestStatusId = requestDto.WithdrawRequest
                         ? DropRequestStatusIds.WithDrawByConsumer
                         : DropRequestStatusIds.PostedByConsumer
@@ -641,15 +642,44 @@ namespace CPPA.DROP.Consumer.API.Controllers
         }
         private async Task<DropRequestReadDto?> GetActiveDropRequestWithin45Days(Guid consumerGuid, CancellationToken cancellationToken)
         {
-            var predicates = new List<Expression<Func<DropRequest, bool>>>
-            {
-                dr => dr.ConsumerGuid == consumerGuid && DateTime.Compare(DateTime.Now, dr.CreatedAt.AddDays(45)) < 0
-            };
+            // Get all drop requests for the consumer within the last 45 days
+            var query = new ListEntitiesQuery<DropRequest, DropRequestReadDto>(
+                pageNumber: 1,
+                pageSize: 100, // Get all drop requests for the consumer
+                filters: new List<CPPA.SharedKernel.Filtering.FilterCondition>
+                {
+                    new CPPA.SharedKernel.Filtering.FilterCondition
+                    {
+                        PropertyName = "ConsumerGuid",
+                        Operator = CPPA.SharedKernel.Filtering.FilterOperator.Equals,
+                        Value = consumerGuid
+                    },
+                    new CPPA.SharedKernel.Filtering.FilterCondition
+                    {
+                        PropertyName = "CreatedAt",
+                        Operator = CPPA.SharedKernel.Filtering.FilterOperator.GreaterThanOrEqual,
+                        Value = DateTime.Now.AddDays(-45)
+                    }
+                },
+                dr => dr.Status,
+                dr => dr.Status.StatusType,
+                dr => dr.DropRequestStatuses
+            );
 
-            var query = new GenericQueryList<DropRequest, DropRequestReadDto>(predicates, new List<Expression<Func<DropRequest, object>>>());
             var result = await _mediator.Send(query, cancellationToken);
 
-            return result;
+            // Return the most recent active drop request (excluding withdrawn requests)
+            if (result != null && result.Items.Any())
+            {
+                var activeRequests = result.Items
+                    .Where(dr => dr.DropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
+                    .OrderByDescending(dr => dr.CreatedAt)
+                    .ToList();
+
+                return activeRequests.FirstOrDefault();
+            }
+
+            return null;
         }
         //rename this to PostConsumerProfile and call this in save button
         [HttpPost("PostConsumerProfile")]
@@ -657,9 +687,9 @@ namespace CPPA.DROP.Consumer.API.Controllers
         {
             try
             {
-                if (consumerIdentityForm.ZipCodes.Count ==0 && consumerIdentityForm.PhoneNumbers.Count ==0 &&
-                    consumerIdentityForm.EmailAddresses.Count ==0 && consumerIdentityForm.DeviceIdentifiers.Count ==0 &&
-                    consumerIdentityForm.Names.Count ==0)
+                if (consumerIdentityForm.ZipCodes.Count == 0 && consumerIdentityForm.PhoneNumbers.Count == 0 &&
+                    consumerIdentityForm.EmailAddresses.Count == 0 && consumerIdentityForm.DeviceIdentifiers.Count == 0 &&
+                    consumerIdentityForm.Names.Count == 0)
                 {
                     await _messageBusService.PublishAsync(
                         message: $"UpdateDropRequestConsumerInfoBadRequest|{_actor}",
@@ -827,7 +857,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
             }
 
             if (consumerIdentityForm.DeviceIdentifiers.Count > 0)
-            { 
+            {
                 var newDevices = consumerIdentityForm.DeviceIdentifiers.Where(d => d.DbId == null).ToList();
                 if (newDevices != null && newDevices.Count != 0)
                 {
