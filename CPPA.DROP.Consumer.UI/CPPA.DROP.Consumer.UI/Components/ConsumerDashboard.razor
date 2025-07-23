@@ -299,6 +299,28 @@
             <button type="button" class="text-danger btn-close" @onclick="() => { showSubmitError = false; submitErrorMessage = string.Empty; }" aria-label="Close"></button>
         </div>
     }
+    @if (showSuccessMessage)
+    {
+        <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    @successMessage
+                </div>
+                <button type="button" class="text-success btn-close" @onclick="() => { showSuccessMessage = false; successMessage = string.Empty; }" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+    @if (showWithdrawMessage)
+    {
+        <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    @withdrawMessage
+                </div>
+                <button type="button" class="text-success btn-close" @onclick="() => { showWithdrawMessage = false; withdrawMessage = string.Empty; }" aria-label="Close"></button>
+            </div>
+        </div>
+    }
 
     <div class="row mt-4 mb-3">
 
@@ -347,6 +369,12 @@ OnMarkVerified="ClearVerifyingStates" />
     // Error handling for submit request
     private bool showSubmitError = false;
     private string submitErrorMessage = string.Empty;
+
+    private bool showSuccessMessage = false;
+    private string successMessage = string.Empty;
+
+    private bool showWithdrawMessage = false;
+    private string withdrawMessage = string.Empty;
 
     // Add state flags
     private bool isAddingName = false;
@@ -551,6 +579,8 @@ OnMarkVerified="ClearVerifyingStates" />
         try
         {
             SpinnerService.Show();
+            showSuccessMessage = false;
+            submitErrorMessage = string.Empty;
 
             // Create a clean DTO with only newly added items
             var newItemsDto = new ConsumerIdentityFormDto
@@ -578,6 +608,9 @@ OnMarkVerified="ClearVerifyingStates" />
 
                 editContext = new EditContext(formDto);
                 newlyAddedFieldIds.Clear();
+                
+                successMessage = "Your deletion request data saved successfully."; 
+                showSuccessMessage = true;
                 StateHasChanged();
             }
         }
@@ -685,6 +718,8 @@ OnMarkVerified="ClearVerifyingStates" />
     {
         try
         {
+            showWithdrawMessage = false;
+            withdrawMessage = string.Empty;
             SpinnerService.Show();
             var requestDto = new DropRequestUpdateDto
                 {
@@ -692,6 +727,9 @@ OnMarkVerified="ClearVerifyingStates" />
                     WithdrawRequest = true
                 };
             await ConsumerApiClient.CancelDropRequest(requestDto);
+             showWithdrawMessage = true;
+             withdrawMessage = "Cancel Request Successfully";
+            StateHasChanged();
         }
         catch (Exception ex)
         {
