@@ -1,8 +1,12 @@
-﻿using CPPA.DROP.Admin.Azure.Functions.Context;
+﻿using Azure.Communication.Email;
+using CPPA.DROP.Admin.Azure.Functions.Context;
 using CPPA.DROP.Admin.Azure.Functions.Models;
 using CPPA.DROP.Admin.Azure.Functions.Services.Interface;
+using CsvHelper;
+using CsvHelper.Configuration;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.Text;
 
 namespace CPPA.DROP.Admin.Azure.Functions.Services
 {
@@ -54,6 +58,93 @@ namespace CPPA.DROP.Admin.Azure.Functions.Services
                 var body = ReplaceTokens(template.Body, broker.OrganizationName, year, nextYear);
                 return (subject, body);
             });
+        }
+
+        public async Task SendDataPullNonComplianceReportAsync()
+        {
+            var cutoffDate = DateTime.UtcNow.Date.AddDays(-45);
+            var globalStart = new DateTime(2025, 5, 1);
+            var graceEndDate = globalStart.AddDays(45);
+
+            var lastDownloads =  await _dbContext.DataBrokers
+                .Where(b => b.StatusCodeId != DataBrokerStatusIds.Inactive
+                    && b.StatusCodeId != DataBrokerStatusIds.Suspended
+                    && b.StatusCodeId != DataBrokerStatusIds.PendingApproval)
+                .Select(b => new
+                {
+                    b.OrganizationName,
+                    LastDownload = _dbContext.DataDownload
+                    .Where(d => d.DataBrokerKey.DataBrokerId == b.Id 
+                        && d.DownloadAt.HasValue 
+                        && d.DownloadAt.Value.Date >= globalStart)
+                    .Max(d => (DateTime?)d.DownloadAt)
+                })
+                .ToListAsync();
+
+            var reportRows = lastDownloads
+            .Where(x =>
+                (x.LastDownload.HasValue &&                  
+                x.LastDownload.Value.Date <= cutoffDate) || (!x.LastDownload.HasValue && DateTime.UtcNow.Date > graceEndDate)
+                )
+            .Select(x => new InactiveDataPullReportItem
+                {
+                OrganizationName = x.OrganizationName,
+                LastPullDate = x.LastDownload?.ToString("yyyy-MM-dd") ?? "N/A",
+                DaysSinceLastPull = x.LastDownload.HasValue
+                    ? (DateTime.UtcNow.Date - x.LastDownload.Value.Date).Days.ToString()
+                    : (DateTime.UtcNow.Date - globalStart).Days.ToString()
+                })
+                .ToList();
+
+            if (!reportRows.Any())
+            {
+                _logger.LogInformation("No inactive data pulls found today.");
+                return;
+            }
+
+            byte[] csvBytes;
+            using (var ms = new MemoryStream())
+            using (var writer = new StreamWriter(ms, Encoding.UTF8, leaveOpen: true))
+            using (var csv = new CsvWriter(writer, new CsvConfiguration(System.Globalization.CultureInfo.InvariantCulture)))
+            {
+                csv.WriteHeader<InactiveDataPullReportItem>();
+                csv.NextRecord();
+
+                csv.WriteRecords(reportRows);
+                writer.Flush();
+                ms.Position = 0;
+                csvBytes = ms.ToArray();
+            }
+
+            await SendNotificationWithAttachmentAsync(csvBytes, "Data Pull Compliance Notice");
+        }
+
+        private async Task SendNotificationWithAttachmentAsync(byte[] csvBytes, string templateName)
+        {
+            var template = await _dbContext.CommunicationTemplates
+                .FirstOrDefaultAsync(t => t.TemplateName == templateName);
+
+            var recipients = await _dbContext.CppaUsers
+                .Where(u => u.StatusCodeId == CppaUserStatusIds.Active && u.RoleName == "Admin"
+                //&& u.Email=="indukuriravi06@gmail.com"
+                )
+                .Select(u => u.Email)
+                .ToListAsync();
+
+            var htmlBody = template.Body;
+
+            var attachment = new EmailAttachment(
+                name: $"DataPullNonCompliantDataBrokers_{DateTime.UtcNow:yyyyMMdd}.csv",
+                contentType: "text/csv",
+                content: BinaryData.FromBytes(csvBytes));
+
+            await _notificationService.SendEmailWithAttachmentAsync(
+                to: recipients,
+                subject: template.Subject,
+                htmlBody: htmlBody,
+                attachments: new[] { attachment });
+
+            _logger.LogInformation("Report email sent successfully.");
         }
 
         private async Task SendNotificationAsync(DateTime targetDate, string templateName,

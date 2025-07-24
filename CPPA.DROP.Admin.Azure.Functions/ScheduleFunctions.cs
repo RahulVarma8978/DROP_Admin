@@ -7,6 +7,14 @@ public class ScheduleFunctions
     private readonly ILogger _logger;
     private readonly IScheduleNotificationService _scheduleNotificationService;
 
+    public ScheduleFunctions(
+        ILogger<ScheduleFunctions> logger,
+        IScheduleNotificationService scheduleNotificationService)
+    {
+        _logger = logger;
+        _scheduleNotificationService = scheduleNotificationService;
+    }
+
     public ScheduleFunctions(ILoggerFactory loggerFactory, IScheduleNotificationService scheduleNotificationService)
     {
         _logger = loggerFactory.CreateLogger<ScheduleFunctions>();
@@ -32,5 +40,12 @@ public class ScheduleFunctions
     {
         _logger.LogInformation($"LateRegistrationNoticeFunction triggered at {DateTime.UtcNow}");
         await _scheduleNotificationService.SendLateRegistrationNoticeAsync();
+    }
+
+    [Function("DataPullNonComplianceReportFunction")]
+    public async Task RunDataPullNonComplianceReportAsync([TimerTrigger("0 * * * * *")] TimerInfo myTimer)
+    {
+        _logger.LogInformation($"DataPullNonComplianceReportFunction triggered at {DateTime.UtcNow}");
+        await _scheduleNotificationService.SendDataPullNonComplianceReportAsync();
     }
 }
