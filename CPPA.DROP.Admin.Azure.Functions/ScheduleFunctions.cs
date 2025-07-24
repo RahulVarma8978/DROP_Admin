@@ -7,14 +7,6 @@ public class ScheduleFunctions
     private readonly ILogger _logger;
     private readonly IScheduleNotificationService _scheduleNotificationService;
 
-    public ScheduleFunctions(
-        ILogger<ScheduleFunctions> logger,
-        IScheduleNotificationService scheduleNotificationService)
-    {
-        _logger = logger;
-        _scheduleNotificationService = scheduleNotificationService;
-    }
-
     public ScheduleFunctions(ILoggerFactory loggerFactory, IScheduleNotificationService scheduleNotificationService)
     {
         _logger = loggerFactory.CreateLogger<ScheduleFunctions>();

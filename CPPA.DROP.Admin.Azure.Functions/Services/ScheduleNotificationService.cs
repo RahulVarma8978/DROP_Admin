@@ -5,6 +5,7 @@ using CPPA.DROP.Admin.Azure.Functions.Services.Interface;
 using CsvHelper;
 using CsvHelper.Configuration;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System.Text;
 
@@ -16,15 +17,23 @@ namespace CPPA.DROP.Admin.Azure.Functions.Services
         private readonly INotificationService _notificationService;
         private readonly ILogger<ScheduleNotificationService> _logger;
         private const string _registrationUrl = "https://cppa.ca.gov/databrokers/register";
+        private readonly DateTime _globalStartDate;
 
         public ScheduleNotificationService(
             DropDbContext dbContext,
             INotificationService notificationService,
+            IConfiguration config,
             ILogger<ScheduleNotificationService> logger)
         {
             _dbContext = dbContext;
             _notificationService = notificationService;
             _logger = logger;
+
+            if (!DateTime.TryParse(config["GlobalStartDate"], out _globalStartDate))
+            {
+                throw new ArgumentException(
+                    "Invalid or missing GlobalStartDate in configuration.");
+            }
         }
 
         public async Task SendFifteenDayReminderAsync()
@@ -63,8 +72,7 @@ namespace CPPA.DROP.Admin.Azure.Functions.Services
         public async Task SendDataPullNonComplianceReportAsync()
         {
             var cutoffDate = DateTime.UtcNow.Date.AddDays(-45);
-            var globalStart = new DateTime(2025, 5, 1);
-            var graceEndDate = globalStart.AddDays(45);
+            var graceEndDate = _globalStartDate.AddDays(45);
 
             var lastDownloads =  await _dbContext.DataBrokers
                 .Where(b => b.StatusCodeId != DataBrokerStatusIds.Inactive
@@ -76,7 +84,7 @@ namespace CPPA.DROP.Admin.Azure.Functions.Services
                     LastDownload = _dbContext.DataDownload
                     .Where(d => d.DataBrokerKey.DataBrokerId == b.Id 
                         && d.DownloadAt.HasValue 
-                        && d.DownloadAt.Value.Date >= globalStart)
+                        && d.DownloadAt.Value.Date >= _globalStartDate)
                     .Max(d => (DateTime?)d.DownloadAt)
                 })
                 .ToListAsync();
@@ -92,7 +100,7 @@ namespace CPPA.DROP.Admin.Azure.Functions.Services
                 LastPullDate = x.LastDownload?.ToString("yyyy-MM-dd") ?? "N/A",
                 DaysSinceLastPull = x.LastDownload.HasValue
                     ? (DateTime.UtcNow.Date - x.LastDownload.Value.Date).Days.ToString()
-                    : (DateTime.UtcNow.Date - globalStart).Days.ToString()
+                    : (DateTime.UtcNow.Date - _globalStartDate).Days.ToString()
                 })
                 .ToList();
 
