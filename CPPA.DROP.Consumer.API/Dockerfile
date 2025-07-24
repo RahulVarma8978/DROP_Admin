@@ -7,7 +7,7 @@ WORKDIR /app
 
 # Expose debug and HTTP ports
 EXPOSE 8080 8081
-ENV ASPNETCORE_URLS=http://:8080
+ENV ASPNETCORE_URLS=http://+:8080
  
 # Stage: Build all layers
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
