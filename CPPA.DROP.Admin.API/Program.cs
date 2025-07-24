@@ -1,9 +1,12 @@
-﻿using CPPA.Application.Common.CQRS;
+﻿using Azure.Identity;
+using CPPA.Application.Common.CQRS;
 using CPPA.Application.DependencyInjection;
 using CPPA.CrossCutting.Middleware;
 using CPPA.CrossCuttingConcerns.Authorization;
 using CPPA.Domain.Entities.Consumer;
 using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.Infrastructure.Identity;
+using CPPA.Infrastructure.Messaging;
 using CPPA.Persistence.Contexts;
 using CPPA.Persistence.DependencyInjection;
 using CPPA.SharedKernel.DTOs.Consumers;
@@ -16,12 +19,27 @@ using IdentityModel.AspNetCore;
 using IdentityModel.AspNetCore.OAuth2Introspection;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
+using Azure.Extensions.AspNetCore.DataProtection.Keys;
+using Microsoft.Azure.SignalR;
+
 
 var builder = WebApplication.CreateBuilder(args);
+
+
+if (!builder.Environment.IsDevelopment())
+{
+
+    builder.Services.AddDataProtection()
+       .PersistKeysToFileSystem(new DirectoryInfo(builder.Configuration.GetValue<string>("FileMountPoint")))
+       .ProtectKeysWithAzureKeyVault(new Uri(builder.Configuration.GetValue<string>("DataProtectionKeyUrl")),
+                                    new DefaultAzureCredential())
+                                    .SetApplicationName("CppaDropAdminApi");
+}
 
 // 🔐 Load user secrets
 builder.Configuration.AddUserSecrets<Program>();
@@ -104,6 +122,23 @@ builder.Services.AddCors(options =>
         policy.AllowAnyMethod().AllowAnyHeader();
     });
 });
+
+if (!builder.Environment.IsDevelopment())
+{
+    builder.Services.AddDistributedMemoryCache();  //This won't be sufficient in LB situations
+
+    builder.Services.AddSignalR().AddAzureSignalR(options =>
+    {
+        options.ConnectionString = builder.Configuration.GetValue<string>("AzureSignalrConnectionString");
+    });
+
+    builder.Services.AddStackExchangeRedisCache(options =>
+    {
+        options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
+        options.InstanceName = "AdminCache_";
+    });
+
+}
 
 // 🧩 Register Application, Infrastructure, and Persistence layers
 builder.Services.AddApplicationServices();
@@ -244,6 +279,9 @@ builder.Services.AddStackExchangeRedisCache(options =>
 {
     options.Configuration = builder.Configuration.GetConnectionString("Redis");
 });
+builder.Services.Configure<AzureServiceBusOptions>(builder.Configuration.GetSection("AzureServiceBus"));
+builder.Services.AddSingleton<IMessageBusService, AzureServiceBusService>();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 var app = builder.Build();
 

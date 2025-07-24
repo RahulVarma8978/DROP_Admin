@@ -1,0 +1,125 @@
+﻿@page "/NonCAResident"
+@using CPPA.DROP.Consumers.Client
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@using CPPA.Infrastructure.AzureCommunicationServices
+
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+@inject HttpClient Http
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject EmailService EmailService
+
+@rendermode InteractiveServer
+
+<PageTitle>@(Title + PageCommonMetadata.PageTitleExtension)</PageTitle>
+
+
+<HeadContent>
+
+    <!-- HTML Meta Tags -->
+    <meta name="Title" content="@Title" />
+    <meta name="Description" content="@Description" />
+    <link href="@PageUrl" rel="canonical">
+    <meta name="Keywords" content="@Keywords">
+
+    <!-- Facebook Meta Tags -->
+    <meta property="og:title" content="@Title">
+    <meta property="og:url" content="@PageUrl">
+    <meta property="og:description" content="@Description">
+
+    <!-- Twitter Meta Tags -->
+    <meta name="twitter:title" content="@Title">
+    <meta property="twitter:url" content="@PageUrl">
+    <meta name="twitter:description" content="@Description">
+
+
+</HeadContent>
+<div class="container">
+
+    <!-- Breadcrumbs -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Non California Resident</li>
+        </ol>
+    </nav>
+
+    <div class="text-left">
+        <h1 class="row text-left mb-3 mt-3">Non California Resident</h1>
+    </div>
+    <div class="row text-left mt-3">
+        <p class="text-left mt-5"> We could not confirm your information or eligibility.</p>
+    </div>
+    <div class="row mt-5">
+        <div class="col text-center">
+            <button class="btn btn-primary" @onclick="NavigateToHome">Choose another method</button>
+        </div>
+    </div>
+
+    <div class="row text-left mt-5">
+
+        <p class="text-left"> If you are member of the military or feel the information you provided is correct, and keep receiving this message, you may attempt an <a href="/ContactUs" @onclick:preventDefault>appeal</a></p>
+
+    </div>
+
+</div>
+
+@code {
+    private string Title = "Non California Resident";
+    private string Description = "Non California Resident Information"; // Need to ask UI/UX about this
+    private string PageUrl = ""; // TODO
+    private string Keywords = "California, government, NonCaResident"; // Need to ask UI/UX about this as well
+    private bool showContactUs = false;
+
+    private void NavigateToContactUs()
+    {
+        Navigation.NavigateTo("/ContactUs");
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity != null && user.Identity.IsAuthenticated)
+            {
+                await SendEmailToUser(authState);
+            }
+        }
+    }
+
+    private async Task SendEmailToUser(AuthenticationState auth)
+    {
+        try
+        {
+            if (auth.User.Identity == null || !auth.User.Identity.IsAuthenticated)
+            {
+                
+                return;
+            }
+
+            var emailAddress = auth.User.FindFirst("email")?.Value ?? string.Empty;
+            var subject = "Non California Resident Information";
+            var body = "We could not confirm your information or eligibility. If you feel the information you provided is correct, and keep receiving this message, you may attempt an appeal.";
+
+            await EmailService.SendEmailAsync(emailAddress, subject, body);
+
+        }
+        catch (Exception ex)
+        {
+            
+            return;
+        }
+    }
+
+
+
+    private void NavigateToHome()
+    {
+        Navigation.NavigateTo($"/?prev={Navigation.Uri}");
+    }
+}

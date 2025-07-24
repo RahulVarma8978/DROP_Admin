@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Interfaces;
@@ -15,12 +10,14 @@ namespace CPPA.Application.Common.CQRS.DataDownload
     public class ValidateApiKeyQueryHandler : IRequestHandler<ValidateApiKeyQuery, DataBrokerKeyDto?>
     {
         private readonly IGenericRepository<DataBrokerKey> _apiKeyRepository;
+        private readonly IGenericRepository<DatabrokerPayment> _paymentRepository;
         private readonly IMapper _mapper;
 
-        public ValidateApiKeyQueryHandler(IGenericRepository<DataBrokerKey> apiKeyRepository, IMapper mapper)
+        public ValidateApiKeyQueryHandler(IGenericRepository<DataBrokerKey> apiKeyRepository, IMapper mapper, IGenericRepository<DatabrokerPayment> paymentRepository)
         {
             _apiKeyRepository = apiKeyRepository;
             _mapper = mapper;
+            _paymentRepository = paymentRepository;
         }
 
         public async Task<DataBrokerKeyDto?> Handle(ValidateApiKeyQuery request, CancellationToken cancellationToken)
@@ -29,15 +26,23 @@ namespace CPPA.Application.Common.CQRS.DataDownload
             query = query.Include(e => e.DataBrokerKeyPreferences)
                         .Include(e => e.DataBroker).AsNoTracking();
 
-            var todaysDate = DateTime.Now.Date;
+            var todaysDate = DateTime.UtcNow;
             var dataBrokerKey = query.Where(b => b.BrokerKey == request.ApiKey
-                && b.StartDate <= todaysDate && b.EndDate >= todaysDate //TODO: update the dates as per grace period requirements
-                && (b.DataBroker.StatusCodeId == DataBrokerStatusIds.Approved || b.DataBroker.StatusCodeId == DataBrokerStatusIds.Active) //TODO: update the allowed statuses based on the requirements
-                ).FirstOrDefault();
+                && b.StartDate.Date <= todaysDate.Date && b.EndDate.Date >= todaysDate.Date
+                //&& (b.DataBroker.StatusCodeId == DataBrokerStatusIds.Paid) //TODO: update the allowed statuses based on the requirements
+                ).OrderByDescending(k => k.CreatedAt).FirstOrDefault();
 
             var dataBrokerKeyDto = _mapper.Map<DataBrokerKeyDto>(dataBrokerKey);
 
-            return dataBrokerKeyDto;
+            var query2 = await _paymentRepository.GetQueryable();
+            bool hasPaid =await query2.AnyAsync(p => p.FinancialYear.Year == DateTime.UtcNow.Year && p.DatabrokerId == dataBrokerKeyDto.DataBrokerId && p.PaymentStatusId == DataBrokerPaymentStatusIds.Paid);
+
+            if (hasPaid)
+            {
+                return dataBrokerKeyDto;
+            }
+
+            return null;
         }
     }
 }

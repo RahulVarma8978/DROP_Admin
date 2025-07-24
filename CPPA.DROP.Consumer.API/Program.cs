@@ -16,6 +16,12 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
+using CPPA.Infrastructure.AzureBlobStorage;
+using CPPA.Infrastructure.AzureDataLakeStorage;
+using CPPA.Infrastructure.Messaging;
+using Azure.Identity;
+using Microsoft.AspNetCore.DataProtection;
+using CPPA.Domain.Entities.CpaaAdmin;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -99,7 +105,14 @@ builder.Services.AddCors(options =>
     });
 });
 
-
+if (!builder.Environment.IsDevelopment())
+{
+    builder.Services.AddDataProtection()
+        .PersistKeysToFileSystem(new DirectoryInfo(builder.Configuration.GetValue<string>("FileMountPoint")))
+        .ProtectKeysWithAzureKeyVault(new Uri(builder.Configuration.GetValue<string>("DataProtectionKeyUrl")),
+                                      new DefaultAzureCredential())
+        .SetApplicationName("Consumer.API");
+}
 
 // 🧩 Register Application, Infrastructure, and Persistence layers
 builder.Services.AddApplicationServices();
@@ -118,15 +131,29 @@ builder.Services.AddMediatR(cfg =>
         typeof(GetEntityByIdQueryHandler<,>).Assembly,
         typeof(GetAllDataBrokersQueryHandler).Assembly,
         typeof(GetDropRequestSummaryQueryHandler).Assembly
-
+        //typeof(UpdateEntityCommandTrackingHandler<,>).Assembly
     );
 });
+
+builder.Services.AddTransient(
+    typeof(IRequestHandler<UpdateEntityCommandTracking<DropRequest, DropRequestUpdateDto>, Unit>),
+    typeof(UpdateEntityCommandTrackingHandler<DropRequest, DropRequestUpdateDto>)
+);
 
 // 🔁 AutoMapper
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
 // 🔐 Recaptcha Settings
 builder.Services.Configure<RecaptchaSettings>(builder.Configuration.GetSection("Recaptcha"));
+
+// AzureServiceBus
+builder.Services.Configure<AzureServiceBusOptions>(builder.Configuration.GetSection("AzureServiceBus"));
+builder.Services.AddSingleton<IMessageBusService, AzureServiceBusService>();
+
+// ADLS
+builder.Services.Configure<AzureBlobStorageOptions>(builder.Configuration.GetSection("AzureDataLakeStorage"));
+builder.Services.AddSingleton<ILogMessageHandler, AzureBlobLogHandler>();
+builder.Services.AddHostedService<ServiceBusLogSubscriber>();
 
 // 🔄 Redis Caching
 builder.Services.AddStackExchangeRedisCache(options =>

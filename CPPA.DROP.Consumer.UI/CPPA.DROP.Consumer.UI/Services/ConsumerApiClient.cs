@@ -1,14 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Threading.Tasks;
+using Azure;
 using CPPA.Domain.Entities.Consumer;
 using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Results;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace CPPA.DROP.Consumer.UI.Services
 {
@@ -20,26 +23,47 @@ namespace CPPA.DROP.Consumer.UI.Services
         {
             _httpClientFactory = httpClientFactory;
         }
-        public async Task<Guid> CreateConsumerAsync(ConsumerCreateDto consumerDto)
+
+        public async Task<Guid> CreateConsumerWithDropRequestAsync(ConsumerIdentityFormDto consumerIdentityFormDto)
+        {
+            try
+            {
+                // Map ConsumerIdentityFormDto to ConsumerCreateDto with automatic drop request creation
+                var consumerDto = MapConsumerFormToCreateDto(consumerIdentityFormDto);
+
+                // Create consumer and drop request in one call
+                var dropRequestId = await CreateConsumerDropRequest(consumerDto);
+                
+
+                return dropRequestId;
+            }
+            catch (Exception ex)
+            {
+                throw new HttpRequestException(ex.Message);
+            }
+        }
+        private async Task<Guid> CreateConsumerDropRequest(ConsumerCreateDto consumerDto)
         {
             var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.PostAsJsonAsync("Consumer/CreateConsumer", consumerDto);
+            var response = await client.PostAsJsonAsync("Consumer/CreateConsumerDropRequest", consumerDto);
 
-            if (response.IsSuccessStatusCode)
-            {
+          
                 var responseContent = await response.Content.ReadAsStringAsync();
-
-                // Debug: Log what we actually received
-                Console.WriteLine($"Response Content: '{responseContent}'");
 
                 if (string.IsNullOrWhiteSpace(responseContent))
                 {
                     throw new HttpRequestException("Empty response from server");
                 }
-                // Try to parse as Guid directly from string
+                //Try to parse as Guid directly from string
                 if (Guid.TryParse(responseContent.Trim('"'), out Guid parsedGuid))
                 {
                     return parsedGuid;
+                }
+            
+              if (response.StatusCode == HttpStatusCode.BadRequest)
+                {
+                    var errorResult = await response.Content.ReadAsStringAsync();
+                    throw new HttpRequestException(errorResult);
                 }
                 // If that fails, try JSON deserialization
                 try
@@ -50,11 +74,10 @@ namespace CPPA.DROP.Consumer.UI.Services
                 {
                     throw new HttpRequestException($"Invalid JSON response: {responseContent}. Error: {ex.Message}");
                 }
-            }
-
-            throw new HttpRequestException($"Error creating consumer: {response.ReasonPhrase}");
+  
+            throw new HttpRequestException($"Error creating drop request: {response.ReasonPhrase}");
         }
-
+        
         public async Task<ConsumerReadDto?> GetConsumerByIdAsync(Guid consumerId)
         {
             var client = _httpClientFactory.CreateClient("ConsumerApi");
@@ -165,10 +188,30 @@ namespace CPPA.DROP.Consumer.UI.Services
             }
             throw new HttpRequestException($"Error getting drop request summary: {response.ReasonPhrase}");
         }
-        public async Task<string> SubmitDropRequestAsync(DropRequestSubmitDto requestDto)
+        //public async Task<string> SubmitDropRequestAsync(DropRequestSubmitDto requestDto)
+        //{
+        //    var client = _httpClientFactory.CreateClient("ConsumerApi");
+        //    var response = await client.PostAsJsonAsync("Consumer/DropRequest", requestDto);
+
+        //    if (response.IsSuccessStatusCode)
+        //    {
+        //        var result = await response.Content.ReadAsStringAsync();
+        //        return result;
+        //    }
+
+        //    if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+        //    {
+        //        var errorResult = await response.Content.ReadAsStringAsync();
+        //        throw new HttpRequestException($"Drop request validation failed: {errorResult}");
+        //    }
+
+        //    throw new HttpRequestException($"Error submitting drop request: {response.ReasonPhrase}");
+        //}
+
+        public async Task<string> CancelDropRequest(DropRequestUpdateDto requestDto)
         {
             var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.PostAsJsonAsync("Consumer/DropRequest", requestDto);
+            var response = await client.PutAsJsonAsync("Consumer/CancelDropRequest", requestDto);
 
             if (response.IsSuccessStatusCode)
             {
@@ -179,88 +222,18 @@ namespace CPPA.DROP.Consumer.UI.Services
             if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
             {
                 var errorResult = await response.Content.ReadAsStringAsync();
-                throw new HttpRequestException($"Drop request validation failed: {errorResult}");
-            }
-
-            throw new HttpRequestException($"Error submitting drop request: {response.ReasonPhrase}");
-        }
-
-        public async Task<string> UpdateDropRequestAsync(DropRequestUpdateDto requestDto)
-        {
-            var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.PutAsJsonAsync("Consumer/DropRequest", requestDto);
-
-            if (response.IsSuccessStatusCode)
-            {
-                var result = await response.Content.ReadAsStringAsync();
-                return result;
-            }
-
-            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
-            {
-                var errorResult = await response.Content.ReadAsStringAsync();
-                throw new HttpRequestException($"Drop request validation failed: {errorResult}");
+                throw new HttpRequestException(errorResult);
             }
 
             throw new HttpRequestException($"Error updating drop request: {response.ReasonPhrase}");
         }
-        public async Task<Guid> PostConsumerFormAsync(ConsumerIdentityFormDto consumerIdentityFormDto)
-        {
-            try
-            {
-                // Map IDGraphForm to ConsumerCreateDto
-                var consumerDto = MapIdConsumerFormToConsumerCreateDto(consumerIdentityFormDto);
-
-                // Create consumer first
-                var consumerGuid = await CreateConsumerAsync(consumerDto);
-
-                // Create drop request
-                var dropRequestDto = new DropRequestSubmitDto
-                {
-                    ConsumerGuid = consumerGuid,
-                    IsAuthorizedAgent = consumerIdentityFormDto.AuthorizedAgent
-                };
-
-                var dropRequestResponse = await SubmitDropRequestAsync(dropRequestDto);
-                if (string.IsNullOrWhiteSpace(dropRequestResponse))
-                {
-                    throw new HttpRequestException("Empty response from drop request creation");
-                }
-                // Parse the response to extract the RequestId
-                try
-                {
-                    var responseObj = JsonConvert.DeserializeObject<dynamic>(dropRequestResponse);
-                    if (responseObj?.RequestId != null)
-                    {
-                        var requestId = Guid.Parse(responseObj.RequestId.ToString());
-                        return requestId; // Return the actual DropRequest ID
-                    }
-                    else
-                    {
-                        var dropRequest = await GetDropRequestByConsumerGuidAsync(consumerGuid);
-                        if (dropRequest != null)
-                        {
-                            return dropRequest.Id;
-                        }
-                        throw new HttpRequestException("Could not retrieve drop request ID");
-                    }
-                }
-                catch (JsonException ex)
-                {
-                    throw new HttpRequestException($"Invalid JSON response from drop request: {dropRequestResponse}. Error: {ex.Message}");
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new HttpRequestException($"Error posting Drop Request form: {ex.Message}");
-            }
-        }
-        public async Task<ConsumerIdentityFormDto?> UpdateConsumerDropRequestAsync(ConsumerIdentityFormDto consumerIdentityFormDto)
+        
+        public async Task<ConsumerIdentityFormDto?> PostConsumerProfile(ConsumerIdentityFormDto consumerIdentityFormDto)
         {
             try
             {
                 var client = _httpClientFactory.CreateClient("ConsumerApi");
-                var response = await client.PutAsJsonAsync("Consumer/UpdateDropRequest", consumerIdentityFormDto);
+                var response = await client.PostAsJsonAsync("Consumer/PostConsumerProfile", consumerIdentityFormDto);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -279,17 +252,113 @@ namespace CPPA.DROP.Consumer.UI.Services
                 if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
                 {
                     var errorResult = await response.Content.ReadAsStringAsync();
-                    throw new HttpRequestException($"Consumer identity update validation failed: {errorResult}");
+                    throw new HttpRequestException($"Consumer identity save validation failed: {errorResult}");
                 }
 
-                throw new HttpRequestException($"Error updating consumer identity: {response.ReasonPhrase}");
+                throw new HttpRequestException($"Error saving consumer identity: {response.ReasonPhrase}");
             }
             catch (Exception ex)
             {
-                throw new HttpRequestException($"Error updating consumer identity: {ex.Message}");
+                throw new HttpRequestException($"Error saving consumer identity: {ex.Message}");
             }
         }
-        private ConsumerCreateDto MapIdConsumerFormToConsumerCreateDto(ConsumerIdentityFormDto form)
+        public async Task<List<DropRequestStatusDto>> GetDataBrokerStatusAsync(Guid dropRequestId)
+        {
+            try
+            {
+                var client = _httpClientFactory.CreateClient("ConsumerApi");
+                var response = await client.GetAsync($"Consumer/GetDataBrokerStatus/{dropRequestId}");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (string.IsNullOrEmpty(result))
+                    {
+                        return new List<DropRequestStatusDto>();
+                    }
+                    else
+                    {
+                        return await response.Content.ReadFromJsonAsync<List<DropRequestStatusDto>>() ?? new List<DropRequestStatusDto>();
+                    }
+                }
+
+                if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    return new List<DropRequestStatusDto>();
+                }
+
+                throw new HttpRequestException($"Error getting data broker status: {response.ReasonPhrase}");
+            }
+            catch (Exception ex)
+            {
+                throw new HttpRequestException($"Error getting data broker status: {ex.Message}");
+            }
+        }
+        public async Task<Guid?> CreateComplaintAsync(ComplaintDto complaintDto)
+        {
+            try
+            {
+                var client = _httpClientFactory.CreateClient("ConsumerApi");
+                var response = await client.PostAsJsonAsync("Consumer/CreateComplaint", complaintDto);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var resultContent = await response.Content.ReadAsStringAsync();
+                    if (string.IsNullOrWhiteSpace(resultContent))
+                    {
+                        return null;
+                    }
+
+                    var responseObject = await response.Content.ReadFromJsonAsync<ComplaintDto>();
+                    return responseObject?.ConsumerGuId;
+                }
+
+                if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                {
+                    var errorResult = await response.Content.ReadAsStringAsync();
+                    throw new HttpRequestException($"Complaint creation failed: {errorResult}");
+                }
+
+                throw new HttpRequestException($"Error creating complaint: {response.ReasonPhrase}");
+            }
+            catch (Exception ex)
+            {
+                throw new HttpRequestException($"Error creating complaint: {ex.Message}");
+            }
+        }
+        public async Task<ComplaintDto?> GetComplaintsByConsumerGuidAsync(Guid consumerGuid)
+        {
+            try
+            {
+                var client = _httpClientFactory.CreateClient("ConsumerApi");
+                var response = await client.GetAsync($"Consumer/GetComplaintsByConsumerGuid?consumerGuid={consumerGuid}");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (string.IsNullOrEmpty(result))
+                    {
+                        return null;
+                    }
+                    else
+                    {
+                        return await response.Content.ReadFromJsonAsync<ComplaintDto>();
+                    }
+                }
+
+                if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    return null;
+                }
+
+                throw new HttpRequestException($"Error getting complaints: {response.ReasonPhrase}");
+            }
+            catch (Exception ex)
+            {
+                throw new HttpRequestException($"Error getting complaints: {ex.Message}");
+            }
+        }
+        private ConsumerCreateDto MapConsumerFormToCreateDto(ConsumerIdentityFormDto form)
         {
             var dto = new ConsumerCreateDto
             {
@@ -307,13 +376,63 @@ namespace CPPA.DROP.Consumer.UI.Services
                 Phones = form.PhoneNumbers.Select(p => new ConsumerPhoneDto { PhoneNumber = p.PhoneNumber }).ToList(),
                 Devices = form.DeviceIdentifiers.Select(d => new ConsumerDeviceDto { DeviceIdentifier = d.DeviceIdentifier }).ToList(),
                 ZipCodes = form.ZipCodes.Select(z => new ConsumerZipCodeDto { ZipCode = z.ZipCode }).ToList(),
-                Agents = form.Agents != null ? new ConsumerAgentDto
+                DropRequests = new List<DropRequestCreateDto>
                 {
-                    RelationshipToIndividualId = form.Agents.RelationshipToIndividualId,
-                    BusinessName = form.Agents.BusinessName
-                } : null,
+                    new DropRequestCreateDto
+                    {
+                        DropRequestId = Guid.NewGuid(),
+                        ConsumerGuid = form.ConsumerGuid,
+                        DropRequestStatusId = Guid.Empty,
+                        SubmittedByAgent = form.AuthorizedAgent
+                    }
+                }
             };
+
+            if (form.AuthorizedAgent && form.Agents != null && form.Agents.RelationshipToIndividualId != Guid.Empty)
+            {
+                dto.Agents = new ConsumerAgentDto
+                {
+                    RelationshipToIndividualId = form.Agents!.RelationshipToIndividualId,
+                    BusinessName = form.Agents!.BusinessName
+                };
+            }
+
+            // Add new items that need to be saved to child tables
+            var newItems = GetNewItemsOnly(form);
+            if (newItems != null && (newItems.Names.Any() || newItems.EmailAddresses.Any() ||
+                                   newItems.PhoneNumbers.Any() || newItems.ZipCodes.Any() ||
+                                   newItems.DeviceIdentifiers.Any()))
+            {
+                dto.NewItems = newItems;
+            }
+
             return dto;
         }
+        private ConsumerIdentityFormDto? GetNewItemsOnly(ConsumerIdentityFormDto form)
+        {
+            var newItems = new ConsumerIdentityFormDto
+            {
+                ConsumerGuid = form.ConsumerGuid,
+                DateOfBirth = form.DateOfBirth,
+                AuthorizedAgent = form.AuthorizedAgent,
+                Names = form.Names.Where(n => n.DbId == null && n.TempId.HasValue).ToList(),
+                EmailAddresses = form.EmailAddresses.Where(e => e.DbId == null && e.TempId.HasValue).ToList(),
+                PhoneNumbers = form.PhoneNumbers.Where(p => p.DbId == null && p.TempId.HasValue).ToList(),
+                ZipCodes = form.ZipCodes.Where(z => z.DbId == null && z.TempId.HasValue).ToList(),
+                DeviceIdentifiers = form.DeviceIdentifiers.Where(d => d.DbId == null && d.TempId.HasValue).ToList(),
+                Agents = form.Agents
+            };
+
+            // Return null if no new items
+            if (!newItems.Names.Any() && !newItems.EmailAddresses.Any() &&
+                !newItems.PhoneNumbers.Any() && !newItems.ZipCodes.Any() &&
+                !newItems.DeviceIdentifiers.Any())
+            {
+                return null;
+            }
+
+            return newItems;
+        }
+
     }
 }

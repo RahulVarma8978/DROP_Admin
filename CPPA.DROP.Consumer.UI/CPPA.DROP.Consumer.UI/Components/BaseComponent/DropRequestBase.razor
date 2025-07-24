@@ -9,11 +9,11 @@
 @inherits ComponentBase
 
 <VerificationCodeModal @ref="verificationCodeModal"
-                       Id="verifyModal"
-                       Title="Verify"
-                       OnSubmit="@(async (channel) => await VerifyCodeAsync(channel, FieldIdentifier.Create(() => infoBeingVerified)))"
-                       OnResend="ResendCodeAsync"
-                       OnClose="CancelVerification" />
+Id="verifyModal"
+Title="Verify"
+OnSubmit="@(async (channel) => await VerifyCodeAsync(channel, FieldIdentifier.Create(() => infoBeingVerified)))"
+OnResend="ResendCodeAsync"
+OnClose="CancelVerification" />
 
 @code {
     public const int MAX_NAME_FIELDS = 3;
@@ -88,9 +88,7 @@
         editContext = new EditContext(this);
     }
 
-    /// <summary>
-    /// Checks for duplicate email addresses in the ID graph.
-    /// </summary>
+   
     public void CheckForDuplicateEmails()
     {
         MarkDuplicateEmails();
@@ -105,9 +103,7 @@
         }
     }
 
-    /// <summary>
-    /// Checks for duplicate phone numbers in the ID graph.
-    /// </summary>
+    
     public void CheckForDuplicatePhoneNumbers()
     {
         MarkDuplicatePhoneNumbers();
@@ -121,9 +117,7 @@
         }
     }
 
-    /// <summary>
-    /// Marks duplicate email addresses in the ID graph.
-    /// </summary>
+    
     public void MarkDuplicateEmails()
     {
         for (int i = 0; i < Emails.Count; i++)
@@ -132,9 +126,7 @@
         }
     }
 
-    /// <summary>
-    /// Marks duplicate phone numbers in the ID graph.
-    /// </summary>
+    
     public void MarkDuplicatePhoneNumbers()
     {
         for (int i = 0; i < Phones.Count; i++)
@@ -143,25 +135,49 @@
         }
     }
 
-    /// <summary>
-    /// Clones the ID graph, removing null or empty values.
-    /// </summary>
+   
     public ConsumerIdentityFormDto CloneIdGraphWithoutNullOrEmptyValues()
     {
-        ConsumerIdentityFormDto clonedForm = new ConsumerIdentityFormDto
+        var clonedForm = new ConsumerIdentityFormDto
             {
                 ConsumerGuid = formDto.ConsumerGuid,
-                Names = formDto.Names.Where(name => !string.IsNullOrEmpty(name.FirstName) && !string.IsNullOrEmpty(name.LastName)).ToList(),
+                Names = formDto.Names
+                    .Where(name => !string.IsNullOrWhiteSpace(name.FirstName) && !string.IsNullOrWhiteSpace(name.LastName))
+                    .ToList(),
+
                 DateOfBirth = formDto.DateOfBirth,
-                ZipCodes = formDto.ZipCodes.Where(zip => !string.IsNullOrEmpty(zip.ZipCode)).ToList(),
-                EmailAddresses = formDto.EmailAddresses.Where(email => !string.IsNullOrEmpty(email.Email)).ToList(),
-                PhoneNumbers = formDto.PhoneNumbers.Where(phone => !string.IsNullOrEmpty(phone.PhoneNumber)).ToList(),
-                DeviceIdentifiers = formDto.DeviceIdentifiers.Where(device => !string.IsNullOrEmpty(device.DeviceIdentifier)).ToList(),
-                Agents = formDto.Agents,
+
+                ZipCodes = formDto.ZipCodes
+                    .Where(zip => !string.IsNullOrWhiteSpace(zip.ZipCode))
+                    .ToList(),
+
+                EmailAddresses = formDto.EmailAddresses
+                    .Where(email => !string.IsNullOrWhiteSpace(email.Email))
+                    .ToList(),
+
+                PhoneNumbers = formDto.PhoneNumbers
+                    .Where(phone => !string.IsNullOrWhiteSpace(phone.PhoneNumber))
+                    .ToList(),
+
+                DeviceIdentifiers = formDto.DeviceIdentifiers
+                    .Where(device => !string.IsNullOrWhiteSpace(device.DeviceIdentifier))
+                    .ToList(),
+
                 AuthorizedAgent = formDto.AuthorizedAgent
             };
+
+        if (formDto.AuthorizedAgent && formDto.Agents != null && formDto.Agents.RelationshipToIndividualId != Guid.Empty)
+        {
+            clonedForm.Agents = new ConsumerAgentDto
+                {
+                    RelationshipToIndividualId = formDto.Agents!.RelationshipToIndividualId,
+                    BusinessName = formDto.Agents!.BusinessName
+                };
+        }
+
         return clonedForm;
     }
+
     public async Task ProcessPendingSelections(Guid requestId)
     {
         try
@@ -286,6 +302,10 @@
             {
                 await EmailVerificationApiService.InitiateVerificationAsync(GetUserId!(), contact);
             }
+            else if (channel == "voice")
+            {
+                await PhoneVerificationApiService.InitiateVoiceVerificationAsync(GetUserId!(), contact);
+            }
             else
             {
                 await PhoneVerificationApiService.InitiateVerificationAsync(GetUserId!(), contact);
@@ -309,6 +329,7 @@
         {
             "email" => Emails.FirstOrDefault(e => e.Email == contact),
             "phone" => Phones.FirstOrDefault(p => p.PhoneNumber == contact),
+            "voice" => Phones.FirstOrDefault(p => p.PhoneNumber == contact),
             _ => null
         };
 
@@ -322,6 +343,10 @@
         {
             if (channel == "email")
                 await EmailVerificationApiService.VerifyCodeAsync(GetUserId!(), contact, verificationCodeModal!.VerificationCode);
+            else if (channel == "voice")
+            {
+                await PhoneVerificationApiService.VerifyVoiceCodeAsync(GetUserId!(), contact, verificationCodeModal!.VerificationCode);
+            }
             else
                 await PhoneVerificationApiService.VerifyCodeAsync(GetUserId!(), contact, verificationCodeModal!.VerificationCode);
 
@@ -355,6 +380,8 @@
 
             if (channel == "email")
                 await EmailVerificationApiService.ResendVerificationAsync(GetUserId!(), contact);
+            else if (channel == "voice")
+                await PhoneVerificationApiService.ResendVoiceVerificationAsync(GetUserId!(), contact);
             else
                 await PhoneVerificationApiService.ResendVerificationAsync(GetUserId!(), contact);
 

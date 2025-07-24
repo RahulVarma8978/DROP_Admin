@@ -13,5 +13,6 @@
         public bool isDuplicate { get; set; } = false;
         public Guid? DbId { get; set; }
         public bool ToDelete { get; set; } = false;
+        public Guid? TempId { get; set;}
     }
 }

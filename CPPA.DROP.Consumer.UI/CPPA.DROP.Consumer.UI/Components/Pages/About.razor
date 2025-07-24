@@ -1,0 +1,60 @@
+﻿@page "/about"
+
+@inject IJSRuntime JS
+@inject NavigationManager NavigationManager
+
+<PageTitle>@PageTitle</PageTitle>
+
+<HeadContent>
+
+    <!-- HTML Meta Tags -->
+    <meta name="Title" content="@Title" />
+    <meta name="Description" content="@Description" />
+    <link href="@PageUrl" rel="canonical">
+    <meta name="Keywords" content="@Keywords">
+
+    <!-- Facebook Meta Tags -->
+    <meta property="og:title" content="@Title">
+    <meta property="og:url" content="@PageUrl">
+    <meta property="og:description" content="@Description">
+
+    <!-- Twitter Meta Tags -->
+    <meta name="twitter:title" content="@Title">
+    <meta property="twitter:url" content="@PageUrl">
+    <meta name="twitter:description" content="@Description">
+
+
+</HeadContent>
+
+<div class="container">
+
+    <!-- Breadcrumbs -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">About</li>
+        </ol>
+    </nav>
+
+    <div class="text-left">
+        <h1>About CPPA</h1>
+    </div>
+    <p class="text-style">In November of 2020, California voters approved Proposition 24, the California Privacy Rights Act of 2020 (CPRA). The CPRA added new privacy protections to the <a href="https://leginfo.legislature.ca.gov/faces/codes_displayText.xhtml?division=3.&part=4.&lawCode=CIV&title=1.81.5" target="_blank">California Consumer Privacy Act of 2018.</a></p>
+
+    <p class="text-style">The California Privacy Rights Act established a new agency, the California Privacy Protection Agency (CPPA) to implement and enforce the law. The CPPA is governed by a <a href="https://www.gov.ca.gov/2021/03/17/california-officials-announce-california-privacy-protection-agency-board-appointments/" target="_blank">five–member Board.</a></p>
+
+    <p class="text-style">The <a href="https://cppa.ca.gov/pdf/2024_annual_report.pdf" target="_blank">CPPA's 2024 Annual Report</a> provides a comprehensive look at the Agency's accomplishments from November 2020, when California voters passed Proposition 24 and established the CPPA, through December 2024.</p>
+
+    <p class="text-style">The <a href="https://cppa.ca.gov/pdf/strategic_plan_2024_2027.pdf" target="_blank">CPPA's 2024–2027 Strategic Plan</a> articulates our mission and organizational core values and advances our commitment to consumer privacy protection through clear goals and objectives.</p>
+
+    <p class="text-style">Read the Agency's <a href="https://cppa.ca.gov/pdf/state_leadership_accountability_report.pdf" target="_blank">2023 State Leadership Accountability Act report.</a></p>
+</div>
+@code {
+
+    private string PageTitle = "About | California Privacy Protection Agency Drop Application";
+    private string Title = "About";
+    private string Description = "Learn about California’s Privacy Protection Drop Application.";
+    private string PageUrl = "";
+    private string Keywords = "California, government, CPPA, Drop, about";
+
+}

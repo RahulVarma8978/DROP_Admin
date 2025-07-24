@@ -16,6 +16,13 @@ using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.JSInterop;
 using System.IdentityModel.Tokens.Jwt;
 using static System.Net.WebRequestMethods;
+using FluentValidation;
+using CPPA.DROP.Consumer.UI.Components.Validators;
+using CPPA.SharedKernel.DTOs.Consumers;
+using CPPA.Infrastructure.AzureCommunicationServices;
+using Microsoft.Extensions.Caching.StackExchangeRedis;
+using Azure.Identity;
+using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -55,11 +62,14 @@ builder.Services.AddScoped<ITokenService>(sp =>
     );
 });
 
+builder.Services.AddScoped<IValidator<ConsumerIdentityFormDto>, ConsumerIdentityFormValidator>();
+
 builder.Services.AddScoped<ConsumerApiClient>();
 builder.Services.AddScoped<SpinnerService>();
 builder.Services.AddScoped<SharedRequestService>();
-builder.Services.AddScoped<EmailVerificationApiService>();
-builder.Services.AddScoped<PhoneVerificationApiService>();
+builder.Services.AddSingleton<EmailVerificationApiService>();
+builder.Services.AddSingleton<PhoneVerificationApiService>();
+builder.Services.AddSingleton<EmailService>();
 builder.Services.ConfigureCookieOidcRefresh(CookieAuthenticationDefaults.AuthenticationScheme, oidcConfig.Instance!);
 builder.Services.AddServerSideBlazor();
 
@@ -101,7 +111,9 @@ builder.Services.AddAuthentication(options =>
 
     options.Events.OnRedirectToIdentityProvider = ctx =>
     {
-        ctx.ProtocolMessage.Parameters.Add("scheme", oidcConfig.AuthnScheme);
+        var scheme = ctx.Request.Cookies["authn_scheme"] ?? oidcConfig.AuthnScheme;
+
+        ctx.ProtocolMessage.Parameters.Add("scheme", scheme);
         return Task.CompletedTask;
     };
 
@@ -123,6 +135,23 @@ builder.Services.Configure<CookiePolicyOptions>(options =>
 {
     options.Secure = CookieSecurePolicy.Always;
 });
+
+builder.Services.AddDistributedMemoryCache();
+if (!builder.Environment.IsDevelopment())
+{
+
+    builder.Services.AddSignalR().AddAzureSignalR(options =>
+    {
+        options.ConnectionString = builder.Configuration.GetValue<string>("AzureSignalrConnectionString");
+    });
+
+    builder.Services.AddStackExchangeRedisCache(options =>
+    {
+        options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
+        options.InstanceName = "ConsumerCache_";
+    });
+
+}
 
 
 builder.Services.AddResponseCompression(opts =>
@@ -149,7 +178,14 @@ builder.Services.AddHttpClient("ConsumerApi", http =>
 {
     http.BaseAddress = new Uri(apiBaseUrl ?? "https://localhost:5001/api/");
 });
-
+if (!builder.Environment.IsDevelopment())
+{
+    builder.Services.AddDataProtection()
+        .PersistKeysToFileSystem(new DirectoryInfo(builder.Configuration.GetValue<string>("FileMountPoint")))
+        .ProtectKeysWithAzureKeyVault(new Uri(builder.Configuration.GetValue<string>("DataProtectionKeyUrl")),
+                                      new DefaultAzureCredential())
+        .SetApplicationName("Consumer.UI");
+}
 
 // ----------------------------
 // 5️⃣ Middleware Pipeline
@@ -168,10 +204,10 @@ else
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
-app.UseAntiforgery();
 app.UseCookiePolicy();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
    .AddInteractiveWebAssemblyRenderMode()
