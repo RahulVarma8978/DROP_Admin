@@ -14,13 +14,16 @@ namespace CPPA.DROP.Consumer.UI.Services
         public Guid CurrentRequestId { get; private set; }
         public Guid CurrentConsumerGuidId { get; private set; }
 
+
         // To store pending databroker selections before form submission
         public List<GetAllDataBrokersDto> PendingSelections { get; private set; } = new List<GetAllDataBrokersDto>();
         private readonly AuthenticationStateProvider _authStateProvider;
+        private readonly ConsumerApiClient _consumerApiClient;
 
-        public SharedRequestService(AuthenticationStateProvider authStateProvider)
+        public SharedRequestService(AuthenticationStateProvider authStateProvider, ConsumerApiClient consumerApiClient)
         {
             _authStateProvider = authStateProvider;
+            _consumerApiClient = consumerApiClient; 
         }
 
         // Method to update the RequestID
@@ -66,6 +69,19 @@ namespace CPPA.DROP.Consumer.UI.Services
             var subClaim = user.FindFirst(ClaimTypes.NameIdentifier) ?? user.FindFirst("sub");
 
             return Guid.TryParse(subClaim?.Value, out Guid guid) ? guid : null;
+        }
+        public async Task<Guid?> GetMostRecentDropRequestIdAsync(Guid consumerGuid)
+        {
+            try
+            {
+                // Get the most recent drop request for the consumer
+                var dropRequest = await _consumerApiClient.GetDropRequestByConsumerGuidAsync(consumerGuid);
+                return dropRequest?.Id;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
     }
 }

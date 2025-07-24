@@ -59,21 +59,21 @@
                             <Content>
                                 <pre>
                                 <code>@GetCurlCommandToExportData()</code>
-                                        </pre>
+                                                                </pre>
                             </Content>
                         </AccordionItem>
                         <AccordionItem Title="View Curl Command To Download JSON File">
                             <Content>
                                 <pre>
                                 <code>@GetCurlCommandToDownloadJson()</code>
-                                                </pre>
+                                                                        </pre>
                             </Content>
                         </AccordionItem>
                         <AccordionItem Title="View Curl Command To Download CSV Files">
                             <Content>
                                 <pre>
                                 <code>@GetCurlCommandToDownloadCSV()</code>
-                                                </pre>
+                                                                        </pre>
                             </Content>
                         </AccordionItem>
                     </Accordion>
@@ -184,7 +184,10 @@
     private bool IsRequestEnabled()
     {
         bool hasPaidStatus = false;
-        if (Broker.StatusCodeId == DataBrokerPaymentStatusIds.Paid)
+
+        var payment = Broker.DatabrokerPayments.FirstOrDefault(s => s.PaymentDate.Year == DateTime.UtcNow.Year && s.PaymentStatusId == DataBrokerPaymentStatusIds.Paid);
+
+        if (payment != null)
         {
             hasPaidStatus = true;
         }
