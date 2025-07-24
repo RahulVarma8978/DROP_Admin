@@ -1,6 +1,8 @@
 ﻿using System.Net.NetworkInformation;
+using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.DROP.DataBroker.UI.Services;
 using CPPA.SharedKernel.DTOs.DataBrokers;
+using Microsoft.AspNetCore.Components.Routing;
 using Newtonsoft.Json;
 
 namespace CPPA.DROP.DataBroker.UI
@@ -62,5 +64,38 @@ namespace CPPA.DROP.DataBroker.UI
             if (DataBrokerUser != null)
                 DatabrokerQuestionAnswers = await dataBorkerApiClient.GetAnnualRegistrationAnswersAsync(DataBrokerUser.DatabrokerId);
         }
+
+
+
+        // Adding some conditionals that's common in different parts of the app (mainly in various components and the Nav menu).
+        // Please let me know if you'd like it somewhere else or done in another way. - Arjun
+
+
+        /// <summary>
+        /// Determines whether the annual registration form can be used by the current data broker user.
+        /// The form should only be available only if the user's data broker status is not Inactive, Suspended, or PendingApproval.
+        /// </summary>
+        /// <returns>
+        /// True if the annual registration form can be used; otherwise, false.
+        /// </returns>
+        public bool CanUseAnnualRegistrationForm()
+        {
+            if (DataBrokerUser != null)
+            {
+                var BrokerStatusCodeId = DataBrokerUser.Databroker.StatusCodeId;
+
+                // Can't be any of these statuses to show the annual registration form 
+                if (BrokerStatusCodeId != DataBrokerStatusIds.Inactive
+                        && BrokerStatusCodeId != DataBrokerStatusIds.Suspended
+                        && BrokerStatusCodeId != DataBrokerStatusIds.PendingApproval)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+
     }
 }

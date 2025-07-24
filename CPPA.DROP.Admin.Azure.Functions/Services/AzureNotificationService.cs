@@ -52,6 +52,52 @@ namespace CPPA.DROP.Admin.Azure.Functions.Services
             }
         }
 
+        public async Task SendEmailWithAttachmentAsync(
+             IEnumerable<string> to,
+             string subject,
+             string htmlBody,
+             IEnumerable<EmailAttachment> attachments)
+        {
+            var content = new EmailContent(subject)
+            {
+                Html = htmlBody
+            };
+
+            await SendEmailMessageAsync(_senderEmail, to, content, attachments);
+        }
+
+        private async Task<EmailSendOperation> SendEmailMessageAsync(
+            string senderAddress,
+            IEnumerable<string> toRecipients,
+            EmailContent content,
+            IEnumerable<EmailAttachment> attachments)
+        {
+            var recipients = new EmailRecipients(
+                to: toRecipients.Select(addr => new EmailAddress(addr)).ToList());
+
+            var message = new EmailMessage(
+                senderAddress: senderAddress,
+                recipients: recipients,
+                content: content);
+
+            if (attachments != null)
+            {
+                foreach (var att in attachments)
+                {
+                    message.Attachments.Add(att);
+                }
+            }
+
+            try
+            {
+                return await _emailClient.SendAsync(WaitUntil.Completed, message);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException(
+                    $"Failed to send email via ACS from '{senderAddress}'.", ex);
+            }
+        }
 
         public Task SendSmsAsync(string toPhoneNumber, string message)
         {

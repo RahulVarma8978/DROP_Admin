@@ -1,9 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using CPPA.Domain.Entities.Base;
 using CPPA.Domain.Entities.Consumer;
-using CPPA.Domain.Entities.Base;
-using CPPA.SharedKernel.Interfaces;
+using CPPA.Domain.Entities.Consumers;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.Persistence.Contexts.SeedData;
+using CPPA.SharedKernel.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace CPPA.Persistence.Contexts
 {
@@ -19,12 +20,17 @@ namespace CPPA.Persistence.Contexts
 
         public DbSet<Consumer> Consumers { get; set; }
         public DbSet<ConsumerName> ConsumerNames { get; set; }
+        public DbSet<ConsumerNamesDeletionStatus> ConsumerNamesDeletionStatuses { get; set; }
         public DbSet<ConsumerEmail> ConsumerEmails { get; set; }
+        public DbSet<ConsumerEmailDeletionStatus> ConsumerEmailDeletionStatuses { get; set; }
         public DbSet<ConsumerPhone> ConsumerPhones { get; set; }
+        public DbSet<ConsumerPhonesDeletionStatus> ConsumerPhonesDeletionStatuses { get; set; }
         public DbSet<ConsumerDevice> ConsumerDevices { get; set; }
+        public DbSet<ConsumerDeviceDeletionStatus> ConsumerDeviceDeletionStatuses { get; set; }
         public DbSet<ConsumerZipCode> ConsumerZipCodes { get; set; }
         public DbSet<ConsumerAgent> ConsumerAgents { get; set; }
 
+        public DbSet<ConsumerZipCodesDeletionStatus> ConsumerZipCodesDeletionStatuses { get; set; }
         public DbSet<CommunicationTemplate> CommunicationTemplates { get; set; }
         public DbSet<DataBroker> DataBrokers { get; set; }
         public DbSet<DataBrokerKey> DataBrokerKeys { get; set; }
@@ -32,6 +38,7 @@ namespace CPPA.Persistence.Contexts
         public DbSet<DataBrokerQuestion> DataBrokerQuestions { get; set; }
         public DbSet<DataBrokerUser> DataBrokerUsers { get; set; }
         public DbSet<DropRequest> DropRequests { get; set; }
+        public DbSet<DropRequestStatus> DropRequestStatuses { get; set; }
         public DbSet<DropRequestExcludedDataBroker> DropRequestExcludedDataBrokers { get; set; }
         public DbSet<FinancialYear> FinancialYears { get; set; }
         public DbSet<LookUpCode> LookUpCodes { get; set; }
@@ -39,7 +46,8 @@ namespace CPPA.Persistence.Contexts
         public DbSet<Notes> Notes { get; set; }
         public DbSet<DatabrokerPayment> DatabrokerPayments { get; set; }
         public DbSet<CppaUser> CppaUsers { get; set; }
-
+        public DbSet<DataDownload> DataDownloads { get; set; }
+        public DbSet<Complaint> Complaints { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

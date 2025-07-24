@@ -1,13 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using CPPA.SharedKernel.DTOs.Security;
 
 namespace CPPA.SharedKernel.DTOs.Consumers
 {
-    /// <summary>
-    /// DTO for managing consumer identity information in forms
-    /// </summary>
+   
     public class ConsumerIdentityFormDto
     {
         public Guid ConsumerGuid { get; set; }
@@ -18,6 +17,8 @@ namespace CPPA.SharedKernel.DTOs.Consumers
 
         public string DateOfBirth { get; set; }
 
+        public string? ConfirmationEmail { get; set; }
+
         public List<ConsumerZipCodeDto> ZipCodes { get; set; } = new();
 
         public List<ConsumerEmailDto> EmailAddresses { get; set; } = new();
@@ -26,7 +27,10 @@ namespace CPPA.SharedKernel.DTOs.Consumers
 
         public List<ConsumerDeviceDto> DeviceIdentifiers { get; set; } = new();
 
-        public ConsumerAgentDto Agents { get; set; } = new();
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public ConsumerAgentDto? Agents { get; set; } = null;
+
+        public List<DropRequestCreateDto> DropRequests { get; set; } = new();
 
         public bool AuthorizedAgent { get; set; } = false;
 
@@ -159,7 +163,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
             return (name.FirstName.Length > 0 && name.LastName.Length > 0) ? $"{name.FirstName[0]}**************{name.LastName[^1]}" : "***";
         }
 
-        public static bool IsSaved(this ConsumerNameDto name) => false; 
+        public static bool IsSaved(this ConsumerNameDto name) => name.DbId != null;
 
         public static VerificationStatus IsVerified(this ConsumerNameDto name) => name.IsVerifiedStatus;
         public static void SetIsVerified(this ConsumerNameDto name, VerificationStatus value) => name.IsVerifiedStatus = value;
@@ -208,7 +212,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         public static string GetFilteredPhoneValue(this ConsumerPhoneDto phone)
         {
             return !string.IsNullOrEmpty(phone.PhoneNumber) && phone.PhoneNumber.Length > 1
-            ? $"{phone.PhoneNumber[2]}********{phone.PhoneNumber[^1]}"
+            ? $"{phone.PhoneNumber[0]}********{phone.PhoneNumber[^1]}"
             : "*";
 
         }
@@ -217,7 +221,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         {
             return phone.PhoneNumber.Length >= 3 ? phone.PhoneNumber.Substring(0, 3) : string.Empty;
         }
-        public static bool IsSaved(this ConsumerPhoneDto phone) => false;
+        public static bool IsSaved(this ConsumerPhoneDto phone) => phone.DbId != null;
         public static VerificationStatus IsVerified(this ConsumerPhoneDto phone) => phone.IsVerifiedStatus;
         public static void SetIsVerified(this ConsumerPhoneDto phone, VerificationStatus value) => phone.IsVerifiedStatus = value;
         public static bool ToDelete(this ConsumerPhoneDto phone) => false;
@@ -243,7 +247,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
 
         }
 
-        public static bool IsSaved(this ConsumerZipCodeDto zipCode) => false; 
+        public static bool IsSaved(this ConsumerZipCodeDto zipCode) => zipCode.DbId != null;
 
         public static VerificationStatus IsVerified(this ConsumerZipCodeDto zipCode) => zipCode.IsVerifiedStatus;
         public static void SetIsVerified(this ConsumerZipCodeDto zipCode, VerificationStatus value) => zipCode.IsVerifiedStatus = value;
@@ -270,7 +274,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
 
         }
 
-        public static bool IsSaved(this ConsumerDeviceDto device) => false; 
+        public static bool IsSaved(this ConsumerDeviceDto device) => device.DbId != null;
         public static VerificationStatus IsVerified(this ConsumerDeviceDto device) => device.IsVerifiedStatus;
         public static void SetIsVerified(this ConsumerDeviceDto device, VerificationStatus value) => device.IsVerifiedStatus = value;
         public static bool ToDelete(this ConsumerDeviceDto device) => false;
@@ -284,12 +288,10 @@ namespace CPPA.SharedKernel.DTOs.Consumers
             if (string.IsNullOrEmpty(dateOfBirth))
                 return "//*";
 
-
             if (IsHashedValue(dateOfBirth))
             {
-
-                string lastDigit = ExtractLastDigitFromHash(dateOfBirth);
-                return $"**/**/***{lastDigit}";
+                var (firstDigit, lastDigit) = ExtractFirstAndLastDigitFromHash(dateOfBirth);
+                return $"{firstDigit}*/**/***{lastDigit}";
             }
 
             return "//*";
@@ -316,29 +318,43 @@ namespace CPPA.SharedKernel.DTOs.Consumers
             return false;
         }
 
-        private static string ExtractLastDigitFromHash(string hashedValue)
+        private static (string firstDigit, string lastDigit) ExtractFirstAndLastDigitFromHash(string hashedValue)
         {
+            string firstDigit = "*";
+            string lastDigit = "*";
 
+            // Find first digit
+            for (int i = 0; i < hashedValue.Length; i++)
+            {
+                if (char.IsDigit(hashedValue[i]))
+                {
+                    firstDigit = hashedValue[i].ToString();
+                    break;
+                }
+            }
+
+            // Find last digit
             int lastEqualsIndex = hashedValue.LastIndexOf('=');
             if (lastEqualsIndex >= 0 && lastEqualsIndex < hashedValue.Length - 1)
             {
                 string afterEquals = hashedValue.Substring(lastEqualsIndex + 1);
                 if (afterEquals.Length > 0 && char.IsDigit(afterEquals[0]))
                 {
-                    return afterEquals[0].ToString();
+                    lastDigit = afterEquals[0].ToString();
+                    return (firstDigit, lastDigit);
                 }
             }
-
 
             for (int i = hashedValue.Length - 1; i >= 0; i--)
             {
                 if (char.IsDigit(hashedValue[i]))
                 {
-                    return hashedValue[i].ToString();
+                    lastDigit = hashedValue[i].ToString();
+                    break;
                 }
             }
 
-            return "*";
+            return (firstDigit, lastDigit);
         }
     }
 }

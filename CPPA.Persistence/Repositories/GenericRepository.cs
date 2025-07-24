@@ -2,11 +2,10 @@
 using CPPA.SharedKernel.Filtering;
 using CPPA.SharedKernel.Interfaces;
 using CPPA.SharedKernel.Results;
+using EFCore.BulkExtensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Linq.Expressions;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace CPPA.Persistence.Repositories
 {
@@ -23,8 +22,8 @@ namespace CPPA.Persistence.Repositories
         }
 
         public async Task<T?> GetByIdAsync(
-    Guid id,
-    CancellationToken cancellationToken = default, Expression<Func<T, object>>[]? includes = null)
+        Guid id,
+        CancellationToken cancellationToken = default, Expression<Func<T, object>>[]? includes = null)
 
         {
             IQueryable<T> query = _dbSet.AsNoTracking();
@@ -85,11 +84,11 @@ namespace CPPA.Persistence.Repositories
         }
 
         public async Task<PaginatedResult<T>> ListAsync(
-     int pageNumber,
-     int pageSize,
-     IList<FilterCondition>? filters = null,
-     CancellationToken cancellationToken = default,
-     params Expression<Func<T, object>>[] includes)
+         int pageNumber,
+         int pageSize,
+         IList<FilterCondition>? filters = null,
+         CancellationToken cancellationToken = default,
+         params Expression<Func<T, object>>[] includes)
         {
             IQueryable<T> query = _dbSet;
 
@@ -160,7 +159,177 @@ namespace CPPA.Persistence.Repositories
             return;
         }
 
+        public async Task<T?> GetTrackedByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken = default,
+        Expression<Func<T, object>>[]? includes = null)
+        {
+            IQueryable<T> query = _dbSet; // no AsNoTracking()
+
+            // Apply includes from the provider (if available)
+            if (_includeProvider != null)
+            {
+                foreach (var include in _includeProvider.GetIncludes())
+                {
+                    query = query.Include(include);
+                }
+            }
+
+            // Apply method-level includes
+            if (includes != null && includes.Any())
+            {
+                foreach (var include in includes)
+                {
+                    query = query.Include(include);
+                }
+            }
+
+            // Use EF.Property for PK lookup dynamically
+            var keyProperty = _context.Model.FindEntityType(typeof(T))?.FindPrimaryKey()?.Properties[0];
+            if (keyProperty == null)
+                throw new InvalidOperationException($"Entity {typeof(T).Name} has no primary key defined.");
+
+            return await query.FirstOrDefaultAsync(
+                e => EF.Property<Guid>(e, keyProperty.Name) == id,
+                cancellationToken);
+        }
+
+        public async Task<T?> GetTrackedByPredicateAsync(
+        Expression<Func<T, bool>> predicate,
+        bool asNoTracking = false,
+        CancellationToken cancellationToken = default)
+        {
+            IQueryable<T> query = _dbSet;
+
+            return await query.FirstOrDefaultAsync(predicate, cancellationToken);
+        }
+
+        public async Task<int> BulkUpdatePagedAsync<TKey>(
+        Expression<Func<T, bool>> predicate,
+        Func<T, T> updateFactory,
+        Expression<Func<T, TKey>> keySelector,
+        IEnumerable<string> propertiesToInclude,
+        int batchSize = 1000,
+        CancellationToken cancellationToken = default
+        ) where TKey : IComparable
+        {
+            int totalUpdated = 0;
+            bool hasMore = true;
+            TKey lastKey = default;
+            bool hasLastKey = false;
+
+            // configure bulk options once
+            var bulkConfig = new BulkConfig
+            {
+                PropertiesToInclude = propertiesToInclude.ToList(),
+                BatchSize = batchSize,
+                BulkCopyTimeout = 0,
+                UseTempDB = false
+            };
+
+            // Pre‑compile the key selector for in‑memory use
+            var keySelectorFunc = keySelector.Compile();
+
+            while (hasMore)
+            {
+                // Start with base filter
+                IQueryable<T> query = _dbSet.Where(predicate);
+
+                // If we've already processed a batch, only take rows with key > lastKey
+                if (hasLastKey)
+                {
+                    // Build e => keySelector(e) > lastKey
+                    var param = keySelector.Parameters[0];
+                    var body = Expression.GreaterThan(
+                                        keySelector.Body,
+                                        Expression.Constant(lastKey, typeof(TKey))
+                                    );
+                    var filter = Expression.Lambda<Func<T, bool>>(body, param);
+                    query = query.Where(filter);
+                }
+
+                // Order by key, take next batch
+                var batch = await query
+                    .OrderBy(keySelector)
+                    .Take(batchSize)
+                    .AsNoTracking()
+                    .ToListAsync(cancellationToken);
+
+                if (!batch.Any())
+                    break;
+
+                // Apply your updates
+                var updates = batch.Select(updateFactory).ToList();
+                await _context.BulkUpdateAsync(updates, bulkConfig, cancellationToken: cancellationToken);
+                _context.ChangeTracker.Clear();
+
+                totalUpdated += updates.Count;
+
+                // Advance cursor: record the highest key in this batch
+                lastKey = keySelectorFunc(batch.Last());
+                hasLastKey = true;
+            }
+
+            return totalUpdated;
+        }
+
+
+        public async Task<bool> UpdateSingleAsync(
+            Expression<Func<T, bool>> predicate,
+            Action<T> applyUpdates,
+            CancellationToken cancellationToken = default)
+        {
+            // 1) load with tracking
+            var entity = await _dbSet.FirstOrDefaultAsync(predicate, cancellationToken);
+            if (entity == null)
+                return false;
+
+            // 2) apply updates
+            applyUpdates(entity);
+
+            _context.Attach(entity);
+            _context.Entry(entity).State = EntityState.Modified;
+            // 3) save changes
+            await _context.SaveChangesAsync(cancellationToken);
+
+            // 4) detach to avoid tracking conflicts on subsequent calls
+            _context.Entry(entity).State = EntityState.Detached;
+
+            return true;
+        }
+
         public async Task<bool> ExistsAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default)
             => await _dbSet.AnyAsync(predicate, cancellationToken);
+
+        public async Task<PaginatedResult<TResult>> ListWithJoinAsync<TOther, TKey, TResult>(
+        Expression<Func<T, bool>> outerFilter,
+        int pageNumber,
+        int pageSize,
+        Expression<Func<T, TKey>> outerKeySelector,
+        Expression<Func<TOther, TKey>> innerKeySelector,
+        Expression<Func<TOther, bool>> innerFilter,
+        Expression<Func<T, TOther, TResult>> resultSelector,
+        CancellationToken ct = default)
+        where TOther : class
+        {
+            var otherSet = _context.Set<TOther>().Where(innerFilter);
+            var outerSet = _dbSet.Where(outerFilter);
+
+            var joined = outerSet.Join(
+                otherSet,
+                outerKeySelector,
+                innerKeySelector,
+                resultSelector
+            );
+
+            var total = await joined.CountAsync(ct);
+            var items = await joined
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(ct);
+
+            return new PaginatedResult<TResult>(items, total, pageNumber, pageSize);
+        }
+
     }
 }

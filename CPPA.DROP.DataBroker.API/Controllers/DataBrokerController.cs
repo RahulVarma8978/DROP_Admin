@@ -1,10 +1,7 @@
-﻿using Azure.Core;
-using CPPA.Application.Common.CQRS;
+﻿using CPPA.Application.Common.CQRS;
 using CPPA.Application.Common.CQRS.DataBroker;
-using CPPA.Application.Common.Results;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.Infrastructure.Messaging;
-using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Filtering;
 using CPPA.SharedKernel.Interfaces;
@@ -12,10 +9,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using Newtonsoft.Json;
 using System.Linq.Expressions;
-using System.Threading;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace CPPA.DROP.DataBroker.API.Controllers
 {
@@ -58,7 +52,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
 
                 var userDto = await _mediator.Send(query, cancellationToken);
 
-                if (userDto != null) 
+                if (userDto != null)
                 {
                     Expression<Func<CPPA.Domain.Entities.CpaaAdmin.DataBroker, object>>[] includes =
                     {
@@ -71,6 +65,15 @@ namespace CPPA.DROP.DataBroker.API.Controllers
 
                     var query2 = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerDto>(userDto.DatabrokerId, includes);
                     userDto.Databroker = await _mediator.Send(query2, cancellationToken);
+
+                    if (userDto.Databroker.DataBrokerKeys != null &&
+                       userDto.Databroker.DataBrokerKeys.Any())
+                    {
+                        userDto.Databroker.DataBrokerKeys = userDto.Databroker.DataBrokerKeys
+                            .OrderByDescending(k => k.CreatedAt) // or CreatedAt if available
+                            .Take(1)
+                            .ToList();
+                    }
                 }
 
                 await _messageBusService.PublishAsync(
@@ -140,14 +143,14 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 //check if DataBroker with same EIN/TIN already registered
                 var existingQuery = new GenericQueryList<DataBrokerUser, DataBrokerUserDto>(predicates, includes);
 
-               // dataBrokerUserDto.Databroker.Address = JsonConvert.SerializeObject(dataBrokerUserDto.Databroker.AddressFields);
+                // dataBrokerUserDto.Databroker.Address = JsonConvert.SerializeObject(dataBrokerUserDto.Databroker.AddressFields);
 
                 var existingUserDto = await _mediator.Send(existingQuery, cancellationToken);
                 if (existingUserDto != null)
                 {
                     //link the existing DataBroker to the new DataBrokerUser
                     dataBrokerUserDto.DatabrokerId = existingUserDto.DatabrokerId;
-                  //  dataBrokerUserDto.Databroker = null; // Clear DataBroker to avoid duplication
+                    //  dataBrokerUserDto.Databroker = null; // Clear DataBroker to avoid duplication
 
                     var command = new CreateEntityCommand<DataBrokerUser, DataBrokerUserCreateDto, Guid>(dataBrokerUserDto);
                     var result = await _mediator.Send(command, cancellationToken);
@@ -379,7 +382,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 var dbQuery = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerUpdateDto>(dataBrokerId.Value);
                 var dataBroker = await _mediator.Send(dbQuery, cancellationToken);
 
-                if(dataBroker.RegistrationDate == null || dataBroker.RegistrationDate.Value.Year != DateTime.Now.Year)
+                if (dataBroker.RegistrationDate == null || dataBroker.RegistrationDate.Value.Year != DateTime.Now.Year)
                 {
                     dataBroker.RegistrationDate = DateTime.Now.Date;
                     var command = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerUpdateDto>(dataBroker);
@@ -444,70 +447,71 @@ namespace CPPA.DROP.DataBroker.API.Controllers
         }
 
         [HttpPost("createrequestkey")]
-        public async Task<IActionResult> CreateRequestKey([FromBody] DataBrokerKeyCreateDto brokerKey, CancellationToken cancellationToken = default)
+        public async Task<IActionResult> CreateRequestKey([
+           FromBody] DataBrokerKeyCreateDto brokerKeyDto,
+           CancellationToken cancellationToken = default)
         {
-            if (brokerKey == null || brokerKey.DataBrokerKeyPreferences.Count == 0)
-            {
+            if (brokerKeyDto == null || brokerKeyDto.DataBrokerKeyPreferences.Count == 0)
                 return BadRequest(new { errorMessage = "No preferences found." });
-            }
 
             try
             {
-                if (Guid.Empty == brokerKey.Id)
+                if (brokerKeyDto.Id != Guid.Empty)
                 {
-                    brokerKey.BrokerKey = Guid.NewGuid().ToString();
-                    brokerKey.StartDate = DateTime.Now.Date;
-                    brokerKey.EndDate = DateTime.Parse($"{DateTime.Now.Year}-12-31"); //Last day in year, TODO: need to update on renewal
-                    brokerKey.StatusCodeId = DataBrokerStatusIds.Approved; //TODO: Is there an approval process for this?
-
-                    var command = new CreateEntityCommand<DataBrokerKey, DataBrokerKeyCreateDto, Guid>(brokerKey);
-                    brokerKey.Id = await _mediator.Send(command, cancellationToken);
-                }
-                else
-                {
-
-                    //get existing key
-                    Expression<Func<DataBrokerKey, object>>[] includes =
-                    {
-                        e => e.DataBrokerKeyPreferences
-                    };
-
-                    var query = new GetEntityByIdQuery<DataBrokerKey, DataBrokerKeyDto>(brokerKey.Id, includes);
-                    var result = await _mediator.Send(query, cancellationToken);
-
-                    if (result != null)
-                    {
-                        //insert selections
-                        foreach (var selected in brokerKey.DataBrokerKeyPreferences)
+                    var downloadSnapshot = await _mediator.Send(
+                    new GenericQueryList<DataDownload, DataDownloadStatusDto>(
+                        predicates: new List<Expression<Func<DataDownload, bool>>>
                         {
-                            if (!result.DataBrokerKeyPreferences.Any(existing => existing.DataPreferenceCodeId == selected.DataPreferenceCodeId))
-                            {
-                                var command = new CreateEntityCommand<DataBrokerKeyPreference, DataBrokerKeyPreferenceDto, Guid>(selected);
-                                await _mediator.Send(command, cancellationToken);
-                            }
-                        }
+                            d => d.DataBrokerKey.DataBrokerId == brokerKeyDto.DataBrokerId
+                            && d.StatusId != DownloadStatusIds.DownloadCompleted
+                        }));
 
-                        //delete unselected options
-                        foreach (var existing in result.DataBrokerKeyPreferences)
-                        {
-                            if (!brokerKey.DataBrokerKeyPreferences.Any(selected => selected.DataPreferenceCodeId == existing.DataPreferenceCodeId))
-                            {
-                                var command = new DeleteEntityCommand<DataBrokerKeyPreference>(existing.Id);
-                                await _mediator.Send(command, cancellationToken);
-                            }
-                        }
-                    }
-                    else
+                    if (downloadSnapshot != null)
                     {
-                        return BadRequest();
+                        _logger.LogInformation("Please download previous files");
+                        return BadRequest(new { errorMessage = "A previous export hasn't finished. Try again later." });
                     }
                 }
 
-                return Ok(true);
+                // Map and generate new key
+                var newApiKeyId = Guid.NewGuid();
+
+                foreach (var preference in brokerKeyDto.DataBrokerKeyPreferences)
+                {
+                    preference.Id = Guid.NewGuid();
+                    preference.DataBrokerKeyId = newApiKeyId;
+                }
+
+                var newApiKey = new DataBrokerKeyCreateDto
+                {
+                    Id = newApiKeyId,
+                    BrokerKey = Guid.NewGuid().ToString(),
+                    StartDate = DateTime.UtcNow,
+                    EndDate = new DateTime(DateTime.UtcNow.Year, 12, 31), // need to decide on this
+                    DataBrokerId = brokerKeyDto.DataBrokerId,
+                    StatusCodeId = DataBrokerStatusIds.Approved,
+                    DataBrokerKeyPreferences = brokerKeyDto.DataBrokerKeyPreferences
+                };
+
+                // Persist the key
+                var newKeyId = await _mediator.Send(
+                    new CreateEntityCommand<DataBrokerKey, DataBrokerKeyCreateDto, Guid>(newApiKey),
+                    cancellationToken);
+
+                var downloadDto = new DataDownloadStatusDto
+                {
+                    DataBrokerKeyId = newKeyId,
+                    StatusId = DownloadStatusIds.ReadyForExport,
+                };
+                await _mediator.Send(
+                    new CreateEntityCommand<DataDownload, DataDownloadStatusDto, Guid>(downloadDto),
+                    cancellationToken);
+
+                return Ok(newKeyId);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"DataBroker Create failed: {ex.Message}");
+                _logger.LogError(ex, "CreateRequestKey failed for BrokerId={BrokerId}", brokerKeyDto.DataBrokerId);
                 return BadRequest(new { errorMessage = ex.Message });
             }
         }

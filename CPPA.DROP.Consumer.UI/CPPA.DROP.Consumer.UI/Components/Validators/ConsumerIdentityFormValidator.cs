@@ -8,22 +8,22 @@ namespace CPPA.DROP.Consumer.UI.Components.Validators
         public ConsumerIdentityFormValidator()
         {
 
-            RuleForEach(idG => idG.Names).SetValidator(new ConsumerNameValidator());
+            RuleForEach(formDto => formDto.Names).SetValidator(new ConsumerNameValidator());
 
-            RuleFor(idG => idG.DateOfBirth).SetValidator(new ConsumerDateOfBirthValidator());
+            RuleFor(formDto => formDto.DateOfBirth).SetValidator(new ConsumerDateOfBirthValidator());
 
-            RuleForEach(idG => idG.ZipCodes).SetValidator(new ConsumerZipCodeValidator());
+            RuleForEach(formDto => formDto.ZipCodes).SetValidator(new ConsumerZipCodeValidator());
 
-            RuleForEach(idG => idG.EmailAddresses).SetValidator(new ConsumerEmailAddressValidatorWithVerification());
+            RuleForEach(formDto => formDto.EmailAddresses).SetValidator(new ConsumerEmailAddressValidatorWithVerification());
 
-            RuleForEach(idG => idG.PhoneNumbers).SetValidator(new ConsumerPhoneNumberValidatorWithVerification());
+            RuleForEach(formDto => formDto.PhoneNumbers).SetValidator(new ConsumerPhoneNumberValidatorWithVerification());
 
             // Collection validation
-            RuleFor(idG => idG.Names)
+            RuleFor(formDto => formDto.Names)
                 .Must(names => names.Where(name => !name.ToDelete()).ToList().Count > 0)
                 .WithMessage("At least one name is required.");
 
-            RuleFor(idG => idG.DateOfBirth)
+            RuleFor(formDto => formDto.DateOfBirth)
                 .NotNull()
                 .WithMessage("Date of Birth is required");
         }
@@ -108,10 +108,6 @@ namespace CPPA.DROP.Consumer.UI.Components.Validators
                 .WithMessage("Duplicate phone numbers are not allowed.")
                 .When(PhoneNumber => !PhoneNumber.IsSaved());
 
-            RuleFor(PhoneNumber => PhoneNumber.PhoneNumber).NotNull()
-                .NotEmpty()
-                .WithMessage("\'Phone Number\' must not be empty.");
-
             RuleFor(PhoneNumber => PhoneNumber.PhoneNumber)
             .Matches(@"^\+1\d{10}$")
             .WithMessage("Enter the Phone Number with the Country Code ")
@@ -123,14 +119,14 @@ namespace CPPA.DROP.Consumer.UI.Components.Validators
 
     public class ConsumerPhoneNumberValidatorWithVerification : ConsumerPhoneNumberValidator
     {
-        public ConsumerPhoneNumberValidatorWithVerification()
-        {
-            RuleFor(PhoneNumber => PhoneNumber.PhoneNumber)
-                .Must((PhoneNumber, Value) => PhoneNumber.IsVerifiedStatus == VerificationStatus.VERIFIED)
-                .When(PhoneNumber => !string.IsNullOrEmpty(PhoneNumber.PhoneNumber))
-                .WithMessage("Phone number must be verified.")
-                .When(PhoneNumber => !PhoneNumber.IsSaved());
-        }
+        //public ConsumerPhoneNumberValidatorWithVerification()
+        //{
+        //    RuleFor(PhoneNumber => PhoneNumber.PhoneNumber)
+        //        .Must((PhoneNumber, Value) => PhoneNumber.IsVerifiedStatus == VerificationStatus.VERIFIED)
+        //        .When(PhoneNumber => !string.IsNullOrEmpty(PhoneNumber.PhoneNumber))
+        //        .WithMessage("Phone number must be verified.")
+        //        .When(PhoneNumber => !PhoneNumber.IsSaved());
+        //}
     }
 
     public class ConsumerEmailAddressValidator : AbstractValidator<ConsumerEmailDto>
@@ -158,13 +154,13 @@ namespace CPPA.DROP.Consumer.UI.Components.Validators
     public class ConsumerEmailAddressValidatorWithVerification : ConsumerEmailAddressValidator
     {
 
-        public ConsumerEmailAddressValidatorWithVerification()
-        {
-            RuleFor(EmailAddress => EmailAddress.Email)
-                .Must((EmailAddress, Value) => EmailAddress.IsVerifiedStatus == VerificationStatus.VERIFIED)
-                .When(EmailAddress => !string.IsNullOrEmpty(EmailAddress.Email))
-                .When(EmailAddress => !EmailAddress.IsSaved())
-                .WithMessage("Email address must be verified.");
-        }
+        //public ConsumerEmailAddressValidatorWithVerification()
+        //{
+        //    RuleFor(EmailAddress => EmailAddress.Email)
+        //        .Must((EmailAddress, Value) => EmailAddress.IsVerifiedStatus == VerificationStatus.VERIFIED)
+        //        .When(EmailAddress => !string.IsNullOrEmpty(EmailAddress.Email))
+        //        .When(EmailAddress => !EmailAddress.IsSaved())
+        //        .WithMessage("Email address must be verified.");
+        //}
     }
 }

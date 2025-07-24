@@ -1,0 +1,36 @@
+﻿@using CPPA.DROP.Consumer.UI.Services
+
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+<PageTitle>@PageTitle</PageTitle>
+
+<div class="container">
+    <h4 class="mb-4">Contact form</h4>
+    <p>You've successfully submitted your message.</p>
+
+    <p class="mb-4">You should hear from us within 2 - 4 weeks.</p>
+
+    <div class="row">
+        <div class="col-2">
+            <button class="btn btn-outline-primary me-2" @onclick="NavigateToHome">
+                Return home
+            </button>
+        </div>
+    </div>
+</div>
+@code {
+    private bool showExitDialog = false;
+    private string PageTitle = "Contact | California Privacy Protection Agency Drop Application";
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JSRuntime.InvokeVoidAsync("window.scrollTo", 0, 0);
+        }
+    }
+    private void NavigateToHome()
+    {
+        NavigationManager.NavigateTo("/");
+    }
+}

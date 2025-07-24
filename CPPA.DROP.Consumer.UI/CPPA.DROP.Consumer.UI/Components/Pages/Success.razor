@@ -13,9 +13,17 @@
 
 @page "/success"
 
-<h2 class="mb-3">Deletion request submitted</h2>
+<h3 class="mb-3">Deletion request submitted</h3>
 
-<h3 class="mb-3">You successfully submitted a request to delete your data.</h3>
+<p class="mb-3">You successfully submitted a request to delete your data.</p>
+
+@if (requestId != Guid.Empty)
+{
+    <div class="mb-3">
+        <p>Your status ID is <strong>@requestId.ToString("N").ToUpperInvariant()</strong>.</p>
+        <p>You can use this ID to check your <a class="text-decoration-underline text-primary">DROP status</a>. Be sure to keep this number.</p>
+    </div>
+}
 
 
 @if (consumerIdentity == null)
@@ -115,7 +123,7 @@ else
             <ul>
                 <li>Data brokers process your deletion request within 45 days.</li>
                 <li>You can check your DROP status to see if your data was deleted.</li>
-                <li>Review the <a href="success" target="_blank">DROP website</a> for resources.</li>
+                <li>Review the <a class="text-decoration-underline text-primary">DROP website</a> for resources.</li>
             </ul>
         </div>
     </div>
@@ -138,7 +146,8 @@ else
     private IEnumerable<Claim> claims = Enumerable.Empty<Claim>();
     private string? errorMessage = string.Empty;
     private ConsumerIdentityFormDto? consumerIdentity;
-
+    private Guid requestId = Guid.Empty;
+    
     protected override async Task OnInitializedAsync()
     {
         // Initialize if needed
@@ -189,6 +198,11 @@ else
                         ZipCodes = consumer.ZipCodes,
                         DeviceIdentifiers = consumer.Devices
                     };
+                }
+                var dropRequest = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumer.Id);
+                if (dropRequest != null)
+                {
+                    requestId = dropRequest.Id;
                 }
 
                 if (consumerIdentity == null)

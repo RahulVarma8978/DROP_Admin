@@ -1,4 +1,5 @@
 ﻿using CPPA.Infrastructure.AzureCommunicationServices;
+using CPPA.Infrastructure.AzureDataLakeStorage;
 using CPPA.Infrastructure.Caching;
 using CPPA.Infrastructure.Identity;
 using CPPA.Infrastructure.Messaging;
@@ -15,6 +16,7 @@ public static class InfrastructureServiceCollectionExtensions
     public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddHttpContextAccessor();
+        services.AddHttpClient();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<ICacheService, RedisCacheService>();
         services.AddScoped<IMessageBusService, AzureServiceBusService>();
@@ -22,8 +24,11 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddHttpClient<IPaymentGateway, ElavonPaymentGateway>();
         services.AddScoped<ISecretProvider, AzureKeyVaultProvider>();
         services.AddScoped<IFileStorageService, AzureBlobStorageService>();
+        services.Configure<DataUploadOptions>(configuration.GetSection("DataUploadOptions"));
+        services.AddSingleton<IBlobStorageService, BlobStorageService>();
         services.AddSingleton<VerificationSessionService>();
         services.AddScoped<IVerificationService, VerificationService>();
+        services.AddScoped<IEmailService, EmailService>();
 
         // Configuration binding from user-secrets or appsettings
         services.Configure<AzureServiceBusOptions>(configuration.GetSection("AzureServiceBus"));

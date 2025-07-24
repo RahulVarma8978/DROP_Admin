@@ -14,6 +14,9 @@ using System.Linq;
 using CPPA.SharedKernel.Interfaces;
 using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using AutoMapper;
+using CPPA.Application.Common.Results;
 
 namespace CPPA.DROP.Consumer.API.Controllers
 {
@@ -34,7 +37,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
             ILogger<ConsumerController> logger,
             ICurrentUserService currentUserService
         )
-         {
+        {
             _mediator = mediator;
             _messageBusService = messageBusService;
             _azureServiceBusOptions = azureServiceBusOptions.Value;
@@ -42,25 +45,80 @@ namespace CPPA.DROP.Consumer.API.Controllers
             _actor = $"{currentUserService?.UserId}:{currentUserService?.UserName}";
         }
 
-        [HttpPost("CreateConsumer")]
-        [AllowAnonymous]
-        public async Task<IActionResult> CreateConsumer([FromBody] ConsumerCreateDto dto, CancellationToken cancellationToken)
+        [HttpPost("CreateConsumerDropRequest")]
+        public async Task<IActionResult> CreateConsumerDropRequest([FromBody] ConsumerCreateDto dto, CancellationToken cancellationToken)
         {
             try
             {
-                
-                var createConsumerCommand = new CreateEntityCommand<Domain.Entities.Consumer.Consumer, ConsumerCreateDto, Guid>(dto);
-                var consumerResult = await _mediator.Send(createConsumerCommand, cancellationToken);
-                await _messageBusService.PublishAsync(
-                    message: $"ConsumerCreated|{_actor}",
-                    payload: consumerResult,
-                    topicName: _azureServiceBusOptions.TopicName
-                );
-                return Ok(consumerResult);
+                var existingDropRequest = await GetActiveDropRequestWithin45Days(dto.Id, cancellationToken);
+
+                if (existingDropRequest != null)
+                {
+                    if (existingDropRequest.DropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
+                    {
+                        var addedDate = existingDropRequest.CreatedAt.ToString("MM/dd/yyyy");
+
+                        await _messageBusService.PublishAsync(
+                            message: $"DropRequestSubmitRejectedActiveExists|{_actor}",
+                            payload: new { ConsumerGuid = dto.Id, ExistingRequestDate = addedDate },
+                            topicName: _azureServiceBusOptions.TopicName
+                        );
+
+                        return BadRequest($"You have submitted a drop request on {addedDate}. Next drop request can be submitted after 45 days.");
+                    }
+                }
+
+
+                if (dto.NewItems != null)
+                {
+                    await ProcessNewItemsOnly(dto.NewItems, cancellationToken);
+                }
+
+                var existingConsumer = await GetConsumerByGuid(dto.Id, cancellationToken);
+
+                if (existingConsumer != null)
+                {
+                    var dropRequestCreateDto = new DropRequestCreateDto
+                    {
+                        DropRequestId = Guid.NewGuid(),
+                        ConsumerGuid = dto.Id,
+                        DropRequestStatusId = DropRequestStatusIds.PostedByConsumer,
+                        SubmittedByAgent = dto.IsAuthorizedAgent
+                    };
+
+                    var createDropRequestCommand = new CreateEntityCommand<DropRequest, DropRequestCreateDto, Guid>(dropRequestCreateDto);
+                    var consumerResult = await _mediator.Send(createDropRequestCommand, cancellationToken);
+
+                    await _messageBusService.PublishAsync(
+                        message: $"CreateDropRequest|{_actor}",
+                        payload: consumerResult,
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+                    return Ok(consumerResult);
+                }
+                else
+                {
+                    var createConsumerCommand = new CreateEntityCommand<Domain.Entities.Consumer.Consumer, ConsumerCreateDto, Guid>(dto);
+                    var consumerResult = await _mediator.Send(createConsumerCommand, cancellationToken);
+                    await _messageBusService.PublishAsync(
+                        message: $"CreateConsumerDropRequest|{_actor}",
+                        payload: consumerResult,
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+                    return Ok(consumerResult);
+                }
             }
+
             catch (Exception ex)
             {
-                return StatusCode(500, new { message = "An error occurred while creating consumer", error = ex.Message });
+                _logger.LogError($"Consumer Create failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"CreateConsumerDropRequestError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while creating drop request", error = ex.Message });
             }
         }
 
@@ -69,38 +127,66 @@ namespace CPPA.DROP.Consumer.API.Controllers
                                 [FromBody] ConsumerListRequestDto request,
                                 CancellationToken cancellationToken = default)
         {
-            var query = new ListEntitiesQuery<Domain.Entities.Consumer.Consumer, ConsumerReadDto>(
-                request.PageNumber,
-                request.PageSize);
+            try
+            {
+                var query = new ListEntitiesQuery<Domain.Entities.Consumer.Consumer, ConsumerReadDto>(
+                    request.PageNumber,
+                    request.PageSize);
 
-            var result = await _mediator.Send(query, cancellationToken);
-            await _messageBusService.PublishAsync(
-           message: $"ConsumersListFetched|{_actor}", 
-           payload: result,
-           topicName: _azureServiceBusOptions.TopicName
-       );
-            return Ok(result);
+                var result = await _mediator.Send(query, cancellationToken);
+                await _messageBusService.PublishAsync(
+                    message: $"ConsumersListFetched|{_actor}",
+                    payload: result,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Consumers List Get failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"ConsumersListFetchedError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while fetching consumers list", error = ex.Message });
+            }
         }
 
 
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
         {
-            var query = new GetEntityByIdQuery<Domain.Entities.Consumer.Consumer, ConsumerReadDto>(id);
+            try
+            {
+                var query = new GetEntityByIdQuery<Domain.Entities.Consumer.Consumer, ConsumerReadDto>(id);
 
-            var result = await _mediator.Send(query, cancellationToken);
-            HashConsumerData(result);
-            await _messageBusService.PublishAsync(
-            message: $"ConsumerFetchedById|{_actor}",
-            payload: result,
-            topicName: _azureServiceBusOptions.TopicName
-            );
-            return Ok(result);
+                var result = await _mediator.Send(query, cancellationToken);
+                HashConsumerData(result);
+                await _messageBusService.PublishAsync(
+                    message: $"ConsumerFetchedById|{_actor}",
+                    payload: result,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Consumer Get failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"ConsumerFetchedByIdError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while fetching consumer", error = ex.Message });
+            }
         }
 
         private void HashConsumerData(ConsumerReadDto consumer)
         {
-            if(consumer == null) return;
+            if (consumer == null) return;
 
             HashCollection(consumer.Emails, e => e.Email, (e, value) => e.Email = value);
             HashCollection(consumer.Phones, p => p.PhoneNumber, (p, value) => p.PhoneNumber = value);
@@ -142,6 +228,8 @@ namespace CPPA.DROP.Consumer.API.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError($"Get All DataBrokers failed: {ex.Message}");
+
                 return StatusCode(500, new { message = "An error occurred", error = ex.Message });
             }
         }
@@ -192,10 +280,10 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 // Handle deletions
                 foreach (var item in updateData.ToDelete)
                 {
-                   
+
                     var repository = HttpContext.RequestServices.GetRequiredService<IGenericRepository<DropRequestExcludedDataBroker>>();
 
-                    
+
                     var queryable = await repository.GetQueryable();
                     var existingEntity = await queryable
                         .Where(d => d.DropRequestId == item.RequestId && d.DataBrokerId == item.DataBrokerId)
@@ -226,6 +314,8 @@ namespace CPPA.DROP.Consumer.API.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError($"UpdateExcludedBrokers failed: {ex.Message}");
+
                 return StatusCode(500, new { message = "An error occurred", error = ex.Message });
             }
         }
@@ -234,36 +324,47 @@ namespace CPPA.DROP.Consumer.API.Controllers
         {
             try
             {
-                var predicates = new List<Expression<Func<DropRequest, bool>>>
-                {
-                    dr => dr.ConsumerGuid == consumerGuid
-                };
-
-                var includes = new List<Expression<Func<DropRequest, object>>>
-                {
+                // Use ListEntitiesQuery to get all drop requests for the consumer
+                var query = new ListEntitiesQuery<DropRequest, DropRequestReadDto>(
+                    pageNumber: 1,
+                    pageSize: 100, // Get all drop requests for the consumer
+                    filters: new List<CPPA.SharedKernel.Filtering.FilterCondition>
+                    {
+                        new CPPA.SharedKernel.Filtering.FilterCondition
+                        {
+                            PropertyName = "ConsumerGuid",
+                            Operator = CPPA.SharedKernel.Filtering.FilterOperator.Equals,
+                            Value = consumerGuid
+                        }
+                    },
                     dr => dr.Status,
                     dr => dr.Status.StatusType,
                     dr => dr.DropRequestStatuses
-                };
+                );
 
-                var query = new GenericQueryList<DropRequest, DropRequestReadDto>(predicates, includes);
                 var result = await _mediator.Send(query, cancellationToken);
 
-                if (result == null)
+                if (result == null || !result.Items.Any())
                 {
                     return NoContent();
                 }
-                await _messageBusService.PublishAsync<object,DropRequestReadDto>(
-                    messageType: $"DropRequestRead|{_actor}",
+
+                // Get the most recent drop request (latest CreatedAt)
+                var mostRecentDropRequest = result.Items.OrderByDescending(dr => dr.CreatedAt).First();
+
+                await _messageBusService.PublishAsync<object, DropRequestReadDto>(
+                    messageType: $"MostRecentDropRequestRead|{_actor}",
                     oldPayload: null,
-                    newPayload: result,
+                    newPayload: mostRecentDropRequest,
                     topicName: _azureServiceBusOptions.TopicName
                 );
 
-                return Ok(result);
+                return Ok(mostRecentDropRequest);
             }
             catch (Exception ex)
             {
+                _logger.LogError($"GetMostRecentDropRequestByConsumerGuid failed: {ex.Message}");
+
                 return StatusCode(500, new { message = "An error occurred", error = ex.Message });
             }
         }
@@ -277,81 +378,217 @@ namespace CPPA.DROP.Consumer.API.Controllers
 
                 if (result == null)
                 {
+                    await _messageBusService.PublishAsync(
+                        message: $"DropRequestSummaryNotFound|{_actor}",
+                        payload: new { ConsumerGuid = consumerGuid },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
                     return NotFound(new { message = "No DropRequest found for the given ConsumerGuid" });
                 }
+
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestSummaryFetched|{_actor}",
+                    payload: result,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
 
                 return Ok(result);
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { message = "An error occurred", error = ex.Message });
+                _logger.LogError($"GetDropRequestSummary failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestSummaryFetchedError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while fetching drop request summary", error = ex.Message });
             }
         }
-        [HttpPost("DropRequest")]
-        public async Task<IActionResult> PostDropRequest([FromBody] DropRequestSubmitDto requestDto, CancellationToken cancellationToken)
-        {
-            try
-            {
-                // Check if a drop request is present within the 45 day period
-                var existingDropRequest = await GetActiveDropRequestWithin45Days(requestDto.ConsumerGuid, cancellationToken);
+        //Comment this method and combine the PostDropRequest with createConsumerDropRequest method
+        //[HttpPost("DropRequest")]
+        //public async Task<IActionResult> PostDropRequest([FromBody] DropRequestSubmitDto requestDto, CancellationToken cancellationToken)
+        //{
+        //    try
+        //    {
+        //        // Check if a drop request is present within the 45 day period
+        //        var existingDropRequest = await GetActiveDropRequestWithin45Days(requestDto.ConsumerGuid, cancellationToken);
 
-                if (existingDropRequest != null)
-                {
-                    if (existingDropRequest.DropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
-                    {
-                        var addedDate = existingDropRequest.CreatedAt.ToString();
-                        return BadRequest($"Only one request can be processed every 45 days, \r\nYour last request has been submitted and will be processed: {addedDate}");
-                    }
-                    else
-                    {
-                        // Reactivate withdrawn request
-                        var updateDto = new DropRequestUpdateDto
-                        {
-                            Id = existingDropRequest.Id,
-                            ConsumerGuid = requestDto.ConsumerGuid,
-                            DropRequestStatusId = DropRequestStatusIds.PostedByConsumer
-                        };
+        //        if (existingDropRequest != null)
+        //        {
+        //            if (existingDropRequest.DropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
+        //            {
+        //                var addedDate = existingDropRequest.CreatedAt.ToString("MM/dd/yyyy");
 
-                        var updateCommand = new UpdateEntityCommand<DropRequest, DropRequestUpdateDto>(updateDto);
-                        await _mediator.Send(updateCommand, cancellationToken);
+        //                await _messageBusService.PublishAsync(
+        //                    message: $"DropRequestSubmitRejectedActiveExists|{_actor}",
+        //                    payload: new { ConsumerGuid = requestDto.ConsumerGuid, ExistingRequestDate = addedDate },
+        //                    topicName: _azureServiceBusOptions.TopicName
+        //                );
 
-                        return Ok(new { message = "Your deletion request has been reactivated", RequestId = existingDropRequest.Id });
-                    }
-                }
-                else
-                {
-                    // Create new drop request
-                    var createDto = new DropRequestCreateDto
-                    {
-                        Id = Guid.NewGuid(),
-                        ConsumerGuid = requestDto.ConsumerGuid,
-                        DropRequestStatusId = DropRequestStatusIds.PostedByConsumer,
-                        SubmittedByAgent = requestDto.IsAuthorizedAgent
-                    };
+        //                return BadRequest($"You have submitted a drop request on {addedDate}. Next drop request can be submitted after  45 days.");
+        //            }
+        //            else
+        //            {
 
-                    var createCommand = new CreateEntityCommand<DropRequest, DropRequestCreateDto, Guid>(createDto);
-                    var result = await _mediator.Send(createCommand, cancellationToken);
+        //                var updateDto = new DropRequestUpdateDto
+        //                {
+        //                    Id = existingDropRequest.Id,
+        //                    ConsumerGuid = requestDto.ConsumerGuid,
+        //                    DropRequestStatusId = DropRequestStatusIds.PostedByConsumer
+        //                };
 
-                    return Ok(new { message = "Your deletion request has been submitted", RequestId = result });
-                }
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { message = "An error occurred while processing drop request", error = ex.Message });
-            }
-        }
+        //                var updateCommand = new UpdateEntityCommand<DropRequest, DropRequestUpdateDto>(updateDto);
+        //                await _mediator.Send(updateCommand, cancellationToken);
 
-        [HttpPut("DropRequest")]
-        public async Task<IActionResult> PutDropRequest([FromBody] DropRequestUpdateDto requestDto, CancellationToken cancellationToken)
+        //                await _messageBusService.PublishAsync(
+        //                    message: $"DropRequestReactivated|{_actor}",
+        //                    payload: new { RequestId = existingDropRequest.Id, ConsumerGuid = requestDto.ConsumerGuid },
+        //                    topicName: _azureServiceBusOptions.TopicName
+        //                );
+
+        //                return Ok(new { message = "Your deletion request has been reactivated", RequestId = existingDropRequest.Id });
+        //            }
+        //        }
+        //        else
+        //        {
+        //            // Create new drop request
+        //            var createDto = new DropRequestCreateDto
+        //            {
+        //                Id = Guid.NewGuid(),
+        //                ConsumerGuid = requestDto.ConsumerGuid,
+        //                DropRequestStatusId = DropRequestStatusIds.PostedByConsumer,
+        //                SubmittedByAgent = requestDto.IsAuthorizedAgent
+        //            };
+
+        //            var createCommand = new CreateEntityCommand<DropRequest, DropRequestCreateDto, Guid>(createDto);
+        //            var result = await _mediator.Send(createCommand, cancellationToken);
+
+        //            await _messageBusService.PublishAsync(
+        //                message: $"DropRequestCreated|{_actor}",
+        //                payload: new { RequestId = result, ConsumerGuid = requestDto.ConsumerGuid, SubmittedByAgent = requestDto.IsAuthorizedAgent },
+        //                topicName: _azureServiceBusOptions.TopicName
+        //            );
+
+        //            return Ok(new { message = "Your deletion request has been submitted", RequestId = result });
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError($"PostDropRequest failed: {ex.Message}");
+
+        //        await _messageBusService.PublishAsync(
+        //            message: $"DropRequestSubmitError|{_actor}",
+        //            payload: ex.Message,
+        //            topicName: _azureServiceBusOptions.TopicName
+        //        );
+        //        return StatusCode(500, new { message = "An error occurred while processing drop request", error = ex.Message });
+        //    }
+        //}
+
+
+        //[HttpPut("CancelDropRequest")]
+        //public async Task<IActionResult> CancelDropRequest([FromBody] DropRequestUpdateDto requestDto, CancellationToken cancellationToken)
+        //{
+        //    try
+        //    {
+        //        // Get the active drop request within 45 days
+
+        //        var existingDropRequest = await GetActiveDropRequestWithin45Days(requestDto.ConsumerGuid, cancellationToken);
+
+        //        if (existingDropRequest == null)
+        //        {
+        //            await _messageBusService.PublishAsync(
+        //                message: $"DropRequestUpdateNotFound|{_actor}",
+        //                payload: new { ConsumerGuid = requestDto.ConsumerGuid },
+        //                topicName: _azureServiceBusOptions.TopicName
+        //            );
+        //            return BadRequest("A drop request submitted within 45 days was not found");
+        //        }
+
+        //        // Check if request was accessed by data broker
+        //        if (existingDropRequest.DropRequestStatusId == DropRequestStatusIds.PulledByDataBroker ||
+        //            existingDropRequest.DropRequestStatusId == DropRequestStatusIds.AcknowledgedByDataBroker ||
+        //            existingDropRequest.DropRequestStatusId == DropRequestStatusIds.CompletedByDataBroker)
+        //        {
+        //            await _messageBusService.PublishAsync(
+        //                message: $"DropRequestUpdateAccessedByBroker|{_actor}",
+        //                payload: new { ConsumerGuid = requestDto.ConsumerGuid, CurrentStatus = existingDropRequest.DropRequestStatusId },
+        //                topicName: _azureServiceBusOptions.TopicName
+        //            );
+        //            return BadRequest("Drop request has already been accessed by a data broker");
+        //        }
+
+        //        // Update the status
+        //var updateDto = new DropRequestUpdateDto
+        //{
+        //    Id = existingDropRequest.Id,
+        //    ConsumerGuid = requestDto.ConsumerGuid,
+        //    DropRequestStatusId = requestDto.WithdrawRequest
+        //        ? DropRequestStatusIds.WithDrawByConsumer
+        //        : DropRequestStatusIds.PostedByConsumer
+        //};
+
+        ////var updateCommand = new UpdateEntityCommand<DropRequest, DropRequestUpdateDto>(updateDto);
+        //var updateCommand = new UpdateEntityCommand<DropRequest, DropRequestUpdateDto>(updateDto);
+        //await _mediator.Send(updateCommand, cancellationToken);
+
+        //        var message = requestDto.WithdrawRequest
+        //            ? "Your deletion request has been withdrawn"
+        //            : "Your deletion request has been reactivated";
+
+        //        var getUpdatedQuery = new GetEntityByIdQuery<DropRequest, DropRequestReadDto>(existingDropRequest.Id);
+        //        var updatedDropRequest = await _mediator.Send(getUpdatedQuery, cancellationToken);
+
+        //        await _messageBusService.PublishAsync<DropRequestReadDto, DropRequestReadDto>(
+        //            messageType: $"DropRequestUpdated|{_actor}",
+        //            oldPayload: existingDropRequest,
+        //            newPayload: updatedDropRequest,
+        //            topicName: _azureServiceBusOptions.TopicName
+        //        );
+
+        //        return Ok(new { message = message });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError($"PutDropRequest failed: {ex.Message}");
+
+        //        await _messageBusService.PublishAsync(
+        //            message: $"DropRequestUpdateError|{_actor}",
+        //            payload: ex.Message,
+        //            topicName: _azureServiceBusOptions.TopicName
+        //        );
+        //        return StatusCode(500, new { message = "An error occurred while updating drop request", error = ex.Message });
+        //    }
+        //}
+
+        [HttpPut("CancelDropRequest")]
+        public async Task<IActionResult> CancelDropRequest([FromBody] DropRequestUpdateDto requestDto, CancellationToken cancellationToken)
         {
             try
             {
                 // Get the active drop request within 45 days
-                var existingDropRequest = await GetActiveDropRequestWithin45Days(requestDto.ConsumerGuid, cancellationToken);
-
+                //var existingDropRequest = await GetActiveDropRequestWithin45Days(requestDto.ConsumerGuid, cancellationToken);
+                var existingDropRequest = await GetDropRequestById(requestDto.Id, cancellationToken);
                 if (existingDropRequest == null)
                 {
-                    return BadRequest("A drop request submitted within 45 days was not found");
+                    await _messageBusService.PublishAsync(
+                        message: $"DropRequestNotFound|{_actor}",
+                        payload: new { DropRequestId = requestDto.Id },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+                    return BadRequest("No data found");
+                }
+
+                if (existingDropRequest.DropRequestStatusId == DropRequestStatusIds.WithDrawByConsumer)
+                {
+                    await _messageBusService.PublishAsync(
+                        message: $"NoActiveDropRequestToCancel|{_actor}",
+                        payload: new { DropRequestId = requestDto.Id, CurrentStatus = existingDropRequest.DropRequestStatusId },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+                    return BadRequest("No active drop request to cancel");
                 }
 
                 // Check if request was accessed by data broker
@@ -359,252 +596,322 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     existingDropRequest.DropRequestStatusId == DropRequestStatusIds.AcknowledgedByDataBroker ||
                     existingDropRequest.DropRequestStatusId == DropRequestStatusIds.CompletedByDataBroker)
                 {
+                    await _messageBusService.PublishAsync(
+                        message: $"DropRequestUpdateAccessedByBroker|{_actor}",
+                        payload: new { DropRequestId = requestDto.Id, CurrentStatus = existingDropRequest.DropRequestStatusId },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
                     return BadRequest("Drop request has already been accessed by a data broker");
                 }
 
-                // Update the status
+                // Use tracked update via foreign key: ConsumerGuid
                 var updateDto = new DropRequestUpdateDto
                 {
-                    Id = existingDropRequest.Id,
-                    ConsumerGuid = requestDto.ConsumerGuid,
-                    DropRequestStatusId = requestDto.WithdrawRequest
-                        ? DropRequestStatusIds.WithDrawByConsumer
-                        : DropRequestStatusIds.PostedByConsumer
+                    Id = requestDto.Id,
+                    DropRequestStatusId = DropRequestStatusIds.WithDrawByConsumer
+
                 };
 
-                var updateCommand = new UpdateEntityCommand<DropRequest, DropRequestUpdateDto>(updateDto);
+                var updateCommand = new UpdateEntityCommandTracking<DropRequest, DropRequestUpdateDto>(
+                    updateDto,
+                    lookupPropertyName: nameof(DropRequest.Id),
+                    lookupValue: requestDto.Id
+                );
                 await _mediator.Send(updateCommand, cancellationToken);
 
-                var message = requestDto.WithdrawRequest
-                    ? "Your deletion request has been withdrawn"
-                    : "Your deletion request has been reactivated";
+                var message = "Your deletion request has been withdrawn";
 
-                return Ok(new { message = message });
+                // Re-fetch the updated entity to ensure latest state
+                var getUpdatedQuery = new GetEntityByIdQuery<DropRequest, DropRequestReadDto>(existingDropRequest.Id);
+                var updatedDropRequest = await _mediator.Send(getUpdatedQuery, cancellationToken);
+
+                await _messageBusService.PublishAsync<DropRequestReadDto, DropRequestReadDto>(
+                    messageType: $"DropRequestUpdated|{_actor}",
+                    oldPayload: existingDropRequest,
+                    newPayload: updatedDropRequest,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+                return Ok(new { message });
             }
             catch (Exception ex)
             {
+                _logger.LogError($"PutDropRequest failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestUpdateError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
                 return StatusCode(500, new { message = "An error occurred while updating drop request", error = ex.Message });
             }
         }
-
-        private async Task<DropRequest?> GetActiveDropRequestWithin45Days(Guid consumerGuid, CancellationToken cancellationToken)
+        private async Task<DropRequestReadDto?> GetDropRequestById(Guid dropRequestId, CancellationToken cancellationToken)
         {
-            var predicates = new List<Expression<Func<DropRequest, bool>>>
+            DropRequestReadDto result = null;
+            try
             {
-                dr => dr.ConsumerGuid == consumerGuid && DateTime.Compare(DateTime.Now, dr.CreatedAt.AddDays(45)) < 0
-            };
+                var query = new GetEntityByIdQuery<Domain.Entities.CpaaAdmin.DropRequest, DropRequestReadDto>(dropRequestId);
 
-            var query = new GenericQueryList<DropRequest, DropRequestReadDto>(predicates, new List<Expression<Func<DropRequest, object>>>());
+                result = await _mediator.Send(query, cancellationToken);
+                
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestById|{_actor}",
+                    payload: result,
+                    topicName: _azureServiceBusOptions.TopicName
+                ); 
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"DropRequest Get failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestByIdError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+            }
+            return result;
+        }
+        private async Task<DropRequestReadDto?> GetActiveDropRequestWithin45Days(Guid consumerGuid, CancellationToken cancellationToken)
+        {
+            // Get all drop requests for the consumer within the last 45 days
+            var query = new ListEntitiesQuery<DropRequest, DropRequestReadDto>(
+                pageNumber: 1,
+                pageSize: 100, // Get all drop requests for the consumer
+                filters: new List<CPPA.SharedKernel.Filtering.FilterCondition>
+                {
+                    new CPPA.SharedKernel.Filtering.FilterCondition
+                    {
+                        PropertyName = "ConsumerGuid",
+                        Operator = CPPA.SharedKernel.Filtering.FilterOperator.Equals,
+                        Value = consumerGuid
+                    },
+                    new CPPA.SharedKernel.Filtering.FilterCondition
+                    {
+                        PropertyName = "CreatedAt",
+                        Operator = CPPA.SharedKernel.Filtering.FilterOperator.GreaterThanOrEqual,
+                        Value = DateTime.Now.AddDays(-45)
+                    }
+                },
+                dr => dr.Status,
+                dr => dr.Status.StatusType,
+                dr => dr.DropRequestStatuses
+            );
+
             var result = await _mediator.Send(query, cancellationToken);
 
-            if (result != null)
+            // Return the most recent active drop request (excluding withdrawn requests)
+            if (result != null && result.Items.Any())
             {
-                return new DropRequest
-                {
-                    Id = result.Id,
-                    ConsumerGuid = consumerGuid,
-                    DropRequestStatusId = result.DropRequestStatusId,
-                    CreatedAt = result.CreatedAt
-                };
+                var activeRequests = result.Items
+                    .Where(dr => dr.DropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
+                    .OrderByDescending(dr => dr.CreatedAt)
+                    .ToList();
+
+                return activeRequests.FirstOrDefault();
             }
 
             return null;
         }
-        [HttpPut("UpdateDropRequest")]
-        public async Task<IActionResult> UpdateDropRequest([FromBody] ConsumerIdentityFormDto consumerIdentityForm, CancellationToken cancellationToken)
+        //rename this to PostConsumerProfile and call this in save button
+        [HttpPost("PostConsumerProfile")]
+        public async Task<IActionResult> PostConsumerProfile([FromBody] ConsumerIdentityFormDto consumerIdentityForm, CancellationToken cancellationToken)
         {
             try
             {
-                if (consumerIdentityForm == null)
+                if (consumerIdentityForm.ZipCodes.Count == 0 && consumerIdentityForm.PhoneNumbers.Count == 0 &&
+                    consumerIdentityForm.EmailAddresses.Count == 0 && consumerIdentityForm.DeviceIdentifiers.Count == 0 &&
+                    consumerIdentityForm.Names.Count == 0)
                 {
-                    return BadRequest(new { message = "Consumer identity form data cannot be null" });
+                    await _messageBusService.PublishAsync(
+                        message: $"UpdateDropRequestConsumerInfoBadRequest|{_actor}",
+                        payload: "Consumer profile submission failed: all fields (ZipCodes, PhoneNumbers, EmailAddresses, DeviceIdentifiers, Names) are empty.",
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+                    return BadRequest(new { message = "Consumer profile submission failed: all fields (ZipCodes, PhoneNumbers, EmailAddresses, DeviceIdentifiers, Names) are empty." });
                 }
 
-                // Update main consumer entity
-                var consumerUpdateDto = new ConsumerReadDto
+                // Process only new items (without DbId) to avoid duplicates
+                await ProcessNewItemsOnly(consumerIdentityForm, cancellationToken);
+
+                var payload = new Dictionary<string, object>
                 {
-                    Id = consumerIdentityForm.ConsumerGuid,
-                    DateOfBirth = consumerIdentityForm.DateOfBirth,
-                    Names = consumerIdentityForm.Names,
-                    IsAuthorizedAgent = consumerIdentityForm.AuthorizedAgent,
-                    Emails = consumerIdentityForm.EmailAddresses,
-                    Phones = consumerIdentityForm.PhoneNumbers,
-                    Devices = consumerIdentityForm.DeviceIdentifiers,
-                    ZipCodes = consumerIdentityForm.ZipCodes
+                    { "ConsumerGuid", consumerIdentityForm.ConsumerGuid }
                 };
 
-                var updateCommand = new UpdateEntityCommand<CPPA.Domain.Entities.Consumer.Consumer, ConsumerReadDto>(consumerUpdateDto);
-                await _mediator.Send(updateCommand, cancellationToken);
+                var newNamesCount = consumerIdentityForm.Names.Count(n => n.DbId != null);
+                if (newNamesCount >= 1)
+                {
+                    payload.Add("NewNamesCount", newNamesCount);
+                }
 
-                // Process child entities (names, emails, phones, etc.)
-                await ProcessChildEntities(consumerIdentityForm, cancellationToken);
+                var newEmailsCount = consumerIdentityForm.EmailAddresses.Count(e => e.DbId != null);
+                if (newEmailsCount >= 1)
+                {
+                    payload.Add("NewEmailsCount", newEmailsCount);
+                }
 
-                // Return the updated ConsumerIdentityFormDto
+                var newPhonesCount = consumerIdentityForm.PhoneNumbers.Count(p => p.DbId != null);
+                if (newPhonesCount >= 1)
+                {
+                    payload.Add("NewPhonesCount", newPhonesCount);
+                }
+
+                var newZipCodesCount = consumerIdentityForm.ZipCodes.Count(z => z.DbId != null);
+                if (newZipCodesCount >= 1)
+                {
+                    payload.Add("NewZipCodesCount", newZipCodesCount);
+                }
+
+                var newDevicesCount = consumerIdentityForm.DeviceIdentifiers.Count(d => d.DbId != null);
+                if (newDevicesCount >= 1)
+                {
+                    payload.Add("NewDevicesCount", newDevicesCount);
+                }
+
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestConsumerInfoUpdated|{_actor}",
+                    payload: payload,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+                // Return the updated ConsumerIdentityFormDto with DbIds populated
                 return Ok(consumerIdentityForm);
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { message = "An error occurred while updating consumer identity", error = ex.Message });
+                _logger.LogError($"UpdateDropRequestConsumerInfo failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"UpdateDropRequestConsumerInfoError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while saving new items", error = ex.Message });
             }
         }
-
-        private async Task ProcessChildEntities(ConsumerIdentityFormDto consumerIdentityForm, CancellationToken cancellationToken)
+        private async Task<ConsumerReadDto?> GetConsumerByGuid(Guid consumerGuid, CancellationToken cancellationToken)
         {
-            // Process Names
-            foreach (var nameDto in consumerIdentityForm.Names)
+            var predicates = new List<Expression<Func<Domain.Entities.Consumer.Consumer, bool>>>
             {
-                if (nameDto.DbId.HasValue)
+                c => c.Id == consumerGuid
+            };
+
+            var query = new GenericQueryList<Domain.Entities.Consumer.Consumer, ConsumerReadDto>(predicates, new List<Expression<Func<Domain.Entities.Consumer.Consumer, object>>>());
+            var result = await _mediator.Send(query, cancellationToken);
+
+            return result;
+        }
+        private async Task ProcessNewItemsOnly(ConsumerIdentityFormDto consumerIdentityForm, CancellationToken cancellationToken)
+        {
+            // Process only new Names (without DbId)
+            if (consumerIdentityForm.Names.Count > 0)
+            {
+                var newNames = consumerIdentityForm.Names.Where(n => n.DbId == null).ToList();
+                if (newNames != null && newNames.Count != 0)
                 {
-                    if (nameDto.ToDelete)
+                    foreach (var nameDto in newNames)
                     {
-                        var deleteCommand = new DeleteEntityCommand<ConsumerName>(nameDto.DbId.Value);
-                        await _mediator.Send(deleteCommand, cancellationToken);
-                    }
-                    else
-                    {
-                        // Update existing name
+                        if (await IsDuplicateName(consumerIdentityForm.ConsumerGuid, nameDto, cancellationToken))
+                        {
+                            continue; // Skip duplicates
+                        }
+
                         nameDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                        var updateCommand = new UpdateEntityCommand<ConsumerName, ConsumerNameDto>(nameDto);
-                        await _mediator.Send(updateCommand, cancellationToken);
+                        var createCommand = new CreateEntityCommand<ConsumerName, ConsumerNameDto, Guid>(nameDto);
+                        var newId = await _mediator.Send(createCommand, cancellationToken);
+                        nameDto.DbId = newId; // Set the DbId for the created item
                     }
                 }
-                else
-                {
-                    if (await IsDuplicateName(consumerIdentityForm.ConsumerGuid, nameDto, cancellationToken))
-                    {
-                        continue;
-                    }
-                    // Create new name
-                    nameDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                    var createCommand = new CreateEntityCommand<ConsumerName, ConsumerNameDto, Guid>(nameDto);
-                    await _mediator.Send(createCommand, cancellationToken);
-                }
+
             }
 
-            // Process Emails
-            foreach (var emailDto in consumerIdentityForm.EmailAddresses)
+            if (consumerIdentityForm.EmailAddresses.Count > 0)
             {
-                if (emailDto.DbId.HasValue)
+                // Process only new Emails (without DbId)
+                var newEmails = consumerIdentityForm.EmailAddresses.Where(e => e.DbId == null).ToList();
+                if (newEmails != null && newEmails.Count != 0)
                 {
-                    if (emailDto.ToDelete)
+                    foreach (var emailDto in newEmails)
                     {
-                        var deleteCommand = new DeleteEntityCommand<ConsumerEmail>(emailDto.DbId.Value);
-                        await _mediator.Send(deleteCommand, cancellationToken);
-                    }
-                    else
-                    {
-                        // Update existing email
+                        if (await IsDuplicateEmail(consumerIdentityForm.ConsumerGuid, emailDto, cancellationToken))
+                        {
+                            continue; // Skip duplicates
+                        }
                         emailDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                        var updateCommand = new UpdateEntityCommand<ConsumerEmail, ConsumerEmailDto>(emailDto);
-                        await _mediator.Send(updateCommand, cancellationToken);
+                        var createCommand = new CreateEntityCommand<ConsumerEmail, ConsumerEmailDto, Guid>(emailDto);
+                        var newId = await _mediator.Send(createCommand, cancellationToken);
+                        emailDto.DbId = newId; // Set the DbId for the created item
                     }
-                }
-                else
-                {
-                    if (await IsDuplicateEmail(consumerIdentityForm.ConsumerGuid, emailDto, cancellationToken))
-                    {
-                        continue;
-                    }
-                    // Create new email
-                    emailDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                    var createCommand = new CreateEntityCommand<ConsumerEmail, ConsumerEmailDto, Guid>(emailDto);
-                    await _mediator.Send(createCommand, cancellationToken);
                 }
             }
 
-            // Process Phone Numbers
-            foreach (var phoneDto in consumerIdentityForm.PhoneNumbers)
+            // Process only new Phone Numbers (without DbId)
+            if (consumerIdentityForm.PhoneNumbers.Count > 0)
             {
-                if (phoneDto.DbId.HasValue)
+                var newPhones = consumerIdentityForm.PhoneNumbers.Where(p => p.DbId == null).ToList();
+                if (newPhones != null && newPhones.Count != 0)
                 {
-                    if (phoneDto.ToDelete)
+                    foreach (var phoneDto in newPhones)
                     {
-                        var deleteCommand = new DeleteEntityCommand<ConsumerPhone>(phoneDto.DbId.Value);
-                        await _mediator.Send(deleteCommand, cancellationToken);
-                    }
-                    else
-                    {
-                        // Update existing phone
+                        if (await IsDuplicatePhone(consumerIdentityForm.ConsumerGuid, phoneDto, cancellationToken))
+                        {
+                            continue; // Skip duplicates
+                        }
+
                         phoneDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                        var updateCommand = new UpdateEntityCommand<ConsumerPhone, ConsumerPhoneDto>(phoneDto);
-                        await _mediator.Send(updateCommand, cancellationToken);
+                        var createCommand = new CreateEntityCommand<ConsumerPhone, ConsumerPhoneDto, Guid>(phoneDto);
+                        var newId = await _mediator.Send(createCommand, cancellationToken);
+                        phoneDto.DbId = newId; // Set the DbId for the created item
                     }
-                }
-                else
-                {
-                    if (await IsDuplicatePhone(consumerIdentityForm.ConsumerGuid, phoneDto, cancellationToken))
-                    {
-                        continue; 
-                    }
-                    // Create new phone
-                    phoneDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                    var createCommand = new CreateEntityCommand<ConsumerPhone, ConsumerPhoneDto, Guid>(phoneDto);
-                    await _mediator.Send(createCommand, cancellationToken);
+
                 }
             }
 
-            // Process Zip Codes
-            foreach (var zipCodeDto in consumerIdentityForm.ZipCodes)
+            if (consumerIdentityForm.ZipCodes.Count > 0)
             {
-                if (zipCodeDto.DbId.HasValue)
+                var newZipCodes = consumerIdentityForm.ZipCodes.Where(z => z.DbId == null).ToList();
+                if (newZipCodes != null && newZipCodes.Count != 0)
                 {
-                    if (zipCodeDto.ToDelete)
+                    foreach (var zipCodeDto in newZipCodes)
                     {
-                        var deleteCommand = new DeleteEntityCommand<ConsumerZipCode>(zipCodeDto.DbId.Value);
-                        await _mediator.Send(deleteCommand, cancellationToken);
-                    }
-                    else
-                    {
-                        // Update existing zip code
+                        if (await IsDuplicateZipCode(consumerIdentityForm.ConsumerGuid, zipCodeDto, cancellationToken))
+                        {
+                            continue; // Skip duplicates
+                        }
+
                         zipCodeDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                        var updateCommand = new UpdateEntityCommand<ConsumerZipCode, ConsumerZipCodeDto>(zipCodeDto);
-                        await _mediator.Send(updateCommand, cancellationToken);
+                        var createCommand = new CreateEntityCommand<ConsumerZipCode, ConsumerZipCodeDto, Guid>(zipCodeDto);
+                        var newId = await _mediator.Send(createCommand, cancellationToken);
+                        zipCodeDto.DbId = newId;
                     }
-                }
-                else
-                {
-                    if (await IsDuplicateZipCode(consumerIdentityForm.ConsumerGuid, zipCodeDto, cancellationToken))
-                    {
-                        continue; 
-                    }
-                    // Create new zip code
-                    zipCodeDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                    var createCommand = new CreateEntityCommand<ConsumerZipCode, ConsumerZipCodeDto, Guid>(zipCodeDto);
-                    await _mediator.Send(createCommand, cancellationToken);
                 }
             }
 
-            // Process Device Identifiers
-            foreach (var deviceDto in consumerIdentityForm.DeviceIdentifiers)
+            if (consumerIdentityForm.DeviceIdentifiers.Count > 0)
             {
-                if (deviceDto.DbId.HasValue)
+                var newDevices = consumerIdentityForm.DeviceIdentifiers.Where(d => d.DbId == null).ToList();
+                if (newDevices != null && newDevices.Count != 0)
                 {
-                    if (deviceDto.ToDelete)
-                    {
-                        var deleteCommand = new DeleteEntityCommand<ConsumerDevice>(deviceDto.DbId.Value);
-                        await _mediator.Send(deleteCommand, cancellationToken);
-                    }
-                    else
+                    foreach (var deviceDto in newDevices)
                     {
                         if (await IsDuplicateDevice(consumerIdentityForm.ConsumerGuid, deviceDto, cancellationToken))
                         {
-                            continue; 
+                            continue; // Skip duplicates
                         }
-                        // Update existing device
+
                         deviceDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                        var updateCommand = new UpdateEntityCommand<ConsumerDevice, ConsumerDeviceDto>(deviceDto);
-                        await _mediator.Send(updateCommand, cancellationToken);
+                        var createCommand = new CreateEntityCommand<ConsumerDevice, ConsumerDeviceDto, Guid>(deviceDto);
+                        var newId = await _mediator.Send(createCommand, cancellationToken);
+                        deviceDto.DbId = newId;
                     }
-                }
-                else
-                {
-                    // Create new device
-                    deviceDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
-                    var createCommand = new CreateEntityCommand<ConsumerDevice, ConsumerDeviceDto, Guid>(deviceDto);
-                    await _mediator.Send(createCommand, cancellationToken);
                 }
             }
         }
+
+
         private async Task<bool> IsDuplicateName(Guid consumerGuid, ConsumerNameDto nameDto, CancellationToken cancellationToken)
         {
             var predicates = new List<Expression<Func<ConsumerName, bool>>>
@@ -668,5 +975,123 @@ namespace CPPA.DROP.Consumer.API.Controllers
             var result = await _mediator.Send(query, cancellationToken);
             return result != null;
         }
+        [HttpGet("DataBrokerStatus/{dropRequestId:guid}")]
+        public async Task<IActionResult> GetDataBrokerStatus(Guid dropRequestId, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var predicates = new List<Expression<Func<DropRequestStatus, bool>>>
+                {
+                    drs => drs.DropRequestId == dropRequestId
+                };
+
+                var includes = new List<Expression<Func<DropRequestStatus, object>>>
+                {
+                    drs => drs.DataBroker,
+                    drs => drs.Status,
+                    drs => drs.DropRequest
+                };
+
+                var query = new GenericQueryList<DropRequestStatus, DropRequestStatusDto>(predicates, includes);
+                var result = await _mediator.Send(query, cancellationToken);
+
+                if (result == null)
+                {
+                    await _messageBusService.PublishAsync(
+                        message: $"DataBrokerStatusNotFound|{_actor}",
+                        payload: new { DropRequestId = dropRequestId },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+                    return NotFound(new { message = "No DataBroker status found for the given DropRequestId" });
+                }
+
+                await _messageBusService.PublishAsync(
+                    message: $"DataBrokerStatusFetched|{_actor}",
+                    payload: result,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"GetDataBrokerStatus failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"DataBrokerStatusFetchedError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while fetching data broker status", error = ex.Message });
+            }
+        }
+        [HttpPost("CreateComplaint")]
+        public async Task<IActionResult> CreateComplaint(ComplaintDto complaintDto, CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (complaintDto == null)
+                {
+                    return BadRequest("Complaint data is required.");
+                }
+                var createCommand = new CreateEntityCommand<Complaint, ComplaintDto, Guid>(complaintDto);
+                var result = await _mediator.Send(createCommand, cancellationToken);
+                await _messageBusService.PublishAsync(
+                    message: $"ComplaintCreated|{_actor}",
+                    payload: new { ComplaintId = result, ConsumerGuid = complaintDto.ConsumerGuId },
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return Ok(new { message = "Complaint created successfully", ComplaintId = result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"CreateComplaint failed: {ex.Message}");
+                await _messageBusService.PublishAsync(
+                    message: $"CreateComplaintError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while creating complaint", error = ex.Message });
+            }
+        }
+        [HttpGet("GetComplaintsByConsumerGuid")]
+        public async Task<IActionResult> GetComplaintsByConsumerGuid([FromQuery] Guid consumerGuid, CancellationToken cancellationToken)
+        {
+            try
+            {
+                // Use GenericQuery to find the complaint by ConsumerGuId and map it to DTO
+                var query = new GenericQuery<Complaint, ComplaintDto>(consumerGuid, "ConsumerGuId", "Status,ContactReasonLookup");
+                var result = await _mediator.Send(query, cancellationToken);
+
+                if (result == null)
+                {
+                    await _messageBusService.PublishAsync(
+                        message: $"ComplaintsNotFound|{_actor}",
+                        payload: new { ConsumerGuid = consumerGuid },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+                    return NotFound(new { message = "No complaints found for the given ConsumerGuid" });
+                }
+
+                await _messageBusService.PublishAsync(
+                    message: $"ComplaintsFetched|{_actor}",
+                    payload: result,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"GetComplaintsByConsumerGuid failed: {ex.Message}");
+                await _messageBusService.PublishAsync(
+                    message: $"GetComplaintsByConsumerGuidError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while fetching complaints", error = ex.Message });
+            }
+        }
+
     }
 }

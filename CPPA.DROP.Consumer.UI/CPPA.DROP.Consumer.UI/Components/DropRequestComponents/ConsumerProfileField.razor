@@ -73,9 +73,18 @@ else
                         <span class="badge bg-danger">Delete on next save</span>
                     </div>
                 }
-                else
+                else if (ShowRemoveButton)
                 {
-                    <div class="btn btn-light" @onclick=@(() => OnRemove.InvokeAsync())> Remove </div>
+                    @if (ShowCrossIcon)
+                    {
+                        <button type="button" class="btn btn-link p-0" @onclick="@(() => OnRemove.InvokeAsync())">
+                            <i class="bi bi-x fs-3 text-danger"></i> 
+                        </button>
+                    }
+                    else
+                    {
+                        <div class="btn btn-light" @onclick=@(() => OnRemove.InvokeAsync())> Remove </div>
+                    }
                 }
             </div>
         </div>
@@ -112,6 +121,12 @@ else
 
     [Parameter]
     public RenderFragment? InputForms { get; set; }
+
+    [Parameter]
+    public bool ShowRemoveButton { get; set; } = true;
+
+    [Parameter]
+    public bool ShowCrossIcon { get; set; } = false;
 
     private VerificationStatus GetIsVerifiedStatus()
     {

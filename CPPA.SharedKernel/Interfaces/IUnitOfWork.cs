@@ -1,10 +1,9 @@
-﻿using System.Threading;
-using System.Threading.Tasks;
-
-namespace CPPA.SharedKernel.Interfaces
+﻿namespace CPPA.SharedKernel.Interfaces
 {
     public interface IUnitOfWork
     {
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+
+        Task ExecuteInTransactionAsync(Func<Task> action, CancellationToken cancellationToken = default);
     }
 }

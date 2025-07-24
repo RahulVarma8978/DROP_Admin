@@ -10,5 +10,6 @@
         public VerificationStatus IsVerifiedStatus { get; set; } = VerificationStatus.UNVERIFIED;
         public Guid? DbId { get; set; }
         public bool ToDelete { get; set; } = false;
+        public Guid? TempId { get; set; }
     }
 }

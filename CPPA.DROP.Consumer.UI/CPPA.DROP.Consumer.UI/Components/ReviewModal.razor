@@ -1,0 +1,182 @@
+﻿@using CPPA.SharedKernel.DTOs.Consumers
+@using CPPA.Domain.Entities.Consumer
+
+<div class="modal @(IsVisible ? "show d-block" : "d-none")" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Review page</h5>
+                <button type="button" class="btn-close" @onclick="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">
+                    Please review the information, you are about to submit.
+                    Once submitted you will not be able to submit
+                    to the data brokers again for 45 calendar days.
+                </p>
+
+                <div class="review-data">
+                    @if (Names?.Any() == true)
+                    {
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>Name:</strong></div>
+                            <div class="col-8">
+                                @foreach (var name in Names)
+                                {
+                                    <div>@name.GetValue()</div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(DateOfBirth))
+                    {
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>Date of Birth:</strong></div>
+                            <div class="col-8">@DateOfBirth</div>
+                        </div>
+                    }
+
+                    @if (ZipCodes?.Any() == true)
+                    {
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>ZIP:</strong></div>
+                            <div class="col-8">
+                                @foreach (var zip in ZipCodes)
+                                {
+                                    <div>@zip.ZipCode</div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (EmailAddresses?.Any() == true)
+                    {
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>Email:</strong></div>
+                            <div class="col-8">
+                                @foreach (var email in EmailAddresses)
+                                {
+                                    <div>@email.Email</div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (PhoneNumbers?.Any() == true)
+                    {
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>Phone:</strong></div>
+                            <div class="col-8">
+                                @foreach (var phone in PhoneNumbers)
+                                {
+                                    <div>@phone.PhoneNumber</div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (DeviceIdentifiers?.Any() == true)
+                    {
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>Device ID:</strong></div>
+                            <div class="col-8">
+                                @foreach (var device in DeviceIdentifiers)
+                                {
+                                    <div>@device.DeviceIdentifier</div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (AuthorizedAgent)
+                    {
+                        <div class="row mb-2">
+                            <div class="col-4"><strong>Authorized Agent:</strong></div>
+                            <div class="col-8">Yes</div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(RelationshipToIndividual))
+                        {
+                            <div class="row mb-2">
+                                <div class="col-4"><strong>Relationship:</strong></div>
+                                <div class="col-8">@RelationshipToIndividual</div>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(BusinessName))
+                        {
+                            <div class="row mb-2">
+                                <div class="col-4"><strong>Business Name:</strong></div>
+                                <div class="col-8">@BusinessName</div>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div class="mt-4">
+                    <p><strong>Would you like to submit this information?</strong></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" @onclick="SubmitRequest">Submit</button>
+                <button type="button" class="btn btn-secondary" @onclick="Close">Return</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (IsVisible)
+{
+    <div class="modal-backdrop show"></div>
+}
+
+@code {
+    [Parameter]
+    public bool IsVisible { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsVisibleChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnSubmit { get; set; }
+
+    [Parameter]
+    public List<ConsumerNameDto>? Names { get; set; }
+
+    [Parameter]
+    public string? DateOfBirth { get; set; }
+
+    [Parameter]
+    public List<ConsumerZipCodeDto>? ZipCodes { get; set; }
+
+    [Parameter]
+    public List<ConsumerEmailDto>? EmailAddresses { get; set; }
+
+    [Parameter]
+    public List<ConsumerPhoneDto>? PhoneNumbers { get; set; }
+
+    [Parameter]
+    public List<ConsumerDeviceDto>? DeviceIdentifiers { get; set; }
+
+    [Parameter]
+    public bool AuthorizedAgent { get; set; }
+
+    [Parameter]
+    public string? RelationshipToIndividual { get; set; }
+
+    [Parameter]
+    public string? BusinessName { get; set; }
+
+    private async Task Close()
+    {
+        IsVisible = false;
+        await IsVisibleChanged.InvokeAsync(false);
+    }
+
+    private async Task SubmitRequest()
+    {
+        await OnSubmit.InvokeAsync();
+        await Close();
+    }
+}

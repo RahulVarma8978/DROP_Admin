@@ -1,5 +1,7 @@
 ﻿@using CPPA.DROP.Consumer.UI.Services
 @using CPPA.SharedKernel.DTOs.Consumers
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using CPPA.Domain.Entities.CpaaAdmin
 
 @inject ConsumerApiClient ConsumerApiClient
 @inject SharedRequestService SharedRequestService
@@ -9,7 +11,10 @@
     <div>
         <div class="status-header">
             <h3>Status</h3>
-            <h5 class="status-submitted">Submitted: @(DropRequestDate)</h5>
+            <h5 class="status-submitted">
+                <span class="status-indicator @GetStatusClass(GetStatusIdFromLabel(CurrentDropRequestStatus))"></span>
+                @CurrentDropRequestStatus: @(DropRequestDate)
+            </h5>
         </div>
         <div class="status-circle">
             <div class="circle">
@@ -21,7 +26,7 @@
         <div class="status-list">
             @foreach (var status in StatusCounts)
             {
-                <h5 class="status-item">
+                <h5 class="status-item" @onclick="() => OpenStatusModal(status.Status)" style="cursor: pointer;">
                     <span class="status-dot @GetStatusColor(status.Status)"></span>
                     <span class="status-label">@GetDisplayLabel(status.Status):@status.Count/@TotalDataBrokers</span>
                 </h5>
@@ -30,19 +35,96 @@
     </div>
 }
 
+<!-- Status Detail Modal -->
+<div class="modal @(IsStatusModalVisible ? "show d-block" : "d-none")" tabindex="-1">
+    <div class="modal-dialog custom-modal-size">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h2>Data broker request status</h2>
+                <button type="button" class="btn-close" @onclick="CloseStatusModal"></button>
+            </div>
+            <div class="modal-body py-2">
+                <div class="overall-status mb-3">
+                    <h4 class="mb-1">@GetDisplayLabel(SelectedStatus)</h4>
+                </div>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert-danger py-1 my-2">@errorMessage</div>
+                }
+
+                <div class="table-responsive">
+                    <table class="table table-bordered border-dark mb-1">
+                        <thead>
+                            <tr>
+                                <th style="width: 160px;">Data Broker Name</th>
+                                <th style="width: 100px;">Status</th>
+                                <th style="width: 75px;">Date Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (isLoadingStatusDetails)
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-1">Loading status details...</td>
+                                </tr>
+                            }
+                            else if (statusDetails != null && statusDetails.Any())
+                            {
+                                @foreach (var status in statusDetails)
+                                {
+                                    <tr>
+                                        <td class="py-1">@status.DataBrokerName</td>
+                                        <td class="py-1">
+                                            <span class="status-indicator @(GetStatusClass(status.DropRequestStatusId.ToString()))"></span>
+                                            @(GetStatusLabel(status.DropRequestStatusId.ToString()))
+                                        </td>
+                                        <td class="py-1">
+                                            @(status.DateUpdated.ToString("MM/dd/yy"))
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-1">No data brokers found with this status.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-start py-2">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" @onclick="CloseStatusModal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (IsStatusModalVisible)
+{
+    <div class="modal-backdrop show"></div>
+}
+
 @code {
     [Parameter]
     public bool IsVisibleStatus { get; set; }
-
-
 
     [Parameter]
     public EventCallback<bool> IsVisibleSatatusChanged { get; set; }
 
     private string DropRequestDate { get; set; }
+    private string CurrentDropRequestStatus { get; set; } = string.Empty;
     private int TotalDataBrokers { get; set; }
     private List<StatusCountDto> StatusCounts { get; set; } = new();
     private string errorMessage = string.Empty;
+
+    // Modal properties
+    private bool IsStatusModalVisible { get; set; } = false;
+    private string SelectedStatus { get; set; } = string.Empty;
+    private List<DropRequestStatusDto> statusDetails = new();
+    private bool isLoadingStatusDetails = false;
 
     private Dictionary<string, string> StatusLabels = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -106,6 +188,9 @@
                         })
                     .ToList();
             }
+
+            // Get the current drop request status
+            await LoadCurrentDropRequestStatus();
         }
         catch (Exception ex)
         {
@@ -114,9 +199,132 @@
         }
     }
 
+    private async Task LoadCurrentDropRequestStatus()
+    {
+        try
+        {
+            var dropRequest = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(SharedRequestService.CurrentConsumerGuidId);
+
+            if (dropRequest != null)
+            {
+
+                CurrentDropRequestStatus = GetStatusLabel(dropRequest.DropRequestStatusId.ToString());
+            }
+            else
+            {
+                CurrentDropRequestStatus = "Unknown Status";
+            }
+        }
+        catch (Exception ex)
+        {
+            CurrentDropRequestStatus = "Error Loading Status";
+            Console.Error.WriteLine($"Error loading current drop request status: {ex.Message}");
+        }
+    }
+
     private string GetDisplayLabel(string statusName)
         => StatusLabels.TryGetValue(statusName, out var label) ? label : statusName;
 
     private string GetStatusColor(string statusName)
         => StatusColors.TryGetValue(statusName, out var color) ? color : "gray";
+
+    private async Task OpenStatusModal(string status)
+    {
+        try
+        {
+            SelectedStatus = status;
+            IsStatusModalVisible = true;
+            isLoadingStatusDetails = true;
+            errorMessage = string.Empty;
+            StateHasChanged();
+
+            // Get all status details and filter by selected status
+            var allStatusDetails = await ConsumerApiClient.GetDataBrokerStatusAsync(SharedRequestService.CurrentRequestId);
+
+            if (allStatusDetails != null && allStatusDetails.Any())
+            {
+                // Filter by the selected status
+                statusDetails = allStatusDetails.Where(s =>
+                    GetStatusLabel(s.DropRequestStatusId.ToString()).Equals(GetDisplayLabel(status), StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+            else
+            {
+                statusDetails = new List<DropRequestStatusDto>();
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error loading status details: {ex.Message}";
+            statusDetails = new List<DropRequestStatusDto>();
+        }
+        finally
+        {
+            isLoadingStatusDetails = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task CloseStatusModal()
+    {
+        IsStatusModalVisible = false;
+        SelectedStatus = string.Empty;
+        statusDetails.Clear();
+        errorMessage = string.Empty;
+        StateHasChanged();
+    }
+
+    private string GetStatusClass(string statusId)
+    {
+        if (statusId == DropRequestStatusIds.PendingforSubmission.ToString())
+            return "status-pending-for-submission";
+        if (statusId == DropRequestStatusIds.PostedByConsumer.ToString())
+            return "status-posted-by-consumer";
+        if (statusId == DropRequestStatusIds.PulledByDataBroker.ToString())
+            return "status-pulled-by-data-broker";
+        if (statusId == DropRequestStatusIds.AcknowledgedByDataBroker.ToString())
+            return "status-acknowledged-by-data-broker";
+        if (statusId == DropRequestStatusIds.CompletedByDataBroker.ToString())
+            return "status-completed-by-data-broker";
+        if (statusId == DropRequestStatusIds.WithDrawByConsumer.ToString())
+            return "status-withdraw-by-consumer";
+
+        return "";
+    }
+
+    private string GetStatusLabel(string statusId)
+    {
+        if (statusId == DropRequestStatusIds.PendingforSubmission.ToString())
+            return "Pending For Submission";
+        if (statusId == DropRequestStatusIds.PostedByConsumer.ToString())
+            return "Posted By Consumer";
+        if (statusId == DropRequestStatusIds.PulledByDataBroker.ToString())
+            return "Pulled By Data Broker";
+        if (statusId == DropRequestStatusIds.AcknowledgedByDataBroker.ToString())
+            return "Acknowledged By Data Broker";
+        if (statusId == DropRequestStatusIds.CompletedByDataBroker.ToString())
+            return "Completed By Data Broker";
+        if (statusId == DropRequestStatusIds.WithDrawByConsumer.ToString())
+            return "Withdraw By Consumer";
+
+        return "Unknown Status";
+    }
+
+    private string GetStatusIdFromLabel(string statusLabel)
+    {
+        if (statusLabel == "Pending For Submission")
+            return DropRequestStatusIds.PendingforSubmission.ToString();
+        if (statusLabel == "Posted By Consumer")
+            return DropRequestStatusIds.PostedByConsumer.ToString();
+        if (statusLabel == "Pulled By Data Broker")
+            return DropRequestStatusIds.PulledByDataBroker.ToString();
+        if (statusLabel == "Acknowledged By Data Broker")
+            return DropRequestStatusIds.AcknowledgedByDataBroker.ToString();
+        if (statusLabel == "Completed By Data Broker")
+            return DropRequestStatusIds.CompletedByDataBroker.ToString();
+        if (statusLabel == "Withdraw By Consumer")
+            return DropRequestStatusIds.WithDrawByConsumer.ToString();
+
+        return "";
+    }
 }
