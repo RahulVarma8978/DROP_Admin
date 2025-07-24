@@ -3,11 +3,13 @@
 @using System.Globalization
 @using CPPA.Domain.Entities.CpaaAdmin
 @using CPPA.SharedKernel.DTOs.DataBrokers
+@using System.Web
 
 @inject AppState AppState
 @inject NavigationManager NavigationManager
 @inject DataBrokerApiClient DataBrokerApiClient
 @inject ElavonHppService HppService
+@inject IJSRuntime JSRuntime
 
 
 <h4>Final Steps</h4>
@@ -88,14 +90,20 @@
     private async Task StartPayment()
     {
         var token = await HppService.GenerateHostedTokenAsync(request);
-        var encodedToken = Uri.EscapeDataString(token);
-
+       
         if (!string.IsNullOrWhiteSpace(token))
         {
             try
             {
+               
+                string cleanedToken = token.Trim().Replace("+", "%2B");// Clean up spaces, but don't touch +
+                                                                  
+               
+                var encodedToken = Uri.EscapeDataString(cleanedToken); // Encodes + as %2B correctly
+                
+              
                 var fullPaymentUrl = $"{paymentUrl}?ssl_txn_auth_token={encodedToken}";
-                NavigationManager.NavigateTo(fullPaymentUrl, true);
+                NavigationManager.NavigateTo(fullPaymentUrl, forceLoad: true);
             }
             catch (Exception ex)
             {
@@ -118,9 +126,9 @@
             {
                 try
                 {
-                    var fullPaymentUrl = $"{paymentUrl}?ssl_txn_auth_token={token}";
-                    // var paymentUrl1 = $"https://demo.convergepay.com/hosted-payments?ssl_txn_auth_token={token}";
-
+                    string cleanedToken = token.Trim().Replace("+", "%2B");
+                    var encodedToken = Uri.EscapeDataString(cleanedToken);
+                    var fullPaymentUrl = $"{paymentUrl}?ssl_txn_auth_token={cleanedToken}";
                     NavigationManager.NavigateTo(fullPaymentUrl, true);
                 }
                 catch (Exception ex)
