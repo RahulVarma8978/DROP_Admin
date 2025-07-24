@@ -142,7 +142,7 @@
                             <i class="bi bi-x fs-3 text-danger"></i>
                         </button>
                     }
-                    
+
                 </div>
             </div>
         }
@@ -154,7 +154,7 @@
                     FilteredValue="@newEmail.GetFilteredEmailValue()"
                     NoWrap="true"
                     SaveButtonText="Verify"
-                                          CanSaveField="@(!string.IsNullOrEmpty(newEmail.Email) && !IsNewPhoneDuplicate(newEmail.Email))"
+                    CanSaveField="@(!string.IsNullOrEmpty(newEmail.Email) && !IsNewPhoneDuplicate(newEmail.Email))"
                     OnSave="@(() => SaveAddEmail())"
                     OnRemove="@(() => CancelAddEmail())">
                         <InputForms>
@@ -287,16 +287,18 @@
     {
         <div class="text-danger mt-3 d-flex justify-content-between align-items-start">
             <div>
-                @if (submitErrorMessage.Contains("Error creating consumer with drop request:"))
-                {
-                    <span>@submitErrorMessage.Replace("Error creating consumer with drop request:", "").Trim()</span>
-                }
-                else
-                {
-                    @submitErrorMessage
-                }
+                  @submitErrorMessage
             </div>
             <button type="button" class="text-danger btn-close" @onclick="() => { showSubmitError = false; submitErrorMessage = string.Empty; }" aria-label="Close"></button>
+        </div>
+    }
+    @if (showWithdrawErrorMessage)
+    {
+        <div class="text-danger mt-3 d-flex justify-content-between align-items-start">
+            <div>
+                    @withdrawErrorMessage
+            </div>
+            <button type="button" class="text-danger btn-close" @onclick="() => { showWithdrawErrorMessage = false; withdrawErrorMessage = string.Empty; }" aria-label="Close"></button>
         </div>
     }
     @if (showSuccessMessage)
@@ -321,7 +323,18 @@
             </div>
         </div>
     }
-
+    @if (showCancelDialog)
+    {
+        <div class="modal-overlay">
+            <div class="modal-content">
+                <p>Are you sure to cancel the drop request</p>
+                <div class="modal-buttons">
+                    <button class="modal-button" @onclick="CancelTrue">Yes</button>
+                    <button class="modal-button" @onclick="CancelFalse">No</button>
+                </div>
+            </div>
+        </div>
+    }
     <div class="row mt-4 mb-3">
 
         <div class="col-sm-auto">
@@ -370,11 +383,16 @@ OnMarkVerified="ClearVerifyingStates" />
     private bool showSubmitError = false;
     private string submitErrorMessage = string.Empty;
 
+    private bool showCancelDialog = false;
+
     private bool showSuccessMessage = false;
     private string successMessage = string.Empty;
 
     private bool showWithdrawMessage = false;
     private string withdrawMessage = string.Empty;
+
+    private bool showWithdrawErrorMessage = false;
+    private string withdrawErrorMessage = string.Empty;
 
     // Add state flags
     private bool isAddingName = false;
@@ -406,7 +424,49 @@ OnMarkVerified="ClearVerifyingStates" />
             SharedRequestService.SetRequestId(dropRequest.Id);
         }
     }
-
+    private Task HandleWithdrawRequest()
+    {
+        showCancelDialog = true;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+    private void CancelFalse()
+    {
+        showCancelDialog = false;
+    }
+    private async Task CancelTrue()
+    {
+        try
+        {
+            showWithdrawMessage = false;
+            withdrawMessage = string.Empty;
+            SpinnerService.Show();
+            var requestDto = new DropRequestUpdateDto
+                {
+                    Id = SharedRequestService.CurrentRequestId
+                };
+            var result = await ConsumerApiClient.CancelDropRequest(requestDto);
+            showWithdrawMessage = true;
+            withdrawMessage = "Drop request is cancelled Successfully";
+            NavigationManager.NavigateTo("/droprequest", forceLoad: true);
+            showCancelDialog = false;
+            StateHasChanged();
+        }
+        catch (HttpRequestException ex)
+        {
+            withdrawErrorMessage = ex.Message;
+            showWithdrawErrorMessage = true;
+            showCancelDialog = false;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Failed to handle Withdrawn DropRequest: {ex.Message}");
+        }
+        finally
+        {
+            SpinnerService.Hide();
+        }
+    }
     private ConsumerIdentityFormDto CloneForm(ConsumerIdentityFormDto original)
     {
         return new ConsumerIdentityFormDto
@@ -714,32 +774,7 @@ OnMarkVerified="ClearVerifyingStates" />
         }
     }
 
-    private async Task HandleWithdrawRequest()
-    {
-        try
-        {
-            showWithdrawMessage = false;
-            withdrawMessage = string.Empty;
-            SpinnerService.Show();
-            var requestDto = new DropRequestUpdateDto
-                {
-                    ConsumerGuid = Consumer.ConsumerGuid,
-                    WithdrawRequest = true
-                };
-            await ConsumerApiClient.CancelDropRequest(requestDto);
-             showWithdrawMessage = true;
-             withdrawMessage = "Cancel Request Successfully";
-            StateHasChanged();
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Failed to handle Withdrawn DropRequest: {ex.Message}");
-        }
-        finally
-        {
-            SpinnerService.Hide();
-        }
-    }
+   
 
     private void ShowDataBrokerList()
     {
