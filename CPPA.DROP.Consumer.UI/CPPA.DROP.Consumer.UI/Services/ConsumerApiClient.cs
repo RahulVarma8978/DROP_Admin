@@ -11,6 +11,7 @@ using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Results;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace CPPA.DROP.Consumer.UI.Services
 {
@@ -38,7 +39,7 @@ namespace CPPA.DROP.Consumer.UI.Services
             }
             catch (Exception ex)
             {
-                throw new HttpRequestException($"Error creating consumer with drop request: {ex.Message}");
+                throw new HttpRequestException(ex.Message);
             }
         }
         private async Task<Guid> CreateConsumerDropRequest(ConsumerCreateDto consumerDto)
@@ -53,15 +54,16 @@ namespace CPPA.DROP.Consumer.UI.Services
                 {
                     throw new HttpRequestException("Empty response from server");
                 }
-                // Try to parse as Guid directly from string
+                //Try to parse as Guid directly from string
                 if (Guid.TryParse(responseContent.Trim('"'), out Guid parsedGuid))
                 {
                     return parsedGuid;
                 }
-                if (response.StatusCode == HttpStatusCode.BadRequest)
+            
+              if (response.StatusCode == HttpStatusCode.BadRequest)
                 {
                     var errorResult = await response.Content.ReadAsStringAsync();
-                    throw new HttpRequestException($"Error creating consumer with drop request:{errorResult}");
+                    throw new HttpRequestException(errorResult);
                 }
                 // If that fails, try JSON deserialization
                 try
@@ -220,7 +222,7 @@ namespace CPPA.DROP.Consumer.UI.Services
             if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
             {
                 var errorResult = await response.Content.ReadAsStringAsync();
-                throw new HttpRequestException($"Drop request validation failed: {errorResult}");
+                throw new HttpRequestException(errorResult);
             }
 
             throw new HttpRequestException($"Error updating drop request: {response.ReasonPhrase}");
@@ -378,9 +380,9 @@ namespace CPPA.DROP.Consumer.UI.Services
                 {
                     new DropRequestCreateDto
                     {
-                        Id = Guid.NewGuid(),
+                        DropRequestId = Guid.NewGuid(),
                         ConsumerGuid = form.ConsumerGuid,
-                        DropRequestStatusId = Guid.Empty, // Will be set by the backend to default status
+                        DropRequestStatusId = Guid.Empty,
                         SubmittedByAgent = form.AuthorizedAgent
                     }
                 }
@@ -395,7 +397,41 @@ namespace CPPA.DROP.Consumer.UI.Services
                 };
             }
 
+            // Add new items that need to be saved to child tables
+            var newItems = GetNewItemsOnly(form);
+            if (newItems != null && (newItems.Names.Any() || newItems.EmailAddresses.Any() ||
+                                   newItems.PhoneNumbers.Any() || newItems.ZipCodes.Any() ||
+                                   newItems.DeviceIdentifiers.Any()))
+            {
+                dto.NewItems = newItems;
+            }
+
             return dto;
+        }
+        private ConsumerIdentityFormDto? GetNewItemsOnly(ConsumerIdentityFormDto form)
+        {
+            var newItems = new ConsumerIdentityFormDto
+            {
+                ConsumerGuid = form.ConsumerGuid,
+                DateOfBirth = form.DateOfBirth,
+                AuthorizedAgent = form.AuthorizedAgent,
+                Names = form.Names.Where(n => n.DbId == null && n.TempId.HasValue).ToList(),
+                EmailAddresses = form.EmailAddresses.Where(e => e.DbId == null && e.TempId.HasValue).ToList(),
+                PhoneNumbers = form.PhoneNumbers.Where(p => p.DbId == null && p.TempId.HasValue).ToList(),
+                ZipCodes = form.ZipCodes.Where(z => z.DbId == null && z.TempId.HasValue).ToList(),
+                DeviceIdentifiers = form.DeviceIdentifiers.Where(d => d.DbId == null && d.TempId.HasValue).ToList(),
+                Agents = form.Agents
+            };
+
+            // Return null if no new items
+            if (!newItems.Names.Any() && !newItems.EmailAddresses.Any() &&
+                !newItems.PhoneNumbers.Any() && !newItems.ZipCodes.Any() &&
+                !newItems.DeviceIdentifiers.Any())
+            {
+                return null;
+            }
+
+            return newItems;
         }
 
     }

@@ -11,7 +11,10 @@
     <div>
         <div class="status-header">
             <h3>Status</h3>
-            <h5 class="status-submitted">Submitted: @(DropRequestDate)</h5>
+            <h5 class="status-submitted">
+                <span class="status-indicator @GetStatusClass(GetStatusIdFromLabel(CurrentDropRequestStatus))"></span>
+                @CurrentDropRequestStatus: @(DropRequestDate)
+            </h5>
         </div>
         <div class="status-circle">
             <div class="circle">
@@ -23,7 +26,7 @@
         <div class="status-list">
             @foreach (var status in StatusCounts)
             {
-                <h5 class="status-item"  style="cursor: pointer;">
+                <h5 class="status-item" @onclick="() => OpenStatusModal(status.Status)" style="cursor: pointer;">
                     <span class="status-dot @GetStatusColor(status.Status)"></span>
                     <span class="status-label">@GetDisplayLabel(status.Status):@status.Count/@TotalDataBrokers</span>
                 </h5>
@@ -112,6 +115,7 @@
     public EventCallback<bool> IsVisibleSatatusChanged { get; set; }
 
     private string DropRequestDate { get; set; }
+    private string CurrentDropRequestStatus { get; set; } = string.Empty;
     private int TotalDataBrokers { get; set; }
     private List<StatusCountDto> StatusCounts { get; set; } = new();
     private string errorMessage = string.Empty;
@@ -184,11 +188,37 @@
                         })
                     .ToList();
             }
+
+            // Get the current drop request status
+            await LoadCurrentDropRequestStatus();
         }
         catch (Exception ex)
         {
             errorMessage = $"Error loading drop request summary: {ex.Message}";
             Console.Error.WriteLine(errorMessage);
+        }
+    }
+
+    private async Task LoadCurrentDropRequestStatus()
+    {
+        try
+        {
+            var dropRequest = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(SharedRequestService.CurrentConsumerGuidId);
+
+            if (dropRequest != null)
+            {
+
+                CurrentDropRequestStatus = GetStatusLabel(dropRequest.DropRequestStatusId.ToString());
+            }
+            else
+            {
+                CurrentDropRequestStatus = "Unknown Status";
+            }
+        }
+        catch (Exception ex)
+        {
+            CurrentDropRequestStatus = "Error Loading Status";
+            Console.Error.WriteLine($"Error loading current drop request status: {ex.Message}");
         }
     }
 
@@ -278,5 +308,23 @@
             return "Withdraw By Consumer";
 
         return "Unknown Status";
+    }
+
+    private string GetStatusIdFromLabel(string statusLabel)
+    {
+        if (statusLabel == "Pending For Submission")
+            return DropRequestStatusIds.PendingforSubmission.ToString();
+        if (statusLabel == "Posted By Consumer")
+            return DropRequestStatusIds.PostedByConsumer.ToString();
+        if (statusLabel == "Pulled By Data Broker")
+            return DropRequestStatusIds.PulledByDataBroker.ToString();
+        if (statusLabel == "Acknowledged By Data Broker")
+            return DropRequestStatusIds.AcknowledgedByDataBroker.ToString();
+        if (statusLabel == "Completed By Data Broker")
+            return DropRequestStatusIds.CompletedByDataBroker.ToString();
+        if (statusLabel == "Withdraw By Consumer")
+            return DropRequestStatusIds.WithDrawByConsumer.ToString();
+
+        return "";
     }
 }
