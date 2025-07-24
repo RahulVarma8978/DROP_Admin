@@ -2,9 +2,7 @@ trigger:
   branches:
     include:
       - development
-      - test
-      - staging
-      - main
+      
 
 variables:
   # dockerRegistryServiceConnection: 'ACR-SERVICE-CONNECTION-NAME'
