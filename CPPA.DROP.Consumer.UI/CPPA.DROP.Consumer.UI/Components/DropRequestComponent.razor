@@ -700,16 +700,22 @@
             var consumerIdentityForm = CloneIdGraphWithoutNullOrEmptyValues();
 
             // Create consumer and drop request
-            Guid requestId = await ConsumerApiClient.CreateConsumerWithDropRequestAsync(consumerIdentityForm);
+            Guid consumerGuid = await ConsumerApiClient.CreateConsumerWithDropRequestAsync(consumerIdentityForm);
 
-            // Store the RequestId in the shared service
-            SharedRequestService.SetRequestId(requestId);
-            SharedRequestService.NotifyRequestIdChanged();
+           
+            var dropRequestId = await SharedRequestService.GetMostRecentDropRequestIdAsync(consumerGuid);
 
-            // If we have pending selections from the DataBrokerList, save them now
-            if (SharedRequestService.PendingSelections.Any())
+            if (dropRequestId.HasValue)
             {
-                await ProcessPendingSelections(requestId);
+                // Store the DropRequest ID in the shared service
+                SharedRequestService.SetRequestId(dropRequestId.Value);
+                SharedRequestService.NotifyRequestIdChanged();
+
+                // If we have pending selections from the DataBrokerList, save them now
+                if (SharedRequestService.PendingSelections.Any())
+                {
+                    await ProcessPendingSelections(dropRequestId.Value);
+                }
             }
             if (!string.IsNullOrEmpty(ConfirmationEmail))
             {
