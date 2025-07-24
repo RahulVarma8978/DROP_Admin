@@ -16,6 +16,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using AutoMapper;
+using CPPA.Application.Common.Results;
 
 namespace CPPA.DROP.Consumer.API.Controllers
 {
@@ -79,21 +80,21 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 {
                     var dropRequestCreateDto = new DropRequestCreateDto
                     {
-                        Id = Guid.NewGuid(),
+                        DropRequestId = Guid.NewGuid(),
                         ConsumerGuid = dto.Id,
                         DropRequestStatusId = DropRequestStatusIds.PostedByConsumer,
                         SubmittedByAgent = dto.IsAuthorizedAgent
                     };
 
                     var createDropRequestCommand = new CreateEntityCommand<DropRequest, DropRequestCreateDto, Guid>(dropRequestCreateDto);
-                    var dropRequestResult = await _mediator.Send(createDropRequestCommand, cancellationToken);
+                    var consumerResult = await _mediator.Send(createDropRequestCommand, cancellationToken);
 
                     await _messageBusService.PublishAsync(
                         message: $"CreateDropRequest|{_actor}",
-                        payload: dropRequestResult,
+                        payload: consumerResult,
                         topicName: _azureServiceBusOptions.TopicName
                     );
-                    return Ok(dropRequestResult);
+                    return Ok(consumerResult);
                 }
                 else
                 {
@@ -568,15 +569,26 @@ namespace CPPA.DROP.Consumer.API.Controllers
             try
             {
                 // Get the active drop request within 45 days
-                var existingDropRequest = await GetActiveDropRequestWithin45Days(requestDto.ConsumerGuid, cancellationToken);
+                //var existingDropRequest = await GetActiveDropRequestWithin45Days(requestDto.ConsumerGuid, cancellationToken);
+                var existingDropRequest = await GetDropRequestById(requestDto.Id, cancellationToken);
                 if (existingDropRequest == null)
                 {
                     await _messageBusService.PublishAsync(
-                        message: $"DropRequestUpdateNotFound|{_actor}",
-                        payload: new { ConsumerGuid = requestDto.ConsumerGuid },
+                        message: $"DropRequestNotFound|{_actor}",
+                        payload: new { DropRequestId = requestDto.Id },
                         topicName: _azureServiceBusOptions.TopicName
                     );
-                    return BadRequest("A drop request submitted within 45 days was not found");
+                    return BadRequest("No data found");
+                }
+
+                if (existingDropRequest.DropRequestStatusId == DropRequestStatusIds.WithDrawByConsumer)
+                {
+                    await _messageBusService.PublishAsync(
+                        message: $"NoActiveDropRequestToCancel|{_actor}",
+                        payload: new { DropRequestId = requestDto.Id, CurrentStatus = existingDropRequest.DropRequestStatusId },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+                    return BadRequest("No active drop request to cancel");
                 }
 
                 // Check if request was accessed by data broker
@@ -586,7 +598,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 {
                     await _messageBusService.PublishAsync(
                         message: $"DropRequestUpdateAccessedByBroker|{_actor}",
-                        payload: new { ConsumerGuid = requestDto.ConsumerGuid, CurrentStatus = existingDropRequest.DropRequestStatusId },
+                        payload: new { DropRequestId = requestDto.Id, CurrentStatus = existingDropRequest.DropRequestStatusId },
                         topicName: _azureServiceBusOptions.TopicName
                     );
                     return BadRequest("Drop request has already been accessed by a data broker");
@@ -595,24 +607,19 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 // Use tracked update via foreign key: ConsumerGuid
                 var updateDto = new DropRequestUpdateDto
                 {
-                    ConsumerGuid = requestDto.ConsumerGuid,
-                    Id = existingDropRequest.Id,
-                    DropRequestStatusId = requestDto.WithdrawRequest
-                        ? DropRequestStatusIds.WithDrawByConsumer
-                        : DropRequestStatusIds.PostedByConsumer
+                    Id = requestDto.Id,
+                    DropRequestStatusId = DropRequestStatusIds.WithDrawByConsumer
+
                 };
 
                 var updateCommand = new UpdateEntityCommandTracking<DropRequest, DropRequestUpdateDto>(
                     updateDto,
-                    lookupPropertyName: nameof(DropRequest.ConsumerGuid),
-                    lookupValue: requestDto.ConsumerGuid
+                    lookupPropertyName: nameof(DropRequest.Id),
+                    lookupValue: requestDto.Id
                 );
-
                 await _mediator.Send(updateCommand, cancellationToken);
 
-                var message = requestDto.WithdrawRequest
-                    ? "Your deletion request has been withdrawn"
-                    : "Your deletion request has been reactivated";
+                var message = "Your deletion request has been withdrawn";
 
                 // Re-fetch the updated entity to ensure latest state
                 var getUpdatedQuery = new GetEntityByIdQuery<DropRequest, DropRequestReadDto>(existingDropRequest.Id);
@@ -639,6 +646,33 @@ namespace CPPA.DROP.Consumer.API.Controllers
 
                 return StatusCode(500, new { message = "An error occurred while updating drop request", error = ex.Message });
             }
+        }
+        private async Task<DropRequestReadDto?> GetDropRequestById(Guid dropRequestId, CancellationToken cancellationToken)
+        {
+            DropRequestReadDto result = null;
+            try
+            {
+                var query = new GetEntityByIdQuery<Domain.Entities.CpaaAdmin.DropRequest, DropRequestReadDto>(dropRequestId);
+
+                result = await _mediator.Send(query, cancellationToken);
+                
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestById|{_actor}",
+                    payload: result,
+                    topicName: _azureServiceBusOptions.TopicName
+                ); 
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"DropRequest Get failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestByIdError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+            }
+            return result;
         }
         private async Task<DropRequestReadDto?> GetActiveDropRequestWithin45Days(Guid consumerGuid, CancellationToken cancellationToken)
         {
