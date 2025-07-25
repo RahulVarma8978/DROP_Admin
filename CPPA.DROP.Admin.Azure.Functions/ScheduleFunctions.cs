@@ -33,4 +33,11 @@ public class ScheduleFunctions
         _logger.LogInformation($"LateRegistrationNoticeFunction triggered at {DateTime.UtcNow}");
         await _scheduleNotificationService.SendLateRegistrationNoticeAsync();
     }
+
+    [Function("DataPullNonComplianceReportFunction")]
+    public async Task RunDataPullNonComplianceReportAsync([TimerTrigger("0 * * * * *")] TimerInfo myTimer)
+    {
+        _logger.LogInformation($"DataPullNonComplianceReportFunction triggered at {DateTime.UtcNow}");
+        await _scheduleNotificationService.SendDataPullNonComplianceReportAsync();
+    }
 }

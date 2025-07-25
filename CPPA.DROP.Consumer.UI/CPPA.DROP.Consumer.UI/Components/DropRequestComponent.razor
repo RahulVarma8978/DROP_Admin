@@ -435,6 +435,7 @@
     private DropRequestBase? verificationComponent;
     private List<bool> landlineCheckboxes = new();
     private bool showRequiredErrors = false;
+    private bool showVerificationErrors = false;
 
     protected string userId = string.Empty;
     private string customValidationMessage = string.Empty;
@@ -496,6 +497,32 @@
             }
         }
     }
+    private bool ValidateVerificationStatus()
+    {
+        // Check if all emails are verified
+        var unverifiedEmails = EmailAddresses.Where(e => !string.IsNullOrWhiteSpace(e.Email) && e.IsVerifiedStatus != VerificationStatus.VERIFIED).ToList();
+        var unverifiedPhones = PhoneNumbers.Where(p => !string.IsNullOrWhiteSpace(p.PhoneNumber) && p.IsVerifiedStatus != VerificationStatus.VERIFIED).ToList();
+
+        if (unverifiedEmails.Any() || unverifiedPhones.Any())
+        {
+            showVerificationErrors = true;
+            customValidationMessage = "";
+
+            if (unverifiedEmails.Any())
+            {
+                customValidationMessage += "Email Verification is Required. ";
+            }
+            if (unverifiedPhones.Any())
+            {
+                customValidationMessage += "Phone Verification is Required.";
+            }
+
+            return false;
+        }
+
+        showVerificationErrors = false;
+        return true;
+    }
     private bool AuthorizedAgent
     {
         get => formDto.AuthorizedAgent;
@@ -555,9 +582,10 @@
         
         bool requiredFieldsValid = ValidateAllRequiredFields();
         bool contactMethodValid = ValidateAtLeastOneContactMethod();
+        bool verificationValid = ValidateVerificationStatus();
 
        
-        if (requiredFieldsValid && contactMethodValid)
+        if (requiredFieldsValid && contactMethodValid && verificationValid)
         {
             isReviewModalVisible = true;
             StateHasChanged();

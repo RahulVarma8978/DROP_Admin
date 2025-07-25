@@ -378,6 +378,7 @@ OnMarkVerified="ClearVerifyingStates" />
 
     // Track newly added items that should show cross icon
     private HashSet<Guid> newlyAddedFieldIds = new();
+    private bool showVerificationErrors = false;
 
     // Error handling for submit request
     private bool showSubmitError = false;
@@ -466,6 +467,41 @@ OnMarkVerified="ClearVerifyingStates" />
         {
             SpinnerService.Hide();
         }
+    }
+    private bool ValidateVerificationStatus()
+    {
+        var unverifiedEmails = new List<ConsumerEmailDto>();
+        var unverifiedPhones = new List<ConsumerPhoneDto>();
+      
+        if (isAddingEmail && !string.IsNullOrWhiteSpace(newEmail.Email) && newEmail.IsVerifiedStatus != VerificationStatus.VERIFIED)
+        {
+            unverifiedEmails.Add(newEmail);
+        }
+
+        if (isAddingPhone && !string.IsNullOrWhiteSpace(newPhone.PhoneNumber) && newPhone.IsVerifiedStatus != VerificationStatus.VERIFIED)
+        {
+            unverifiedPhones.Add(newPhone);
+        }
+
+        if (unverifiedEmails.Any() || unverifiedPhones.Any())
+        {
+            showVerificationErrors = true;
+            submitErrorMessage = "";
+
+            if (unverifiedEmails.Any())
+            {
+                submitErrorMessage += "Email Verification is Required. ";
+            }
+            if (unverifiedPhones.Any())
+            {
+                submitErrorMessage += "Phone Verification is Required.";
+            }
+
+            return false;
+        }
+
+        showVerificationErrors = false;
+        return true;
     }
     private ConsumerIdentityFormDto CloneForm(ConsumerIdentityFormDto original)
     {
@@ -638,6 +674,17 @@ OnMarkVerified="ClearVerifyingStates" />
     {
         try
         {
+            if (isAddingEmail || isAddingPhone)
+            {
+                if (!ValidateVerificationStatus())
+                {
+                    showSubmitError = true;
+                    StateHasChanged();
+                    return;
+                }
+            }
+            
+            
             SpinnerService.Show();
             showSuccessMessage = false;
             submitErrorMessage = string.Empty;
@@ -734,6 +781,15 @@ OnMarkVerified="ClearVerifyingStates" />
     {
         try
         {
+            if (isAddingEmail || isAddingPhone)
+            {
+                if (!ValidateVerificationStatus())
+                {
+                    showSubmitError = true;
+                    StateHasChanged();
+                    return;
+                }
+            }
             SpinnerService.Show();
             showSubmitError = false;
             submitErrorMessage = string.Empty;
