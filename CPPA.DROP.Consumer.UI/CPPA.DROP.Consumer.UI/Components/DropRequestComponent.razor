@@ -22,7 +22,7 @@
 
 <div class="container">
     <h2 class="text-left mt-4 mb-4">Submit your Drop Request</h2>
-    
+
     <EditForm EditContext="editContext">
         <FluentValidationValidator />
 
@@ -62,10 +62,14 @@
                                            data-bs-placement="top"
                                            title="Enter your first name as it appears on official documents"></i>
                                     </div>
-                                    <InputText id="@firstNameField" @bind-Value="name.FirstName" @bind-Value:after="() => CheckRequiredField(name.FirstName)" class="form-control" required />
+                                    <InputText id="@firstNameField" @bind-Value="name.FirstName" @bind-Value:after="() => { CheckRequiredField(name.FirstName); CheckForDuplicateNames(); }" class="form-control" required />
                                     @if (string.IsNullOrWhiteSpace(name.FirstName) && showRequiredErrors)
                                     {
                                         <div class="text-danger small">First Name is required.</div>
+                                    }
+                                    @if (IsNameDuplicate(name.FirstName, name.LastName, index))
+                                    {
+                                        <div class="text-danger small">Name Duplicate Not Allowed</div>
                                     }
                                     <ValidationMessage For=@(() => name.FirstName) />
                                 </div>
@@ -89,7 +93,7 @@
                                            data-bs-placement="top"
                                            title="Enter your last name as it appears on official documents"></i>
                                     </div>
-                                    <InputText id="@lastNameField" @bind-Value="name.LastName" @bind-Value:after="() => CheckRequiredField(name.LastName)" class="form-control" required />
+                                    <InputText id="@lastNameField" @bind-Value="name.LastName" @bind-Value:after="() => { CheckRequiredField(name.LastName); CheckForDuplicateNames(); }" class="form-control" required />
                                     @if (string.IsNullOrWhiteSpace(name.LastName) && showRequiredErrors)
                                     {
                                         <div class="text-danger small">Last Name is required.</div>
@@ -238,7 +242,7 @@
                                           SaveButtonText="Verify"
                                           OnSave=@(() => verificationComponent?.InitiateVerification(landlineCheckboxes[index] ? "voice" : "phone", number.PhoneNumber))
                                           FirstField=@(index == 0)
-                                          OnRemove=@(() => formDto.DeleteFieldFromCollection(numbers, index))>
+                                          OnRemove=@(() => RemovePhoneNumber(numbers, index))>
                             <InputForms>
                                 <div class="col wf-250px">
                                     <div class="d-flex align-items-center">
@@ -259,7 +263,7 @@
                                         <div class="invalid-feedback">Phone Number Duplicate Not Allowed</div>
                                     }
                                     <ValidationMessage For=@(() => number.PhoneNumber) />
-                                    
+
                                 </div>
                             </InputForms>
                         </DropRequestField>
@@ -269,7 +273,7 @@
                         </div>
                     }
 
-                    <DropRequestAddButton OnAdd=@(() => formDto.AddPhoneNumber()) FieldName="@("Number")" VisibleCondition="@(PhoneNumbers?.Count < MAX_PHONE_FIELDS)"></DropRequestAddButton>
+                    <DropRequestAddButton OnAdd=@(() => AddPhoneNumber()) FieldName="@("Number")" VisibleCondition="@(PhoneNumbers?.Count < MAX_PHONE_FIELDS)"></DropRequestAddButton>
                 </div>
             </div>
         </div>
@@ -330,15 +334,23 @@
                 <div class="row flex-nowrap">
                     <div class="col-auto">
                         <div class="col wf-250px">
-                            <label for="relationshipToIndividual">Relationship to the individual</label>
+                            <div class="d-flex align-items-center">
+                                <span class="text-danger">*</span><label for="relationshipToIndividual">Relationship to the individual:</label>
+                            </div>
                             <select id="relationshipToIndividual" class="form-select"
-                                    @bind="formDto.Agents!.RelationshipToIndividualId">
+                                    @bind="formDto.Agents!.RelationshipToIndividualId"
+                                    @bind:after="() => CheckRequiredField(formDto.Agents!.RelationshipToIndividualId)">
 
+                                <option value="@Guid.Empty">-- Select Relationship --</option>
                                 @foreach (var option in RelationshipOptions)
                                 {
                                     <option value="@option.Id">@option.Description</option>
                                 }
                             </select>
+                            @if ((formDto.Agents?.RelationshipToIndividualId == Guid.Empty || formDto.Agents?.RelationshipToIndividualId == null) && showRequiredErrors && AuthorizedAgent)
+                            {
+                                <div class="text-danger small">Relationship to the individual is required when submitting as an authorized agent.</div>
+                            }
                         </div>
                     </div>
                 </div>
@@ -492,7 +504,7 @@
             if (_dateOfBirthInput != value)
             {
                 _dateOfBirthInput = value;
-                
+
                 formDto.DateOfBirth = _dateOfBirthInput?.ToString("MM/dd/yyyy") ?? string.Empty;
             }
         }
@@ -523,6 +535,7 @@
         showVerificationErrors = false;
         return true;
     }
+
     private bool AuthorizedAgent
     {
         get => formDto.AuthorizedAgent;
@@ -579,21 +592,45 @@
         // Show required field errors
         showRequiredErrors = true;
 
-        
+
         bool requiredFieldsValid = ValidateAllRequiredFields();
         bool contactMethodValid = ValidateAtLeastOneContactMethod();
+        bool emptyFieldsValid = ValidateEmptyAddedFields();
+        bool duplicateNamesValid = ValidateDuplicateNames();
         bool verificationValid = ValidateVerificationStatus();
 
-       
-        if (requiredFieldsValid && contactMethodValid && verificationValid)
+
+        if (requiredFieldsValid && contactMethodValid && emptyFieldsValid && duplicateNamesValid && verificationValid)
         {
             isReviewModalVisible = true;
             StateHasChanged();
         }
         else
         {
-            
-            if (!contactMethodValid)
+            if (!requiredFieldsValid)
+            {
+                if (AuthorizedAgent && (formDto.Agents?.RelationshipToIndividualId == Guid.Empty || formDto.Agents?.RelationshipToIndividualId == null))
+                {
+                    customValidationMessage = "Please select a relationship to the individual when submitting as an authorized agent.";
+                }
+                else if (AuthorizedAgent && formDto.Agents?.RelationshipToIndividualId == ConsumerAgentCodesIds.Business && string.IsNullOrWhiteSpace(formDto.Agents?.BusinessName))
+                {
+                    customValidationMessage = "Business Name is required when Business relationship is selected.";
+                }
+                else
+                {
+                    customValidationMessage = "Please fill in all required fields.";
+                }
+            }
+            else if (!emptyFieldsValid)
+            {
+                customValidationMessage = "Please enter data for all added fields or remove empty fields.";
+            }
+            else if (!duplicateNamesValid)
+            {
+                customValidationMessage = "Duplicate names are not allowed. Please remove duplicate entries.";
+            }
+            else if (!contactMethodValid)
             {
                 customValidationMessage = "At least one of the following is required: Zip Code, Email, Phone Number, or Device ID.";
             }
@@ -615,6 +652,13 @@
             return false;
         }
 
+        // Check if Authorized Agent is selected but no relationship is chosen
+        if (AuthorizedAgent && (formDto.Agents?.RelationshipToIndividualId == Guid.Empty || formDto.Agents?.RelationshipToIndividualId == null))
+        {
+            return false;
+        }
+
+        // Check if Business relationship is selected but no business name is provided
         if (AuthorizedAgent && formDto.Agents?.RelationshipToIndividualId == ConsumerAgentCodesIds.Business &&
            string.IsNullOrWhiteSpace(formDto.Agents?.BusinessName))
         {
@@ -667,6 +711,67 @@
             }
         }
     }
+    private void AddPhoneNumber()
+    {
+        formDto.AddPhoneNumber();
+        landlineCheckboxes.Add(false);
+        StateHasChanged();
+    }
+
+    private void RemovePhoneNumber(List<ConsumerPhoneDto> numbers, int index)
+    {
+        formDto.DeleteFieldFromCollection(numbers, index);
+        // Remove the corresponding checkbox
+        if (index < landlineCheckboxes.Count)
+        {
+            landlineCheckboxes.RemoveAt(index);
+        }
+        StateHasChanged();
+    }
+    private bool ValidateEmptyAddedFields()
+    {
+        // Check for empty added fields
+        bool hasEmptyNames = Names.Skip(1).Any(n => string.IsNullOrWhiteSpace(n.FirstName) && string.IsNullOrWhiteSpace(n.LastName));
+        bool hasEmptyZipCodes = ZipCodes.Skip(1).Any(z => string.IsNullOrWhiteSpace(z.ZipCode));
+        bool hasEmptyEmails = EmailAddresses.Skip(1).Any(e => string.IsNullOrWhiteSpace(e.Email));
+        bool hasEmptyPhones = PhoneNumbers.Skip(1).Any(p => string.IsNullOrWhiteSpace(p.PhoneNumber));
+        bool hasEmptyDevices = DeviceIdentifiers.Skip(1).Any(d => string.IsNullOrWhiteSpace(d.DeviceIdentifier));
+
+        return !hasEmptyNames && !hasEmptyZipCodes && !hasEmptyEmails && !hasEmptyPhones && !hasEmptyDevices;
+    }
+
+    private bool ValidateDuplicateNames()
+    {
+        var nameCombinations = Names
+            .Where(n => !string.IsNullOrWhiteSpace(n.FirstName) && !string.IsNullOrWhiteSpace(n.LastName))
+            .Select(n => new { FirstName = n.FirstName?.Trim().ToLower(), LastName = n.LastName?.Trim().ToLower() })
+            .ToList();
+
+        // Check for duplicates
+        var duplicates = nameCombinations
+            .GroupBy(n => new { n.FirstName, n.LastName })
+            .Where(g => g.Count() > 1)
+            .Any();
+
+        return !duplicates;
+    }
+
+    private bool IsNameDuplicate(string firstName, string lastName, int currentIndex)
+    {
+        if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName)) return false;
+
+        var currentName = new { FirstName = firstName.Trim().ToLower(), LastName = lastName.Trim().ToLower() };
+
+        return Names
+            .Where((n, i) => i != currentIndex && !string.IsNullOrWhiteSpace(n.FirstName) && !string.IsNullOrWhiteSpace(n.LastName))
+            .Any(n => n.FirstName?.Trim().ToLower() == currentName.FirstName &&
+                     n.LastName?.Trim().ToLower() == currentName.LastName);
+    }
+
+    private void CheckForDuplicateNames()
+    {
+        StateHasChanged();
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -676,14 +781,10 @@
         formDto.AddName();
         formDto.AddZipCode();
         formDto.AddEmailAddress();
-        formDto.AddPhoneNumber();
+        AddPhoneNumber();
         formDto.AddDeviceIdentifier();
         userId = await GetUserIdAsync();
-        landlineCheckboxes = new List<bool>(PhoneNumbers.Count);
-        for (int i = 0; i < PhoneNumbers.Count; i++)
-        {
-            landlineCheckboxes.Add(false);
-        }
+
         if (DateTime.TryParse(formDto.DateOfBirth, out var parsedDate))
         {
             _dateOfBirthInput = parsedDate;
@@ -708,7 +809,7 @@
             ");
         }
     }
-    
+
 
     private bool ValidateAtLeastOneContactMethod()
     {
@@ -730,7 +831,7 @@
             // Create consumer and drop request
             Guid consumerGuid = await ConsumerApiClient.CreateConsumerWithDropRequestAsync(consumerIdentityForm);
 
-           
+
             var dropRequestId = await SharedRequestService.GetMostRecentDropRequestIdAsync(consumerGuid);
 
             if (dropRequestId.HasValue)
@@ -747,7 +848,8 @@
             }
             if (!string.IsNullOrEmpty(ConfirmationEmail))
             {
-                var confirmationMessage = "Your Drop Request has been submitted successfully! We will process your request and notify you of the status updates.";
+
+                var confirmationMessage = $"Your Drop Request has been submitted successfully! Your request ID is: {dropRequestId}. We will process your request and notify you of the status updates.";
                 await EmailVerificationApiService.SendConfirmationEmailAsync(userId, ConfirmationEmail, confirmationMessage);
             }
             SpinnerService.Hide();

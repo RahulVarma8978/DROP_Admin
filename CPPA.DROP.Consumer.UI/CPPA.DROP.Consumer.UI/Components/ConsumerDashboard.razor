@@ -46,12 +46,16 @@
                     <ConsumerProfileField ConsumerField="@newName"
                     FilteredValue="@newName.GetFilteredNameValue()"
                     NoWrap="true"
-                    CanSaveField="@(!string.IsNullOrEmpty(newName.FirstName) && !string.IsNullOrEmpty(newName.LastName))"
+                    CanSaveField="@(!string.IsNullOrEmpty(newName.FirstName) && !string.IsNullOrEmpty(newName.LastName) && !IsNewNameDuplicate(newName.FirstName, newName.LastName))"
                     OnSave="@(() => SaveAddName())"
                     OnRemove="@(() => CancelAddName())">
                         <InputForms>
                             <div class="col wf-250px">
                                 <InputText @bind-Value="newName.FirstName" class="form-control" placeholder="First Name" />
+                                @if (IsNewNameDuplicate(newName.FirstName, newName.LastName))
+                                {
+                                    <div class="text-danger small">Name Duplicate Not Allowed</div>
+                                }
                                 <ValidationMessage For="@(() => newName.FirstName)" />
 
                                 <InputText @bind-Value="newName.MiddleName" class="form-control" placeholder="Middle Name" />
@@ -105,7 +109,7 @@
                     <ConsumerProfileField ConsumerField="@newZip"
                     FilteredValue="@newZip.GetFilteredZipCodeValue()"
                     NoWrap="true"
-                    CanSaveField="@(!string.IsNullOrEmpty(newZip.ZipCode))"
+                    CanSaveField="@(!string.IsNullOrWhiteSpace(newZip.ZipCode))"
                     OnSave="@(() => SaveAddZip())"
                     OnRemove="@(() => CancelAddZip())">
                         <InputForms>
@@ -154,7 +158,7 @@
                     FilteredValue="@newEmail.GetFilteredEmailValue()"
                     NoWrap="true"
                     SaveButtonText="Verify"
-                    CanSaveField="@(!string.IsNullOrEmpty(newEmail.Email) && !IsNewPhoneDuplicate(newEmail.Email))"
+                    CanSaveField="@(!string.IsNullOrWhiteSpace(newEmail.Email) && !IsNewEmailDuplicate(newEmail.Email))"
                     OnSave="@(() => SaveAddEmail())"
                     OnRemove="@(() => CancelAddEmail())">
                         <InputForms>
@@ -213,7 +217,7 @@
                     FilteredValue="@newPhone.GetFilteredPhoneValue()"
                     NoWrap="true"
                     SaveButtonText="Verify"
-                    CanSaveField="@(!string.IsNullOrEmpty(newPhone.PhoneNumber) && !IsNewPhoneDuplicate(newPhone.PhoneNumber))"
+                    CanSaveField="@(!string.IsNullOrWhiteSpace(newPhone.PhoneNumber) && !IsNewPhoneDuplicate(newPhone.PhoneNumber))"
                     OnSave="@(() => SaveAddPhone())"
                     OnRemove="@(() => CancelAddPhone())">
                         <InputForms>
@@ -267,7 +271,7 @@
                     <ConsumerProfileField ConsumerField="@newDevice"
                     FilteredValue="@newDevice.GetFilteredDeviceValue()"
                     NoWrap="true"
-                    CanSaveField="@(!string.IsNullOrEmpty(newDevice.DeviceIdentifier))"
+                    CanSaveField="@(!string.IsNullOrWhiteSpace(newDevice.DeviceIdentifier))"
                     OnSave="@(() => SaveAddDevice())"
                     OnRemove="@(() => CancelAddDevice())">
                         <InputForms>
@@ -563,6 +567,10 @@ OnMarkVerified="ClearVerifyingStates" />
 
     private void SaveAddName()
     {
+        if (IsNewNameDuplicate(newName.FirstName, newName.LastName))
+        {
+            return;
+        }
         var tempId = Guid.NewGuid();
         newName.TempId = tempId;
         newlyAddedFieldIds.Add(tempId);
@@ -575,6 +583,10 @@ OnMarkVerified="ClearVerifyingStates" />
 
     private void SaveAddZip()
     {
+        if (string.IsNullOrWhiteSpace(newZip.ZipCode))
+        {
+            return;
+        }
         var tempId = Guid.NewGuid();
         newZip.TempId = tempId;
         newlyAddedFieldIds.Add(tempId);
@@ -587,6 +599,10 @@ OnMarkVerified="ClearVerifyingStates" />
 
     private void SaveAddEmail()
     {
+        if (string.IsNullOrWhiteSpace(newEmail.Email))
+        {
+            return; 
+        }
         var emailToSave = newEmail.Email;
         var tempId = Guid.NewGuid();
         newEmail.TempId = tempId;
@@ -604,6 +620,10 @@ OnMarkVerified="ClearVerifyingStates" />
 
     private void SaveAddPhone()
     {
+        if (string.IsNullOrWhiteSpace(newPhone.PhoneNumber))
+        {
+            return; 
+        }
         var phoneToSave = newPhone.PhoneNumber;
         var tempId = Guid.NewGuid();
         newPhone.TempId = tempId;
@@ -623,6 +643,10 @@ OnMarkVerified="ClearVerifyingStates" />
 
     private void SaveAddDevice()
     {
+        if (string.IsNullOrWhiteSpace(newDevice.DeviceIdentifier))
+        {
+            return; 
+        }
         var tempId = Guid.NewGuid();
         newDevice.TempId = tempId;
         newlyAddedFieldIds.Add(tempId);
@@ -683,8 +707,13 @@ OnMarkVerified="ClearVerifyingStates" />
                     return;
                 }
             }
-            
-            
+            if (!ValidateEmptyAddedFields())
+            {
+                submitErrorMessage = "Please enter data for all added fields or remove empty fields.";
+                showSubmitError = true;
+                StateHasChanged();
+                return;
+            }
             SpinnerService.Show();
             showSuccessMessage = false;
             submitErrorMessage = string.Empty;
@@ -731,7 +760,50 @@ OnMarkVerified="ClearVerifyingStates" />
             SpinnerService.Hide();
         }
     }
+    private bool ValidateDuplicateNames()
+    {
+        var allNames = new List<ConsumerNameDto>();
 
+        // Add existing names
+        allNames.AddRange(formDto.Names);
+
+        // Add new name if being added
+        if (isAddingName && !string.IsNullOrWhiteSpace(newName.FirstName) && !string.IsNullOrWhiteSpace(newName.LastName))
+        {
+            allNames.Add(newName);
+        }
+
+        var nameCombinations = allNames
+            .Where(n => !string.IsNullOrWhiteSpace(n.FirstName) && !string.IsNullOrWhiteSpace(n.LastName))
+            .Select(n => new { FirstName = n.FirstName?.Trim().ToLower(), LastName = n.LastName?.Trim().ToLower() })
+            .ToList();
+
+        // Check for duplicates
+        var duplicates = nameCombinations
+            .GroupBy(n => new { n.FirstName, n.LastName })
+            .Where(g => g.Count() > 1)
+            .Any();
+
+        return !duplicates;
+    }
+
+    private bool IsNewNameDuplicate(string firstName, string lastName)
+    {
+        if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName)) return false;
+
+        var currentName = new { FirstName = firstName.Trim().ToLower(), LastName = lastName.Trim().ToLower() };
+
+        // Check against existing names in Consumer
+        var existingNames = Consumer?.Names ?? new List<ConsumerNameDto>();
+        return existingNames.Any(n => !string.IsNullOrWhiteSpace(n.FirstName) && !string.IsNullOrWhiteSpace(n.LastName) &&
+                                    n.FirstName?.Trim().ToLower() == currentName.FirstName &&
+                                    n.LastName?.Trim().ToLower() == currentName.LastName);
+    }
+
+    private void CheckForDuplicateNames()
+    {
+        StateHasChanged();
+    }
     private void UpdateDbIds<T>(List<T> updatedItems, List<T> originalItems) where T : class
     {
         foreach (var updatedItem in updatedItems)
@@ -765,6 +837,7 @@ OnMarkVerified="ClearVerifyingStates" />
         }
     }
 
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -789,6 +862,13 @@ OnMarkVerified="ClearVerifyingStates" />
                     StateHasChanged();
                     return;
                 }
+            }
+            if (!ValidateEmptyAddedFields())
+            {
+                submitErrorMessage = "Please enter data for all added fields or remove empty fields.";
+                showSubmitError = true;
+                StateHasChanged();
+                return;
             }
             SpinnerService.Show();
             showSubmitError = false;
@@ -930,5 +1010,56 @@ OnMarkVerified="ClearVerifyingStates" />
         var existingPhones = Consumer?.PhoneNumbers ?? new List<ConsumerPhoneDto>();
         return existingPhones.Any(p => !string.IsNullOrWhiteSpace(p.PhoneNumber) &&
                                      p.PhoneNumber.Equals(phone, StringComparison.OrdinalIgnoreCase));
+    }
+    private bool ValidateEmptyAddedFields()
+    {
+        // Check for empty added fields in newly added items
+        bool hasEmptyNames = formDto.Names
+            .Where(n => n.TempId.HasValue && newlyAddedFieldIds.Contains(n.TempId.Value))
+            .Any(n => string.IsNullOrWhiteSpace(n.FirstName) && string.IsNullOrWhiteSpace(n.LastName));
+
+        bool hasEmptyZipCodes = formDto.ZipCodes
+            .Where(z => z.TempId.HasValue && newlyAddedFieldIds.Contains(z.TempId.Value))
+            .Any(z => string.IsNullOrWhiteSpace(z.ZipCode));
+
+        bool hasEmptyEmails = formDto.EmailAddresses
+            .Where(e => e.TempId.HasValue && newlyAddedFieldIds.Contains(e.TempId.Value))
+            .Any(e => string.IsNullOrWhiteSpace(e.Email));
+
+        bool hasEmptyPhones = formDto.PhoneNumbers
+            .Where(p => p.TempId.HasValue && newlyAddedFieldIds.Contains(p.TempId.Value))
+            .Any(p => string.IsNullOrWhiteSpace(p.PhoneNumber));
+
+        bool hasEmptyDevices = formDto.DeviceIdentifiers
+            .Where(d => d.TempId.HasValue && newlyAddedFieldIds.Contains(d.TempId.Value))
+            .Any(d => string.IsNullOrWhiteSpace(d.DeviceIdentifier));
+
+        // Check for empty fields in the process of being added
+        if (isAddingName && string.IsNullOrWhiteSpace(newName.FirstName) && string.IsNullOrWhiteSpace(newName.LastName))
+        {
+            hasEmptyNames = true;
+        }
+
+        if (isAddingZip && string.IsNullOrWhiteSpace(newZip.ZipCode))
+        {
+            hasEmptyZipCodes = true;
+        }
+
+        if (isAddingEmail && string.IsNullOrWhiteSpace(newEmail.Email))
+        {
+            hasEmptyEmails = true;
+        }
+
+        if (isAddingPhone && string.IsNullOrWhiteSpace(newPhone.PhoneNumber))
+        {
+            hasEmptyPhones = true;
+        }
+
+        if (isAddingDevice && string.IsNullOrWhiteSpace(newDevice.DeviceIdentifier))
+        {
+            hasEmptyDevices = true;
+        }
+
+        return !hasEmptyNames && !hasEmptyZipCodes && !hasEmptyEmails && !hasEmptyPhones && !hasEmptyDevices;
     }
 }
