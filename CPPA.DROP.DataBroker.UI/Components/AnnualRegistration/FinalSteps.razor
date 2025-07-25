@@ -30,7 +30,7 @@
 
             <div class="mb-3">
                 <strong>Registration amount due:</strong>
-                <span class="text-success fs-5 ms-2"> @string.Format(CultureInfo.GetCultureInfo("en-US"), "{0:C}", amountDue)</span>
+                <span class="text-success fs-5 ms-2"> @string.Format(CultureInfo.GetCultureInfo("en-US"), "US {0:C}", amountDue)</span>
             </div>
 
             <div class="form-check mb-4">
@@ -83,6 +83,7 @@
         {
             amountDue = dueAmount.Amount;
             request.Amount = Convert.ToString(dueAmount.Amount);
+            StateHasChanged();
         }
         paymentUrl = HppService.GetPaymentUrl();
     }
