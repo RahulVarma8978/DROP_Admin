@@ -210,10 +210,7 @@
 
                 CurrentDropRequestStatus = GetStatusLabel(dropRequest.DropRequestStatusId.ToString());
             }
-            else
-            {
-                CurrentDropRequestStatus = "Unknown Status";
-            }
+           
         }
         catch (Exception ex)
         {
@@ -307,7 +304,7 @@
         if (statusId == DropRequestStatusIds.WithDrawByConsumer.ToString())
             return "Withdraw By Consumer";
 
-        return "Unknown Status";
+        return "";
     }
 
     private string GetStatusIdFromLabel(string statusLabel)

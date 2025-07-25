@@ -71,14 +71,14 @@ namespace CPPA.DROP.Consumer.UI.Components.Validators
     }
     public class ConsumerDateOfBirthValidator : AbstractValidator<string>
     {
-        public ConsumerDateOfBirthValidator()
-        {
-            RuleFor(dobStr => dobStr)
-                .NotEmpty()
-                .WithMessage("Date of Birth is required.")
-                .Must(dobStr => DateTime.TryParse(dobStr, out var date) && date < DateTime.Now)
-                .WithMessage("Date must be a valid date in the past.");
-        }
+        //public ConsumerDateOfBirthValidator()
+        //{
+        //    RuleFor(dobStr => dobStr)
+        //        .NotEmpty()
+        //        .WithMessage("Date of Birth is required.")
+        //        .Must(dobStr => DateTime.TryParse(dobStr, out var date) && date < DateTime.Now)
+        //        .WithMessage("Date must be a valid date in the past.");
+        //}
     }
 
     public class ConsumerZipCodeValidator : AbstractValidator<ConsumerZipCodeDto>

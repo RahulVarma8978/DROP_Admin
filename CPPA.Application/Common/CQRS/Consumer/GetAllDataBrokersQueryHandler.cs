@@ -39,9 +39,16 @@ namespace CPPA.Application.Common.CQRS.Consumer
         {
             try
             {
+                // First get the status IDs we want to exclude
+                var excludedStatusIds = new List<Guid>
+                {
+                    DataBrokerStatusIds.Inactive,
+                    DataBrokerStatusIds.Suspended,
+                    DataBrokerStatusIds.PendingApproval
+                };
                 List<GetAllDataBrokersDto> formattedList;
 
-                // Get all data brokers with their related data
+                // Get all data brokers with their related data, excluding the unwanted statuses
                 var dataBrokerQuery = await _dataBrokerRepository.GetQueryable();
                 var dropRequestStatusQuery = await _dropRequestStatusRepository.GetQueryable();
                 var statusQuery = await _statusRepository.GetQueryable();
@@ -64,13 +71,21 @@ namespace CPPA.Application.Common.CQRS.Consumer
                                 .FirstOrDefault())
                             .Select(s => s.StatusDescription)
                             .FirstOrDefault(),
+                        StatusId = dropRequestStatusQuery
+                            .Where(drs => drs.DataBrokerId == db.Id)
+                            .OrderByDescending(drs => drs.UpdatedAt)
+                            .Select(drs => drs.DropRequestStatusId)
+                            .FirstOrDefault(),
                         DropRequestExcludedDataBroker = dropRequestExcludedQuery
                             .Where(d => d.DataBrokerId == db.Id)
                             .OrderByDescending(d => d.UpdatedAt)
                             .FirstOrDefault()
                     })
+                    // Filter out unwanted statuses
+                    .Where(db => !excludedStatusIds.Contains(db.StatusId))
                     .ToListAsync(cancellationToken);
 
+                // Rest of your existing code...
                 if (request.RequestId != Guid.Empty)
                 {
                     var excludedPairs = await dropRequestExcludedQuery
