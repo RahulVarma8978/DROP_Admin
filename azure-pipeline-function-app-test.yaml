@@ -1,11 +1,8 @@
 trigger:
   branches:
     include:
-      # - main
-      # - DevOps-Main
-      # - docker-branch-6-11-2025
-      - Merge_DataBroker_DataBrokerAdmin
-
+      - test
+      
 variables:
   # dockerRegistryServiceConnection: 'ACR-SERVICE-CONNECTION-NAME'
   imageRepository: 'functionapp-test'
