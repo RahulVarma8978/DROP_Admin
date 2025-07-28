@@ -299,6 +299,7 @@ namespace CPPA.DROP.Consumer.UI.Services
             try
             {
                 var client = _httpClientFactory.CreateClient("ConsumerApi");
+              
                 var response = await client.PostAsJsonAsync("Consumer/CreateComplaint", complaintDto);
 
                 if (response.IsSuccessStatusCode)
