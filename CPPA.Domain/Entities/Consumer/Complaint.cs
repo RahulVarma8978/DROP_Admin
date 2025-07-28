@@ -38,7 +38,7 @@ namespace CPPA.Domain.Entities.Consumer
 
         public Guid? ContactReasonId { get; set; }
 
-        public string? AdditonalInformation { get; set; }
+        public string? AdditionalInformation { get; set; }
 
         [Required]
         public Guid StatusId { get; set; }

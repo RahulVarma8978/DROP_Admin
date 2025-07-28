@@ -36,6 +36,8 @@ namespace CPPA.Persistence.Configurations.Consumers
             builder.Property(c => c.Category)
                 .HasMaxLength(50);
 
+            builder.Property(c => c.AdditionalInformation);
+
             builder.Property(c => c.CreatedBy)
                 .HasMaxLength(200)
                 .IsRequired();
