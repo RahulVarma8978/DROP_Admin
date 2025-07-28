@@ -82,6 +82,9 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>, PaginatedResult<DataBrokerQuestionAnswerDto>>, ListEntitiesQueryHandler<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>>();
             services.AddScoped<IRequestHandler<ListEntitiesQuery<LookUpCode, LookUpCodeDto>, PaginatedResult<LookUpCodeDto>>, ListEntitiesQueryHandler<LookUpCode, LookUpCodeDto>>();
 
+            services.AddScoped<IRequestHandler<GenericQueryList<LookUpCode, LookUpCodeDto>, LookUpCodeDto>, GenericQueryListHandler<LookUpCode, LookUpCodeDto>>();
+
+
             services.AddScoped<IRequestHandler<ListEntitiesQuery<ConsumerDeviceDeletionStatus, DataDownloadDto>, PaginatedResult<DataDownloadDto>>, ListEntitiesQueryHandler<ConsumerDeviceDeletionStatus, DataDownloadDto>>();
             services.AddScoped<IRequestHandler<ListEntitiesQuery<ConsumerEmailDeletionStatus, DataDownloadDto>, PaginatedResult<DataDownloadDto>>, ListEntitiesQueryHandler<ConsumerEmailDeletionStatus, DataDownloadDto>>();
             services.AddScoped<IRequestHandler<ListEntitiesQuery<ConsumerNamesDeletionStatus, DataDownloadDto>, PaginatedResult<DataDownloadDto>>, ListEntitiesQueryHandler<ConsumerNamesDeletionStatus, DataDownloadDto>>();

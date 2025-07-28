@@ -18,6 +18,7 @@ namespace CPPA.Persistence.Contexts.Factories
                 .Build();
 
             var optionsBuilder = new DbContextOptionsBuilder<CPPADbContext>();
+            //optionsBuilder.UseSqlServer(configuration.GetConnectionString("AzureDbConnection"));
             optionsBuilder.UseSqlServer(configuration.GetConnectionString("AzureDbConnection"));
 
             // Provide a dummy user for design-time

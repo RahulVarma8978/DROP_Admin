@@ -22,10 +22,99 @@ namespace CPPA.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.Complaint", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AdditonalInformation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("CPPAStaffId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<Guid?>("ConsumerGuId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ContactEmail")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ContactFirstName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ContactLastName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ContactMiddleName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ContactPhoneNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid?>("ContactReasonId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ContactSuffix")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid?>("DatabrokerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<Guid>("StatusId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ZendeskTicketID")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContactReasonId");
+
+                    b.HasIndex("StatusId");
+
+                    b.ToTable("Complaints", (string)null);
+                });
+
             modelBuilder.Entity("CPPA.Domain.Entities.Consumer.Consumer", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ConsumerStatusId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -33,10 +122,13 @@ namespace CPPA.Persistence.Migrations
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
-                    b.Property<DateTime>("DateOfBirth")
-                        .HasColumnType("datetime2");
+                    b.Property<string>("DateOfBirth")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<bool>("IsAuthorizedAgent")
                         .HasColumnType("bit");
@@ -51,20 +143,27 @@ namespace CPPA.Persistence.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("UpdatedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Consumers");
+                    b.HasIndex("ConsumerStatusId");
+
+                    b.ToTable("Consumers", (string)null);
                 });
 
-            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerDevice", b =>
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerAgent", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("ConsumerId")
+                    b.Property<string>("BusinessName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("ConsumerGuid")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -72,14 +171,10 @@ namespace CPPA.Persistence.Migrations
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
-                    b.Property<string>("DeviceIdentifier")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<Guid?>("LookUpCodeId")
+                    b.Property<Guid>("RelationshipToIndividualId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<byte[]>("RowVersion")
@@ -92,15 +187,131 @@ namespace CPPA.Persistence.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("UpdatedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConsumerGuid")
+                        .IsUnique();
+
+                    b.HasIndex("RelationshipToIndividualId");
+
+                    b.ToTable("ConsumerAgent", (string)null);
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerAgentCodes", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RelationShipToIndividualDescription")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ConsumerId");
+                    b.ToTable("ConsumerAgentCodes");
+                });
 
-                    b.HasIndex("LookUpCodeId");
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerDevice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
 
-                    b.ToTable("ConsumerDevices");
+                    b.Property<Guid>("ConsumerGuid")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("DeletionStatusId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DeviceInfo")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConsumerGuid");
+
+                    b.HasIndex("DeletionStatusId");
+
+                    b.ToTable("ConsumerDevice", (string)null);
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerDeviceDeletionStatus", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("DataBrokerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DeletionStatusId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DeviceInfo")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DataBrokerId");
+
+                    b.HasIndex("DeletionStatusId");
+
+                    b.HasIndex("RequestId");
+
+                    b.ToTable("ConsumerDeviceDeletionStatus", (string)null);
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerEmail", b =>
@@ -109,7 +320,7 @@ namespace CPPA.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("ConsumerId")
+                    b.Property<Guid>("ConsumerGuid")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -117,7 +328,11 @@ namespace CPPA.Persistence.Migrations
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("DeletionStatusId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -134,13 +349,68 @@ namespace CPPA.Persistence.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("UpdatedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ConsumerId");
+                    b.HasIndex("ConsumerGuid");
 
-                    b.ToTable("ConsumerEmails");
+                    b.HasIndex("DeletionStatusId");
+
+                    b.ToTable("ConsumerEmail", (string)null);
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerEmailDeletionStatus", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ConsumerEmail")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("DataBrokerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DeletionStatusId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DataBrokerId");
+
+                    b.HasIndex("DeletionStatusId");
+
+                    b.HasIndex("RequestId");
+
+                    b.ToTable("ConsumerEmailDeletionStatus", (string)null);
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerName", b =>
@@ -149,7 +419,7 @@ namespace CPPA.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("ConsumerId")
+                    b.Property<Guid>("ConsumerGuid")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -157,7 +427,11 @@ namespace CPPA.Persistence.Migrations
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("DeletionStatusId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
@@ -168,9 +442,6 @@ namespace CPPA.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
-
-                    b.Property<Guid?>("LookUpCodeId")
-                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("MiddleName")
                         .HasMaxLength(100)
@@ -183,22 +454,23 @@ namespace CPPA.Persistence.Migrations
                         .HasColumnType("rowversion");
 
                     b.Property<string>("Suffix")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("UpdatedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ConsumerId");
+                    b.HasIndex("ConsumerGuid");
 
-                    b.HasIndex("LookUpCodeId");
+                    b.HasIndex("DeletionStatusId");
 
-                    b.ToTable("ConsumerNames");
+                    b.ToTable("ConsumerNames", (string)null);
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerPhone", b =>
@@ -207,7 +479,7 @@ namespace CPPA.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("ConsumerId")
+                    b.Property<Guid>("ConsumerGuid")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -215,12 +487,16 @@ namespace CPPA.Persistence.Migrations
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("DeletionStatusId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -232,13 +508,101 @@ namespace CPPA.Persistence.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("UpdatedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConsumerGuid");
+
+                    b.HasIndex("DeletionStatusId");
+
+                    b.ToTable("ConsumerPhones", (string)null);
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerPhonesDeletionStatus", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ConsumerPhone")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("DataBrokerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DeletionStatusId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DataBrokerId");
+
+                    b.HasIndex("DeletionStatusId");
+
+                    b.HasIndex("RequestId");
+
+                    b.ToTable("ConsumerPhonesDeletionStatus", (string)null);
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerStatus", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("StatusDescription")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ConsumerId");
-
-                    b.ToTable("ConsumerPhones");
+                    b.ToTable("ConsumerStatus");
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerZipCode", b =>
@@ -247,7 +611,7 @@ namespace CPPA.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("ConsumerId")
+                    b.Property<Guid>("ConsumerGuid")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -255,7 +619,11 @@ namespace CPPA.Persistence.Migrations
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("DeletionStatusId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -267,18 +635,247 @@ namespace CPPA.Persistence.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("UpdatedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("ZipCode")
                         .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ConsumerId");
+                    b.HasIndex("ConsumerGuid");
 
-                    b.ToTable("ConsumerZipCodes");
+                    b.HasIndex("DeletionStatusId");
+
+                    b.ToTable("ConsumerZipCodes", (string)null);
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerZipCodesDeletionStatus", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ConsumerZipCode")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("DataBrokerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DeletionStatusId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DataBrokerId");
+
+                    b.HasIndex("DeletionStatusId");
+
+                    b.HasIndex("RequestId");
+
+                    b.ToTable("ConsumerZipCodesDeletionStatus", (string)null);
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.DeletionStatus", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("StatusDescription")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DeletionStatus", (string)null);
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.Status", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("StatusDescription")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("StatusTypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StatusTypeId");
+
+                    b.ToTable("Status", (string)null);
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.StatusType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("StatusTypeName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("StatusType");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("StatusType", (string)null);
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumers.ConsumerNamesDeletionStatus", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ConsumerName")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("DataBrokerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DeletionStatusId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("HashTypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DataBrokerId");
+
+                    b.HasIndex("DeletionStatusId");
+
+                    b.HasIndex("HashTypeId");
+
+                    b.HasIndex("RequestId");
+
+                    b.ToTable("ConsumerNamesDeletionStatus", (string)null);
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.CommunicationTemplate", b =>
@@ -447,12 +1044,16 @@ namespace CPPA.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnName("id");
+                        .HasColumnName("Id");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -462,6 +1063,7 @@ namespace CPPA.Persistence.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("LastName")
+                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -471,8 +1073,10 @@ namespace CPPA.Persistence.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
                         .IsRequired()
-                        .HasColumnType("varbinary(max)");
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.Property<Guid>("StatusCodeId")
                         .HasColumnType("uniqueidentifier");
@@ -482,6 +1086,11 @@ namespace CPPA.Persistence.Migrations
 
                     b.Property<string>("UpdatedBy")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
@@ -592,6 +1201,8 @@ namespace CPPA.Persistence.Migrations
 
                     b.HasIndex("LookUpTypeId");
 
+                    b.HasIndex("ParentDatabrokerId");
+
                     b.HasIndex("StatusCodeId");
 
                     b.ToTable("DataBrokers", "dbo");
@@ -664,7 +1275,9 @@ namespace CPPA.Persistence.Migrations
                         .HasColumnType("datetime");
 
                     b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
                         .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
                     b.Property<DateTime>("StartDate")
@@ -689,6 +1302,46 @@ namespace CPPA.Persistence.Migrations
                     b.ToTable("DataBrokerKey", "dbo");
                 });
 
+            modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DataBrokerKeyPreference", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("DataBrokerKeyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DataPreferenceCodeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DataBrokerKeyId");
+
+                    b.ToTable("DataBrokerKeyPreferences", "dbo");
+                });
+
             modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DataBrokerQuestion", b =>
                 {
                     b.Property<Guid>("Id")
@@ -710,6 +1363,9 @@ namespace CPPA.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid>("FinancialYearId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<bool>("HasParentQuestion")
                         .HasColumnType("bit");
 
@@ -722,19 +1378,15 @@ namespace CPPA.Persistence.Migrations
                     b.Property<int>("PageNumber")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ParentQuestionId")
-                        .HasColumnType("int");
+                    b.Property<Guid?>("ParentQuestionId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("QuestionText")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("QuestionType")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("QuestionsYear")
-                        .HasColumnType("int");
+                    b.Property<Guid>("QuestionTypeId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<byte[]>("RowVersion")
                         .IsRequired()
@@ -747,6 +1399,12 @@ namespace CPPA.Persistence.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FinancialYearId");
+
+                    b.HasIndex("ParentQuestionId");
+
+                    b.HasIndex("QuestionTypeId");
 
                     b.ToTable("DataBrokerQuestions");
                 });
@@ -771,7 +1429,7 @@ namespace CPPA.Persistence.Migrations
                     b.Property<Guid>("DataBrokerId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("QuestionAnwers")
+                    b.Property<string>("QuestionAnswers")
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -780,8 +1438,10 @@ namespace CPPA.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
                         .IsRequired()
-                        .HasColumnType("varbinary(max)");
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.Property<Guid>("StatusCodeId")
                         .HasColumnType("uniqueidentifier");
@@ -800,7 +1460,7 @@ namespace CPPA.Persistence.Migrations
 
                     b.HasIndex("StatusCodeId");
 
-                    b.ToTable("DataBrokerQuestionAnswers");
+                    b.ToTable("DataBrokerQuestionAnswers", (string)null);
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DataBrokerUser", b =>
@@ -848,6 +1508,49 @@ namespace CPPA.Persistence.Migrations
                     b.ToTable("DataBrokerUsers", "dbo");
                 });
 
+            modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DataDownload", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("DataBrokerKeyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("DownloadAt")
+                        .HasColumnType("datetime");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<Guid>("StatusId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DataBrokerKeyId");
+
+                    b.HasIndex("StatusId");
+
+                    b.ToTable("DataDownload", "dbo");
+                });
+
             modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DatabrokerPayment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -880,9 +1583,15 @@ namespace CPPA.Persistence.Migrations
                     b.Property<Guid>("PaymentTypeId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("ReceiptNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
                         .IsRequired()
-                        .HasColumnType("varbinary(max)");
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -898,7 +1607,9 @@ namespace CPPA.Persistence.Migrations
 
                     b.HasIndex("PaymentStatusId");
 
-                    b.ToTable("DatabrokerPayments");
+                    b.HasIndex("PaymentTypeId");
+
+                    b.ToTable("DatabrokerPayments", (string)null);
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DropRequest", b =>
@@ -907,7 +1618,7 @@ namespace CPPA.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("ConsumerId")
+                    b.Property<Guid>("ConsumerGuid")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -918,14 +1629,14 @@ namespace CPPA.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<Guid>("DropRequestStatusId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
-
-                    b.Property<Guid>("StatusCodeId")
-                        .HasColumnType("uniqueidentifier");
 
                     b.Property<bool?>("SubmittedByAgent")
                         .HasColumnType("bit");
@@ -939,9 +1650,9 @@ namespace CPPA.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ConsumerId");
+                    b.HasIndex("ConsumerGuid");
 
-                    b.HasIndex("StatusCodeId");
+                    b.HasIndex("DropRequestStatusId");
 
                     b.ToTable("DropRequests", "dbo");
                 });
@@ -986,6 +1697,56 @@ namespace CPPA.Persistence.Migrations
                     b.HasIndex("DropRequestId");
 
                     b.ToTable("DropRequestExcludedDataBrokers", "dbo");
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DropRequestStatus", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("DataBrokerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DatabrokerComments")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("DropRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DropRequestStatusId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DataBrokerId");
+
+                    b.HasIndex("DropRequestId");
+
+                    b.HasIndex("DropRequestStatusId");
+
+                    b.ToTable("DropRequestStatus", (string)null);
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.FinancialYear", b =>
@@ -1455,7 +2216,7 @@ namespace CPPA.Persistence.Migrations
                         new
                         {
                             Id = new Guid("4331ecef-3bc2-4979-a1a3-c9d2e7c2bf02"),
-                            CodeName = "Lable",
+                            CodeName = "Label",
                             CreatedAt = new DateTime(2025, 5, 23, 9, 33, 55, 157, DateTimeKind.Unspecified),
                             CreatedBy = "System",
                             IsActive = true,
@@ -1491,6 +2252,776 @@ namespace CPPA.Persistence.Migrations
                             IsActive = true,
                             Order = 7,
                             StatusTypeId = new Guid("3066b52b-82d7-4445-a3cf-9c3d42ef4fde")
+                        },
+                        new
+                        {
+                            Id = new Guid("b8e2b089-3f9d-4bcf-91a8-1f2d8aef3ae0"),
+                            CodeName = "USA",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "United States",
+                            IsActive = true,
+                            Order = 1,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("56aafb16-f657-4185-8a17-df7e6f48a1fa"),
+                            CodeName = "CAN",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Canada",
+                            IsActive = true,
+                            Order = 2,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("257beaec-3a6d-4ac1-8ab6-e9a5e2cb1817"),
+                            CodeName = "GBR",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "United Kingdom",
+                            IsActive = true,
+                            Order = 3,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("af5ac8c9-7497-4fa0-9422-a13a0f0c99b8"),
+                            CodeName = "AUS",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Australia",
+                            IsActive = true,
+                            Order = 4,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("f08ccc78-2ed0-44a3-b3d2-6e3a959dcd57"),
+                            CodeName = "IND",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "India",
+                            IsActive = true,
+                            Order = 5,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("01953377-369d-4fa1-86f2-cdb5d0c67f9c"),
+                            CodeName = "DEU",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Germany",
+                            IsActive = true,
+                            Order = 6,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("510e47f3-910c-4bc8-8038-84bbb9185823"),
+                            CodeName = "FRA",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "France",
+                            IsActive = true,
+                            Order = 7,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("2e12f2c6-4f19-4616-8f43-86befe96f6fc"),
+                            CodeName = "JPN",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Japan",
+                            IsActive = true,
+                            Order = 8,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("3f659ec3-af98-4be0-ae77-f9d3fca89eb0"),
+                            CodeName = "CHN",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "China",
+                            IsActive = true,
+                            Order = 9,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("d6eea8cc-619e-4d60-8735-44b0fae83190"),
+                            CodeName = "BRA",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Brazil",
+                            IsActive = true,
+                            Order = 10,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("aee93f77-8666-4f75-b8df-ec5751707ec3"),
+                            CodeName = "ZAF",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "South Africa",
+                            IsActive = true,
+                            Order = 11,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("cb1ef419-b2fc-4acb-837f-c6cc6789b305"),
+                            CodeName = "MEX",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Mexico",
+                            IsActive = true,
+                            Order = 12,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("38951e66-f9be-4aec-a3c9-040af71f593d"),
+                            CodeName = "ITA",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Italy",
+                            IsActive = true,
+                            Order = 13,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("9dada9d2-f061-404f-a50b-f6da8de3c320"),
+                            CodeName = "RUS",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Russia",
+                            IsActive = true,
+                            Order = 14,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("a701c7d7-9ccc-4917-a4f9-90ddb288249f"),
+                            CodeName = "KOR",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "South Korea",
+                            IsActive = true,
+                            Order = 15,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("f345f7e4-cbdc-430e-8237-e97ba5a48687"),
+                            CodeName = "ESP",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Spain",
+                            IsActive = true,
+                            Order = 16,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("7cbc2a3b-4d07-400c-b2f5-cff0288393e7"),
+                            CodeName = "NLD",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Netherlands",
+                            IsActive = true,
+                            Order = 17,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("d4a3ca10-2d60-4b1b-bfcc-b93bb3d52606"),
+                            CodeName = "SWE",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Sweden",
+                            IsActive = true,
+                            Order = 18,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("36b07ea2-3490-4a36-8fa5-4d1c52855dc9"),
+                            CodeName = "NOR",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Norway",
+                            IsActive = true,
+                            Order = 19,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("c156127e-8324-4dde-b28a-3df7afbb7e6f"),
+                            CodeName = "CHE",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Switzerland",
+                            IsActive = true,
+                            Order = 20,
+                            StatusTypeId = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7")
+                        },
+                        new
+                        {
+                            Id = new Guid("e9f7cdd8-489a-4f93-86f0-5a676f77bb23"),
+                            CodeName = "AL",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Alabama",
+                            IsActive = true,
+                            Order = 1,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("5572f458-f14b-4bb1-9c7d-d429e4a21e0d"),
+                            CodeName = "AK",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Alaska",
+                            IsActive = true,
+                            Order = 2,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("04d23ad0-10ae-4f49-876d-7afbbf8f8a03"),
+                            CodeName = "AZ",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Arizona",
+                            IsActive = true,
+                            Order = 3,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("cb38c264-9724-4c97-85d6-fd7e9a52d1db"),
+                            CodeName = "AR",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Arkansas",
+                            IsActive = true,
+                            Order = 4,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("474ec99c-1a5a-4cbc-b286-ebb1d2b049e9"),
+                            CodeName = "CA",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "California",
+                            IsActive = true,
+                            Order = 5,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("f0440b45-1a29-4ff8-8b57-2ea005fdeead"),
+                            CodeName = "CO",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Colorado",
+                            IsActive = true,
+                            Order = 6,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("e44a4bda-4448-4597-a503-9f7b06056890"),
+                            CodeName = "CT",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Connecticut",
+                            IsActive = true,
+                            Order = 7,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("de9e8f9f-d60a-4f67-9d84-c181329f7794"),
+                            CodeName = "DE",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Delaware",
+                            IsActive = true,
+                            Order = 8,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("529da96a-54f5-4a5b-af1f-201d84298a58"),
+                            CodeName = "FL",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Florida",
+                            IsActive = true,
+                            Order = 9,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("b7ee18a4-1966-4d94-a4ca-1939391969b3"),
+                            CodeName = "GA",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Georgia",
+                            IsActive = true,
+                            Order = 10,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("928f444f-d011-4889-bc6a-0d85ade22698"),
+                            CodeName = "HI",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Hawaii",
+                            IsActive = true,
+                            Order = 11,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("d7ae4151-8c97-4e3d-9777-45d45618e56c"),
+                            CodeName = "ID",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Idaho",
+                            IsActive = true,
+                            Order = 12,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("9e9f1ba7-5a88-4a31-8cc2-3b7e53f23ab0"),
+                            CodeName = "IL",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Illinois",
+                            IsActive = true,
+                            Order = 13,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("6a2c9722-b488-46cd-9990-f411806e8c1d"),
+                            CodeName = "IN",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Indiana",
+                            IsActive = true,
+                            Order = 14,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("37ef7307-b66b-43dc-a0e4-6f1511240b2a"),
+                            CodeName = "IA",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Iowa",
+                            IsActive = true,
+                            Order = 15,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("2fdf3618-9b2a-48ac-afb5-79ed259ff9bb"),
+                            CodeName = "KS",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Kansas",
+                            IsActive = true,
+                            Order = 16,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("80dff772-25fb-4327-9b5b-37a992eb5476"),
+                            CodeName = "KY",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Kentucky",
+                            IsActive = true,
+                            Order = 17,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("a0990047-4b22-439c-bbcf-3961ffbefb16"),
+                            CodeName = "LA",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Louisiana",
+                            IsActive = true,
+                            Order = 18,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("7f7b573f-1ef7-45f3-b1a6-f288a6fb779d"),
+                            CodeName = "ME",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Maine",
+                            IsActive = true,
+                            Order = 19,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("3db4ea1e-55b7-4ae9-bbce-283fba21ecbc"),
+                            CodeName = "MD",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Maryland",
+                            IsActive = true,
+                            Order = 20,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("973c85f4-fb2e-4b9a-95ad-28c4f96d852d"),
+                            CodeName = "MA",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Massachusetts",
+                            IsActive = true,
+                            Order = 21,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("613c5eb2-2d06-4eac-9093-e53e8b9c3c9c"),
+                            CodeName = "MI",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Michigan",
+                            IsActive = true,
+                            Order = 22,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("6c5a897a-9aec-4ec9-b64b-92d2823d5bff"),
+                            CodeName = "MN",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Minnesota",
+                            IsActive = true,
+                            Order = 23,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("828de574-4525-4bbf-a625-31b0ec6281a7"),
+                            CodeName = "MS",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Mississippi",
+                            IsActive = true,
+                            Order = 24,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("ec722d72-8fbc-42af-ae19-4d26153f2f6a"),
+                            CodeName = "MO",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Missouri",
+                            IsActive = true,
+                            Order = 25,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("3bdb9a7e-cfad-43b0-b992-3b08645f5bfb"),
+                            CodeName = "MT",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Montana",
+                            IsActive = true,
+                            Order = 26,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("86e336ca-c00d-4d69-bdbd-12558bc62e3e"),
+                            CodeName = "NE",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Nebraska",
+                            IsActive = true,
+                            Order = 27,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("8a1c0512-b9f6-4e70-bdcf-ff67d3e6d628"),
+                            CodeName = "NV",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Nevada",
+                            IsActive = true,
+                            Order = 28,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("85578b74-bc41-4d82-8f91-40015badbcb8"),
+                            CodeName = "NH",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "New Hampshire",
+                            IsActive = true,
+                            Order = 29,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("921a8d68-b7f8-4e54-a03f-6e2a22d0f251"),
+                            CodeName = "NJ",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "New Jersey",
+                            IsActive = true,
+                            Order = 30,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("2e4b3c06-e9f7-4f62-a096-48e4651d0767"),
+                            CodeName = "NM",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "New Mexico",
+                            IsActive = true,
+                            Order = 31,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("7d2cf02f-7fa9-4e0e-8f5e-40de4d67e84d"),
+                            CodeName = "NY",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "New York",
+                            IsActive = true,
+                            Order = 32,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("b8d8de82-5830-478b-91e0-20a36c0f6514"),
+                            CodeName = "NC",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "North Carolina",
+                            IsActive = true,
+                            Order = 33,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("496bf6e2-215d-41df-885d-8868806d2fb7"),
+                            CodeName = "ND",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "North Dakota",
+                            IsActive = true,
+                            Order = 34,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("432e9db6-1dba-448d-8086-ea1bc66f10d0"),
+                            CodeName = "OH",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Ohio",
+                            IsActive = true,
+                            Order = 35,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("515a4e07-d82e-434a-b988-b315ad831e7b"),
+                            CodeName = "OK",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Oklahoma",
+                            IsActive = true,
+                            Order = 36,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("675edc07-817f-44f1-80a6-5d845435fdce"),
+                            CodeName = "OR",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Oregon",
+                            IsActive = true,
+                            Order = 37,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("13c4fa61-4a17-4814-a84f-e6f50adc6228"),
+                            CodeName = "PA",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Pennsylvania",
+                            IsActive = true,
+                            Order = 38,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("a0e43e17-b42f-4149-b229-66094fa6d169"),
+                            CodeName = "RI",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Rhode Island",
+                            IsActive = true,
+                            Order = 39,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("53886a62-8260-4cc3-b6dd-3a8b16a2b3f1"),
+                            CodeName = "SC",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "South Carolina",
+                            IsActive = true,
+                            Order = 40,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("31623a3e-013d-44a7-9ca3-3b8aa9e08d1a"),
+                            CodeName = "SD",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "South Dakota",
+                            IsActive = true,
+                            Order = 41,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("8b3026ff-8712-476f-8666-6a7cba4fbd2e"),
+                            CodeName = "TN",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Tennessee",
+                            IsActive = true,
+                            Order = 42,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("5a02bb27-d4ce-443b-bf73-68249b414dbf"),
+                            CodeName = "TX",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Texas",
+                            IsActive = true,
+                            Order = 43,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("87e7f9d1-d3e3-41cd-9f3a-b6da7978766a"),
+                            CodeName = "UT",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Utah",
+                            IsActive = true,
+                            Order = 44,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("6f35a3c6-34ea-4046-89e8-2d6f3ff0dd13"),
+                            CodeName = "VT",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Vermont",
+                            IsActive = true,
+                            Order = 45,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("435f9d82-2ef0-4a7e-91e0-8fa33a7ed8c5"),
+                            CodeName = "VA",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Virginia",
+                            IsActive = true,
+                            Order = 46,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("e3a56d1a-d2d2-4644-9f62-68fc26ed3239"),
+                            CodeName = "WA",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Washington",
+                            IsActive = true,
+                            Order = 47,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("22db0f7c-8584-44c9-a2b0-f0195f1d6053"),
+                            CodeName = "WV",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "West Virginia",
+                            IsActive = true,
+                            Order = 48,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("fad1203a-98a6-471b-989e-38ec9511b9f7"),
+                            CodeName = "WI",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Wisconsin",
+                            IsActive = true,
+                            Order = 49,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
+                        },
+                        new
+                        {
+                            Id = new Guid("44a7a83f-82dc-44d5-86c0-f5e78a0f12a2"),
+                            CodeName = "WY",
+                            CreatedAt = new DateTime(2025, 5, 23, 8, 11, 48, 487, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            Description = "Wyoming",
+                            IsActive = true,
+                            Order = 50,
+                            StatusTypeId = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6")
                         });
                 });
 
@@ -1600,6 +3131,22 @@ namespace CPPA.Persistence.Migrations
                             CreatedBy = "System",
                             IsActive = true,
                             Name = "QuestionType"
+                        },
+                        new
+                        {
+                            Id = new Guid("cd849b5b-89f5-484f-8c96-8294c956d3b7"),
+                            CreatedAt = new DateTime(2025, 6, 5, 9, 31, 19, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            IsActive = true,
+                            Name = "Country"
+                        },
+                        new
+                        {
+                            Id = new Guid("e8708f99-36a0-4e39-ae1f-1daa2deab6d6"),
+                            CreatedAt = new DateTime(2025, 6, 5, 9, 31, 19, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "System",
+                            IsActive = true,
+                            Name = "State"
                         });
                 });
 
@@ -1646,67 +3193,318 @@ namespace CPPA.Persistence.Migrations
                     b.ToTable("Notes");
                 });
 
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.Complaint", b =>
+                {
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.LookUpCode", "ContactReasonLookup")
+                        .WithMany()
+                        .HasForeignKey("ContactReasonId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("CPPA.Domain.Entities.Consumer.Status", "Status")
+                        .WithMany()
+                        .HasForeignKey("StatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ContactReasonLookup");
+
+                    b.Navigation("Status");
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.Consumer", b =>
+                {
+                    b.HasOne("CPPA.Domain.Entities.Consumer.ConsumerStatus", "ConsumerStatus")
+                        .WithMany()
+                        .HasForeignKey("ConsumerStatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ConsumerStatus");
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerAgent", b =>
+                {
+                    b.HasOne("CPPA.Domain.Entities.Consumer.Consumer", "Consumer")
+                        .WithOne("Agents")
+                        .HasForeignKey("CPPA.Domain.Entities.Consumer.ConsumerAgent", "ConsumerGuid")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CPPA.Domain.Entities.Consumer.ConsumerAgentCodes", "RelationshipToIndividual")
+                        .WithMany()
+                        .HasForeignKey("RelationshipToIndividualId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ConsumerAgent_ConsumerAgentCode");
+
+                    b.Navigation("Consumer");
+
+                    b.Navigation("RelationshipToIndividual");
+                });
+
             modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerDevice", b =>
                 {
                     b.HasOne("CPPA.Domain.Entities.Consumer.Consumer", "Consumer")
                         .WithMany("Devices")
-                        .HasForeignKey("ConsumerId")
+                        .HasForeignKey("ConsumerGuid")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CPPA.Domain.Entities.Consumer.DeletionStatus", "DeletionStatus")
+                        .WithMany()
+                        .HasForeignKey("DeletionStatusId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.LookUpCode", null)
-                        .WithMany("ConsumerDevices")
-                        .HasForeignKey("LookUpCodeId");
-
                     b.Navigation("Consumer");
+
+                    b.Navigation("DeletionStatus");
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerDeviceDeletionStatus", b =>
+                {
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DataBroker", "DataBroker")
+                        .WithMany()
+                        .HasForeignKey("DataBrokerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ConsumerDeviceDeletionStatus_DataBrokers");
+
+                    b.HasOne("CPPA.Domain.Entities.Consumer.DeletionStatus", "DeletionStatus")
+                        .WithMany()
+                        .HasForeignKey("DeletionStatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ConsumerDeviceDeletionStatus_DeletionStatus");
+
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DropRequest", "DropRequest")
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_ConsumerDeviceDeletionStatus_DropRequests");
+
+                    b.Navigation("DataBroker");
+
+                    b.Navigation("DeletionStatus");
+
+                    b.Navigation("DropRequest");
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerEmail", b =>
                 {
                     b.HasOne("CPPA.Domain.Entities.Consumer.Consumer", "Consumer")
                         .WithMany("Emails")
-                        .HasForeignKey("ConsumerId")
+                        .HasForeignKey("ConsumerGuid")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CPPA.Domain.Entities.Consumer.DeletionStatus", "DeletionStatus")
+                        .WithMany()
+                        .HasForeignKey("DeletionStatusId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Consumer");
+
+                    b.Navigation("DeletionStatus");
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerEmailDeletionStatus", b =>
+                {
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DataBroker", "DataBroker")
+                        .WithMany()
+                        .HasForeignKey("DataBrokerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ConsumerEmailDeletionStatus_DataBrokers");
+
+                    b.HasOne("CPPA.Domain.Entities.Consumer.DeletionStatus", "DeletionStatus")
+                        .WithMany()
+                        .HasForeignKey("DeletionStatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ConsumerEmailDeletionStatus_DeletionStatus");
+
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DropRequest", "DropRequest")
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_ConsumerEmailDeletionStatus_DropRequests");
+
+                    b.Navigation("DataBroker");
+
+                    b.Navigation("DeletionStatus");
+
+                    b.Navigation("DropRequest");
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerName", b =>
                 {
                     b.HasOne("CPPA.Domain.Entities.Consumer.Consumer", "Consumer")
                         .WithMany("Names")
-                        .HasForeignKey("ConsumerId")
+                        .HasForeignKey("ConsumerGuid")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CPPA.Domain.Entities.Consumer.DeletionStatus", "DeletionStatus")
+                        .WithMany()
+                        .HasForeignKey("DeletionStatusId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.LookUpCode", null)
-                        .WithMany("ConsumerNames")
-                        .HasForeignKey("LookUpCodeId");
-
                     b.Navigation("Consumer");
+
+                    b.Navigation("DeletionStatus");
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerPhone", b =>
                 {
                     b.HasOne("CPPA.Domain.Entities.Consumer.Consumer", "Consumer")
                         .WithMany("Phones")
-                        .HasForeignKey("ConsumerId")
+                        .HasForeignKey("ConsumerGuid")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CPPA.Domain.Entities.Consumer.DeletionStatus", "DeletionStatus")
+                        .WithMany()
+                        .HasForeignKey("DeletionStatusId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Consumer");
+
+                    b.Navigation("DeletionStatus");
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerPhonesDeletionStatus", b =>
+                {
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DataBroker", "DataBroker")
+                        .WithMany()
+                        .HasForeignKey("DataBrokerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ConsumerPhonesDeletionStatus_DataBrokers");
+
+                    b.HasOne("CPPA.Domain.Entities.Consumer.DeletionStatus", "DeletionStatus")
+                        .WithMany()
+                        .HasForeignKey("DeletionStatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ConsumerPhonesDeletionStatus_DeletionStatus");
+
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DropRequest", "DropRequest")
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_ConsumerPhonesDeletionStatus_DropRequests");
+
+                    b.Navigation("DataBroker");
+
+                    b.Navigation("DeletionStatus");
+
+                    b.Navigation("DropRequest");
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerZipCode", b =>
                 {
                     b.HasOne("CPPA.Domain.Entities.Consumer.Consumer", "Consumer")
                         .WithMany("ZipCodes")
-                        .HasForeignKey("ConsumerId")
+                        .HasForeignKey("ConsumerGuid")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CPPA.Domain.Entities.Consumer.DeletionStatus", "DeletionStatus")
+                        .WithMany()
+                        .HasForeignKey("DeletionStatusId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Consumer");
+
+                    b.Navigation("DeletionStatus");
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.ConsumerZipCodesDeletionStatus", b =>
+                {
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DataBroker", "DataBroker")
+                        .WithMany()
+                        .HasForeignKey("DataBrokerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ConsumerZipCodesDeletionStatus_DataBrokers");
+
+                    b.HasOne("CPPA.Domain.Entities.Consumer.DeletionStatus", "DeletionStatus")
+                        .WithMany()
+                        .HasForeignKey("DeletionStatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ConsumerZipCodesDeletionStatus_DeletionStatus");
+
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DropRequest", "DropRequest")
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_ConsumerZipCodesDeletionStatus_DropRequests");
+
+                    b.Navigation("DataBroker");
+
+                    b.Navigation("DeletionStatus");
+
+                    b.Navigation("DropRequest");
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.Status", b =>
+                {
+                    b.HasOne("CPPA.Domain.Entities.Consumer.StatusType", "StatusType")
+                        .WithMany("Statuses")
+                        .HasForeignKey("StatusTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StatusType");
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumers.ConsumerNamesDeletionStatus", b =>
+                {
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DataBroker", "DataBroker")
+                        .WithMany()
+                        .HasForeignKey("DataBrokerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ConsumerNamesDeletionStatus_DataBrokers");
+
+                    b.HasOne("CPPA.Domain.Entities.Consumer.DeletionStatus", "DeletionStatus")
+                        .WithMany()
+                        .HasForeignKey("DeletionStatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ConsumerNamesDeletionStatus_DeletionStatus");
+
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.LookUpCode", "LookUpCode")
+                        .WithMany()
+                        .HasForeignKey("HashTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ConsumerNamesDeletionStatus_LookUpCode");
+
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DropRequest", "DropRequest")
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_ConsumerNamesDeletionStatus_DropRequests");
+
+                    b.Navigation("DataBroker");
+
+                    b.Navigation("DeletionStatus");
+
+                    b.Navigation("DropRequest");
+
+                    b.Navigation("LookUpCode");
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.CommunicationTemplate", b =>
@@ -1743,6 +3541,10 @@ namespace CPPA.Persistence.Migrations
                         .WithMany("DataBrokers")
                         .HasForeignKey("LookUpTypeId");
 
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DataBroker", "ParentDatabroker")
+                        .WithMany("InverseParentDatabroker")
+                        .HasForeignKey("ParentDatabrokerId");
+
                     b.HasOne("CPPA.Domain.Entities.CpaaAdmin.LookUpCode", "StatusCode")
                         .WithMany("DataBrokers")
                         .HasForeignKey("StatusCodeId")
@@ -1750,6 +3552,8 @@ namespace CPPA.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("FinancialYear");
+
+                    b.Navigation("ParentDatabroker");
 
                     b.Navigation("StatusCode");
                 });
@@ -1771,6 +3575,42 @@ namespace CPPA.Persistence.Migrations
                     b.Navigation("DataBroker");
 
                     b.Navigation("StatusCode");
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DataBrokerKeyPreference", b =>
+                {
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DataBrokerKey", "DataBrokerKey")
+                        .WithMany("DataBrokerKeyPreferences")
+                        .HasForeignKey("DataBrokerKeyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DataBrokerKey");
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DataBrokerQuestion", b =>
+                {
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.FinancialYear", "FinancialYear")
+                        .WithMany()
+                        .HasForeignKey("FinancialYearId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DataBrokerQuestion", "ParentQuestion")
+                        .WithMany("ChildQuestions")
+                        .HasForeignKey("ParentQuestionId");
+
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.LookUpCode", "QuestionType")
+                        .WithMany()
+                        .HasForeignKey("QuestionTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FinancialYear");
+
+                    b.Navigation("ParentQuestion");
+
+                    b.Navigation("QuestionType");
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DataBrokerQuestionAnswer", b =>
@@ -1811,6 +3651,27 @@ namespace CPPA.Persistence.Migrations
                     b.Navigation("Databroker");
                 });
 
+            modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DataDownload", b =>
+                {
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DataBrokerKey", "DataBrokerKey")
+                        .WithMany()
+                        .HasForeignKey("DataBrokerKeyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_DataDownload_DataBrokerKey");
+
+                    b.HasOne("CPPA.Domain.Entities.Consumer.Status", "Status")
+                        .WithMany()
+                        .HasForeignKey("StatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_DataDownload_Status");
+
+                    b.Navigation("DataBrokerKey");
+
+                    b.Navigation("Status");
+                });
+
             modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DatabrokerPayment", b =>
                 {
                     b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DataBroker", "Databroker")
@@ -1822,13 +3683,19 @@ namespace CPPA.Persistence.Migrations
                     b.HasOne("CPPA.Domain.Entities.CpaaAdmin.FinancialYear", "FinancialYear")
                         .WithMany("DatabrokerPayments")
                         .HasForeignKey("FinancialYearId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("CPPA.Domain.Entities.CpaaAdmin.LookUpCode", "PaymentStatus")
-                        .WithMany("DatabrokerPayments")
+                        .WithMany()
                         .HasForeignKey("PaymentStatusId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.LookUpCode", "PaymentType")
+                        .WithMany()
+                        .HasForeignKey("PaymentTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Databroker");
@@ -1836,25 +3703,28 @@ namespace CPPA.Persistence.Migrations
                     b.Navigation("FinancialYear");
 
                     b.Navigation("PaymentStatus");
+
+                    b.Navigation("PaymentType");
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DropRequest", b =>
                 {
                     b.HasOne("CPPA.Domain.Entities.Consumer.Consumer", "Consumer")
-                        .WithMany()
-                        .HasForeignKey("ConsumerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.LookUpCode", "StatusCode")
                         .WithMany("DropRequests")
-                        .HasForeignKey("StatusCodeId")
+                        .HasForeignKey("ConsumerGuid")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("CPPA.Domain.Entities.Consumer.Status", "Status")
+                        .WithMany()
+                        .HasForeignKey("DropRequestStatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_DropRequests_Status");
+
                     b.Navigation("Consumer");
 
-                    b.Navigation("StatusCode");
+                    b.Navigation("Status");
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DropRequestExcludedDataBroker", b =>
@@ -1862,18 +3732,47 @@ namespace CPPA.Persistence.Migrations
                     b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DataBroker", "DataBroker")
                         .WithMany("DropRequestExcludedDataBrokers")
                         .HasForeignKey("DataBrokerId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DropRequest", "DropRequest")
                         .WithMany("DropRequestExcludedDataBrokers")
                         .HasForeignKey("DropRequestId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("DataBroker");
 
                     b.Navigation("DropRequest");
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DropRequestStatus", b =>
+                {
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DataBroker", "DataBroker")
+                        .WithMany()
+                        .HasForeignKey("DataBrokerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CPPA.Domain.Entities.CpaaAdmin.DropRequest", "DropRequest")
+                        .WithMany("DropRequestStatuses")
+                        .HasForeignKey("DropRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_DropRequestStatus_DropRequests");
+
+                    b.HasOne("CPPA.Domain.Entities.Consumer.Status", "Status")
+                        .WithMany()
+                        .HasForeignKey("DropRequestStatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_DropRequestStatus_Status");
+
+                    b.Navigation("DataBroker");
+
+                    b.Navigation("DropRequest");
+
+                    b.Navigation("Status");
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.LookUpCode", b =>
@@ -1889,7 +3788,11 @@ namespace CPPA.Persistence.Migrations
 
             modelBuilder.Entity("CPPA.Domain.Entities.Consumer.Consumer", b =>
                 {
+                    b.Navigation("Agents");
+
                     b.Navigation("Devices");
+
+                    b.Navigation("DropRequests");
 
                     b.Navigation("Emails");
 
@@ -1898,6 +3801,11 @@ namespace CPPA.Persistence.Migrations
                     b.Navigation("Phones");
 
                     b.Navigation("ZipCodes");
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.Consumer.StatusType", b =>
+                {
+                    b.Navigation("Statuses");
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DataBroker", b =>
@@ -1911,16 +3819,27 @@ namespace CPPA.Persistence.Migrations
                     b.Navigation("DatabrokerPayments");
 
                     b.Navigation("DropRequestExcludedDataBrokers");
+
+                    b.Navigation("InverseParentDatabroker");
+                });
+
+            modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DataBrokerKey", b =>
+                {
+                    b.Navigation("DataBrokerKeyPreferences");
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DataBrokerQuestion", b =>
                 {
+                    b.Navigation("ChildQuestions");
+
                     b.Navigation("DataBrokerQuestionAnswers");
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.DropRequest", b =>
                 {
                     b.Navigation("DropRequestExcludedDataBrokers");
+
+                    b.Navigation("DropRequestStatuses");
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.FinancialYear", b =>
@@ -1934,19 +3853,11 @@ namespace CPPA.Persistence.Migrations
                 {
                     b.Navigation("CommunicationTemplates");
 
-                    b.Navigation("ConsumerDevices");
-
-                    b.Navigation("ConsumerNames");
-
                     b.Navigation("DataBrokerKeys");
 
                     b.Navigation("DataBrokerQuestionAnswers");
 
                     b.Navigation("DataBrokers");
-
-                    b.Navigation("DatabrokerPayments");
-
-                    b.Navigation("DropRequests");
                 });
 
             modelBuilder.Entity("CPPA.Domain.Entities.CpaaAdmin.LookUpType", b =>
