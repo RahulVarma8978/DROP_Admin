@@ -8,6 +8,7 @@ using CPPA.SharedKernel.Interfaces;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Azure.Amqp.Framing;
 using Microsoft.Extensions.Options;
 using NetTopologySuite.Index.HPRtree;
 using System.Linq.Expressions;
@@ -42,7 +43,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             try
             {
 
-               
+
                 var guid = name.ToLower() switch
                 {
                     "country" => "cd849b5b-89f5-484f-8c96-8294c956d3b7",
@@ -58,9 +59,12 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 var predicates = new List<Expression<Func<LookUpCode, bool>>>
                  {
                      d => d.StatusTypeId == Guid.Parse(guid)
-                 };    
+                 };
 
-                var existingQuery = new GenericQueryList<LookUpCode, LookUpCodeDto>(predicates);
+
+
+                var existingQuery = new ListEntitiesQuery<LookUpCode, LookUpCodeDto>(pageNumber: 1,
+                        pageSize: int.MaxValue);
                 var existingDto = await _mediator.Send(existingQuery, cancellationToken);
 
 
@@ -69,7 +73,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                     payload: existingDto,
                     topicName: _azureServiceBusOptions.TopicName);
 
-                return Ok(existingDto);
+                return Ok(existingDto.Items.Where(s => s.StatusTypeId == Guid.Parse(guid)).Select(s => new LookUpCodeDto { Name = s.Name, Description = s.Description, Id = s.Id, Order = s.Order }).ToList());
             }
             catch (Exception ex)
             {
@@ -78,6 +82,6 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             }
         }
 
-        
+
     }
 }
