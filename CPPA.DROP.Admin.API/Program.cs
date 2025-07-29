@@ -282,7 +282,10 @@ builder.Services.AddStackExchangeRedisCache(options =>
 builder.Services.Configure<AzureServiceBusOptions>(builder.Configuration.GetSection("AzureServiceBus"));
 builder.Services.AddSingleton<IMessageBusService, AzureServiceBusService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-
+// ADLS
+builder.Services.Configure<AzureBlobStorageOptions>(builder.Configuration.GetSection("AzureDataLakeStorage"));
+builder.Services.AddSingleton<ILogMessageHandler, AzureBlobLogHandler>();
+builder.Services.AddHostedService<ServiceBusLogSubscriber>();
 var app = builder.Build();
 
 // 🌐 Swagger UI in development
