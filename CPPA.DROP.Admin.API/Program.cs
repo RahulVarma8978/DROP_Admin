@@ -5,6 +5,8 @@ using CPPA.CrossCutting.Middleware;
 using CPPA.CrossCuttingConcerns.Authorization;
 using CPPA.Domain.Entities.Consumer;
 using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.Infrastructure.AzureBlobStorage;
+using CPPA.Infrastructure.AzureDataLakeStorage;
 using CPPA.Infrastructure.Identity;
 using CPPA.Infrastructure.Messaging;
 using CPPA.Persistence.Contexts;
