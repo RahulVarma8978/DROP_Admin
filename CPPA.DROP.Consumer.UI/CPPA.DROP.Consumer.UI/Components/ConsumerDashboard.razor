@@ -54,7 +54,7 @@
                                 <InputText @bind-Value="newName.FirstName" class="form-control" placeholder="First Name" />
                                 @if (IsNewNameDuplicate(newName.FirstName, newName.LastName))
                                 {
-                                    <div class="text-danger small">Name Duplicate Not Allowed</div>
+                                    <div class="text-danger small">Duplicate name is not allowed</div>
                                 }
                                 <ValidationMessage For="@(() => newName.FirstName)" />
 
@@ -115,6 +115,10 @@
                         <InputForms>
                             <div class="col wf-250px">
                                 <InputText @bind-Value="newZip.ZipCode" class="form-control" placeholder="Zip Code" />
+                                @if (IsZipCodeDuplicate(newZip.ZipCode))
+                                {
+                                    <div class="text-danger small">Duplicate zip code is not allowed</div>
+                                }
                                 <ValidationMessage For="@(() => newZip.ZipCode)" />
                             </div>
                         </InputForms>
@@ -170,7 +174,7 @@
                                 class="form-control" />
                                 @if (IsNewEmailDuplicate(newEmail.Email))
                                 {
-                                    <div class="text-danger small">Email Duplicate Not Allowed</div>
+                                    <div class="text-danger small">Duplicate email is not allowed</div>
                                 }
                                 <ValidationMessage For="@(() => newEmail.Email)" />
                             </div>
@@ -229,7 +233,7 @@
                                 class="form-control" />
                                 @if (IsNewPhoneDuplicate(newPhone.PhoneNumber))
                                 {
-                                    <div class="text-danger small">Phone Number Duplicate Not Allowed</div>
+                                    <div class="text-danger small">Duplicate phone number is not allowed</div>
                                 }
                                 <ValidationMessage For="@(() => newPhone.PhoneNumber)" />
 
@@ -277,6 +281,10 @@
                         <InputForms>
                             <div class="col wf-250px">
                                 <InputText @bind-Value="newDevice.DeviceIdentifier" class="form-control" placeholder="Device ID" />
+                                @if (IsNewDeviceDuplicate(newDevice.DeviceIdentifier))
+                                {
+                                    <div class="text-danger small">Duplicate device is not allowed</div>
+                                }
                                 <ValidationMessage For="@(() => newDevice.DeviceIdentifier)" />
                             </div>
                         </InputForms>
@@ -583,7 +591,7 @@ OnMarkVerified="ClearVerifyingStates" />
 
     private void SaveAddZip()
     {
-        if (string.IsNullOrWhiteSpace(newZip.ZipCode))
+        if (IsZipCodeDuplicate(newZip.ZipCode))
         {
             return;
         }
@@ -599,9 +607,9 @@ OnMarkVerified="ClearVerifyingStates" />
 
     private void SaveAddEmail()
     {
-        if (string.IsNullOrWhiteSpace(newEmail.Email))
+        if (IsNewEmailDuplicate(newEmail.Email))
         {
-            return; 
+            return;
         }
         var emailToSave = newEmail.Email;
         var tempId = Guid.NewGuid();
@@ -620,9 +628,9 @@ OnMarkVerified="ClearVerifyingStates" />
 
     private void SaveAddPhone()
     {
-        if (string.IsNullOrWhiteSpace(newPhone.PhoneNumber))
+        if (IsNewPhoneDuplicate(newPhone.PhoneNumber))
         {
-            return; 
+            return;
         }
         var phoneToSave = newPhone.PhoneNumber;
         var tempId = Guid.NewGuid();
@@ -643,9 +651,9 @@ OnMarkVerified="ClearVerifyingStates" />
 
     private void SaveAddDevice()
     {
-        if (string.IsNullOrWhiteSpace(newDevice.DeviceIdentifier))
+        if (IsNewDeviceDuplicate(newDevice.DeviceIdentifier))
         {
-            return; 
+            return;
         }
         var tempId = Guid.NewGuid();
         newDevice.TempId = tempId;
@@ -714,6 +722,11 @@ OnMarkVerified="ClearVerifyingStates" />
                 StateHasChanged();
                 return;
             }
+            if (!ValidateAllDuplicates())
+            {
+                StateHasChanged();
+                return;
+            }
             SpinnerService.Show();
             showSuccessMessage = false;
             submitErrorMessage = string.Empty;
@@ -760,6 +773,16 @@ OnMarkVerified="ClearVerifyingStates" />
             SpinnerService.Hide();
         }
     }
+
+    private bool ValidateAllDuplicates()
+    {
+        return ValidateDuplicateNames()
+            && ValidateDuplicateZipCodes()
+            && ValidateDuplicateEmailAddresses()
+            && ValidateDuplicatePhoneNumbers()
+            && ValidateDuplicateDeviceIdentifiers();
+    }
+
     private bool ValidateDuplicateNames()
     {
         var allNames = new List<ConsumerNameDto>();
@@ -783,6 +806,100 @@ OnMarkVerified="ClearVerifyingStates" />
             .GroupBy(n => new { n.FirstName, n.LastName })
             .Where(g => g.Count() > 1)
             .Any();
+
+        return !duplicates;
+    }
+
+    private bool ValidateDuplicateZipCodes()
+    {
+        var allZipCodes = new List<ConsumerZipCodeDto>();
+
+        // Add existing zip codes
+        allZipCodes.AddRange(formDto.ZipCodes);
+
+        // Add new zip if being added
+        if (isAddingZip && !string.IsNullOrWhiteSpace(newZip.ZipCode))
+        {
+            allZipCodes.Add(newZip);
+        }
+
+        var zipCodeValues = allZipCodes
+            .Where(z => !string.IsNullOrWhiteSpace(z.ZipCode))
+            .Select(z => z.ZipCode?.Trim())
+            .ToList();
+
+        var duplicates = zipCodeValues
+            .GroupBy(z => z)
+            .Any(g => g.Count() > 1);
+
+        return !duplicates;
+    }
+
+    private bool ValidateDuplicateEmailAddresses()
+    {
+        var allEmails = new List<ConsumerEmailDto>();
+
+        allEmails.AddRange(formDto.EmailAddresses);
+
+        if (isAddingEmail && !string.IsNullOrWhiteSpace(newEmail.Email))
+        {
+            allEmails.Add(newEmail);
+        }
+
+        var emailValues = allEmails
+            .Where(e => !string.IsNullOrWhiteSpace(e.Email))
+            .Select(e => e.Email?.Trim().ToLower()) // normalize casing
+            .ToList();
+
+        var duplicates = emailValues
+            .GroupBy(e => e)
+            .Any(g => g.Count() > 1);
+
+        return !duplicates;
+    }
+
+    private bool ValidateDuplicatePhoneNumbers()
+    {
+        var allPhones = new List<ConsumerPhoneDto>();
+
+        allPhones.AddRange(formDto.PhoneNumbers);
+
+        if (isAddingPhone && !string.IsNullOrWhiteSpace(newPhone.PhoneNumber))
+        {
+            allPhones.Add(newPhone);
+        }
+
+        var phoneValues = allPhones
+            .Where(p => !string.IsNullOrWhiteSpace(p.PhoneNumber))
+            .Select(p => p.PhoneNumber?.Trim())
+            .ToList();
+
+        var duplicates = phoneValues
+            .GroupBy(p => p)
+            .Any(g => g.Count() > 1);
+
+        return !duplicates;
+    }
+
+    private bool ValidateDuplicateDeviceIdentifiers()
+    {
+        var allDevices = new List<ConsumerDeviceDto>();
+
+        allDevices.AddRange(formDto.DeviceIdentifiers);
+
+        if (isAddingDevice && !string.IsNullOrWhiteSpace(newDevice.DeviceIdentifier))
+        {
+            allDevices.Add(newDevice);
+        }
+
+        var deviceValues = allDevices
+            .Where(d => !string.IsNullOrWhiteSpace(d.DeviceIdentifier))
+            .Select(d => d.DeviceIdentifier?.Trim())
+            .ToList();
+
+        var duplicates = deviceValues
+            .GroupBy(d => d)
+            .Any(g => g.Count() > 1);
 
         return !duplicates;
     }
@@ -867,6 +984,11 @@ OnMarkVerified="ClearVerifyingStates" />
             {
                 submitErrorMessage = "Please enter data for all added fields or remove empty fields.";
                 showSubmitError = true;
+                StateHasChanged();
+                return;
+            }
+            if (!ValidateAllDuplicates())
+            {
                 StateHasChanged();
                 return;
             }
@@ -1000,6 +1122,26 @@ OnMarkVerified="ClearVerifyingStates" />
         var existingEmails = Consumer?.EmailAddresses ?? new List<ConsumerEmailDto>();
         return existingEmails.Any(e => !string.IsNullOrWhiteSpace(e.Email) &&
                                      e.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private bool IsZipCodeDuplicate(string zipCode)
+    {
+        if (string.IsNullOrWhiteSpace(zipCode)) return false;
+
+        // Check against existing zipCodes in Consumer
+        var existingZipCodes = Consumer?.ZipCodes ?? new List<ConsumerZipCodeDto>();
+        return existingZipCodes.Any(e => !string.IsNullOrWhiteSpace(e.ZipCode) &&
+                                     e.ZipCode.Equals(zipCode, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private bool IsNewDeviceDuplicate(string device)
+    {
+        if (string.IsNullOrWhiteSpace(device)) return false;
+
+        // Check against existing zipCodes in Consumer
+        var existingDevices = Consumer?.DeviceIdentifiers ?? new List<ConsumerDeviceDto>();
+        return existingDevices.Any(e => !string.IsNullOrWhiteSpace(e.DeviceIdentifier) &&
+                                     e.DeviceIdentifier.Equals(device, StringComparison.OrdinalIgnoreCase));
     }
 
     private bool IsNewPhoneDuplicate(string phone)
