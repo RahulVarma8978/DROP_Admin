@@ -55,14 +55,14 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
             if (channel == "sms")
             {
                 var fromNumber = _configuration["AzureCommunicationServices:FromPhoneNumber"];
-                await _smsClient.SendAsync(from: fromNumber, to: new[] { contact }, message: $"Your verification code is {code}");
+                await _smsClient.SendAsync(from: fromNumber, to: new[] { contact }, message: $"Your verification code is {code}. The OTP will expire in 10 minutes. Please complete verification promptly.");
             }
             else if (channel == "email")
             {
                 var emailRecipients = new EmailRecipients(new[] { new Azure.Communication.Email.EmailAddress(contact) });
                 var emailMessage = new EmailMessage(
                     senderAddress: _configuration["AzureCommunicationServices:SenderEmail"],
-                    content: new EmailContent("DROP Verification") { PlainText = $"Your code is {code}." },
+                    content: new EmailContent("DROP Verification") { PlainText = $"Your drop application verification code is {code}. The OTP will expire in 10 minutes. Please complete verification promptly." },
                     recipients: emailRecipients);
                 await _emailClient.SendAsync(wait: WaitUntil.Completed, message: emailMessage);
             }
@@ -117,7 +117,7 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
 
                     code = string.Join(". ", code.ToCharArray());
 
-                    var ttsMessage = $"Please listen carefully. Your verification code is {code}. Please enter this code to verify your phone number.";
+                    var ttsMessage = $"Please listen carefully. Your verification code is {code}. Please enter this code to verify your phone number. The OTP will expire in 10 minutes. Please complete verification promptly.";
                     var textSource = new TextSource(ttsMessage)
                     {
                         VoiceName = "en-US-JennyNeural"
