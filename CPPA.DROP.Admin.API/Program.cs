@@ -5,6 +5,8 @@ using CPPA.CrossCutting.Middleware;
 using CPPA.CrossCuttingConcerns.Authorization;
 using CPPA.Domain.Entities.Consumer;
 using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.Infrastructure.AzureBlobStorage;
+using CPPA.Infrastructure.AzureDataLakeStorage;
 using CPPA.Infrastructure.Identity;
 using CPPA.Infrastructure.Messaging;
 using CPPA.Persistence.Contexts;
@@ -282,7 +284,10 @@ builder.Services.AddStackExchangeRedisCache(options =>
 builder.Services.Configure<AzureServiceBusOptions>(builder.Configuration.GetSection("AzureServiceBus"));
 builder.Services.AddSingleton<IMessageBusService, AzureServiceBusService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-
+// ADLS
+builder.Services.Configure<AzureBlobStorageOptions>(builder.Configuration.GetSection("AzureDataLakeStorage"));
+builder.Services.AddSingleton<ILogMessageHandler, AzureBlobLogHandler>();
+builder.Services.AddHostedService<ServiceBusLogSubscriber>();
 var app = builder.Build();
 
 // 🌐 Swagger UI in development

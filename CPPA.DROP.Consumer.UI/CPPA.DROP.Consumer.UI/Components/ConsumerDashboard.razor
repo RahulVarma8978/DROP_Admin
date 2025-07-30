@@ -46,12 +46,16 @@
                     <ConsumerProfileField ConsumerField="@newName"
                     FilteredValue="@newName.GetFilteredNameValue()"
                     NoWrap="true"
-                    CanSaveField="@(!string.IsNullOrEmpty(newName.FirstName) && !string.IsNullOrEmpty(newName.LastName))"
+                    CanSaveField="@(!string.IsNullOrEmpty(newName.FirstName) && !string.IsNullOrEmpty(newName.LastName) && !IsNewNameDuplicate(newName.FirstName, newName.LastName))"
                     OnSave="@(() => SaveAddName())"
                     OnRemove="@(() => CancelAddName())">
                         <InputForms>
                             <div class="col wf-250px">
                                 <InputText @bind-Value="newName.FirstName" class="form-control" placeholder="First Name" />
+                                @if (IsNewNameDuplicate(newName.FirstName, newName.LastName))
+                                {
+                                    <div class="text-danger small">Duplicate name is not allowed</div>
+                                }
                                 <ValidationMessage For="@(() => newName.FirstName)" />
 
                                 <InputText @bind-Value="newName.MiddleName" class="form-control" placeholder="Middle Name" />
@@ -105,12 +109,16 @@
                     <ConsumerProfileField ConsumerField="@newZip"
                     FilteredValue="@newZip.GetFilteredZipCodeValue()"
                     NoWrap="true"
-                    CanSaveField="@(!string.IsNullOrEmpty(newZip.ZipCode))"
+                    CanSaveField="@(!string.IsNullOrWhiteSpace(newZip.ZipCode))"
                     OnSave="@(() => SaveAddZip())"
                     OnRemove="@(() => CancelAddZip())">
                         <InputForms>
                             <div class="col wf-250px">
                                 <InputText @bind-Value="newZip.ZipCode" class="form-control" placeholder="Zip Code" />
+                                @if (IsZipCodeDuplicate(newZip.ZipCode))
+                                {
+                                    <div class="text-danger small">Duplicate zip code is not allowed</div>
+                                }
                                 <ValidationMessage For="@(() => newZip.ZipCode)" />
                             </div>
                         </InputForms>
@@ -142,7 +150,7 @@
                             <i class="bi bi-x fs-3 text-danger"></i>
                         </button>
                     }
-                    
+
                 </div>
             </div>
         }
@@ -154,7 +162,7 @@
                     FilteredValue="@newEmail.GetFilteredEmailValue()"
                     NoWrap="true"
                     SaveButtonText="Verify"
-                                          CanSaveField="@(!string.IsNullOrEmpty(newEmail.Email) && !IsNewPhoneDuplicate(newEmail.Email))"
+                    CanSaveField="@(!string.IsNullOrWhiteSpace(newEmail.Email) && !IsNewEmailDuplicate(newEmail.Email))"
                     OnSave="@(() => SaveAddEmail())"
                     OnRemove="@(() => CancelAddEmail())">
                         <InputForms>
@@ -166,7 +174,7 @@
                                 class="form-control" />
                                 @if (IsNewEmailDuplicate(newEmail.Email))
                                 {
-                                    <div class="text-danger small">Email Duplicate Not Allowed</div>
+                                    <div class="text-danger small">Duplicate email is not allowed</div>
                                 }
                                 <ValidationMessage For="@(() => newEmail.Email)" />
                             </div>
@@ -213,7 +221,7 @@
                     FilteredValue="@newPhone.GetFilteredPhoneValue()"
                     NoWrap="true"
                     SaveButtonText="Verify"
-                    CanSaveField="@(!string.IsNullOrEmpty(newPhone.PhoneNumber) && !IsNewPhoneDuplicate(newPhone.PhoneNumber))"
+                    CanSaveField="@(!string.IsNullOrWhiteSpace(newPhone.PhoneNumber) && !IsNewPhoneDuplicate(newPhone.PhoneNumber))"
                     OnSave="@(() => SaveAddPhone())"
                     OnRemove="@(() => CancelAddPhone())">
                         <InputForms>
@@ -225,7 +233,7 @@
                                 class="form-control" />
                                 @if (IsNewPhoneDuplicate(newPhone.PhoneNumber))
                                 {
-                                    <div class="text-danger small">Phone Number Duplicate Not Allowed</div>
+                                    <div class="text-danger small">Duplicate phone number is not allowed</div>
                                 }
                                 <ValidationMessage For="@(() => newPhone.PhoneNumber)" />
 
@@ -267,12 +275,16 @@
                     <ConsumerProfileField ConsumerField="@newDevice"
                     FilteredValue="@newDevice.GetFilteredDeviceValue()"
                     NoWrap="true"
-                    CanSaveField="@(!string.IsNullOrEmpty(newDevice.DeviceIdentifier))"
+                    CanSaveField="@(!string.IsNullOrWhiteSpace(newDevice.DeviceIdentifier))"
                     OnSave="@(() => SaveAddDevice())"
                     OnRemove="@(() => CancelAddDevice())">
                         <InputForms>
                             <div class="col wf-250px">
                                 <InputText @bind-Value="newDevice.DeviceIdentifier" class="form-control" placeholder="Device ID" />
+                                @if (IsNewDeviceDuplicate(newDevice.DeviceIdentifier))
+                                {
+                                    <div class="text-danger small">Duplicate device is not allowed</div>
+                                }
                                 <ValidationMessage For="@(() => newDevice.DeviceIdentifier)" />
                             </div>
                         </InputForms>
@@ -287,19 +299,54 @@
     {
         <div class="text-danger mt-3 d-flex justify-content-between align-items-start">
             <div>
-                @if (submitErrorMessage.Contains("Error creating consumer with drop request:"))
-                {
-                    <span>@submitErrorMessage.Replace("Error creating consumer with drop request:", "").Trim()</span>
-                }
-                else
-                {
-                    @submitErrorMessage
-                }
+                  @submitErrorMessage
             </div>
             <button type="button" class="text-danger btn-close" @onclick="() => { showSubmitError = false; submitErrorMessage = string.Empty; }" aria-label="Close"></button>
         </div>
     }
-
+    @if (showWithdrawErrorMessage)
+    {
+        <div class="text-danger mt-3 d-flex justify-content-between align-items-start">
+            <div>
+                    @withdrawErrorMessage
+            </div>
+            <button type="button" class="text-danger btn-close" @onclick="() => { showWithdrawErrorMessage = false; withdrawErrorMessage = string.Empty; }" aria-label="Close"></button>
+        </div>
+    }
+    @if (showSuccessMessage)
+    {
+        <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    @successMessage
+                </div>
+                <button type="button" class="text-success btn-close" @onclick="() => { showSuccessMessage = false; successMessage = string.Empty; }" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+    @if (showWithdrawMessage)
+    {
+        <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    @withdrawMessage
+                </div>
+                <button type="button" class="text-success btn-close" @onclick="() => { showWithdrawMessage = false; withdrawMessage = string.Empty; }" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+    @if (showCancelDialog)
+    {
+        <div class="modal-overlay">
+            <div class="modal-content">
+                <p>Are you sure to cancel the drop request</p>
+                <div class="modal-buttons">
+                    <button class="modal-button" @onclick="CancelTrue">Yes</button>
+                    <button class="modal-button" @onclick="CancelFalse">No</button>
+                </div>
+            </div>
+        </div>
+    }
     <div class="row mt-4 mb-3">
 
         <div class="col-sm-auto">
@@ -343,10 +390,22 @@ OnMarkVerified="ClearVerifyingStates" />
 
     // Track newly added items that should show cross icon
     private HashSet<Guid> newlyAddedFieldIds = new();
+    private bool showVerificationErrors = false;
 
     // Error handling for submit request
     private bool showSubmitError = false;
     private string submitErrorMessage = string.Empty;
+
+    private bool showCancelDialog = false;
+
+    private bool showSuccessMessage = false;
+    private string successMessage = string.Empty;
+
+    private bool showWithdrawMessage = false;
+    private string withdrawMessage = string.Empty;
+
+    private bool showWithdrawErrorMessage = false;
+    private string withdrawErrorMessage = string.Empty;
 
     // Add state flags
     private bool isAddingName = false;
@@ -378,7 +437,84 @@ OnMarkVerified="ClearVerifyingStates" />
             SharedRequestService.SetRequestId(dropRequest.Id);
         }
     }
+    private Task HandleWithdrawRequest()
+    {
+        showCancelDialog = true;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+    private void CancelFalse()
+    {
+        showCancelDialog = false;
+    }
+    private async Task CancelTrue()
+    {
+        try
+        {
+            showWithdrawMessage = false;
+            withdrawMessage = string.Empty;
+            SpinnerService.Show();
+            var requestDto = new DropRequestUpdateDto
+                {
+                    Id = SharedRequestService.CurrentRequestId
+                };
+            var result = await ConsumerApiClient.CancelDropRequest(requestDto);
+            showWithdrawMessage = true;
+            withdrawMessage = "Drop request is cancelled Successfully";
+            NavigationManager.NavigateTo("/droprequest", forceLoad: true);
+            showCancelDialog = false;
+            StateHasChanged();
+        }
+        catch (HttpRequestException ex)
+        {
+            withdrawErrorMessage = ex.Message;
+            showWithdrawErrorMessage = true;
+            showCancelDialog = false;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Failed to handle Withdrawn DropRequest: {ex.Message}");
+        }
+        finally
+        {
+            SpinnerService.Hide();
+        }
+    }
+    private bool ValidateVerificationStatus()
+    {
+        var unverifiedEmails = new List<ConsumerEmailDto>();
+        var unverifiedPhones = new List<ConsumerPhoneDto>();
+      
+        if (isAddingEmail && !string.IsNullOrWhiteSpace(newEmail.Email) && newEmail.IsVerifiedStatus != VerificationStatus.VERIFIED)
+        {
+            unverifiedEmails.Add(newEmail);
+        }
 
+        if (isAddingPhone && !string.IsNullOrWhiteSpace(newPhone.PhoneNumber) && newPhone.IsVerifiedStatus != VerificationStatus.VERIFIED)
+        {
+            unverifiedPhones.Add(newPhone);
+        }
+
+        if (unverifiedEmails.Any() || unverifiedPhones.Any())
+        {
+            showVerificationErrors = true;
+            submitErrorMessage = "";
+
+            if (unverifiedEmails.Any())
+            {
+                submitErrorMessage += "Email Verification is Required. ";
+            }
+            if (unverifiedPhones.Any())
+            {
+                submitErrorMessage += "Phone Verification is Required.";
+            }
+
+            return false;
+        }
+
+        showVerificationErrors = false;
+        return true;
+    }
     private ConsumerIdentityFormDto CloneForm(ConsumerIdentityFormDto original)
     {
         return new ConsumerIdentityFormDto
@@ -439,6 +575,10 @@ OnMarkVerified="ClearVerifyingStates" />
 
     private void SaveAddName()
     {
+        if (IsNewNameDuplicate(newName.FirstName, newName.LastName))
+        {
+            return;
+        }
         var tempId = Guid.NewGuid();
         newName.TempId = tempId;
         newlyAddedFieldIds.Add(tempId);
@@ -451,6 +591,10 @@ OnMarkVerified="ClearVerifyingStates" />
 
     private void SaveAddZip()
     {
+        if (IsZipCodeDuplicate(newZip.ZipCode))
+        {
+            return;
+        }
         var tempId = Guid.NewGuid();
         newZip.TempId = tempId;
         newlyAddedFieldIds.Add(tempId);
@@ -463,6 +607,10 @@ OnMarkVerified="ClearVerifyingStates" />
 
     private void SaveAddEmail()
     {
+        if (IsNewEmailDuplicate(newEmail.Email))
+        {
+            return;
+        }
         var emailToSave = newEmail.Email;
         var tempId = Guid.NewGuid();
         newEmail.TempId = tempId;
@@ -480,6 +628,10 @@ OnMarkVerified="ClearVerifyingStates" />
 
     private void SaveAddPhone()
     {
+        if (IsNewPhoneDuplicate(newPhone.PhoneNumber))
+        {
+            return;
+        }
         var phoneToSave = newPhone.PhoneNumber;
         var tempId = Guid.NewGuid();
         newPhone.TempId = tempId;
@@ -499,6 +651,10 @@ OnMarkVerified="ClearVerifyingStates" />
 
     private void SaveAddDevice()
     {
+        if (IsNewDeviceDuplicate(newDevice.DeviceIdentifier))
+        {
+            return;
+        }
         var tempId = Guid.NewGuid();
         newDevice.TempId = tempId;
         newlyAddedFieldIds.Add(tempId);
@@ -550,7 +706,30 @@ OnMarkVerified="ClearVerifyingStates" />
     {
         try
         {
+            if (isAddingEmail || isAddingPhone)
+            {
+                if (!ValidateVerificationStatus())
+                {
+                    showSubmitError = true;
+                    StateHasChanged();
+                    return;
+                }
+            }
+            if (!ValidateEmptyAddedFields())
+            {
+                submitErrorMessage = "Please enter data for all added fields or remove empty fields.";
+                showSubmitError = true;
+                StateHasChanged();
+                return;
+            }
+            if (!ValidateAllDuplicates())
+            {
+                StateHasChanged();
+                return;
+            }
             SpinnerService.Show();
+            showSuccessMessage = false;
+            submitErrorMessage = string.Empty;
 
             // Create a clean DTO with only newly added items
             var newItemsDto = new ConsumerIdentityFormDto
@@ -578,6 +757,9 @@ OnMarkVerified="ClearVerifyingStates" />
 
                 editContext = new EditContext(formDto);
                 newlyAddedFieldIds.Clear();
+                
+                successMessage = "Your deletion request data saved successfully."; 
+                showSuccessMessage = true;
                 StateHasChanged();
             }
         }
@@ -592,6 +774,153 @@ OnMarkVerified="ClearVerifyingStates" />
         }
     }
 
+    private bool ValidateAllDuplicates()
+    {
+        return ValidateDuplicateNames()
+            && ValidateDuplicateZipCodes()
+            && ValidateDuplicateEmailAddresses()
+            && ValidateDuplicatePhoneNumbers()
+            && ValidateDuplicateDeviceIdentifiers();
+    }
+
+    private bool ValidateDuplicateNames()
+    {
+        var allNames = new List<ConsumerNameDto>();
+
+        // Add existing names
+        allNames.AddRange(formDto.Names);
+
+        // Add new name if being added
+        if (isAddingName && !string.IsNullOrWhiteSpace(newName.FirstName) && !string.IsNullOrWhiteSpace(newName.LastName))
+        {
+            allNames.Add(newName);
+        }
+
+        var nameCombinations = allNames
+            .Where(n => !string.IsNullOrWhiteSpace(n.FirstName) && !string.IsNullOrWhiteSpace(n.LastName))
+            .Select(n => new { FirstName = n.FirstName?.Trim().ToLower(), LastName = n.LastName?.Trim().ToLower() })
+            .ToList();
+
+        // Check for duplicates
+        var duplicates = nameCombinations
+            .GroupBy(n => new { n.FirstName, n.LastName })
+            .Where(g => g.Count() > 1)
+            .Any();
+
+        return !duplicates;
+    }
+
+    private bool ValidateDuplicateZipCodes()
+    {
+        var allZipCodes = new List<ConsumerZipCodeDto>();
+
+        // Add existing zip codes
+        allZipCodes.AddRange(formDto.ZipCodes);
+
+        // Add new zip if being added
+        if (isAddingZip && !string.IsNullOrWhiteSpace(newZip.ZipCode))
+        {
+            allZipCodes.Add(newZip);
+        }
+
+        var zipCodeValues = allZipCodes
+            .Where(z => !string.IsNullOrWhiteSpace(z.ZipCode))
+            .Select(z => z.ZipCode?.Trim())
+            .ToList();
+
+        var duplicates = zipCodeValues
+            .GroupBy(z => z)
+            .Any(g => g.Count() > 1);
+
+        return !duplicates;
+    }
+
+    private bool ValidateDuplicateEmailAddresses()
+    {
+        var allEmails = new List<ConsumerEmailDto>();
+
+        allEmails.AddRange(formDto.EmailAddresses);
+
+        if (isAddingEmail && !string.IsNullOrWhiteSpace(newEmail.Email))
+        {
+            allEmails.Add(newEmail);
+        }
+
+        var emailValues = allEmails
+            .Where(e => !string.IsNullOrWhiteSpace(e.Email))
+            .Select(e => e.Email?.Trim().ToLower()) // normalize casing
+            .ToList();
+
+        var duplicates = emailValues
+            .GroupBy(e => e)
+            .Any(g => g.Count() > 1);
+
+        return !duplicates;
+    }
+
+    private bool ValidateDuplicatePhoneNumbers()
+    {
+        var allPhones = new List<ConsumerPhoneDto>();
+
+        allPhones.AddRange(formDto.PhoneNumbers);
+
+        if (isAddingPhone && !string.IsNullOrWhiteSpace(newPhone.PhoneNumber))
+        {
+            allPhones.Add(newPhone);
+        }
+
+        var phoneValues = allPhones
+            .Where(p => !string.IsNullOrWhiteSpace(p.PhoneNumber))
+            .Select(p => p.PhoneNumber?.Trim())
+            .ToList();
+
+        var duplicates = phoneValues
+            .GroupBy(p => p)
+            .Any(g => g.Count() > 1);
+
+        return !duplicates;
+    }
+
+    private bool ValidateDuplicateDeviceIdentifiers()
+    {
+        var allDevices = new List<ConsumerDeviceDto>();
+
+        allDevices.AddRange(formDto.DeviceIdentifiers);
+
+        if (isAddingDevice && !string.IsNullOrWhiteSpace(newDevice.DeviceIdentifier))
+        {
+            allDevices.Add(newDevice);
+        }
+
+        var deviceValues = allDevices
+            .Where(d => !string.IsNullOrWhiteSpace(d.DeviceIdentifier))
+            .Select(d => d.DeviceIdentifier?.Trim())
+            .ToList();
+
+        var duplicates = deviceValues
+            .GroupBy(d => d)
+            .Any(g => g.Count() > 1);
+
+        return !duplicates;
+    }
+
+    private bool IsNewNameDuplicate(string firstName, string lastName)
+    {
+        if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName)) return false;
+
+        var currentName = new { FirstName = firstName.Trim().ToLower(), LastName = lastName.Trim().ToLower() };
+
+        // Check against existing names in Consumer
+        var existingNames = Consumer?.Names ?? new List<ConsumerNameDto>();
+        return existingNames.Any(n => !string.IsNullOrWhiteSpace(n.FirstName) && !string.IsNullOrWhiteSpace(n.LastName) &&
+                                    n.FirstName?.Trim().ToLower() == currentName.FirstName &&
+                                    n.LastName?.Trim().ToLower() == currentName.LastName);
+    }
+
+    private void CheckForDuplicateNames()
+    {
+        StateHasChanged();
+    }
     private void UpdateDbIds<T>(List<T> updatedItems, List<T> originalItems) where T : class
     {
         foreach (var updatedItem in updatedItems)
@@ -625,6 +954,7 @@ OnMarkVerified="ClearVerifyingStates" />
         }
     }
 
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -641,6 +971,27 @@ OnMarkVerified="ClearVerifyingStates" />
     {
         try
         {
+            if (isAddingEmail || isAddingPhone)
+            {
+                if (!ValidateVerificationStatus())
+                {
+                    showSubmitError = true;
+                    StateHasChanged();
+                    return;
+                }
+            }
+            if (!ValidateEmptyAddedFields())
+            {
+                submitErrorMessage = "Please enter data for all added fields or remove empty fields.";
+                showSubmitError = true;
+                StateHasChanged();
+                return;
+            }
+            if (!ValidateAllDuplicates())
+            {
+                StateHasChanged();
+                return;
+            }
             SpinnerService.Show();
             showSubmitError = false;
             submitErrorMessage = string.Empty;
@@ -681,27 +1032,7 @@ OnMarkVerified="ClearVerifyingStates" />
         }
     }
 
-    private async Task HandleWithdrawRequest()
-    {
-        try
-        {
-            SpinnerService.Show();
-            var requestDto = new DropRequestUpdateDto
-                {
-                    ConsumerGuid = Consumer.ConsumerGuid,
-                    WithdrawRequest = true
-                };
-            await ConsumerApiClient.CancelDropRequest(requestDto);
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Failed to handle Withdrawn DropRequest: {ex.Message}");
-        }
-        finally
-        {
-            SpinnerService.Hide();
-        }
-    }
+   
 
     private void ShowDataBrokerList()
     {
@@ -793,6 +1124,26 @@ OnMarkVerified="ClearVerifyingStates" />
                                      e.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
     }
 
+    private bool IsZipCodeDuplicate(string zipCode)
+    {
+        if (string.IsNullOrWhiteSpace(zipCode)) return false;
+
+        // Check against existing zipCodes in Consumer
+        var existingZipCodes = Consumer?.ZipCodes ?? new List<ConsumerZipCodeDto>();
+        return existingZipCodes.Any(e => !string.IsNullOrWhiteSpace(e.ZipCode) &&
+                                     e.ZipCode.Equals(zipCode, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private bool IsNewDeviceDuplicate(string device)
+    {
+        if (string.IsNullOrWhiteSpace(device)) return false;
+
+        // Check against existing zipCodes in Consumer
+        var existingDevices = Consumer?.DeviceIdentifiers ?? new List<ConsumerDeviceDto>();
+        return existingDevices.Any(e => !string.IsNullOrWhiteSpace(e.DeviceIdentifier) &&
+                                     e.DeviceIdentifier.Equals(device, StringComparison.OrdinalIgnoreCase));
+    }
+
     private bool IsNewPhoneDuplicate(string phone)
     {
         if (string.IsNullOrWhiteSpace(phone)) return false;
@@ -801,5 +1152,56 @@ OnMarkVerified="ClearVerifyingStates" />
         var existingPhones = Consumer?.PhoneNumbers ?? new List<ConsumerPhoneDto>();
         return existingPhones.Any(p => !string.IsNullOrWhiteSpace(p.PhoneNumber) &&
                                      p.PhoneNumber.Equals(phone, StringComparison.OrdinalIgnoreCase));
+    }
+    private bool ValidateEmptyAddedFields()
+    {
+        // Check for empty added fields in newly added items
+        bool hasEmptyNames = formDto.Names
+            .Where(n => n.TempId.HasValue && newlyAddedFieldIds.Contains(n.TempId.Value))
+            .Any(n => string.IsNullOrWhiteSpace(n.FirstName) && string.IsNullOrWhiteSpace(n.LastName));
+
+        bool hasEmptyZipCodes = formDto.ZipCodes
+            .Where(z => z.TempId.HasValue && newlyAddedFieldIds.Contains(z.TempId.Value))
+            .Any(z => string.IsNullOrWhiteSpace(z.ZipCode));
+
+        bool hasEmptyEmails = formDto.EmailAddresses
+            .Where(e => e.TempId.HasValue && newlyAddedFieldIds.Contains(e.TempId.Value))
+            .Any(e => string.IsNullOrWhiteSpace(e.Email));
+
+        bool hasEmptyPhones = formDto.PhoneNumbers
+            .Where(p => p.TempId.HasValue && newlyAddedFieldIds.Contains(p.TempId.Value))
+            .Any(p => string.IsNullOrWhiteSpace(p.PhoneNumber));
+
+        bool hasEmptyDevices = formDto.DeviceIdentifiers
+            .Where(d => d.TempId.HasValue && newlyAddedFieldIds.Contains(d.TempId.Value))
+            .Any(d => string.IsNullOrWhiteSpace(d.DeviceIdentifier));
+
+        // Check for empty fields in the process of being added
+        if (isAddingName && string.IsNullOrWhiteSpace(newName.FirstName) && string.IsNullOrWhiteSpace(newName.LastName))
+        {
+            hasEmptyNames = true;
+        }
+
+        if (isAddingZip && string.IsNullOrWhiteSpace(newZip.ZipCode))
+        {
+            hasEmptyZipCodes = true;
+        }
+
+        if (isAddingEmail && string.IsNullOrWhiteSpace(newEmail.Email))
+        {
+            hasEmptyEmails = true;
+        }
+
+        if (isAddingPhone && string.IsNullOrWhiteSpace(newPhone.PhoneNumber))
+        {
+            hasEmptyPhones = true;
+        }
+
+        if (isAddingDevice && string.IsNullOrWhiteSpace(newDevice.DeviceIdentifier))
+        {
+            hasEmptyDevices = true;
+        }
+
+        return !hasEmptyNames && !hasEmptyZipCodes && !hasEmptyEmails && !hasEmptyPhones && !hasEmptyDevices;
     }
 }

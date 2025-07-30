@@ -47,7 +47,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         [Required(ErrorMessage = "Contact Reason is required.")]
         public Guid ContactReasonId { get; set; } 
 
-        public string AdditonalInformation { get; set; }
+        public string? AdditionalInformation { get; set; }
 
         public Guid StatusId { get; set; }
 

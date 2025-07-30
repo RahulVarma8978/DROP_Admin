@@ -170,12 +170,12 @@
                         <label for="additionalInfo" class="form-label fw-semibold">Your Question</label>
                         @if (existingComplaint != null)
                         {
-                            <div class="form-control-plaintext">@existingComplaint.AdditonalInformation</div>
+                            <div class="form-control-plaintext">@existingComplaint.AdditionalInformation</div>
                         }
                         else
                         {
-                            <InputTextArea id="additionalInfo" class="form-control" @bind-Value="complaint.AdditonalInformation" rows="5" />
-                            <ValidationMessage For="@(() => complaint.AdditonalInformation)" /> 
+                            <InputTextArea id="additionalInfo" class="form-control" @bind-Value="complaint.AdditionalInformation" rows="5" />
+                            <ValidationMessage For="@(() => complaint.AdditionalInformation)" /> 
                         }
                     </div>
                 </div>
@@ -290,8 +290,8 @@ else
             var id when id == ComplaintReasonIds.IssueswithDropStatus => "Issues with DROP status",
             var id when id == ComplaintReasonIds.Issueswithmydataprofile => "Issues with My data profile",
             var id when id == ComplaintReasonIds.Feedbackandsuggestions => "Feedback and suggestions",
-            var id when id == ComplaintReasonIds.Others => "Other",
-            _ => "Unknown"
+            var id when id == ComplaintReasonIds.Others => "Other"
+            
         };
     }
 
@@ -307,13 +307,14 @@ else
             if (consumerGuid.HasValue)
             {
                 complaint.ConsumerGuId = consumerGuid.Value;
-            }
+            
             complaint.StatusId = ComplaintStatusIds.PendingApproval;
             complaint.Category = "Consumer"; 
 
             await ConsumerApiClient.CreateComplaintAsync(complaint);
             isSubmitted = true;
             await JSRuntime.InvokeVoidAsync("window.scrollTo", 0, 0);
+            }
         }
         catch (Exception ex)
         {

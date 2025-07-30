@@ -71,14 +71,14 @@ namespace CPPA.DROP.Consumer.UI.Components.Validators
     }
     public class ConsumerDateOfBirthValidator : AbstractValidator<string>
     {
-        public ConsumerDateOfBirthValidator()
-        {
-            RuleFor(dobStr => dobStr)
-                .NotEmpty()
-                .WithMessage("Date of Birth is required.")
-                .Must(dobStr => DateTime.TryParse(dobStr, out var date) && date < DateTime.Now)
-                .WithMessage("Date must be a valid date in the past.");
-        }
+        //public ConsumerDateOfBirthValidator()
+        //{
+        //    RuleFor(dobStr => dobStr)
+        //        .NotEmpty()
+        //        .WithMessage("Date of Birth is required.")
+        //        .Must(dobStr => DateTime.TryParse(dobStr, out var date) && date < DateTime.Now)
+        //        .WithMessage("Date must be a valid date in the past.");
+        //}
     }
 
     public class ConsumerZipCodeValidator : AbstractValidator<ConsumerZipCodeDto>
@@ -119,14 +119,14 @@ namespace CPPA.DROP.Consumer.UI.Components.Validators
 
     public class ConsumerPhoneNumberValidatorWithVerification : ConsumerPhoneNumberValidator
     {
-        public ConsumerPhoneNumberValidatorWithVerification()
-        {
-            RuleFor(PhoneNumber => PhoneNumber.PhoneNumber)
-                .Must((PhoneNumber, Value) => PhoneNumber.IsVerifiedStatus == VerificationStatus.VERIFIED)
-                .When(PhoneNumber => !string.IsNullOrEmpty(PhoneNumber.PhoneNumber))
-                .WithMessage("Phone number must be verified.")
-                .When(PhoneNumber => !PhoneNumber.IsSaved());
-        }
+        //public ConsumerPhoneNumberValidatorWithVerification()
+        //{
+        //    RuleFor(PhoneNumber => PhoneNumber.PhoneNumber)
+        //        .Must((PhoneNumber, Value) => PhoneNumber.IsVerifiedStatus == VerificationStatus.VERIFIED)
+        //        .When(PhoneNumber => !string.IsNullOrEmpty(PhoneNumber.PhoneNumber))
+        //        .WithMessage("Phone number must be verified.")
+        //        .When(PhoneNumber => !PhoneNumber.IsSaved());
+        //}
     }
 
     public class ConsumerEmailAddressValidator : AbstractValidator<ConsumerEmailDto>
@@ -154,13 +154,13 @@ namespace CPPA.DROP.Consumer.UI.Components.Validators
     public class ConsumerEmailAddressValidatorWithVerification : ConsumerEmailAddressValidator
     {
 
-        public ConsumerEmailAddressValidatorWithVerification()
-        {
-            RuleFor(EmailAddress => EmailAddress.Email)
-                .Must((EmailAddress, Value) => EmailAddress.IsVerifiedStatus == VerificationStatus.VERIFIED)
-                .When(EmailAddress => !string.IsNullOrEmpty(EmailAddress.Email))
-                .When(EmailAddress => !EmailAddress.IsSaved())
-                .WithMessage("Email address must be verified.");
-        }
+        //public ConsumerEmailAddressValidatorWithVerification()
+        //{
+        //    RuleFor(EmailAddress => EmailAddress.Email)
+        //        .Must((EmailAddress, Value) => EmailAddress.IsVerifiedStatus == VerificationStatus.VERIFIED)
+        //        .When(EmailAddress => !string.IsNullOrEmpty(EmailAddress.Email))
+        //        .When(EmailAddress => !EmailAddress.IsSaved())
+        //        .WithMessage("Email address must be verified.");
+        //}
     }
 }

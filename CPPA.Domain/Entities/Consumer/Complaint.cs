@@ -38,7 +38,7 @@ namespace CPPA.Domain.Entities.Consumer
 
         public Guid? ContactReasonId { get; set; }
 
-        public string? AdditonalInformation { get; set; }
+        public string? AdditionalInformation { get; set; }
 
         [Required]
         public Guid StatusId { get; set; }
@@ -60,7 +60,7 @@ namespace CPPA.Domain.Entities.Consumer
     public class ComplaintStatusIds
     {
         public static readonly Guid PendingApproval = new Guid("27926C73-5C8E-44F4-9086-3E8C22BA10C7");
-        public static readonly Guid Rejected = new Guid("68ACA017-F060-4576-BCAB-72ECD8DFECC4");
+        public static readonly Guid Rejected = new Guid("EB610E87-4C4C-4303-ADD7-37C094493EAF");
         public static readonly Guid Approved = new Guid("F0D078A6-4D86-496D-A8F7-AFC6F5BB7E58");
     }
     public class ComplaintReasonIds 
