@@ -189,6 +189,12 @@
     {
         if (firstRender)
         {
+            var countries = await DataBorkerApiClient.GetDropdownDataAsync("country");
+            var states = await DataBorkerApiClient.GetDropdownDataAsync("state");
+            States = states.Select(s => s.Description).ToList();
+            Countries = countries.Select(s => s.Description).ToList();
+
+          
             registrationModel.Databroker = new DataBrokerCreateDto
             {
                 AddressFields = new DataBrokerAddressDto

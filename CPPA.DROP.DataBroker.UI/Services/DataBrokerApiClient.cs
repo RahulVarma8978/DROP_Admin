@@ -215,5 +215,27 @@ namespace CPPA.DROP.DataBroker.UI.Services
             }
             throw new HttpRequestException($"Error making payment for data broker question: {response.ReasonPhrase}");
         }
+
+        public async Task<List<LookUpCodeDto>> GetDropdownDataAsync(string name)
+        {
+            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            var response = await client.GetAsync($"api/dropdown/{name}");
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadAsStringAsync();
+
+                if (string.IsNullOrEmpty(result))
+                {
+                    return null;
+                }
+                else
+                {
+                    var results = JsonConvert.DeserializeObject<List<LookUpCodeDto>>(result);
+
+                    return results.OrderBy(x => x.Order).ToList();
+                }
+            }
+            throw new HttpRequestException($"Error fetching dropdown");
+        }
     }
 }
