@@ -1,0 +1,283 @@
+﻿@page "/check-eligibility"
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@using Microsoft.JSInterop
+@using CPPA.DROP.Consumer.UI.Components.Pages
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IHttpContextAccessor HttpContextAccessor
+@inject IJSRuntime JSRuntime
+@inject IConfiguration Configuration
+@inject IHttpClientFactory HttpClientFactory
+
+<PageTitle>Check Eligibility</PageTitle>
+
+<div class="eligibility-container">
+    <div class="stepper-wrapper">
+        <div class="step-container">
+            <div class="step-circle active"></div>
+            <div class="step-line"></div>
+        </div>
+        <div class="step-container">
+            <div class="step-circle"></div>
+            <div class="step-line"></div>
+        </div>
+        <div class="step-container">
+            <div class="step-circle"></div>
+        </div>
+    </div>
+
+    <div class="step-labels">
+        <div class="step-label active">Check eligibility</div>
+        <div class="step-label">Fill out request</div>
+        <div class="step-label">Submit request</div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="eligibility-content">
+        <div class="eligibility-text">
+            <p>
+                You can use DROP if you're a <a href="/check-eligibility" @onclick="ShowCaliforniaResidentModal" class="california-link">California resident.</a>
+            </p>
+            <p>
+                Verify you're a California resident through <strong>
+                    <img src="Images/SocureLogo.jpg" alt="Socure" style="height: 30px; vertical-align: middle;" /><i class="bi bi-question-circle ms-1" @onclick="ShowSocureModal" style="cursor: pointer;"></i>
+                </strong> or through <strong>
+                    <img src="Images/logingovimg.png" alt="LOGIN.GOV" style="height: 20px; vertical-align: middle;" /><i class="bi bi-question-circle ms-1" @onclick="ShowLoginGovModal" style="cursor: pointer;"></i>
+                </strong>
+            </p>
+            <p>
+                They are trusted identification service providers. Once verified, you'll be directed back to DROP.
+            </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="eligibility-actions">
+            <button class="btn btn-primary" @onclick="() => LoginUser(AuthOptions[0].ConfigSection)">
+                Use Socure
+            </button>
+            <button class="btn btn-primary" @onclick="() => LoginUser(AuthOptions[1].ConfigSection)">
+                Use Login.gov
+            </button>
+        </div>
+
+        <div class="eligibility-links">
+            <a href="" class="help-link">Having trouble with Login.gov or Socure?</a>
+            <a href="" @onclick="ExitDrop" class="exit-link">Exit DROP</a>
+        </div>
+    </div>
+</div>
+
+<!-- Socure Modal -->
+@if (showSocureModal)
+{
+    <div class="modal-overlay" @onclick="CloseSocureModal">
+        <div class="modal-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <h3>Learn more about <img src="Images/SocureLogo.jpg" alt="Socure" style="height: 3.125rem; vertical-align: middle; margin-left: 8px;" /></h3>
+                <button class="modal-close" @onclick="CloseSocureModal">×</button>
+            </div>
+            <div class="modal-body">
+                <h4>What is Socure.com?</h4>
+                <p>Socure is a third-party verification service. You'll be asked a series of questions to verify your identity. You do not need to create an account.</p>
+                <p>For more information on Socure.com, please visit <a href="#" class="modal-link">Socure</a></p>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Login.gov Modal -->
+@if (showLoginGovModal)
+{
+    <div class="modal-overlay" @onclick="CloseLoginGovModal">
+        <div class="modal-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <h3>Learn more about <img src="Images/logingovimg.png" alt="LOGIN.GOV" style="height: 24px; vertical-align: middle; margin-left: 8px;" /></h3>
+                <button class="modal-close" @onclick="CloseLoginGovModal">×</button>
+            </div>
+            <div class="modal-body">
+                <h4>What is Login.gov?</h4>
+                <p>Login.gov is used by many government agencies for identity verification. If you do not already have an account, you'll have to create one.</p>
+                <p>For more information on Login.gov, please visit the <a href="#" class="modal-link">Login.gov Help Center</a></p>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- California Resident Modal -->
+@if (showCaliforniaResidentModal)
+{
+    <div class="modal-overlay" @onclick="CloseCaliforniaResidentModal">
+        <div class="modal-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <h3>California resident</h3>
+                <button class="modal-close" @onclick="CloseCaliforniaResidentModal">×</button>
+            </div>
+            <div class="modal-body">
+                <p>Generally, if you live in California, you're probably a California resident.</p>
+                <p>You're a resident if either apply:</p>
+                <ul>
+                    <li>Present in California for other than a temporary or transitory purpose.</li>
+                    <li>Domiciled in California, but outside California for a temporary or transitory purpose.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private bool isTermsAccepted = false;
+    private bool isAuthenticated = false;
+    private string? baseUrl;
+    private string? errorMessage;
+    private bool isLogged = false;
+
+    // Modal state variables
+    private bool showSocureModal = false;
+    private bool showLoginGovModal = false;
+    private bool showCaliforniaResidentModal = false;
+
+    private record AuthOption(string Display, string ConfigSection);
+
+    private List<AuthOption> AuthOptions = new()
+    {
+        new AuthOption("Get started with PII", "OidcPIIConfig"),
+        new AuthOption("Use Login.gov", "OidcConfig")
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity != null && user.Identity.IsAuthenticated && user.FindFirst("res_us_ca")?.Value == "1")
+        {
+            isAuthenticated = true;
+        }
+        else if (user.Identity != null && !user.Identity.IsAuthenticated && isLogged)
+        {
+            isAuthenticated = false;
+            await JSRuntime.InvokeVoidAsync("localStorage.clear");
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("console.log", "Checking reCAPTCHA v3 initialization");
+                var grecaptchaExists = await JSRuntime.InvokeAsync<bool>("eval", "typeof grecaptcha !== 'undefined'");
+                if (!grecaptchaExists)
+                {
+                    errorMessage = "reCAPTCHA v3 failed to load. Please check your network or try again.";
+                    StateHasChanged();
+                }
+                else
+                {
+                    await JSRuntime.InvokeVoidAsync("console.log", "reCAPTCHA v3 initialized successfully");
+                }
+            }
+            catch (Exception ex)
+            {
+                errorMessage = $"reCAPTCHA v3 initialization error: {ex.Message}";
+                StateHasChanged();
+            }
+
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity != null && user.Identity.IsAuthenticated)
+            {
+                var californiaResident = user.FindFirst("res_us_ca")?.Value ?? string.Empty;
+
+                if (californiaResident == "1")
+                {
+                    // California resident
+                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
+                    Navigation.NavigateTo("authentication/login?returnUrl=/dropRequest", forceLoad: true);
+                }
+                else
+                {
+                    // Non-California resident
+                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
+                    Navigation.NavigateTo("authentication/login?returnUrl=/NonCAResident", forceLoad: true);
+                }
+            }
+        }
+    }
+
+    private async Task LoginUser(string configSection)
+    {
+        try
+        {
+            // Get the scheme from the config section in secrets.json
+            var scheme = Configuration[$"{configSection}:AuthnScheme"];
+
+            // Set the cookie for the scheme
+            await JSRuntime.InvokeVoidAsync("eval", $"document.cookie = 'authn_scheme={scheme}; path=/'");
+
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            if (authState?.User?.Identity != null && !authState.User.Identity.IsAuthenticated)
+            {
+                Navigation.NavigateTo("authentication/login?returnUrl=/droprequest", forceLoad: true);
+                //Navigation.NavigateTo("authentication/login", forceLoad: true);
+            }
+            else
+            {
+                Navigation.NavigateTo("/dropRequest", forceLoad: true);
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Login error: {ex.Message}";
+            StateHasChanged();
+        }
+    }
+
+    private void ExitDrop()
+    {
+        Navigation.NavigateTo("/");
+    }
+
+    // Modal methods
+    private void ShowSocureModal()
+    {
+        showSocureModal = true;
+        StateHasChanged();
+    }
+
+    private void CloseSocureModal()
+    {
+        showSocureModal = false;
+        StateHasChanged();
+    }
+
+    private void ShowLoginGovModal()
+    {
+        showLoginGovModal = true;
+        StateHasChanged();
+    }
+
+    private void CloseLoginGovModal()
+    {
+        showLoginGovModal = false;
+        StateHasChanged();
+    }
+
+    private void ShowCaliforniaResidentModal()
+    {
+        showCaliforniaResidentModal = true;
+        StateHasChanged();
+    }
+
+    private void CloseCaliforniaResidentModal()
+    {
+        showCaliforniaResidentModal = false;
+        StateHasChanged();
+    }
+}

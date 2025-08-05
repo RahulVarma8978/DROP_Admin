@@ -32,3 +32,28 @@ function logout() {
         logout_form.submit();
     }
 }
+
+window.getScrollInfo = function (element) {
+    if (!element) {
+        return {
+            isAtBottom: false,
+            scrollTop: 0,
+            scrollHeight: 0,
+            clientHeight: 0
+        };
+    }
+
+    const scrollTop = element.scrollTop;
+    const scrollHeight = element.scrollHeight;
+    const clientHeight = element.clientHeight;
+
+    // Consider "at bottom" when within 10 pixels of the bottom
+    const isAtBottom = scrollTop + clientHeight >= scrollHeight - 10;
+
+    return {
+        isAtBottom: isAtBottom,
+        scrollTop: scrollTop,
+        scrollHeight: scrollHeight,
+        clientHeight: clientHeight
+    };
+};
