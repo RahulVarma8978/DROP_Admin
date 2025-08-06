@@ -162,7 +162,7 @@ if (!builder.Environment.IsDevelopment())
 {
     builder.Services.AddStackExchangeRedisCache(options =>
     {
-        options.Configuration = builder.Configuration.GetConnectionString("Redis");
+        options.Configuration = builder.Configuration.GetConnectionString("RedisCacheConnectionString");
     });
 }
 
