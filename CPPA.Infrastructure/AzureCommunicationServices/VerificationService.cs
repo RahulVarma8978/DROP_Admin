@@ -163,13 +163,13 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
 
         public async Task<bool> VerifyCodeAsync(string userId, string contact, string code, string channel)
         {
-            var verificationData = _sessionService.GetVerification(userId);
+            var verificationData = await _sessionService.GetVerification(userId);
             if (verificationData == null)
                 throw new InvalidOperationException("Verification not found");
 
             if (verificationData.Expiration < DateTime.UtcNow)
             {
-                _sessionService.ClearVerification(userId);
+                await _sessionService.ClearVerification(userId);
                 throw new InvalidOperationException("Verification code expired");
             }
 
@@ -182,7 +182,7 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
             //   eventBatch.TryAdd(new EventData(Encoding.UTF8.GetBytes(logMessage)));
             //   await _eventHubClient.SendAsync(eventBatch);
 
-            _sessionService.ClearVerification(userId);
+            await _sessionService.ClearVerification(userId);
             return true;
         }
 
