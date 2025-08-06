@@ -1,26 +1,60 @@
 ﻿using System.Collections.Concurrent;
+using Microsoft.Extensions.Caching.Distributed;
+using CPPA.SharedKernel.Interfaces;
+using CPPA.Infrastructure.Caching;
 
 namespace CPPA.Infrastructure.AzureCommunicationServices
 {
     public class VerificationSessionService
     {
-        private readonly ConcurrentDictionary<string, VerificationData> _verifications = new();
 
-        public VerificationData GetVerification(string userId)
+        // OLD VERSION, uses ConcurrentDictionary
+
+        //private readonly ConcurrentDictionary<string, VerificationData> _verifications = new();
+
+        //public VerificationData GetVerification(string userId)
+        //{
+        //    _verifications.TryGetValue(userId, out var data);
+        //    return data;
+        //}
+
+        //public void SetVerification(string userId, VerificationData data)
+        //{
+        //    _verifications[userId] = data;
+        //}
+
+        //public void ClearVerification(string userId)
+        //{
+        //    _verifications.TryRemove(userId, out _);
+        //}
+
+
+        private ICacheService _verifications;
+        private TimeSpan _timeout = TimeSpan.FromMinutes(10);
+
+        public VerificationSessionService(ICacheService cacheService) { 
+            
+            _verifications = cacheService;
+        
+        }
+
+        public async Task<VerificationData?> GetVerification(string userId)
         {
-            _verifications.TryGetValue(userId, out var data);
+            VerificationData? data = await _verifications.GetAsync<VerificationData>(userId + "_verification");
             return data;
         }
 
-        public void SetVerification(string userId, VerificationData data)
+        public async Task SetVerification(string userId, VerificationData data)
         {
-            _verifications[userId] = data;
+            await _verifications.SetAsync(userId + "_verification", data, _timeout);
         }
 
-        public void ClearVerification(string userId)
+        public async Task ClearVerification(string userId)
         {
-            _verifications.TryRemove(userId, out _);
+            await _verifications.RemoveAsync(userId + "_verification");
         }
+
+
     }
 
     public class VerificationData

@@ -26,7 +26,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IFileStorageService, AzureBlobStorageService>();
         services.Configure<DataUploadOptions>(configuration.GetSection("DataUploadOptions"));
         services.AddSingleton<IBlobStorageService, BlobStorageService>();
-        services.AddSingleton<VerificationSessionService>();
+        services.AddScoped<VerificationSessionService>();
         services.AddScoped<IVerificationService, VerificationService>();
         services.AddScoped<IEmailService, EmailService>();
 
