@@ -20,20 +20,19 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
 
         public async Task<VerificationData?> GetVerificationAsync(string userId)
         {
-            var cachedData = await _cache.GetAsync<VerificationData>(userId);
-            if (cachedData == null) return null;
+            var cachedData = await _cache.GetAsync<VerificationData>(userId + "_verification");
 
             return cachedData;
         }
 
         public async Task SetVerificationAsync(string userId, VerificationData data)
         {
-            await _cache.SetAsync(userId, data, TimeSpan.FromMinutes(EXPIRY_MINUTES));
+            await _cache.SetAsync(userId + "_verification", data, TimeSpan.FromMinutes(EXPIRY_MINUTES));
         }
 
         public async Task ClearVerificationAsync(string userId)
         {
-            await _cache.RemoveAsync(userId);
+            await _cache.RemoveAsync(userId + "_verification");
         }
     }
 
