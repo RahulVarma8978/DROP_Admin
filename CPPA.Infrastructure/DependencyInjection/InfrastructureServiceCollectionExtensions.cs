@@ -18,7 +18,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddHttpContextAccessor();
         services.AddHttpClient();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
-        services.AddScoped<ICacheService, RedisCacheService>();
+        services.AddSingleton<ICacheService, RedisCacheService>();
         services.AddScoped<IMessageBusService, AzureServiceBusService>();
         services.AddScoped<INotificationService, AzureNotificationService>();
         services.AddHttpClient<IPaymentGateway, ElavonPaymentGateway>();
@@ -26,7 +26,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IFileStorageService, AzureBlobStorageService>();
         services.Configure<DataUploadOptions>(configuration.GetSection("DataUploadOptions"));
         services.AddSingleton<IBlobStorageService, BlobStorageService>();
-        services.AddScoped<VerificationSessionService>();
+        services.AddSingleton<VerificationSessionService>();
         services.AddScoped<IVerificationService, VerificationService>();
         services.AddScoped<IEmailService, EmailService>();
 
