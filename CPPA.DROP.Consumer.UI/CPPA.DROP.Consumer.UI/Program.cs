@@ -136,7 +136,7 @@ builder.Services.Configure<CookiePolicyOptions>(options =>
     options.Secure = CookieSecurePolicy.Always;
 });
 
-builder.Services.AddDistributedMemoryCache();
+
 if (!builder.Environment.IsDevelopment())
 {
 
@@ -152,12 +152,16 @@ if (!builder.Environment.IsDevelopment())
     });
 
 }
-
-
-builder.Services.AddResponseCompression(opts =>
+else
 {
-    opts.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(new[] { "application/octet-stream" });
-});
+    builder.Services.AddDistributedMemoryCache();
+}
+
+
+    builder.Services.AddResponseCompression(opts =>
+    {
+        opts.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(new[] { "application/octet-stream" });
+    });
 
 builder.Services.AddScoped<AuthenticationStateProvider, PersistingAuthenticationStateProvider>();
 builder.Services.AddCascadingAuthenticationState();
