@@ -156,15 +156,16 @@ builder.Services.AddSingleton<ILogMessageHandler, AzureBlobLogHandler>();
 builder.Services.AddHostedService<ServiceBusLogSubscriber>();
 
 // 🔄 Redis Caching
-builder.Services.AddDistributedMemoryCache();
+//builder.Services.AddDistributedMemoryCache();
 
-if (!builder.Environment.IsDevelopment())
-{
+//if (!builder.Environment.IsDevelopment())
+//{
     builder.Services.AddStackExchangeRedisCache(options =>
     {
         options.Configuration = builder.Configuration.GetConnectionString("RedisCacheConnectionString");
+        options.InstanceName = "Consumer.API";
     });
-}
+//}
 
 
 
