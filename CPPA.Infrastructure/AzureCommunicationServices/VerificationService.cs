@@ -45,7 +45,7 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
                 throw new ArgumentException("Invalid phone number format");
 
             string code = GenerateVerificationCode();
-            _sessionService.SetVerification(userId, new VerificationData
+            _sessionService.SetVerificationAsync(userId, new VerificationData
             {
                 Code = code,
                 Expiration = DateTime.UtcNow.AddMinutes(10),
@@ -163,13 +163,13 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
 
         public async Task<bool> VerifyCodeAsync(string userId, string contact, string code, string channel)
         {
-            var verificationData = await _sessionService.GetVerification(userId);
+            var verificationData = await _sessionService.GetVerificationAsync(userId);
             if (verificationData == null)
                 throw new InvalidOperationException("Verification not found");
 
             if (verificationData.Expiration < DateTime.UtcNow)
             {
-                await _sessionService.ClearVerification(userId);
+                await _sessionService.ClearVerificationAsync(userId);
                 throw new InvalidOperationException("Verification code expired");
             }
 
@@ -182,7 +182,7 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
             //   eventBatch.TryAdd(new EventData(Encoding.UTF8.GetBytes(logMessage)));
             //   await _eventHubClient.SendAsync(eventBatch);
 
-            await _sessionService.ClearVerification(userId);
+            await _sessionService.ClearVerificationAsync(userId);
             return true;
         }
 
