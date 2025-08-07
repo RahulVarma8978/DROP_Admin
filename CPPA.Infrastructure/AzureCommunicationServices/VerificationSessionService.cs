@@ -20,15 +20,11 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
         public VerificationSessionService(ICacheService cache, ILogger<VerificationSessionService> logger)
         {
             _cache = cache;
-            _logger = logger;
         }
 
         public async Task<VerificationData?> GetVerificationAsync(string userId)
         {
             var cachedData = await _cache.GetAsync<VerificationData>(userId + "_verification");
-
-            _logger.LogInformation($"GetVerificationAsync() called:\nUser Guid: {userId}\nValue: {cachedData}");
-
 
             return cachedData;
         }
@@ -36,15 +32,11 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
         public async Task SetVerificationAsync(string userId, VerificationData data)
         {
             await _cache.SetAsync(userId + "_verification", data, TimeSpan.FromMinutes(EXPIRY_MINUTES));
-            _logger.LogInformation($"SetVerificationAsync() called:\nUser Guid: {userId}\nValue: {data}");
-
         }
 
         public async Task ClearVerificationAsync(string userId)
         {
             await _cache.RemoveAsync(userId + "_verification");
-            _logger.LogInformation($"ClearVerificationAsync called:\nUser Guid: {userId}");
-
         }
     }
 
