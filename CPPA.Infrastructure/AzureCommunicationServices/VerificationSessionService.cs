@@ -10,30 +10,25 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
 {
     public class VerificationSessionService
     {
-        private readonly IDistributedCache _cache;
-        private readonly DistributedCacheEntryOptions _cacheOptions;
+        private readonly ICacheService _cache;
+        private const int EXPIRY_MINUTES = 10;
 
-        public VerificationSessionService(IDistributedCache cache)
+        public VerificationSessionService(ICacheService cache)
         {
             _cache = cache;
-            _cacheOptions = new DistributedCacheEntryOptions
-            {
-                AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10) // Customize as needed
-            };
         }
 
         public async Task<VerificationData?> GetVerificationAsync(string userId)
         {
-            var cachedData = await _cache.GetAsync(userId);
+            var cachedData = await _cache.GetAsync<VerificationData>(userId);
             if (cachedData == null) return null;
 
-            return JsonSerializer.Deserialize<VerificationData>(cachedData);
+            return cachedData;
         }
 
         public async Task SetVerificationAsync(string userId, VerificationData data)
         {
-            var jsonData = JsonSerializer.SerializeToUtf8Bytes(data);
-            await _cache.SetAsync(userId, jsonData, _cacheOptions);
+            await _cache.SetAsync(userId, data, TimeSpan.FromMinutes(EXPIRY_MINUTES));
         }
 
         public async Task ClearVerificationAsync(string userId)
