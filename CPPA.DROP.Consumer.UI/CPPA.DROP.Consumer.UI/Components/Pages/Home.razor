@@ -3,94 +3,110 @@
 
 @using Microsoft.JSInterop
 @using CPPA.DROP.Consumer.UI.Components.Pages
+@using CPPA.DROP.Consumer.UI.Services
 @inject NavigationManager Navigation
 @inject IJSRuntime JSRuntime
+@inject PageTitleService PageTitleService
 
 
 <PageTitle>Home</PageTitle>
 
-<div class="container">
-    <div class="terms-container">
-        <div class="terms-header">
-            <h2 class="terms-title">Terms of use</h2>
-        </div>
-
-        <div class="terms-content" @ref="termsContentRef" @onscroll="OnTermsScroll">
-            <div class="terms-text">
-                
-                <p>
-                    You are accessing an official California State Government system authorized for use by individual users who have verified their identity under California law. This system is intended exclusively for submitting personal data deletion requests to registered data brokers under the Delete Act (SB 362).
+    <div class="container">
+        <div class="welcome-section">
+            <div class="welcome-text">
+                <p class="lead-text">
+                    Welcome to the Delete Request and Opt-out Platform, known as "DROP"--California's official system for submitting personal data deletion requests to registered data brokers. Pursuant to the Delete Act, you have the right to request the deletion of your personal information from these businesses in a single, streamlined process.
                 </p>
-                <p>
-                    By using this system, you expressly consent to:
-                </p>
-                <ul>
-                    <li>security monitoring</li>
-                    <li>auditing, and</li>
-                    <li>compliance tracking</li>
-                </ul>
-                <p>
-                    Unauthorized access, including attempts to modify, delete, or misuse system data, is strictly prohibited and may be subject to civil and criminal penalties under California law and applicable federal statutes.
-                </p>
-
-                <h3>Deletion request</h3>
-                <p>
-                    DROP does not guarantee the deletion of all personal data, as certain exemptions may apply under the law. Registered data brokers are required to process deletion requests within 45 days and may respond with classifications such as Deleted, Not Found, Exempt, or Opt-Out based on their legal obligations.
-                </p>
-                <p>
-                    The system will process your deletion request and forward it to registered data brokers. You acknowledge that the effectiveness of deletion requests depends on the compliance of individual data brokers and applicable legal exemptions.
-                </p>
-
-                <h3>Unauthorized use</h3>
-                <p>
-                    Any unauthorized use, including access for commercial gain, fraudulent activity, or violation of privacy laws, may result in enforcement actions and potential legal consequences. If system monitoring detects evidence of unlawful activity, such information may be provided to law enforcement agencies.
-                </p>
-                <p>
-                    Users are prohibited from attempting to access, modify, or delete system data without proper authorization. Any such attempts will be logged and may result in immediate account suspension and legal action.
-                </p>
-
-                <h3>Data privacy and security</h3>
-                <p>
-                    Your personal information submitted through this system is protected under California privacy laws. The system employs industry-standard security measures to protect your data during transmission and storage.
-                </p>
-                <p>
-                    All system activities are logged for security and compliance purposes. Access to your account and system usage may be monitored to ensure proper use and detect potential security threats.
-                </p>
-
-                <h3>System limitations</h3>
-                <p>
-                    This system is designed for individual users to submit personal data deletion requests. The system does not guarantee that all data brokers will process requests identically or that all personal data will be deleted, as exemptions may apply under applicable laws.
-                </p>
-                <p>
-                    Response times and outcomes may vary depending on individual data broker policies and legal requirements. Users should review responses from data brokers for specific details about their deletion requests.
-                </p>
-
-                <h3>Contact and support</h3>
-                <p>
-                    For technical support, questions about the deletion process, or to report system issues, please contact the DROP support team through the designated channels provided on the official California government website.
-                </p>
-                <p>
-                    For more information about your rights under the Delete Act and related privacy laws, please review the official documentation and FAQs available through the California Privacy Protection Agency.
+                <p class="base-text">
+                    Our system securely manages your requests and ensures compliance with California privacy laws. Get started by agreeing to the following Terms of Use.
                 </p>
             </div>
         </div>
+        <div class="terms-container">
+            <div class="terms-header">
+                <h2 class="terms-title">Terms of use</h2>
+            </div>
 
-        
+            <div class="terms-content" @ref="termsContentRef" @onscroll="OnTermsScroll">
+                <div class="terms-text">
+
+                    <p>
+                        You are accessing an official California State Government system authorized for use by individual users who have verified their identity under California law. This system is intended exclusively for submitting personal data deletion requests to registered data brokers under the Delete Act (SB 362).
+                    </p>
+                    <p>
+                        By using this system, you expressly consent to:
+                    </p>
+                    <ul>
+                        <li>security monitoring</li>
+                        <li>auditing, and</li>
+                        <li>compliance tracking</li>
+                    </ul>
+                    <p>
+                        Unauthorized access, including attempts to modify, delete, or misuse system data, is strictly prohibited and may be subject to civil and criminal penalties under California law and applicable federal statutes.
+                    </p>
+
+                    <h3>Deletion request</h3>
+                    <p>
+                        DROP does not guarantee the deletion of all personal data, as certain exemptions may apply under the law. Registered data brokers are required to process deletion requests within 45 days and may respond with classifications such as Deleted, Not Found, Exempt, or Opt-Out based on their legal obligations.
+                    </p>
+                    <p>
+                        The system will process your deletion request and forward it to registered data brokers. You acknowledge that the effectiveness of deletion requests depends on the compliance of individual data brokers and applicable legal exemptions.
+                    </p>
+
+                    <h3>Unauthorized use</h3>
+                    <p>
+                        Any unauthorized use, including access for commercial gain, fraudulent activity, or violation of privacy laws, may result in enforcement actions and potential legal consequences. If system monitoring detects evidence of unlawful activity, such information may be provided to law enforcement agencies.
+                    </p>
+                    <p>
+                        Users are prohibited from attempting to access, modify, or delete system data without proper authorization. Any such attempts will be logged and may result in immediate account suspension and legal action.
+                    </p>
+
+                    <h3>Data privacy and security</h3>
+                    <p>
+                        Your personal information submitted through this system is protected under California privacy laws. The system employs industry-standard security measures to protect your data during transmission and storage.
+                    </p>
+                    <p>
+                        All system activities are logged for security and compliance purposes. Access to your account and system usage may be monitored to ensure proper use and detect potential security threats.
+                    </p>
+
+                    <h3>System limitations</h3>
+                    <p>
+                        This system is designed for individual users to submit personal data deletion requests. The system does not guarantee that all data brokers will process requests identically or that all personal data will be deleted, as exemptions may apply under applicable laws.
+                    </p>
+                    <p>
+                        Response times and outcomes may vary depending on individual data broker policies and legal requirements. Users should review responses from data brokers for specific details about their deletion requests.
+                    </p>
+
+                    <h3>Contact and support</h3>
+                    <p>
+                        For technical support, questions about the deletion process, or to report system issues, please contact the DROP support team through the designated channels provided on the official California government website.
+                    </p>
+                    <p>
+                        For more information about your rights under the Delete Act and related privacy laws, please review the official documentation and FAQs available through the California Privacy Protection Agency.
+                    </p>
+                </div>
+            </div>
+
+
+        </div>
+        <div class="terms-actions">
+            <button class="btn btn-primary" @onclick="AcceptTerms" disabled="@(!canAcceptTerms)">
+                I accept
+            </button>
+            <a href="" @onclick="ExitDrop" class="exit-link">Exit DROP</a>
+        </div>
+
     </div>
-    <div class="terms-actions">
-        <button class="btn btn-primary" @onclick="AcceptTerms" disabled="@(!canAcceptTerms)">
-            I accept
-        </button>
-        <a href="" @onclick="ExitDrop" class="exit-link">Exit DROP</a>
-    </div>
-    
-</div>
 
 @code {
     private bool canAcceptTerms = false;
     private ElementReference termsContentRef;
+   
+    protected override void OnInitialized()
+    {
 
-
+        PageTitleService.SetPageTitle("Delete your data");
+    }
     private async Task OnTermsScroll()
     {
         try

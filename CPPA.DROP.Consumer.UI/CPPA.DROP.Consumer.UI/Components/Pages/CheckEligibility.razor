@@ -6,12 +6,14 @@
 @using Microsoft.AspNetCore.Authentication.Cookies
 @using Microsoft.JSInterop
 @using CPPA.DROP.Consumer.UI.Components.Pages
+@using CPPA.DROP.Consumer.UI.Services
 @inject NavigationManager Navigation
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject IHttpContextAccessor HttpContextAccessor
 @inject IJSRuntime JSRuntime
 @inject IConfiguration Configuration
 @inject IHttpClientFactory HttpClientFactory
+@inject PageTitleService PageTitleService
 
 <PageTitle>Check Eligibility</PageTitle>
 
@@ -77,7 +79,7 @@
     <div class="modal-overlay" @onclick="CloseSocureModal">
         <div class="modal-content" @onclick:stopPropagation="true">
             <div class="modal-header">
-                <h3>Learn more about <img src="Images/SocureLogo.jpg" alt="Socure" style="height: 3.125rem; vertical-align: middle; margin-left: 8px;" /></h3>
+                <h3>Learn more about <img src="Images/SocureLogo.jpg" alt="Socure" style="height: 2rem; vertical-align: middle; margin-left: 8px;" /></h3>
                 <button class="modal-close" @onclick="CloseSocureModal">×</button>
             </div>
             <div class="modal-body">
@@ -147,7 +149,11 @@
         new AuthOption("Get started with PII", "OidcPIIConfig"),
         new AuthOption("Use Login.gov", "OidcConfig")
     };
-
+    protected override void OnInitialized()
+    {
+        
+        PageTitleService.SetPageTitle("Verify you're a California resident");
+    }
     protected override async Task OnInitializedAsync()
     {
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();

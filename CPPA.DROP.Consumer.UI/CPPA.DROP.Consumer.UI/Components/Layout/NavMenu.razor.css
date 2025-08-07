@@ -1,3 +1,35 @@
+.sidenav-logo {
+    height: 75px;
+    width: 180px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.lock-icon {
+    width: 50px;
+    height: 78px;
+}
+
+.logo-text {
+    color: #FFFFFF;
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 31.5px;
+    text-transform: uppercase;
+}
+
+.sidenav-nav {
+    padding: 48px 16px 24px 16px;
+    flex: 1;
+}
+
 .navbar-toggler {
     appearance: none;
     cursor: pointer;
