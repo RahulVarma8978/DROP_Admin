@@ -5,22 +5,30 @@ using System.Threading.Tasks;
 using System.Collections.Concurrent;
 using CPPA.SharedKernel.Interfaces;
 using CPPA.Infrastructure.Caching;
+using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.Azure.Amqp.Framing;
 
 namespace CPPA.Infrastructure.AzureCommunicationServices
 {
     public class VerificationSessionService
     {
         private readonly ICacheService _cache;
+        private readonly ILogger<VerificationSessionService> _logger;
         private const int EXPIRY_MINUTES = 10;
 
-        public VerificationSessionService(ICacheService cache)
+        public VerificationSessionService(ICacheService cache, ILogger<VerificationSessionService> logger)
         {
             _cache = cache;
+            _logger = logger;
         }
 
         public async Task<VerificationData?> GetVerificationAsync(string userId)
         {
             var cachedData = await _cache.GetAsync<VerificationData>(userId + "_verification");
+
+            _logger.LogInformation($"GetVerificationAsync() called:\nUser Guid: {userId}\nValue: {cachedData}");
+
 
             return cachedData;
         }
@@ -28,11 +36,15 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
         public async Task SetVerificationAsync(string userId, VerificationData data)
         {
             await _cache.SetAsync(userId + "_verification", data, TimeSpan.FromMinutes(EXPIRY_MINUTES));
+            _logger.LogInformation($"SetVerificationAsync() called:\nUser Guid: {userId}\nValue: {data}");
+
         }
 
         public async Task ClearVerificationAsync(string userId)
         {
             await _cache.RemoveAsync(userId + "_verification");
+            _logger.LogInformation($"ClearVerificationAsync called:\nUser Guid: {userId}");
+
         }
     }
 
