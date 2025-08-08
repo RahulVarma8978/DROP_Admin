@@ -5,40 +5,38 @@ using System.Threading.Tasks;
 using System.Collections.Concurrent;
 using CPPA.SharedKernel.Interfaces;
 using CPPA.Infrastructure.Caching;
+using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.Azure.Amqp.Framing;
 
 namespace CPPA.Infrastructure.AzureCommunicationServices
 {
     public class VerificationSessionService
     {
-        private readonly IDistributedCache _cache;
-        private readonly DistributedCacheEntryOptions _cacheOptions;
+        private readonly ICacheService _cache;
+        private readonly ILogger<VerificationSessionService> _logger;
+        private const int EXPIRY_MINUTES = 10;
 
-        public VerificationSessionService(IDistributedCache cache)
+        public VerificationSessionService(ICacheService cache, ILogger<VerificationSessionService> logger)
         {
             _cache = cache;
-            _cacheOptions = new DistributedCacheEntryOptions
-            {
-                AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10) // Customize as needed
-            };
         }
 
         public async Task<VerificationData?> GetVerificationAsync(string userId)
         {
-            var cachedData = await _cache.GetAsync(userId);
-            if (cachedData == null) return null;
+            var cachedData = await _cache.GetAsync<VerificationData>(userId + "_verification");
 
-            return JsonSerializer.Deserialize<VerificationData>(cachedData);
+            return cachedData;
         }
 
         public async Task SetVerificationAsync(string userId, VerificationData data)
         {
-            var jsonData = JsonSerializer.SerializeToUtf8Bytes(data);
-            await _cache.SetAsync(userId, jsonData, _cacheOptions);
+            await _cache.SetAsync(userId + "_verification", data, TimeSpan.FromMinutes(EXPIRY_MINUTES));
         }
 
         public async Task ClearVerificationAsync(string userId)
         {
-            await _cache.RemoveAsync(userId);
+            await _cache.RemoveAsync(userId + "_verification");
         }
     }
 
