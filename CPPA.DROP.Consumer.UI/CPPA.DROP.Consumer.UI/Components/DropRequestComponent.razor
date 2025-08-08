@@ -239,7 +239,7 @@
                                     class="form-control" />
                                     @if (IsPhoneDuplicate(number.PhoneNumber, index))
                                     {
-                                        <div class="invalid-feedback">Duplicate phone number is not allowed</div>
+                                        <div class="text-danger small">Duplicate phone number is not allowed</div>
                                     }
                                     <ValidationMessage For=@(() => number.PhoneNumber) />
 

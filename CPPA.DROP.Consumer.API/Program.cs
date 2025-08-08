@@ -156,12 +156,24 @@ builder.Services.AddSingleton<ILogMessageHandler, AzureBlobLogHandler>();
 builder.Services.AddHostedService<ServiceBusLogSubscriber>();
 
 // 🔄 Redis Caching
-builder.Services.AddStackExchangeRedisCache(options =>
-{
-    options.Configuration = builder.Configuration.GetConnectionString("Redis");
-});
 
-var app = builder.Build();
+
+if (!builder.Environment.IsDevelopment())
+{
+    builder.Services.AddStackExchangeRedisCache(options =>
+    {
+        options.Configuration = builder.Configuration["RedisCacheConnectionString"];
+        options.InstanceName = "Consumer.API";
+    });
+}
+else
+{
+    builder.Services.AddDistributedMemoryCache();
+}
+
+
+
+    var app = builder.Build();
 
 // 🌐 Swagger UI in development
 if (app.Environment.IsDevelopment())
