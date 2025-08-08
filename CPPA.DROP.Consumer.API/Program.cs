@@ -158,18 +158,26 @@ builder.Services.AddHostedService<ServiceBusLogSubscriber>();
 // 🔄 Redis Caching
 
 
-if (!builder.Environment.IsDevelopment())
+// ARJUN - Temporarily removing environment check
+
+//if (!builder.Environment.IsDevelopment())
+//{
+
+//}
+//else
+//{
+//    builder.Services.AddDistributedMemoryCache();
+//}
+
+
+
+builder.Services.AddStackExchangeRedisCache(options =>
 {
-    builder.Services.AddStackExchangeRedisCache(options =>
-    {
-        options.Configuration = builder.Configuration["RedisCacheConnectionString"];
-        options.InstanceName = "Consumer.API";
-    });
-}
-else
-{
-    builder.Services.AddDistributedMemoryCache();
-}
+    options.Configuration = builder.Configuration["RedisCacheConnectionString"];
+    options.InstanceName = "Consumer.API";
+});
+
+
 
 
 
