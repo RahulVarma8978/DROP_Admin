@@ -3,6 +3,7 @@
 @inject NavigationManager NavigationManager
 @inject DataBrokerApiClient DataBorkerApiClient
 @inject SpinnerService Spinner
+@inject IJSRuntime JSRuntime
 
 <div class="card p-3">
     <div class="d-flex justify-content-between">
@@ -26,13 +27,13 @@
         <span class="ms-4"><strong>Due date:</strong> @Snapshot?.PaymentDueDate?.ToString("MM/dd/yyyy")</span>
     </div>
     <div class="mt-2">
-        <strong>Last payment:</strong> @($"${Snapshot?.LastPayment:0.00}")
-        <span class="ms-4"><strong>Date:</strong> @Snapshot?.LastPaymentDate?.ToString("MM/dd/yyyy")</span>
+        <strong>Last Payment Amount:</strong> @($"${Snapshot?.LastPayment:0.00}")
+        <span class="ms-4"><strong>Last Payment Date:</strong> @Snapshot?.LastPaymentDate?.ToString("MM/dd/yyyy")</span>
     </div>
-    <div><strong>Type:</strong> @Snapshot?.LastPaymentMethod</div>
+    <div><strong>Payment Method:</strong> @Snapshot?.LastPaymentMethod</div>
     <div>
-        <strong>Receipt ID#:</strong> @Snapshot?.LastPaymentReceiptNumber
-        <button type="button" class="btn btn-link fs-4 fw-bold p-0 text-dark shadow-none">
+        <strong>Receipt Number#:</strong> @Snapshot?.LastPaymentReceiptNumber
+        <button type="button" @onclick="DownloadPdfClick" class="btn btn-link fs-4 fw-bold p-0 text-dark shadow-none">
             &#10515;
         </button>
     </div>
@@ -49,23 +50,58 @@
 
         @if (Broker?.DatabrokerPayments?.Count > 0)
         {
+          
+
             <table class="table table-bordered table-striped">
                 <thead>
                     <tr>
+                        <th><input type="checkbox" /></th>
+                        <th>Receipt Number</th>
                         <th>Amount</th>
                         <th>Payment Method</th>
                         <th>Payment Status</th>
                         <th>Payment Date</th>
+                        <th>Download</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var entry in Broker?.DatabrokerPayments)
+                    @foreach (var entry in payments)
                     {
+                        var statusClass = entry.PaymentStatus?.Name?.ToLower() switch
+                        {
+                            "paid" => "badge bg-success",
+                            "notpaid" => "badge bg-warning text-dark",
+                            "partiallypaid" => "badge bg-danger",
+                            _ => "badge bg-secondary"
+                        };
+                        var isFailed = entry.PaymentStatus?.Name?.ToLower() != "paid";
                         <tr>
-                            <td>@entry.Amount</td>
-                            <td>Credit Card</td>
-                            <td>@entry.PaymentStatus</td>
+                            <td>
+                                <input type="checkbox"  />
+                            </td>
+                            <td>@entry.ReceiptNumber</td>
+                            <td>Usd $@entry.Amount</td>
+                            <td>@entry.PaymentType.Name</td>
+                            <td><span class="@statusClass">@entry.PaymentStatus?.Name</span></td>
                             <td>@entry.PaymentDate.ToString("MM/dd/yyyy")</td>
+
+                            <td>
+                                @if (isFailed)
+                                {
+                                    <span class="text-muted" title="This payment failed. No receipt available">N/A</span>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-sm btn-outline-primary"
+                                            @onclick="() => DownloadPdf(entry.Id.ToString())"
+                                            title="Download PDF">
+                                        <i class="bi bi-download"></i>
+                                    </button>
+
+
+                                }
+                            </td>
+
                         </tr>
                     }
                 </tbody>
@@ -76,6 +112,9 @@
             <div>No payment history available.</div>
         }
     }
+
+
+
 </div>
 
 @code {
@@ -84,9 +123,44 @@
 
     [Parameter]
     public DataBrokerSnapshotDto Snapshot { get; set; }
+    private List<DatabrokerPaymentDto> payments { get; set; }
 
     private bool showPaymentHistory = false;
     //private bool isLoading = true;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            payments = await DataBorkerApiClient.GetDatabrokerPaymentsAsync(Broker.Id.ToString());
+
+        }
+    }
+
+    private void DownloadPdfClick()
+    {
+        DownloadPdf(Snapshot.LastPaymentId);
+    }
+
+    private async Task DownloadPdf(string receiptNumber)
+    {
+        try
+        {
+
+            var response = await DataBorkerApiClient.GetDatabrokerPaymentInvoiceAsync(receiptNumber);
+
+
+            using var streamRef = new DotNetStreamReference(new MemoryStream(response));
+            await JSRuntime.InvokeVoidAsync("downloadFileFromStream", receiptNumber + ".pdf", streamRef);
+
+
+
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error downloading PDF: {ex.Message}");
+        }
+    }
 
     // protected override async Task OnAfterRenderAsync(bool firstRender)
     // {
@@ -114,6 +188,8 @@
     private async Task TogglePaymentHistory()
     {
         showPaymentHistory = !showPaymentHistory;
+
+       
         StateHasChanged();
     }
 }

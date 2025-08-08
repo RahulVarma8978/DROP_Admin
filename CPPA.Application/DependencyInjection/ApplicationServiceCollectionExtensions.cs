@@ -1,19 +1,20 @@
-﻿using System.Reflection;
+﻿using CPPA.Application.Common.Behaviors;
+using CPPA.Application.Common.CQRS;
+using CPPA.Application.Common.CQRS.Consumer;
+using CPPA.Application.Common.CQRS.DataBroker;
+using CPPA.Application.Validators.Consumers;
+using CPPA.Application.Validators.DataBrokers;
+using CPPA.Domain.Entities.Consumer;
+using CPPA.Domain.Entities.Consumers;
+using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.SharedKernel.DTOs.Consumers;
+using CPPA.SharedKernel.DTOs.DataBrokers;
+using CPPA.SharedKernel.Results;
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
-using CPPA.Application.Common.Behaviors;
-using CPPA.Application.Validators.Consumers;
-using CPPA.Application.Common.CQRS;
-using CPPA.Domain.Entities.Consumer;
-using CPPA.SharedKernel.DTOs.Consumers;
-using CPPA.Application.Validators.DataBrokers;
-using CPPA.Domain.Entities.CpaaAdmin;
-using CPPA.SharedKernel.DTOs.DataBrokers;
-using CPPA.Application.Common.CQRS.DataBroker;
-using CPPA.Application.Common.CQRS.Consumer;
-using CPPA.SharedKernel.Results;
-using CPPA.Domain.Entities.Consumers;
+using System.Collections.Generic;
+using System.Reflection;
 
 namespace CPPA.Application.DependencyInjection
 {
@@ -79,7 +80,8 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>, DataBrokerQuestionAnswerDto>, GetEntityByIdQueryHandler<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>>();
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<Complaint, ComplaintDto>, ComplaintDto>, GetEntityByIdQueryHandler<Complaint, ComplaintDto>>();
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DropRequest, DropRequestReadDto>, DropRequestReadDto>, GetEntityByIdQueryHandler<DropRequest, DropRequestReadDto>>();
-            services.AddScoped<IRequestHandler<GetEntityByIdQuery<DropRequest,DropRequestUpdateDto>, DropRequestUpdateDto>, GetEntityByIdQueryHandler<DropRequest, DropRequestUpdateDto>>();
+            services.AddScoped<IRequestHandler<GetEntityByIdQuery<DropRequest, DropRequestUpdateDto>, DropRequestUpdateDto>, GetEntityByIdQueryHandler<DropRequest, DropRequestUpdateDto>>();
+            services.AddScoped<IRequestHandler<GetEntityByIdQuery<DatabrokerPayment, DatabrokerPaymentDto>, DatabrokerPaymentDto>, GetEntityByIdQueryHandler<DatabrokerPayment,DatabrokerPaymentDto>>();
 
             services.AddScoped<IRequestHandler<ListEntitiesQuery<Consumer, ConsumerReadDto>, PaginatedResult<ConsumerReadDto>>, ListEntitiesQueryHandler<Consumer, ConsumerReadDto>>();
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DataBrokerQuestion, DataBrokerQuestionDto>, PaginatedResult<DataBrokerQuestionDto>>, ListEntitiesQueryHandler<DataBrokerQuestion, DataBrokerQuestionDto>>();
@@ -96,6 +98,7 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<ListEntitiesQuery<ConsumerZipCodesDeletionStatus, DataDownloadDto>, PaginatedResult<DataDownloadDto>>, ListEntitiesQueryHandler<ConsumerZipCodesDeletionStatus, DataDownloadDto>>();
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DropRequestStatus, DropRequestStatusDto>, PaginatedResult<DropRequestStatusDto>>, ListEntitiesQueryHandler<DropRequestStatus, DropRequestStatusDto>>();
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DropRequest, DropRequestReadDto>, PaginatedResult<DropRequestReadDto>>, ListEntitiesQueryHandler<DropRequest, DropRequestReadDto>>();
+            services.AddScoped<IRequestHandler<ListEntitiesQuery<DatabrokerPayment, DatabrokerPaymentDto>, PaginatedResult<DatabrokerPaymentDto>>, ListEntitiesQueryHandler<DatabrokerPayment, DatabrokerPaymentDto>>();
 
 
             services.AddScoped<
