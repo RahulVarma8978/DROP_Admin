@@ -15,13 +15,14 @@
 @inject SpinnerService SpinnerService
 @inject IJSRuntime JSRuntime
 @inject EmailVerificationApiService EmailVerificationApiService
+@inject PageTitleService PageTitleService
 
 @inherits DropRequestBase
 
 <PageTitle>Drop Request</PageTitle>
 
 <div class="container">
-    <h2 class="text-left mt-4 mb-4">Submit your Drop Request</h2>
+    <h2 class="text-left mt-4 mb-4">Basic Information</h2>
 
     <EditForm EditContext="editContext">
         <FluentValidationValidator />
@@ -39,14 +40,10 @@
                         var name = names[index];
 
                         var lastNameField = "lastName_" + i;
-                        var firstNameField = "firstName_" + i;
-                        var middleNameField = "middleName_" + i;
-                        var suffixField = "suffix_" + i;
-
+                        var firstNameField = "firstName_" + i;                        
                         var lastNameLabel = index > 0 ? $"Last Name {i + 1}" : $"Last Name";
                         var firstNameLabel = index > 0 ? $"First Name {i + 1}" : $"First Name";
-                        var middleNameLabel = index > 0 ? $"Middle Name {i + 1}" : $"Middle Name";
-                        var suffixLabel = index > 0 ? $"Suffix {i + 1}" : $"Suffix";
+                        
 
                         <DropRequestField ConsumerField=@name
                         NoWrap=@false
@@ -72,19 +69,7 @@
                                         <div class="text-danger small">Duplicate name is not allowed</div>
                                     }
                                     <ValidationMessage For=@(() => name.FirstName) />
-                                </div>
-
-                                <div class="col-sm-3">
-                                    <div class="d-flex align-items-center">
-                                        <label for="@middleNameField">@middleNameLabel:</label>
-                                        <i class="bi bi-question-circle ms-1"
-                                        data-bs-toggle="tooltip"
-                                        data-bs-placement="top"
-                                        title="Enter your middle name or initial if applicable"></i>
-                                    </div>
-                                    <InputText id="@middleNameField" @bind-Value="name.MiddleName" class="form-control" />
-                                    <ValidationMessage For=@(() => name.MiddleName) />
-                                </div>
+                                </div>                               
                                 <div class="col-sm-3">
                                     <div class="d-flex align-items-center">
                                         <span class="text-danger">*</span><label for="@lastNameField">@lastNameLabel:</label>
@@ -100,17 +85,7 @@
                                     }
                                     <ValidationMessage For=@(() => name.LastName) />
                                 </div>
-                                <div class="col-sm-2">
-                                    <div class="d-flex align-items-center">
-                                        <label for="@suffixField">@suffixLabel:</label>
-                                        <i class="bi bi-question-circle ms-1"
-                                        data-bs-toggle="tooltip"
-                                        data-bs-placement="top"
-                                        title="Enter any suffix (e.g., Jr., Sr., III) if applicable"></i>
-                                    </div>
-                                    <InputText id="@suffixField" @bind-Value="name.Suffix" class="form-control" />
-                                    <ValidationMessage For=@(() => name.Suffix) />
-                                </div>
+                                
                             </InputForms>
                         </DropRequestField>
                     }
@@ -468,7 +443,10 @@ OnMarkVerified="ClearVerifyingStates" />
     private List<ConsumerPhoneDto> PhoneNumbers => formDto.PhoneNumbers;
     private List<ConsumerDeviceDto> DeviceIdentifiers => formDto.DeviceIdentifiers;
     private ConsumerAgentDto consumerAgentDto => formDto.Agents;
-
+    protected override void OnInitialized()
+    {
+        PageTitleService.SetPageTitle("Protect your privacy");
+    }
     private List<(Guid Id, string Description)> RelationshipOptions => new()
         {
             (ConsumerAgentCodesIds.ParentorGuardian, "Parent Or Guardian"),

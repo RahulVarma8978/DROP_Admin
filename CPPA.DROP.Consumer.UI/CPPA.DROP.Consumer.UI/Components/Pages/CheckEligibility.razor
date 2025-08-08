@@ -19,24 +19,22 @@
 
 <div class="eligibility-container">
     <div class="stepper-wrapper">
-        <div class="step-container">
+        <div class="step">
             <div class="step-circle active"></div>
-            <div class="step-line"></div>
+            <div class="step-label active">Check eligibility</div>
         </div>
-        <div class="step-container">
+        <div class="step-line"></div>
+        <div class="step">
             <div class="step-circle"></div>
-            <div class="step-line"></div>
+            <div class="step-label">Fill out request</div>
         </div>
-        <div class="step-container">
+        <div class="step-line"></div>
+        <div class="step">
             <div class="step-circle"></div>
+            <div class="step-label">Submit request</div>
         </div>
     </div>
 
-    <div class="step-labels">
-        <div class="step-label active">Check eligibility</div>
-        <div class="step-label">Fill out request</div>
-        <div class="step-label">Submit request</div>
-    </div>
 
     <!-- Main Content -->
     <div class="eligibility-content">
@@ -80,10 +78,10 @@
         <div class="modal-content" @onclick:stopPropagation="true">
             <div class="modal-header">
                 <h3>Learn more about <img src="Images/SocureLogo.jpg" alt="Socure" style="height: 2rem; vertical-align: middle; margin-left: 8px;" /></h3>
-                <button class="modal-close" @onclick="CloseSocureModal">×</button>
+                <button type="button" class="btn-close" @onclick="CloseSocureModal"></button>
             </div>
             <div class="modal-body">
-                <h4>What is Socure.com?</h4>
+                <h4>What's Socure</h4>
                 <p>Socure is a third-party verification service. You'll be asked a series of questions to verify your identity. You do not need to create an account.</p>
                 <p>For more information on Socure.com, please visit <a href="#" class="modal-link">Socure</a></p>
             </div>
@@ -98,10 +96,11 @@
         <div class="modal-content" @onclick:stopPropagation="true">
             <div class="modal-header">
                 <h3>Learn more about <img src="Images/logingovimg.png" alt="LOGIN.GOV" style="height: 24px; vertical-align: middle; margin-left: 8px;" /></h3>
-                <button class="modal-close" @onclick="CloseLoginGovModal">×</button>
+               
+                <button type="button" class="btn-close" @onclick="CloseLoginGovModal"></button>
             </div>
             <div class="modal-body">
-                <h4>What is Login.gov?</h4>
+                <h4>What's Login.gov?</h4>
                 <p>Login.gov is used by many government agencies for identity verification. If you do not already have an account, you'll have to create one.</p>
                 <p>For more information on Login.gov, please visit the <a href="#" class="modal-link">Login.gov Help Center</a></p>
             </div>
@@ -115,12 +114,12 @@
     <div class="modal-overlay" @onclick="CloseCaliforniaResidentModal">
         <div class="modal-content" @onclick:stopPropagation="true">
             <div class="modal-header">
-                <h3>California resident</h3>
-                <button class="modal-close" @onclick="CloseCaliforniaResidentModal">×</button>
+                <h3>California residency</h3>
+                <button type="button" class="btn-close" @onclick="CloseCaliforniaResidentModal"></button>
             </div>
             <div class="modal-body">
-                <p>Generally, if you live in California, you're probably a California resident.</p>
-                <p>You're a resident if either apply:</p>
+                <p>Generally, you're a california resident if you live in California.</p>
+                <p>You're a resident if:</p>
                 <ul>
                     <li>Present in California for other than a temporary or transitory purpose.</li>
                     <li>Domiciled in California, but outside California for a temporary or transitory purpose.</li>
