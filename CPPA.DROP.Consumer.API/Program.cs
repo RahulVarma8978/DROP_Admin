@@ -162,7 +162,7 @@ if (!builder.Environment.IsDevelopment())
 {
     builder.Services.AddStackExchangeRedisCache(options =>
     {
-        options.Configuration = builder.Configuration.GetConnectionString("RedisCacheConnectionString");
+        options.Configuration = builder.Configuration["RedisCacheConnectionString"];
         options.InstanceName = "Consumer.API";
     });
 }
