@@ -22,419 +22,468 @@
 <PageTitle>Drop Request</PageTitle>
 
 <div class="container">
-    <h2 class="text-left mt-4 mb-4">Basic Information</h2>
-
-    <EditForm EditContext="editContext">
-        <FluentValidationValidator />
-
-        <!-- Names -->
-        <h5></h5>
-        <div class="mb-4">
-            @* Removed mt-5 as it's no longer the first section after heading *@
-            <div class="row flex-nowrap">
-                <div class="col-auto">
-                    @for (int i = 0; i < Names.Count; i++)
-                    {
-                        var names = Names;
-                        var index = i;
-                        var name = names[index];
-
-                        var lastNameField = "lastName_" + i;
-                        var firstNameField = "firstName_" + i;                        
-                        var lastNameLabel = index > 0 ? $"Last Name {i + 1}" : $"Last Name";
-                        var firstNameLabel = index > 0 ? $"First Name {i + 1}" : $"First Name";
-                        
-
-                        <DropRequestField ConsumerField=@name
-                        NoWrap=@false
-                        CanSaveField=@false
-                        FirstField=@(index == 0)
-                        OnRemove=@(() => formDto.DeleteFieldFromCollection(names, index))>
-                            <InputForms>
-                                <div class="col-sm-3">
-                                    <div class="d-flex align-items-center">
-                                        <span class="text-danger">*</span><label for="@firstNameField">@firstNameLabel:</label>
-                                        <i class="bi bi-question-circle ms-1"
-                                        data-bs-toggle="tooltip"
-                                        data-bs-placement="top"
-                                        title="Enter your first name as it appears on official documents"></i>
-                                    </div>
-                                    <InputText id="@firstNameField" @bind-Value="name.FirstName" @bind-Value:after="() => { CheckRequiredField(name.FirstName); CheckForDuplicateNames(); }" class="form-control" required />
-                                    @if (string.IsNullOrWhiteSpace(name.FirstName) && showRequiredErrors)
-                                    {
-                                        <div class="text-danger small">First Name is required.</div>
-                                    }
-                                    @if (IsNameDuplicate(name.FirstName, name.LastName, index))
-                                    {
-                                        <div class="text-danger small">Duplicate name is not allowed</div>
-                                    }
-                                    <ValidationMessage For=@(() => name.FirstName) />
-                                </div>                               
-                                <div class="col-sm-3">
-                                    <div class="d-flex align-items-center">
-                                        <span class="text-danger">*</span><label for="@lastNameField">@lastNameLabel:</label>
-                                        <i class="bi bi-question-circle ms-1"
-                                        data-bs-toggle="tooltip"
-                                        data-bs-placement="top"
-                                        title="Enter your last name as it appears on official documents"></i>
-                                    </div>
-                                    <InputText id="@lastNameField" @bind-Value="name.LastName" @bind-Value:after="() => { CheckRequiredField(name.LastName); CheckForDuplicateNames(); }" class="form-control" required />
-                                    @if (string.IsNullOrWhiteSpace(name.LastName) && showRequiredErrors)
-                                    {
-                                        <div class="text-danger small">Last Name is required.</div>
-                                    }
-                                    <ValidationMessage For=@(() => name.LastName) />
-                                </div>
-                                
-                            </InputForms>
-                        </DropRequestField>
-                    }
-                    <DropRequestAddButton OnAdd=@(() => formDto.AddName()) FieldName="@("Name")" VisibleCondition="@(Names?.Count < MAX_NAME_FIELDS)"></DropRequestAddButton>
+    <div class="eligibility-container">
+        <div class="stepper-wrapper">
+            <div class="step">
+                <div class="step-circle active"></div>
+                <div class="step-label completed">Check eligibility</div>
+            </div>
+            <div class="step-line completed"></div>
+            <div class="step">
+                <div class="step-circle active"></div>
+                <div class="step-label active">Create Request</div>
+            </div>
+            <div class="step-line"></div>
+            <div class="step">
+                <div class="step-circle"></div>
+                <div class="step-label">Submit request</div>
+            </div>
+        </div>
+        <div class="drop-requestcontent">
+            <p>
+                Start by entering some information about yourself. The more information you provide, the
+                more likely your personal data will be deleted. This information is only used to find and
+                delete your data.
+            </p>
+            <a class="deleted-link" href="javascript:void(0)" @onclick="ShowdeleteModal">What will be deleted?</a>
+        </div>
+        <div class="dropdown-section mt-3">
+            <div class="dropdown-header">
+                <span class="dropdown-arrow @(isSubmittingDropdownExpanded ? "expanded" : "")" @onclick="ToggleSubmittingDropdown" style="cursor: pointer;">>  </span>
+                <span class="dropdown-title">Submitting a request for someone else?</span>
+            </div>
+            <div class="dropdown-content @(isSubmittingDropdownExpanded ? "expanded" : "")">
+                <div class="dropdown-text">
+                    <p>
+                        You may submit information about another California resident if you're their authorized
+                        agent (e.g., a parent submitting for a child or dependent) as defined in Civil Code section
+                        1798.99.80. Just be sure this request is for the same person whose California residency
+                        was verified.
+                    </p>
                 </div>
             </div>
         </div>
-        <div class="mb-4">
-            <div class="row flex-nowrap">
+        <h2 class="basic-title">Basic Information</h2>
 
-                <div class="col-auto">
-                    <div class="d-flex align-items-center">
-                        <span class="text-danger">*</span><label for="dateOfBirth">Date of Birth:</label>
-                        <i class="bi bi-question-circle ms-1"
-                        data-bs-toggle="tooltip"
-                        data-bs-placement="top"
-                        title="Enter your date of birth in MM/DD/YYYY format"></i>
-                    </div>
-                    <InputDate style="width:220px" id="dateOfBirth" @bind-Value="DateOfBirthInput" @bind-Value:after="() => CheckRequiredField(DateOfBirthInput)" class="form-control" />
-                    @if (DateOfBirthInput == null && showRequiredErrors)
-                    {
-                        <div class="text-danger small">Date of Birth is required.</div>
-                    }
-                    <ValidationMessage For="@(() => DateOfBirthInput)" />
-                </div>
-            </div>
-        </div>
+        <EditForm EditContext="editContext">
+            <FluentValidationValidator />
 
-        <!-- Zip Codes -->
-        <div class="mb-4">
-            <div class="row flex-nowrap">
-
-                <div class="col-auto">
-                    @for (int i = 0; i < ZipCodes?.Count; i++)
-                    {
-                        var zipCodes = ZipCodes;
-                        var index = i;
-                        var zipCode = zipCodes[index];
-                        var zipCodeLabel = index > 0 ? $"Zip Code {index + 1}" : "Zip Code";
-
-                        <DropRequestField ConsumerField=@zipCode
-                        CanSaveField=@false
-                        FirstField=@(index == 0)
-                        OnRemove=@(() => formDto.DeleteFieldFromCollection(zipCodes, index))>
-                            <InputForms>
-                                <div class="col-auto">
-                                    <div class="d-flex align-items-center">
-                                        <label for=@zipCodeLabel>@(zipCodeLabel):</label>
-                                        <i class="bi bi-question-circle ms-1"
-                                        data-bs-toggle="tooltip"
-                                        data-bs-placement="top"
-                                        title="Enter the ZIP code where you currently reside"></i>
-                                    </div>
-                                    <InputText style="width:220px" id=@zipCodeLabel @bind-Value="zipCode.ZipCode" class="form-control" />
-                                    @if (IsZipCodeDuplicate(zipCode.ZipCode, index))
-                                    {
-                                        <div class="text-danger small">Duplicate zip code is not allowed</div>
-                                    }
-                                    <ValidationMessage For=@(() => zipCode.ZipCode) />
-                                </div>
-                            </InputForms>
-                        </DropRequestField>
-                    }
-                    <DropRequestAddButton OnAdd=@(() => formDto.AddZipCode()) FieldName="@("Zip Code")" VisibleCondition="@(ZipCodes?.Count < MAX_ZIP_FIELDS)"></DropRequestAddButton>
-                </div>
-            </div>
-        </div>
-
-        <!-- Emails -->
-        <div class="mb-4">
-            <div class="row flex-nowrap">
-                <div class="col-auto">
-                    @for (int i = 0; i < EmailAddresses?.Count; i++)
-                    {
-                        var index = i;
-                        var emails = EmailAddresses;
-                        var email = emails[index];
-                        var emailLabel = index > 0 ? $"Email {index + 1}" : "Email";
-
-                        <DropRequestField ConsumerField=@email
-                        CanSaveField=@(email.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
-                                      verificationComponent?.CanInitiateVerification(email.Email, false) == true &&
-                                      !IsEmailDuplicate(email.Email, index))
-                        SaveButtonText="Verify"
-                        OnSave=@(() => verificationComponent?.InitiateVerification("email", email.Email))
-                        FirstField=@(index == 0)
-                        OnRemove=@(() => formDto.DeleteFieldFromCollection(emails, index))>
-                            <InputForms>
-                                <div class="col wf-250px">
-                                    <div class="d-flex align-items-center">
-                                        <label for=@emailLabel>@(emailLabel):</label>
-                                        <i class="bi bi-question-circle ms-1"
-                                        data-bs-toggle="tooltip"
-                                        data-bs-placement="top"
-                                        title="Enter a valid email address for verification purposes"></i>
-                                    </div>
-                                    <InputText style="width:300px"
-                                    disabled="@(email.IsVerifiedStatus != VerificationStatus.UNVERIFIED)"
-                                    id=@emailLabel aria-label=@emailLabel
-                                    @bind-Value="email.Email"
-                                    @bind-Value:after=CheckForDuplicateEmails
-                                    class="form-control" />
-                                    @if (IsEmailDuplicate(email.Email, index))
-                                    {
-                                        <div class="text-danger small">Duplicate email is not allowed</div>
-                                    }
-                                    <ValidationMessage For=@(() => email.Email) />
-                                </div>
-                            </InputForms>
-                        </DropRequestField>
-                    }
-                    <DropRequestAddButton OnAdd=@(() => formDto.AddEmailAddress()) FieldName="@("Email")" VisibleCondition="@(EmailAddresses?.Count < MAX_EMAIL_FIELDS)"></DropRequestAddButton>
-                </div>
-            </div>
-        </div>
-
-        <!-- Phone Numbers -->
-        <div class="mb-4">
-            <div class="row flex-nowrap">
-
-                <div class="col-auto">
-                    @for (int i = 0; i < PhoneNumbers?.Count; i++)
-                    {
-                        var numbers = PhoneNumbers;
-                        var index = i;
-                        var number = numbers[index];
-                        var numberLabel = index > 0 ? $"Phone Number {index + 1}" : "Phone Number";
-
-                        <DropRequestField ConsumerField=@number
-                        CanSaveField=@(number.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
-                                      verificationComponent?.CanInitiateVerification(number.PhoneNumber, false) == true &&
-                                      !IsPhoneDuplicate(number.PhoneNumber, index))
-                        SaveButtonText="Verify"
-                        OnSave=@(() => verificationComponent?.InitiateVerification(landlineCheckboxes[index] ? "voice" : "phone", number.PhoneNumber))
-                        FirstField=@(index == 0)
-                        OnRemove=@(() => RemovePhoneNumber(numbers, index))>
-                            <InputForms>
-                                <div class="col wf-250px">
-                                    <div class="d-flex align-items-center">
-                                        <label for=@numberLabel>@(numberLabel):</label>
-                                        <i class="bi bi-question-circle ms-1"
-                                        data-bs-toggle="tooltip"
-                                        data-bs-placement="top"
-                                        title="Enter a valid phone number for verification purposes"></i>
-                                    </div>
-                                    <InputText style="width:300px"
-                                    id=@numberLabel aria-label=@numberLabel
-                                    disabled="@(number.IsVerifiedStatus != VerificationStatus.UNVERIFIED)"
-                                    @bind-Value="number.PhoneNumber"
-                                    @bind-Value:after=CheckForDuplicatePhoneNumbers
-                                    class="form-control" />
-                                    @if (IsPhoneDuplicate(number.PhoneNumber, index))
-                                    {
-                                        <div class="text-danger small">Duplicate phone number is not allowed</div>
-                                    }
-                                    <ValidationMessage For=@(() => number.PhoneNumber) />
-
-                                </div>
-                            </InputForms>
-                        </DropRequestField>
-                        <div class="mt-2">
-                            <InputCheckbox @bind-Value="landlineCheckboxes[index]" id="@($"landline_{index}")" />
-                            <label for="@($"landline_{index}")" class="ms-1">Select this if it is landline</label>
-                        </div>
-                    }
-
-                    <DropRequestAddButton OnAdd=@(() => AddPhoneNumber()) FieldName="@("Number")" VisibleCondition="@(PhoneNumbers?.Count < MAX_PHONE_FIELDS)"></DropRequestAddButton>
-                </div>
-            </div>
-        </div>
-
-        <!-- Device Identifiers -->
-        <div class="mb-4">
-            <div class="row flex-nowrap">
-
-                <div class="col-auto">
-                    @for (int i = 0; i < DeviceIdentifiers?.Count; i++)
-                    {
-                        var deviceIdentifiers = DeviceIdentifiers;
-                        var index = i;
-                        var deviceId = deviceIdentifiers[index];
-                        var deviceIdLabel = index > 0 ? $"Device Identifier {index + 1}" : "Device Identifier";
-
-                        <DropRequestField ConsumerField=@deviceId
-                        CanSaveField=@false
-                        FirstField=@(index == 0)
-                        OnRemove=@(() => formDto.DeleteFieldFromCollection(deviceIdentifiers, index))>
-                            <InputForms>
-                                <div class="col wf-250px">
-                                    <div class="d-flex align-items-center">
-                                        <label for=@deviceIdLabel>@(deviceIdLabel):</label>
-                                        <i class="bi bi-question-circle ms-1"
-                                        data-bs-toggle="tooltip"
-                                        data-bs-placement="top"
-                                        title="Enter device identifiers like advertising IDs, cookies, or tracking tokens"></i>
-                                    </div>
-                                    <InputText style="width:300px" id=@deviceIdLabel @bind-Value=@deviceId.DeviceIdentifier class="form-control" />
-                                    @if (IsDeviceDuplicate(@deviceId.DeviceIdentifier, index))
-                                    {
-                                        <div class="text-danger small">Duplicate device is not allowed</div>
-                                    }
-
-                                    <ValidationMessage For=@(() => deviceId.DeviceIdentifier) />
-                                </div>
-                            </InputForms>
-                        </DropRequestField>
-                    }
-                    <DropRequestAddButton OnAdd=@(() => formDto.AddDeviceIdentifier()) FieldName="@("Device ID")" VisibleCondition="@(DeviceIdentifiers?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
-                    <div class="mt-2">
-                        <a class="text-decoration-underline text-primary">Learn more</a> about device identifiers and how to keep your information private
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="row text-left mb-4">
-            <div class="col text-left">
-                <div>
-                    <InputCheckbox type="checkbox" @bind-Value="AuthorizedAgent" id="IsAuthorizedAgentSubmit" />
-                    <label for="IsAuthorizedAgentSubmit">
-                        I am submitting this information as an authorized agent of the above individual
-                    </label>
-                </div>
-            </div>
-        </div>
-
-        @if (AuthorizedAgent)
-        {
-            <div class="mb-3">
+            <!-- Names -->
+            <h5>Name</h5>
+            <div class="mb-4">
+                @* Removed mt-5 as it's no longer the first section after heading *@
                 <div class="row flex-nowrap">
                     <div class="col-auto">
-                        <div class="col wf-250px">
-                            <div class="d-flex align-items-center">
-                                <span class="text-danger">*</span><label for="relationshipToIndividual">Relationship to the individual:</label>
-                            </div>
-                            <select id="relationshipToIndividual" class="form-select"
-                            @bind="formDto.Agents!.RelationshipToIndividualId"
-                            @bind:after="() => CheckRequiredField(formDto.Agents!.RelationshipToIndividualId)">
+                        @for (int i = 0; i < Names.Count; i++)
+                        {
+                            var names = Names;
+                            var index = i;
+                            var name = names[index];
 
-                                <option value="@Guid.Empty">-- Select Relationship --</option>
-                                @foreach (var option in RelationshipOptions)
-                                {
-                                    <option value="@option.Id">@option.Description</option>
-                                }
-                            </select>
-                            @if ((formDto.Agents?.RelationshipToIndividualId == Guid.Empty || formDto.Agents?.RelationshipToIndividualId == null) && showRequiredErrors && AuthorizedAgent)
-                            {
-                                <div class="text-danger small">Relationship to the individual is required when submitting as an authorized agent.</div>
-                            }
+                            var lastNameField = "lastName_" + i;
+                            var firstNameField = "firstName_" + i;
+                            var lastNameLabel = index > 0 ? $"Last Name {i + 1}" : $"Last Name";
+                            var firstNameLabel = index > 0 ? $"First Name {i + 1}" : $"First Name";
+
+
+                            <DropRequestField ConsumerField=@name
+                                              NoWrap=@false
+                                              CanSaveField=@false
+                                              FirstField=@(index == 0)
+                                              OnRemove=@(() => formDto.DeleteFieldFromCollection(names, index))>
+                                <InputForms>
+                                    <div class="col-sm-6">
+                                        <div class="d-flex align-items-center">
+                                            <label for="@firstNameField">@firstNameLabel:</label>
+
+                                        </div>
+                                        <InputText style="width:300px" id="@firstNameField" @bind-Value="name.FirstName" @bind-Value:after="() => { CheckRequiredField(name.FirstName); CheckForDuplicateNames(); }" class="form-control" required />
+                                        @if (string.IsNullOrWhiteSpace(name.FirstName) && showRequiredErrors)
+                                        {
+                                            <div class="text-danger small">First Name is required.</div>
+                                        }
+                                        @if (IsNameDuplicate(name.FirstName, name.LastName, index))
+                                        {
+                                            <div class="text-danger small">Duplicate name is not allowed</div>
+                                        }
+                                        <ValidationMessage For=@(() => name.FirstName) />
+                                    </div>
+                                    <div class="col-sm-5">
+                                        <div class="d-flex align-items-center">
+                                            <label for="@lastNameField">@lastNameLabel:</label>
+
+                                        </div>
+                                        <InputText style="width:300px" id="@lastNameField" @bind-Value="name.LastName" @bind-Value:after="() => { CheckRequiredField(name.LastName); CheckForDuplicateNames(); }" class="form-control" required />
+                                        @if (string.IsNullOrWhiteSpace(name.LastName) && showRequiredErrors)
+                                        {
+                                            <div class="text-danger small">Last Name is required.</div>
+                                        }
+                                        <ValidationMessage For=@(() => name.LastName) />
+                                    </div>
+
+                                </InputForms>
+                            </DropRequestField>
+                        }
+                        <div class="field-description">Names must include both a first name and last name.</div>
+                        <DropRequestAddButton OnAdd=@(() => formDto.AddName()) FieldName="@("another name for the same person")" VisibleCondition="@(Names?.Count < MAX_NAME_FIELDS)"></DropRequestAddButton>
+                        <div class="field-description">Example: legal names, maiden name, other variations, etc.</div>
+
+                    </div>
+                </div>
+            </div>
+            <div class="mb-4">
+                <div class="row flex-nowrap">
+
+                    <div class="col-auto">
+                        <div class="d-flex align-items-center">
+                            <span class="text-danger">*</span><label for="dateOfBirth">Date of Birth:</label>
+
+                        </div>
+                        <InputDate style="width:220px" id="dateOfBirth" @bind-Value="DateOfBirthInput" @bind-Value:after="() => CheckRequiredField(DateOfBirthInput)" class="form-control" />
+                        @if (DateOfBirthInput == null && showRequiredErrors)
+                        {
+                            <div class="text-danger small">Date of Birth is required.</div>
+                        }
+                        <ValidationMessage For="@(() => DateOfBirthInput)" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zip Codes -->
+            <div class="mb-4">
+                <div class="row flex-nowrap">
+
+                    <div class="col-auto">
+                        @for (int i = 0; i < ZipCodes?.Count; i++)
+                        {
+                            var zipCodes = ZipCodes;
+                            var index = i;
+                            var zipCode = zipCodes[index];
+                            var zipCodeLabel = index > 0 ? $"Zip Code {index + 1}" : "Zip Code";
+
+                            <DropRequestField ConsumerField=@zipCode
+                                              CanSaveField=@false
+                                              FirstField=@(index == 0)
+                                              OnRemove=@(() => formDto.DeleteFieldFromCollection(zipCodes, index))>
+                                <InputForms>
+                                    <div class="col-auto">
+                                        <div class="d-flex align-items-center">
+                                            <label for=@zipCodeLabel>@(zipCodeLabel):</label>
+
+                                        </div>
+                                        <InputText style="width:220px" id=@zipCodeLabel @bind-Value="zipCode.ZipCode" class="form-control" />
+                                        @if (IsZipCodeDuplicate(zipCode.ZipCode, index))
+                                        {
+                                            <div class="text-danger small">Duplicate zip code is not allowed</div>
+                                        }
+                                        <ValidationMessage For=@(() => zipCode.ZipCode) />
+                                    </div>
+                                </InputForms>
+                            </DropRequestField>
+                        }
+                        <div class="field-description">Only the initial five characters of the ZIP/postal code are used.</div>
+                        <DropRequestAddButton OnAdd=@(() => formDto.AddZipCode()) FieldName="@("another Zip Code")" VisibleCondition="@(ZipCodes?.Count < MAX_ZIP_FIELDS)"></DropRequestAddButton>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emails -->
+            <div class="mb-4">
+                <div class="row flex-nowrap">
+                    <div class="col-auto">
+                        @for (int i = 0; i < EmailAddresses?.Count; i++)
+                        {
+                            var index = i;
+                            var emails = EmailAddresses;
+                            var email = emails[index];
+                            var emailLabel = index > 0 ? $"Email {index + 1}" : "Email";
+
+                            <DropRequestField ConsumerField=@email
+                                              CanSaveField=@(email.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
+                                          verificationComponent?.CanInitiateVerification(email.Email, false) == true &&
+                                          !IsEmailDuplicate(email.Email, index))
+                                              SaveButtonText="Verify"
+                                              OnSave=@(() => verificationComponent?.InitiateVerification("email", email.Email))
+                                              FirstField=@(index == 0)
+                                              OnRemove=@(() => formDto.DeleteFieldFromCollection(emails, index))>
+                                <InputForms>
+                                    <div class="col wf-250px">
+                                        <div class="d-flex align-items-center">
+                                            <label for=@emailLabel>@(emailLabel):</label>
+                                        </div>
+                                        <InputText style="width:300px"
+                                                   disabled="@(email.IsVerifiedStatus != VerificationStatus.UNVERIFIED)"
+                                                   id=@emailLabel aria-label=@emailLabel
+                                                   @bind-Value="email.Email"
+                                                   @bind-Value:after=CheckForDuplicateEmails
+                                                   class="form-control" />
+                                        @if (IsEmailDuplicate(email.Email, index))
+                                        {
+                                            <div class="text-danger small">Duplicate email is not allowed</div>
+                                        }
+                                        <ValidationMessage For=@(() => email.Email) />
+                                    </div>
+                                </InputForms>
+                            </DropRequestField>
+                        }
+                        <div class="field-description">We’ll send you an email to make sure it’s correct.</div>
+                        <DropRequestAddButton OnAdd=@(() => formDto.AddEmailAddress()) FieldName="@("another email")" VisibleCondition="@(EmailAddresses?.Count < MAX_EMAIL_FIELDS)"></DropRequestAddButton>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phone Numbers -->
+            <div class="mb-4">
+                <div class="row flex-nowrap">
+
+                    <div class="col-auto">
+                        @for (int i = 0; i < PhoneNumbers?.Count; i++)
+                        {
+                            var numbers = PhoneNumbers;
+                            var index = i;
+                            var number = numbers[index];
+                            var numberLabel = index > 0 ? $"Phone Number {index + 1}" : "Phone Number";
+
+                            <DropRequestField ConsumerField=@number
+                                              CanSaveField=@(number.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
+                                          verificationComponent?.CanInitiateVerification(number.PhoneNumber, false) == true &&
+                                          !IsPhoneDuplicate(number.PhoneNumber, index))
+                                              SaveButtonText="Verify"
+                                              OnSave=@(() => verificationComponent?.InitiateVerification(landlineCheckboxes[index] ? "voice" : "phone", number.PhoneNumber))
+                                              FirstField=@(index == 0)
+                                              OnRemove=@(() => RemovePhoneNumber(numbers, index))>
+
+                                <InputForms>
+
+                                    <div class="col wf-250px">
+
+                                        <div class="d-flex align-items-center">
+
+                                            <label for=@numberLabel>@(numberLabel):</label>
+
+                                        </div>
+
+                                        <InputText style="width:300px"
+                                                   id=@numberLabel aria-label=@numberLabel
+                                                   disabled="@(number.IsVerifiedStatus != VerificationStatus.UNVERIFIED)"
+                                                   @bind-Value="number.PhoneNumber"
+                                                   @bind-Value:after=CheckForDuplicatePhoneNumbers
+                                                   class="form-control" />
+                                        @if (IsPhoneDuplicate(number.PhoneNumber, index))
+                                        {
+
+                                            <div class="text-danger small">Duplicate phone number is not allowed</div>
+                                        }
+                                        <ValidationMessage For=@(() => number.PhoneNumber) />
+                                    </div>
+                                </InputForms>
+                            </DropRequestField>
+                            <div class="mt-2">
+                                <InputCheckbox @bind-Value="landlineCheckboxes[index]" id="@($"landline_{index}")" />
+                                <label for="@($"landline_{index}")" class="ms-1">Select this if it is landline</label
+                            </div>
+                        }
+                        <div class="field-description">We'll call or text to make sure the number is correct.</div>
+                        <DropRequestAddButton OnAdd=@(() => AddPhoneNumber()) FieldName="@("another phone number")" VisibleCondition="@(PhoneNumbers?.Count < MAX_PHONE_FIELDS)"></DropRequestAddButton>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Device Identifiers -->
+            <div class="mb-4">
+                <div class="row flex-nowrap">
+
+                    <div class="col-auto">
+                        @for (int i = 0; i < DeviceIdentifiers?.Count; i++)
+                        {
+                            var deviceIdentifiers = DeviceIdentifiers;
+                            var index = i;
+                            var deviceId = deviceIdentifiers[index];
+                            var deviceIdLabel = index > 0 ? $"Device Identifier {index + 1}" : "Device Identifier";
+
+                            <DropRequestField ConsumerField=@deviceId
+                                              CanSaveField=@false
+                                              FirstField=@(index == 0)
+                                              OnRemove=@(() => formDto.DeleteFieldFromCollection(deviceIdentifiers, index))>
+                                <InputForms>
+                                    <div class="col wf-250px">
+                                        <div class="d-flex align-items-center">
+                                            <label for=@deviceIdLabel>@(deviceIdLabel):</label>
+
+                                        </div>
+                                        <InputText style="width:300px" id=@deviceIdLabel @bind-Value=@deviceId.DeviceIdentifier class="form-control" />
+                                        @if (IsDeviceDuplicate(@deviceId.DeviceIdentifier, index))
+                                        {
+                                            <div class="text-danger small">Duplicate device is not allowed</div>
+                                        }
+
+                                        <ValidationMessage For=@(() => deviceId.DeviceIdentifier) />
+                                    </div>
+                                </InputForms>
+                            </DropRequestField>
+                        }
+
+                        <DropRequestAddButton OnAdd=@(() => formDto.AddDeviceIdentifier()) FieldName="@("another deviceid")" VisibleCondition="@(DeviceIdentifiers?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
+                        <div class="mt-2">
+                            <a class="text-decoration-underline text-primary">Learn more</a> about device identifiers and how to keep your information private
                         </div>
                     </div>
                 </div>
             </div>
 
-            @if (formDto.Agents?.RelationshipToIndividualId == ConsumerAgentCodesIds.Business)
+            <div class="row text-left mb-4">
+                <div class="col text-left">
+                    <div>
+                        <InputCheckbox type="checkbox" @bind-Value="AuthorizedAgent" id="IsAuthorizedAgentSubmit" />
+                        <label for="IsAuthorizedAgentSubmit">
+                            Check this if you’re submitting this information for someone else.
+                        </label>
+                    </div>
+                </div>
+            </div>
 
+            @if (AuthorizedAgent)
             {
-                <div class="mb-4">
+                <div class="mb-3">
                     <div class="row flex-nowrap">
                         <div class="col-auto">
                             <div class="col wf-250px">
-                                <span class="text-danger">*</span><label for="businessName">Business Name</label>
-                                <InputText id="businessName" class="form-control" style="width:300px" @bind-Value="formDto.Agents!.BusinessName" @bind-Value:after="() => CheckRequiredField(formDto.Agents!.BusinessName)" />
-                                @if (string.IsNullOrWhiteSpace(formDto.Agents?.BusinessName) && showRequiredErrors)
+                                <div class="d-flex align-items-center">
+                                    <span class="text-danger">*</span><label for="relationshipToIndividual">Relationship to the individual:</label>
+                                </div>
+                                <select id="relationshipToIndividual" class="form-select"
+                                        @bind="formDto.Agents!.RelationshipToIndividualId"
+                                        @bind:after="() => CheckRequiredField(formDto.Agents!.RelationshipToIndividualId)">
+
+                                    <option value="@Guid.Empty">-- Select Relationship --</option>
+                                    @foreach (var option in RelationshipOptions)
+                                    {
+                                        <option value="@option.Id">@option.Description</option>
+                                    }
+                                </select>
+                                @if ((formDto.Agents?.RelationshipToIndividualId == Guid.Empty || formDto.Agents?.RelationshipToIndividualId == null) && showRequiredErrors && AuthorizedAgent)
                                 {
-                                    <div class="text-danger small">Business Name is required when Business relationship is selected.</div>
+                                    <div class="text-danger small">Relationship to the individual is required when submitting as an authorized agent.</div>
                                 }
                             </div>
                         </div>
                     </div>
                 </div>
+
+                @if (formDto.Agents?.RelationshipToIndividualId == ConsumerAgentCodesIds.Business)
+
+                {
+                    <div class="mb-4">
+                        <div class="row flex-nowrap">
+                            <div class="col-auto">
+                                <div class="col wf-250px">
+                                    <span class="text-danger">*</span><label for="businessName">Business Name</label>
+                                    <InputText id="businessName" class="form-control" style="width:300px" @bind-Value="formDto.Agents!.BusinessName" @bind-Value:after="() => CheckRequiredField(formDto.Agents!.BusinessName)" />
+                                    @if (string.IsNullOrWhiteSpace(formDto.Agents?.BusinessName) && showRequiredErrors)
+                                    {
+                                        <div class="text-danger small">Business Name is required when Business relationship is selected.</div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
             }
-        }
-
-        <!-- Confirmation Email -->
-        <div class="mb-4">
-            <div class="row flex-nowrap">
-                <div class="col-auto">
-                    <div class="d-flex align-items-center">
-                        <span class="text-danger">*</span><label for="confirmationEmail">Email for confirmation:</label>
-
-                    </div>
-                    <InputText style="width:300px" id="confirmationEmail" @bind-Value="ConfirmationEmail" @bind-Value:after="() => CheckRequiredField(ConfirmationEmail)" class="form-control" />
-                    @if (string.IsNullOrWhiteSpace(ConfirmationEmail) && showRequiredErrors)
-                    {
-                        <div class="text-danger small">Email for confirmation is required.</div>
-                    }
-
-                    <ValidationMessage For=@(() => ConfirmationEmail) />
-                    <div class="mt-1 text-muted small">
-                        This email will only be used to send a confirmation of the request and not be stored in our system
-                    </div>
+            <div class="mt-2 mb-3">
+                <button type="submit" class="btn btn-primary" @onclick="async () => await ShowReviewModal()">Confirm Request</button>
+            </div>
+            @if (!string.IsNullOrEmpty(customValidationMessage))
+            {
+                <div class="text-danger mb-3">
+                    @customValidationMessage
                 </div>
+            }
+            <div class="col mb-3">
+                All current and future data brokers who register with our Agency are included in your<br />
+                deletion request. If you would like specific data brokers to keep your data, you can remove<br />
+                them in the
+                <a href="javascript:void(0)" @onclick="ShowDataBrokerList" @onclick:preventDefault="true" class="text-decoration-underline text-primary">data broker list</a>
             </div>
-        </div>
-
-        <div class="mt-2 mb-3">
-            <button type="submit" class="btn btn-primary" @onclick="async () => await ShowReviewModal()">Submit Request</button>
-        </div>
-        @if (!string.IsNullOrEmpty(customValidationMessage))
-        {
-            <div class="text-danger mb-3">
-                @customValidationMessage
-            </div>
-        }
-        <div class="col mb-3">
-            By default all current and future data brokers are included in your deletion request.<br />
-            If you would like to remove data brokers, it can be specified on our
-            <a href="javascript:void(0)" @onclick="ShowDataBrokerList" @onclick:preventDefault="true" class="text-decoration-underline text-primary">full list</a>
-        </div>
-    </EditForm>
+        </EditForm>
+    </div>
 </div>
 @if (isDataBrokerListVisible)
 {
     <DataBrokerListComponent IsVisible="true" IsVisibleChanged="HandleVisibilityChanged" />
 }
+@if (deleteModal)
+{
+    <div class="modal-overlay" @onclick="CloseSocureModal">
+        <div class="modal-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <h3>What will be deleted?</h3>
+                <button type="button" class="btn-close" @onclick="CloseSocureModal"></button>
+            </div>
+            <div class="modal-body">
+                <h4>
+                    If a data broker has any personal data about you, they’re required by
+                    law to delete that data.
+                </h4>
+                <h4>This may include your:</h4>
+                <li>Basic info: name, birthday, phone number, address, email address</li>
+                <li>Digital info: device IDs, geolocation, biometric</li>
+                <li>
+                    Interests and choices: political party, hobbies, brands you like
+                </li>
 
+            </div>
+            <div class="modal-body">
+                <h4>
+                    Examples of exceptions:
+                </h4>
+
+                <li>Publicly available information (like a court or property record) </li>
+                <li>Data covered under other laws</li>
+            </div>
+            <div class="modal-footer justify-content-start py-1">
+                <button type="button" class="btn btn-primary" @onclick="CloseSocureModal">Close</button>
+            </div>
+        </div>
+
+    </div>
+}
 <ReviewModal IsVisible="isReviewModalVisible"
-IsVisibleChanged="HandleReviewModalVisibilityChanged"
-OnSubmit="HandleValidSubmit"
-Names="@Names"
-DateOfBirth="@DateOfBirth"
-ZipCodes="@ZipCodes"
-EmailAddresses="@EmailAddresses"
-PhoneNumbers="@PhoneNumbers"
-DeviceIdentifiers="@DeviceIdentifiers"
-AuthorizedAgent="@AuthorizedAgent"
-RelationshipToIndividual="@GetRelationshipDescription()"
-BusinessName="@(formDto.Agents?.BusinessName ?? string.Empty)" />
+             IsVisibleChanged="HandleReviewModalVisibilityChanged"
+             OnSubmit="HandleValidSubmit"
+             Names="@Names"
+             DateOfBirth="@DateOfBirth"
+             ZipCodes="@ZipCodes"
+             EmailAddresses="@EmailAddresses"
+             PhoneNumbers="@PhoneNumbers"
+             DeviceIdentifiers="@DeviceIdentifiers"
+             AuthorizedAgent="@AuthorizedAgent"
+             RelationshipToIndividual="@GetRelationshipDescription()"
+             BusinessName="@(formDto.Agents?.BusinessName ?? string.Empty)" />
 
 <p class="text-danger" style="white-space:pre-line;"> @errorMessage </p>
 
 
 <DropRequestBase @ref="verificationComponent"
-Emails="@EmailAddresses"
-Phones="@PhoneNumbers"
-GetUserId="@(() => userId)"
-OnMarkVerified="ClearVerifyingStates" />
+                 Emails="@EmailAddresses"
+                 Phones="@PhoneNumbers"
+                 GetUserId="@(() => userId)"
+                 OnMarkVerified="ClearVerifyingStates" />
 
 @code {
     private bool isDataBrokerListVisible = false;
     private bool isReviewModalVisible = false;
     private DropRequestBase? verificationComponent;
+
     private List<bool> landlineCheckboxes = new();
     private bool showRequiredErrors = false;
     private bool showVerificationErrors = false;
-
+    private bool isSubmittingDropdownExpanded = false;
     protected string userId = string.Empty;
     private string customValidationMessage = string.Empty;
+    private bool deleteModal = false;
 
     // Expose collections for binding
     private List<ConsumerNameDto> Names => formDto.Names;
@@ -443,9 +492,15 @@ OnMarkVerified="ClearVerifyingStates" />
     private List<ConsumerPhoneDto> PhoneNumbers => formDto.PhoneNumbers;
     private List<ConsumerDeviceDto> DeviceIdentifiers => formDto.DeviceIdentifiers;
     private ConsumerAgentDto consumerAgentDto => formDto.Agents;
-    protected override void OnInitialized()
+    private void CloseSocureModal()
     {
-        PageTitleService.SetPageTitle("Protect your privacy");
+        deleteModal = false;
+        StateHasChanged();
+    }
+    private void ShowdeleteModal()
+    {
+        deleteModal = true;
+        StateHasChanged();
     }
     private List<(Guid Id, string Description)> RelationshipOptions => new()
         {
@@ -457,13 +512,6 @@ OnMarkVerified="ClearVerifyingStates" />
         get => formDto.DateOfBirth;
         set => formDto.DateOfBirth = value;
     }
-
-    private string ConfirmationEmail
-    {
-        get => formDto.ConfirmationEmail ?? string.Empty;
-        set => formDto.ConfirmationEmail = value;
-    }
-
     private DateTime? _dateOfBirthInput;
     private bool IsEmailDuplicate(string email, int currentIndex)
     {
@@ -522,7 +570,15 @@ OnMarkVerified="ClearVerifyingStates" />
         showVerificationErrors = false;
         return true;
     }
-
+    private void ToggleSubmittingDropdown()
+    {
+        isSubmittingDropdownExpanded = !isSubmittingDropdownExpanded;
+        StateHasChanged();
+    }
+    protected override void OnInitialized()
+    {
+        PageTitleService.SetPageTitle("Protect your privacy");
+    }
     private bool AuthorizedAgent
     {
         get => formDto.AuthorizedAgent;
@@ -591,8 +647,8 @@ OnMarkVerified="ClearVerifyingStates" />
         bool duplicateZipcodesValid = ValidateDuplicateZipCodes();
 
 
-        if (requiredFieldsValid && contactMethodValid && emptyFieldsValid && 
-            duplicateNamesValid && verificationValid && duplicatedevicesValid && 
+        if (requiredFieldsValid && contactMethodValid && emptyFieldsValid &&
+            duplicateNamesValid && verificationValid && duplicatedevicesValid &&
             duplicateEmaislValid && duplicatePhonesValid && duplicateZipcodesValid)
         {
             isReviewModalVisible = true;
@@ -658,12 +714,6 @@ OnMarkVerified="ClearVerifyingStates" />
             return false;
         }
 
-        // Check if Confirmation Email is provided
-        if (string.IsNullOrWhiteSpace(ConfirmationEmail))
-        {
-            return false;
-        }
-
         return true;
     }
     private string GetRelationshipDescription()
@@ -707,20 +757,30 @@ OnMarkVerified="ClearVerifyingStates" />
     private void AddPhoneNumber()
     {
         formDto.AddPhoneNumber();
+
         landlineCheckboxes.Add(false);
+
         StateHasChanged();
     }
 
     private void RemovePhoneNumber(List<ConsumerPhoneDto> numbers, int index)
     {
         formDto.DeleteFieldFromCollection(numbers, index);
+
         // Remove the corresponding checkbox
+
         if (index < landlineCheckboxes.Count)
+
         {
+
             landlineCheckboxes.RemoveAt(index);
+
         }
+
         StateHasChanged();
     }
+
+
     private bool ValidateEmptyAddedFields()
     {
         // Check for empty added fields
@@ -856,6 +916,7 @@ OnMarkVerified="ClearVerifyingStates" />
         formDto.AddDeviceIdentifier();
         userId = await GetUserIdAsync();
 
+
         if (DateTime.TryParse(formDto.DateOfBirth, out var parsedDate))
         {
             _dateOfBirthInput = parsedDate;
@@ -917,12 +978,7 @@ OnMarkVerified="ClearVerifyingStates" />
                     await ProcessPendingSelections(dropRequestId.Value);
                 }
             }
-            if (!string.IsNullOrEmpty(ConfirmationEmail))
-            {
 
-                var confirmationMessage = $"Your Drop Request has been submitted successfully! Your request ID is: {dropRequestId}. We will process your request and notify you of the status updates.";
-                await EmailVerificationApiService.SendConfirmationEmailAsync(userId, ConfirmationEmail, confirmationMessage);
-            }
             SpinnerService.Hide();
             NavigationManager.NavigateTo("/success");
         }

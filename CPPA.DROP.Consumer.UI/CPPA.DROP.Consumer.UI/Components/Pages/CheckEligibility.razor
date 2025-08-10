@@ -102,7 +102,7 @@
             <div class="modal-body">
                 <h4>What's Login.gov?</h4>
                 <p>Login.gov is used by many government agencies for identity verification. If you do not already have an account, you'll have to create one.</p>
-                <p>For more information on Login.gov, please visit the <a href="#" class="modal-link">Login.gov Help Center</a></p>
+                <p>For more information on Login.gov, please visit the <a  class="modal-link">Login.gov Help Center</a></p>
             </div>
         </div>
     </div>
@@ -142,6 +142,7 @@
     private bool showCaliforniaResidentModal = false;
 
     private record AuthOption(string Display, string ConfigSection);
+@using CPPA.DROP.Consumer.UI.Components.Pages
 
     private List<AuthOption> AuthOptions = new()
     {
