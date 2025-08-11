@@ -14,6 +14,7 @@
 @inject SharedRequestService SharedRequestService
 @inject IJSRuntime JSRuntime
 @inject PdfGenerationService PdfGenerationService
+@inject NavigationStateService NavigationStateService
 @rendermode InteractiveServer
 
 @page "/success"
@@ -22,87 +23,84 @@
     <div class="whats-next-section">
         <h3>You successfully submitted a request to delete your data.</h3>
 
+    </div>
+
+    @if (requestId != Guid.Empty)
+    {
+        <div class="drop-id-section">
+            <p>Your DROP ID is <strong>@requestId.ToString("N").ToUpperInvariant()</strong></p>
+            <p>You can use this ID to check your <a href="#" class="link-primary">DROP status</a>. Be sure to keep this number.</p>
+        </div>
+    }
+
+    <div class="whats-next-section">
+        <h3>What's next?</h3>
+        <ul class="next-steps-list">
+            <li>Data brokers process your deletion request within 45 days, beginning August 1, 2026.</li>
+            <li>You can check your DROP status to see if your data was deleted.</li>
+            <li>You can add more information about yourself anytime. New data can take up to 90 days to process.</li>
+            <li>You can review the <a href="#" class="link-primary">DROP website</a> for resources.</li>
+        </ul>
+    </div>
+
+    <div class="confirmation-section">
+        <h3>Confirmation</h3>
+        <p class="confirmation-instruction">If you'd like a copy of your request, enter your email. You can also print this page.</p>
+
+        <div class="email-input-group">
+            <label for="confirmationEmail">Email</label>
+            <input type="email"
+                   id="confirmationEmail"
+                   class="form-control email-input"
+                   @bind="confirmationEmail" />
+            <p class="email-description">This email will only be used to send a confirmation of the request. It won't be stored in our system unless you sign up for DROP updates or the CPPA newsletter.</p>
         </div>
 
-        @if (requestId != Guid.Empty)
-        {
-            <div class="drop-id-section">
-                <h5>Your DROP ID is <strong>@requestId.ToString("N").ToUpperInvariant()</strong></h5>
-                <p>You can use this ID to check your <a href="#" class="link-primary">DROP status</a>. Be sure to keep this number.</p>
+        <div class="checkbox-group">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="dropUpdates" @bind="dropUpdates">
+                <label class="form-check-label" for="dropUpdates">
+                    Please notify me about updates to DROP.
+                </label>
             </div>
-        }
-
-        <div class="whats-next-section">
-            <h3>What's next?</h3>
-            <ul class="next-steps-list">
-                <li>Data brokers process your deletion request within 45 days, beginning August 1, 2026.</li>
-                <li>You can check your DROP status to see if your data was deleted.</li>
-                <li>You can add more information about yourself anytime. New data can take up to 90 days to process.</li>
-                <li>You can review the <a href="#" class="link-primary">DROP website</a> for resources.</li>
-            </ul>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="cppaNewsletter" @bind="cppaNewsletter">
+                <label class="form-check-label" for="cppaNewsletter">
+                    Please subscribe me to the CPPA Newsletter for helpful information and tips about how to protect my privacy.
+                </label>
+            </div>
         </div>
 
-        <div class="confirmation-section">
-            <h3>Confirmation</h3>
-            <p class="confirmation-instruction">If you'd like a copy of your request, enter your email. You can also print this page.</p>
-            
-            <div class="email-input-group">
-                <label for="confirmationEmail">Email</label>
-                <input type="email" 
-                       id="confirmationEmail" 
-                       class="form-control email-input" 
-                       @bind="confirmationEmail" 
-                        />
-                <p class="email-description">This email will only be used to send a confirmation of the request. It won't be stored in our system unless you sign up for DROP updates or the CPPA newsletter.</p>
-            </div>
-
-            <div class="checkbox-group">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="dropUpdates" @bind="dropUpdates">
-                    <label class="form-check-label" for="dropUpdates">
-                        Please notify me about updates to DROP.
-                    </label>
+        <div class="action-buttons">
+            <button class="submit-btn" @onclick="HandleEmailSubmit">
+                Submit
+            </button>
+            @if (emailSent)
+            {
+                <div class="email-sent-message">
+                    <div class="success-icon">✓</div>
+                    <span class="email-sent-text">Email sent</span>
                 </div>
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="cppaNewsletter" @bind="cppaNewsletter">
-                    <label class="form-check-label" for="cppaNewsletter">
-                        Please subscribe me to the CPPA Newsletter for helpful information and tips about how to protect my privacy.
-                    </label>
-                </div>
-            </div>
+            }
 
-            <div class="action-buttons">
-                <button class="submit-btn" @onclick="HandleEmailSubmit" >
-                    Submit
-                </button>
-                @if (emailSent)
-                {
-                    <div class="email-sent-message">
-                        <div class="success-icon">✓</div>
-                        <span class="email-sent-text">Email sent</span>
-                    </div>
-                }
-                
-            </div>
-            <div class="action-buttons">
-                <button class="print-btn" @onclick="HandlePrint">
+        </div>
+        <div class="action-buttons">
+            <button class="print-btn" @onclick="HandlePrint">
                 Print
             </button>
-                </div>
         </div>
+    </div>
 
-        <div class="feedback-section">
+    <div class="feedback-section">
         <p>We're working to improve the DROP request process and want to hear from you. Send us <a class="exit-link">feedback</a>.</p>
-        </div>
+    </div>
 
-        <div class="bottom-actions">
-            <button class="btn btn-primary review-profile-btn" @onclick="NavigateToDropRequest">
-                Review your DROP profile
-            </button>
-            <a class="exit-link" @onclick="ExitDrop">
-                Exit DROP
-            </a>
-        </div>
+    <div class="bottom-actions">
+        <button class="btn btn-primary review-profile-btn" @onclick="NavigateToDropRequest">
+            Review your DROP profile
+        </button>
+        <ExitDropComponent OnExitRequested="ExitDrop" />
+    </div>
 </div>
 
 @if (!string.IsNullOrEmpty(errorMessage))
@@ -178,11 +176,13 @@
                             DeviceIdentifiers = consumer.Devices
                         };
                 }
-                
+
                 var dropRequest = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumer.Id);
                 if (dropRequest != null)
                 {
                     requestId = dropRequest.Id;
+                    // Notify navigation service that user has a request
+                    NavigationStateService.SetRequestIdStatus(true);
                 }
 
                 if (consumerIdentity == null)
@@ -215,10 +215,10 @@
         try
         {
             SpinnerService.Show();
-            
+
             var confirmationMessage = $"Your DROP Request has been submitted successfully! Your request ID is: {requestId.ToString("N").ToUpperInvariant()}. We will process your request and notify you of the status updates.";
             await EmailVerificationApiService.SendConfirmationEmailAsync(userId, confirmationEmail, confirmationMessage);
-            
+
             emailSent = true;
             errorMessage = string.Empty;
         }
@@ -238,12 +238,12 @@
         try
         {
             SpinnerService.Show();
-            
+
             if (consumerIdentity != null)
             {
                 var pdfBytes = await PdfGenerationService.GenerateDropRequestPdfAsync(consumerIdentity, requestId);
                 var fileName = $"DROP_Request_{requestId.ToString("N").ToUpperInvariant()}_{DateTime.Now:yyyyMMdd}.pdf";
-                
+
                 await JSRuntime.InvokeVoidAsync("downloadPdf", Convert.ToBase64String(pdfBytes), fileName);
             }
             else
