@@ -6,7 +6,9 @@ using CPPA.Infrastructure.Messaging;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Filtering;
 using CPPA.SharedKernel.Interfaces;
+using iText.IO.Image;
 using iText.Kernel.Colors;
+using iText.Kernel.Geom;
 using iText.Kernel.Pdf;
 using iText.Layout;
 using iText.Layout.Element;
@@ -103,7 +105,20 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             using var ms = new MemoryStream();
             var writer = new PdfWriter(ms);
             var pdf = new PdfDocument(writer);
-            var doc = new Document(pdf);
+            var doc = new Document(pdf, PageSize.A4);
+            
+            doc.SetMargins(30, 30, 30, 30);
+
+
+
+
+            string logoPath = Directory.GetCurrentDirectory() +"\\Images\\CPPAlogo.png";
+            if (System.IO.File.Exists(logoPath))
+            {
+                var logoData = ImageDataFactory.Create(logoPath);
+                var logo = new Image(logoData).ScaleAbsolute(200, 100).SetHorizontalAlignment(HorizontalAlignment.LEFT);
+                doc.Add(logo);
+            }
 
             // Title
             doc.Add(new Paragraph("INVOICE")

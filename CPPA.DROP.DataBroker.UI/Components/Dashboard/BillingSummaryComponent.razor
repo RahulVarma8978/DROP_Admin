@@ -32,7 +32,7 @@
     </div>
     <div><strong>Payment Method:</strong> @Snapshot?.LastPaymentMethod</div>
     <div>
-        <strong>Receipt Number#:</strong> @Snapshot?.LastPaymentReceiptNumber
+        <strong>Receipt Number#:</strong> @Convert.ToString(Snapshot?.LastPaymentReceiptNumber+"_")@Snapshot?.LastPaymentDate?.ToString("MMddyyyy")
         <button type="button" @onclick="DownloadPdfClick" class="btn btn-link fs-4 fw-bold p-0 text-dark shadow-none">
             &#10515;
         </button>
@@ -93,7 +93,7 @@
                                 else
                                 {
                                     <button class="btn btn-sm btn-outline-primary"
-                                            @onclick="() => DownloadPdf(entry.Id.ToString())"
+                                            @onclick='() => DownloadPdf(entry.Id.ToString(),entry.PaymentDate.ToString("MMddyyyy"))'
                                             title="Download PDF">
                                         <i class="bi bi-download"></i>
                                     </button>
@@ -139,10 +139,10 @@
 
     private void DownloadPdfClick()
     {
-        DownloadPdf(Snapshot.LastPaymentId);
+        DownloadPdf(Snapshot.LastPaymentId, Snapshot.LastPaymentDate?.ToString("mmDDyyyy"));
     }
 
-    private async Task DownloadPdf(string receiptNumber)
+    private async Task DownloadPdf(string receiptNumber, string paymentDate)
     {
         try
         {
@@ -151,7 +151,7 @@
 
 
             using var streamRef = new DotNetStreamReference(new MemoryStream(response));
-            await JSRuntime.InvokeVoidAsync("downloadFileFromStream", receiptNumber + ".pdf", streamRef);
+            await JSRuntime.InvokeVoidAsync("downloadFileFromStream", receiptNumber + "_" + paymentDate + ".pdf", streamRef);
 
 
 
