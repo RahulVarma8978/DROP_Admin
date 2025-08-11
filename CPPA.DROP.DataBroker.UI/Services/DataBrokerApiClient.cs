@@ -237,5 +237,46 @@ namespace CPPA.DROP.DataBroker.UI.Services
             }
             throw new HttpRequestException($"Error fetching dropdown");
         }
+
+        public async Task<List<DatabrokerPaymentDto>> GetDatabrokerPaymentsAsync(string id)
+        {
+            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            var response = await client.GetAsync($"api/databroker/payments/{id}");
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadAsStringAsync();
+
+                if (string.IsNullOrEmpty(result))
+                {
+                    return null;
+                }
+                else
+                {
+                    var results = JsonConvert.DeserializeObject<List<DatabrokerPaymentDto>>(result);
+
+                    return results.OrderByDescending(x => x.PaymentDate).ToList();
+                }
+            }
+            throw new HttpRequestException($"Error fetching dropdown");
+        }
+
+        public async Task<byte[]> GetDatabrokerPaymentInvoiceAsync(string id)
+        {
+            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+
+            var stream = await client.GetStreamAsync($"api/invoice/receipt/{id}");
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+            var bytes = ms.ToArray();
+
+            return bytes;
+            //var base64 = Convert.ToBase64String(bytes);
+
+            //if (!string.IsNullOrEmpty(base64))
+            //{
+            //    return base64;
+            //}
+            throw new HttpRequestException($"Error fetching invoice");
+        }
     }
 }
