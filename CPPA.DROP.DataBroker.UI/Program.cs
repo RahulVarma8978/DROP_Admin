@@ -64,20 +64,19 @@ builder.Services.Configure<CookiePolicyOptions>(options =>
     options.Secure = CookieSecurePolicy.Always;
 });
 
-if (!builder.Environment.IsDevelopment())
-{
-    builder.Services.AddDistributedMemoryCache();  //This won't be sufficient in LB situations
 
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration["RedisCacheConnectionString"];
+    options.InstanceName = "DbrkAdminCache_";
+});
+
+if (!builder.Environment.IsDevelopment())
+{    
     builder.Services.AddSignalR().AddAzureSignalR(options =>
     {
         options.ConnectionString = builder.Configuration.GetValue<string>("AzureSignalrConnectionString");
-    });
-
-    builder.Services.AddStackExchangeRedisCache(options =>
-    {
-        options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
-        options.InstanceName = "DbrkAdminCache_";
-    });
+    });   
 }
 else
 {
