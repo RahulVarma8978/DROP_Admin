@@ -21,7 +21,7 @@
                 </div>
             </div>
         }
-        else if (Broker.StatusCodeId == DataBrokerStatusIds.Approved && !Snapshot.AnnualRegistrationComplete)
+        else if (Broker.StatusCodeId == DataBrokerStatusIds.Approved && Snapshot!=null && !Snapshot.AnnualRegistrationComplete)
         {
             <div class="banner annual-registration">
                 <div class="banner-content">
