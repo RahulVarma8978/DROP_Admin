@@ -1,4 +1,9 @@
-﻿.custom-modal-size {
+﻿.status-container {
+    max-width: 620px;
+    min-height: 100vh;
+    margin-left: 70px;
+}
+.custom-modal-size {
     max-width: 43%;
     max-height: 100vh;
     overflow-y: auto;
