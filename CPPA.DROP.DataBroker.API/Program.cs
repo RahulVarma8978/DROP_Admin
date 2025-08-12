@@ -177,7 +177,8 @@ builder.Services.AddHostedService<DataExportBackgroundService>();
 // Redis Caching
 builder.Services.AddStackExchangeRedisCache(options =>
 {
-    options.Configuration = builder.Configuration.GetConnectionString("Redis");
+    options.Configuration = builder.Configuration["RedisCacheConnectionString"];
+    options.InstanceName = "DataBroker.API";
 });
 
 #if DEBUG

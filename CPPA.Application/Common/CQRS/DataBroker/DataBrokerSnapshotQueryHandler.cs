@@ -60,7 +60,7 @@ namespace CPPA.Application.Common.CQRS.DataBroker
 
             //Step 1 - get the prorated fee for the registered year
             var firstYearAmount = finYears.FirstOrDefault(x => x.Year == regDate.Year)?.Amount;
-            if(firstYearAmount == null)
+            if (firstYearAmount == null)
                 throw new Exception($"Financial Year not found for year {regDate.Year}.");
 
             totalAmount += (firstYearAmount.Value / 12) * (12 - regDate.Month - 1);
@@ -70,7 +70,7 @@ namespace CPPA.Application.Common.CQRS.DataBroker
             totalAmount += finYears.Where(x => x.Year > regDate.Year && x.Year <= payUntilYear).Sum(x => x.Amount);
 
             //Step 3 - calculate the fee already paid
-            if(entity.DatabrokerPayments.Count > 0)
+            if (entity.DatabrokerPayments.Count > 0)
                 totalPaid += entity.DatabrokerPayments.Sum(x => x.Amount ?? 0);
 
             var balance = totalAmount - totalPaid;
@@ -80,7 +80,7 @@ namespace CPPA.Application.Common.CQRS.DataBroker
                 .OrderByDescending(x => x.Year)
                 .FirstOrDefault();
 
-            if(dueDateFinYear == null)
+            if (dueDateFinYear == null)
                 throw new Exception($"Due Date could not be determined for Data broker {request.BrokerId}.");
 
             var currentYear = finYears.FirstOrDefault(x => x.Year == DateTime.Now.Year);
@@ -94,6 +94,7 @@ namespace CPPA.Application.Common.CQRS.DataBroker
                 paymentMadeInCurrentFinYear = (lastPayment.FinancialYearId == currentYear.Id);
             }
 
+            var isCurrentYearPaymentComplete = lastPayment?.PaymentDate.Year == DateTime.UtcNow.Year;
 
             var dataBrokerSnapshot = new DataBrokerSnapshotDto
             {
@@ -104,11 +105,12 @@ namespace CPPA.Application.Common.CQRS.DataBroker
                 DownloadDate = entity.UpdatedAt, //TODO: change to actual download date
                 UploadDate = entity.UpdatedAt, //TODO: change to actual upload date
                 RegistrationDate = entity.RegistrationDate,
-                PaymentAmount = balance,
-                PaymentDueDate = dueDateFinYear.DueDate,
-                LastPaymentDate = lastPayment?.CreatedAt,
+                PaymentAmount = isCurrentYearPaymentComplete ? 0: balance,
+                PaymentDueDate = isCurrentYearPaymentComplete ? new DateTime(lastPayment.PaymentDate.Year + 1, 1, 31) : dueDateFinYear.DueDate,
+                LastPaymentDate = lastPayment?.PaymentDate,
                 LastPayment = lastPayment?.Amount,
                 LastPaymentMethod = lastPayment?.PaymentType?.CodeName ?? "",
+                LastPaymentId = lastPayment?.Id.ToString() ?? "",
                 LastPaymentReceiptNumber = lastPayment?.ReceiptNumber ?? "",
                 CurrentFinYearPaymentMade = paymentMadeInCurrentFinYear
             };

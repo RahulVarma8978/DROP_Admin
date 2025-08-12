@@ -90,6 +90,48 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             }
         }
 
+        [HttpGet("payments/{id:guid}")]
+        public async Task<IActionResult> GetDataBrokerPayments(Guid Id, CancellationToken cancellationToken)
+        {
+            try
+            {
+
+                var filters = new List<FilterCondition>
+            {
+                new FilterCondition
+                {
+                    PropertyName = "DatabrokerId",
+                    Operator = FilterOperator.Equals,
+                    Value = Id,
+                }
+
+            };
+
+                Expression<Func<CPPA.Domain.Entities.CpaaAdmin.DatabrokerPayment, object>>[] includes =
+                  {
+                        e => e.FinancialYear,
+                        e => e.PaymentStatus,
+                        e => e.PaymentType,
+                    };
+
+                var query = new ListEntitiesQuery<DatabrokerPayment, DatabrokerPaymentDto>(1, int.MaxValue, filters, includes);
+
+                var userDto = await _mediator.Send(query, cancellationToken);
+
+                await _messageBusService.PublishAsync(
+                    message: $"DataBrokerPaymentFetched|{_actor}",
+                    payload: userDto,
+                    topicName: _azureServiceBusOptions.TopicName);
+
+                return Ok(userDto.Items);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"DataBroker Get failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
+
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetDataBroker(Guid id, CancellationToken cancellationToken)
         {
