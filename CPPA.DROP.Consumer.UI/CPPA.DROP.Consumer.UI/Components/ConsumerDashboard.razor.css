@@ -1,2 +1,240 @@
-﻿body {
+﻿.consumer-container {
+    max-width: 620px;
+    min-height: 100vh;
+    margin-left: 26px;
+}
+
+.consumer-requestcontent {
+    margin-bottom: 20px;
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 1.5;
+    color: #333;
+}
+
+.data-provided {
+    color: #3A3947;
+    font-weight: 600;
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+.profile-data {
+    background-color: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+    .profile-data h5 {
+        color: #3A3947;
+        font-weight: 600;
+        font-size: 18px;
+        margin-bottom: 15px;
+        margin-top: 25px;
+    }
+
+        .profile-data h5:first-child {
+            margin-top: 0;
+        }
+
+.data-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+}
+
+    .data-field:last-child {
+        border-bottom: none;
+    }
+
+.field-value {
+    flex: 1;
+    font-size: 16px;
+    color: #333;
+}
+
+.field-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.verified-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 6px;
+    margin-top: 15px;
+}
+
+.success-icon {
+    width: 24px;
+    height: 24px;
+    background-color: #28a745;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.verified-text {
+    color: #155724;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: #28a745;
+}
+
+.remove-button {
+    background: none;
+    border: none;
+    color: #046B99;
+    font-size: 30px;
+    cursor: pointer;
+    padding: 0;
+    width: 400px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .remove-button:hover {
+        color: #035a7f;
+    }
+
+.add-link {
+    color: #046B99;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 10px;
+    display: inline-block;
+}
+
+    .add-link:hover {
+        color: #035a7f;
+    }
+
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+    margin-bottom: 20px;
+    margin-left:34px;
+}
+
+.btn-submit {
+    background-color: #046B99;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+    .btn-submit:hover {
+        background-color: #035a7f;
+    }
+
+.btn-save {
+    background-color: #046B99;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+    .btn-save:hover {
+        background-color: #035a7f;
+    }
+
+.btn-cancel {
+    background: none;
+    border: none;
+    color: #046B99;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 12px 0;
+}
+
+    .btn-cancel:hover {
+        color: #035a7f;
+    }
+
+.footer-disclaimer {
+    font-size: 16px;
+    line-height: 1.5;
+    margin-top: 20px;
+    margin-left:30px;
+}
+
+    .footer-disclaimer a {
+        color: #046B99;
+        text-decoration: underline;
+    }
+
+        .footer-disclaimer a:hover {
+            color: #035a7f;
+        }
+@media (max-width: 768px) {
+    .consumer-container {
+        padding: 15px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    .btn-submit,
+    .btn-save {
+        width: 100%;
+    }
+}
+.form-control {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 14px;
+    width: 100%;
+}
+
+    .form-control:focus {
+        border-color: #046B99;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(4, 107, 153, 0.25);
+    }
+
+.text-danger {
+    color: #dc3545;
+    font-size: 12px;
+    margin-top: 4px;
+}
+.phone-verification {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 4px;
+}
+
+.form-check-inline {
+    margin-right: 15px;
+}
+
+.form-check-input {
+    margin-right: 5px;
+}
+
+.form-check-label {
+    font-size: 14px;
+    color: #333;
 }

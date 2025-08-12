@@ -1,0 +1,188 @@
+﻿@using CPPA.SharedKernel.DTOs.Consumers
+@using CPPA.Domain.Entities.Consumer
+
+
+<div class="modal @(IsVisible ? "show d-block" : "d-none")" tabindex="-1">
+    <div class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Review and submit</h5>
+                <button type="button" class="btn-close" @onclick="Close">×</button>
+            </div>
+            <div class="stepper-wrapper">
+                <div class="step">
+                    <div class="step-circle active"></div>
+                    <div class="step-label completed">Check eligibility</div>
+                </div>
+                <div class="step-line completed"></div>
+                <div class="step">
+                    <div class="step-circle active"></div>
+                    <div class="step-label completed">Fill out request</div>
+                </div>
+                <div class="step-line completed"></div>
+                <div class="step">
+                    <div class="step-circle active"></div>
+                    <div class="step-label active">Submit request</div>
+                </div>
+            </div>
+            <div class="modal-body">
+                <p class="mb-4">
+                    You can add more personal data at any time. Keep in mind: new information may not be
+                    processed for up to 90 days.
+                </p>
+
+                <div class="review-data-grid">
+                    <div class="row">
+                        <div class="col-6">
+                           
+                                <div class="field-group mb-4">
+                                    <div class="field-label"><strong>Name</strong></div>
+                                    <div class="field-value">
+                                        @foreach (var name in Names)
+                                        {
+                                            <div>@(ShouldShowActualValue(name) ? name.GetValue() : name.GetFilteredNameValue())</div>
+                                        }
+                                    </div>
+                                </div>
+                            
+
+                            
+                                <div class="field-group mb-4">
+                                    <div class="field-label"><strong>Date of birth</strong></div>
+                                    <div class="field-value">@DateOfBirthExtensions.GetFilteredDateValue(DateOfBirth)</div>
+                                </div>
+                            
+
+                            
+                                <div class="field-group mb-4">
+                                    <div class="field-label"><strong>ZIP/postal code</strong></div>
+                                    <div class="field-value">
+                                        @foreach (var zip in ZipCodes)
+                                        {
+                                            <div>@(ShouldShowActualValue(zip) ? zip.GetValue() : zip.GetFilteredZipCodeValue())</div>
+                                        }
+                                    </div>
+                                </div>
+                            
+                        </div>
+                        <div class="col-6">
+                            
+                                <div class="field-group mb-4">
+                                    <div class="field-label"><strong>Email address</strong></div>
+                                    <div class="field-value">
+                                        @foreach (var email in EmailAddresses)
+                                        {
+                                            <div>@(ShouldShowActualValue(email) ? email.GetValue() : email.GetFilteredEmailValue())</div>
+                                        }
+                                    </div>
+                                </div>
+                            
+
+                           
+                                <div class="field-group mb-4">
+                                    <div class="field-label"><strong>Phone number</strong></div>
+                                    <div class="field-value">
+                                        @foreach (var phone in PhoneNumbers)
+                                        {
+                                            <div>@(ShouldShowActualValue(phone) ? phone.GetValue() : phone.GetFilteredPhoneValue())</div>
+                                        }
+                                    </div>
+                                </div>
+                            
+
+                           
+                                <div class="field-group mb-4">
+                                    <div class="field-label"><strong>Mobile Advertising ID</strong></div>
+                                    <div class="field-value">
+                                        @foreach (var device in DeviceIdentifiers)
+                                        {
+                                            <div>@(ShouldShowActualValue(device) ? device.GetValue() : device.GetFilteredDeviceValue())</div>
+                                        }
+                                    </div>
+                                </div>
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="footer-right">
+                    <button type="button" class="btn btn-primary" @onclick="SubmitRequest">Submit</button>
+                    <button type="button" class="btn btn-primary" @onclick="Close">Go back</button>
+                    <div class="exit-link">
+                        <a class="text-primary">Exit DROP</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (IsVisible)
+{
+    <div class="modal-backdrop show"></div>
+}
+
+@code {
+    [Parameter]
+    public bool IsVisible { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsVisibleChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnSubmit { get; set; }
+
+    [Parameter]
+    public List<ConsumerNameDto>? Names { get; set; }
+
+    [Parameter]
+    public string? DateOfBirth { get; set; }
+
+    [Parameter]
+    public List<ConsumerZipCodeDto>? ZipCodes { get; set; }
+
+    [Parameter]
+    public List<ConsumerEmailDto>? EmailAddresses { get; set; }
+
+    [Parameter]
+    public List<ConsumerPhoneDto>? PhoneNumbers { get; set; }
+
+    [Parameter]
+    public List<ConsumerDeviceDto>? DeviceIdentifiers { get; set; }
+
+    [Parameter]
+    public bool AuthorizedAgent { get; set; }
+
+    [Parameter]
+    public string? RelationshipToIndividual { get; set; }
+
+    [Parameter]
+    public string? BusinessName { get; set; }
+
+    private async Task Close()
+    {
+        IsVisible = false;
+        await IsVisibleChanged.InvokeAsync(false);
+    }
+
+    private async Task SubmitRequest()
+    {
+        await OnSubmit.InvokeAsync();
+        await Close();
+    }
+
+    // Method to determine if actual value should be shown (for newly added items)
+    private bool ShouldShowActualValue(object item)
+    {
+        return item switch
+        {
+            ConsumerNameDto name => name.DbId == null && name.TempId.HasValue,
+            ConsumerZipCodeDto zip => zip.DbId == null && zip.TempId.HasValue,
+            ConsumerEmailDto email => email.DbId == null && email.TempId.HasValue,
+            ConsumerPhoneDto phone => phone.DbId == null && phone.TempId.HasValue,
+            ConsumerDeviceDto device => device.DbId == null && device.TempId.HasValue,
+            _ => false
+        };
+    }
+}

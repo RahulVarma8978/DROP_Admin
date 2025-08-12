@@ -189,7 +189,6 @@ main {
 
     .top-row, article {
         padding-left: 9rem !important;
-        padding-right: 0.5rem !important;
     }
 
     .main-content {
@@ -230,7 +229,12 @@ main {
         right: 0.75rem;
         top: 0.5rem;
     }
-
+.footer-container {
+    min-height: calc(100vh - 600px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
 .california-footer {
     background-color: #313944;
     width: 100%;

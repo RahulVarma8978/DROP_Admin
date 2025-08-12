@@ -36,7 +36,8 @@
                 </article>
             </main>
         </div>
-        <div class="california-footer">
+        <div class="footer-container">
+           <div class="california-footer">
             <div class="footer-content">
                 <div class="footer-left">
                     <img src="/Images/cagov-logo-white.svg" alt="California State Logo" class="footer-logo" />
@@ -67,6 +68,7 @@
                 </div>
             </div>
         </div>
+        </div>
     </div>
 
 </div>
@@ -81,7 +83,7 @@
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
     private bool isCaliforniaResident = false;
-    private string currentPageTitle = "Page Title";
+    private string currentPageTitle;
 
     protected override void OnInitialized()
     {
