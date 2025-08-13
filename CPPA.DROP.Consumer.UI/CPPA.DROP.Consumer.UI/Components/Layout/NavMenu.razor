@@ -7,8 +7,8 @@
 
 @rendermode InteractiveServer
 
-<div class="sidenav">
-    <div class="sidenav-logo">
+<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
         <div class="logo-container">
             <img src="/Images/CPPA lock.svg" alt="Lock Icon" class="lock-icon" />
             <span class="logo-text">DROP</span>
@@ -16,14 +16,10 @@
     </div>
 </div>
 
-<div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
-    <nav class="nav flex-column">
-        @* <div class="nav-item px-3">
-            <NavLink class="nav-link" href="terms">
-                <span class="oi oi-document"></span> Home
-            </NavLink>
-        </div> *@
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
 
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="flex-column">
         @if (NavigationStateService.HasRequestId)
         {
             <div class="nav-item px-3">
@@ -43,21 +39,11 @@
                 <span aria-hidden="true"></span> Exit Drop
             </NavLink>
         </div>
-
-
     </nav>
 </div>
 
 @code {
-    private bool collapseNavMenu = true;
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
-    private bool isCaliforniaResident = false;
-    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
-
-    private void ToggleNavMenu()
-    {
-        collapseNavMenu = !collapseNavMenu;
-    }
 
     protected override void OnInitialized()
     {
@@ -70,6 +56,7 @@
         // Unsubscribe to prevent memory leaks
         NavigationStateService.OnRequestIdChanged -= OnRequestIdChangedHandler;
     }
+
     private async void OnRequestIdChangedHandler()
     {
         try
@@ -78,10 +65,10 @@
         }
         catch (InvalidOperationException)
         {
-
             StateHasChanged();
         }
     }
+
     protected override async Task OnInitializedAsync()
     {
         if (AuthState != null)
@@ -89,7 +76,6 @@
             var authState = await AuthState;
             var user = authState.User;
             var californiaResident = user.FindFirst("res_us_ca")?.Value ?? string.Empty;
-            isCaliforniaResident = californiaResident == "1";
 
             // Check if user has a requestId (same logic as Success.razor)
             try

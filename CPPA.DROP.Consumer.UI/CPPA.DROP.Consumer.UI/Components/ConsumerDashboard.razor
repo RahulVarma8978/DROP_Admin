@@ -20,8 +20,7 @@
 <EditForm EditContext="@editContext" OnValidSubmit=@HandleSubmitRequest>
     <FluentValidationValidator />
     <div class="consumer-container">
-        <!-- Main Content Column -->
-        <div class="main-content">
+        
             <div class="consumer-requestcontent">
                 <p>
                     Below is the data used in your current deletion request. Your
@@ -286,7 +285,7 @@
                 }
                 <DropRequestAddButton OnAdd=@(() => StartAddDevice()) FieldName="@("another Device ID")" VisibleCondition="@(Consumer.DeviceIdentifiers?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
             </div>
-        </div>
+        
     </div>
     <!-- Error and Success Messages -->
     @if (showSubmitError)

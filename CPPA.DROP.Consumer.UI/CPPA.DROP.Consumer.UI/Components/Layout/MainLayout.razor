@@ -4,19 +4,9 @@
 @inject PageTitleService PageTitleService
 
 <div class="page">
-    <div class="california-header">
-        <div class="california-header-content">
-            <div class="california-logo-section">
-                <img src="/Images/cagov-logo-coastal-gradient.svg" alt="California State Logo" class="california-logo" />
-                <span class="california-text">Official website of the State of California</span>
-            </div>
-            <div class="translate-section">
-                <img src="/Images/globe-icon.svg" alt="Translate" class="globe-icon" />
-                <a href="/translate" class="translate-link">Translate</a>
-            </div>
-        </div>
-    </div>
-    <div class="sidenav">
+
+    <Header/>
+    <div class="sidebar">
         <NavMenu />
     </div>
 
@@ -36,41 +26,9 @@
                 </article>
             </main>
         </div>
-        <div class="footer-container">
-           <div class="california-footer">
-            <div class="footer-content">
-                <div class="footer-left">
-                    <img src="/Images/cagov-logo-white.svg" alt="California State Logo" class="footer-logo" />
-                    <div class="footer-links">
-                        <a href="/ContactUs" class="footer-link">Contact us</a>
-                        <a class="footer-link">Get help</a>
-                        <a class="footer-link">Conditions of use</a>
-                        <a class="footer-link">Privacy policy</a>
-                        <a class="footer-link">Accessibility</a>
-                        <a class="footer-link">Sitemap</a>
-                    </div>
-                </div>
-                <div class="footer-right">
-                    <div class="social-icons">
-                        <a class="social-icon" aria-label="Facebook">
-                            <img src="/Images/facebook-icon.svg" alt="Facebook" class="social-icon-img" />
-                        </a>
-                        <a class="social-icon" aria-label="LinkedIn">
-                            <img src="/Images/linkedin-icon.svg" alt="LinkedIn" class="social-icon-img" />
-                        </a>
-                        <a class="social-icon" aria-label="GitHub">
-                            <img src="/Images/github-icon.svg" alt="GitHub" class="social-icon-img" />
-                        </a>
-                    </div>
-                    <div class="copyright">
-                        Copyright © 2023 State of California
-                    </div>
-                </div>
-            </div>
-        </div>
-        </div>
+        <Footer />
     </div>
-
+    
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>

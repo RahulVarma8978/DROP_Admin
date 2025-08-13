@@ -1,0 +1,112 @@
+﻿.footer-container {
+    min-height: calc(100vh - 600px);
+    display: flex;
+    justify-content: flex-end;
+}
+
+.california-footer {
+    background-color: var(--oceanside-p3);
+    width: 100%;
+    padding: 20px 0;
+    margin-top: auto;
+    z-index: 100;
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0 132px;
+    width: 100%;
+    box-sizing: border-box;
+    z-index: 1000;
+}
+
+.footer-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+.footer-logo {
+    height: 40px;
+    width: auto;
+    object-fit: contain;
+}
+
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.footer-link {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 400;
+    transition: color 0.2s ease;
+}
+
+    .footer-link:hover {
+        color: #cccccc;
+        text-decoration: underline;
+    }
+
+.footer-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 15px;
+}
+
+.social-icons {
+    display: flex;
+    gap: 15px;
+}
+
+.social-icon {
+    color: #ffffff;
+}
+
+    .social-icon:hover {
+        color: #cccccc;
+    }
+
+.social-icon-img {
+    width: 24px;
+    height: 24px;
+    filter: brightness(0) invert(1);
+}
+
+.social-icon:hover .social-icon-img {
+    filter: brightness(0) invert(0.8);
+}
+
+.copyright {
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* Responsive design for footer */
+@media (max-width: 768px) {
+    .footer-content {
+        flex-direction: column;
+        padding: 0 20px;
+        gap: 20px;
+    }
+
+    .footer-left {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .footer-links {
+        gap: 16px;
+    }
+
+    .footer-right {
+        align-items: flex-start;
+    }
+}
