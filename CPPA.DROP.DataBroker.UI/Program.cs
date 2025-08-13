@@ -64,6 +64,11 @@ builder.Services.Configure<CookiePolicyOptions>(options =>
     options.Secure = CookieSecurePolicy.Always;
 });
 
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration["RedisCacheConnectionString"];
+    options.InstanceName = "DbrkAdminCache_";
+});
 
 var production = builder.Configuration["Production"];
 if (production == "Y")
@@ -73,12 +78,7 @@ if (production == "Y")
     {
         options.ConnectionString = builder.Configuration.GetValue<string>("AzureSignalrConnectionString");
     });
-
-    builder.Services.AddStackExchangeRedisCache(options =>
-    {
-        options.Configuration = builder.Configuration["RedisCacheConnectionString"];
-        options.InstanceName = "DbrkAdminCache_";
-    });
+   
 }
 
 
