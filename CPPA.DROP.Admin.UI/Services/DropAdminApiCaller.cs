@@ -122,5 +122,18 @@ namespace CPPA.DROP.Admin.UI.Services
 
         
         }
+
+        public async Task<List<DatabrokerPaymentDto>> GetDatabrokerPaymentsAsync(string id)
+        {
+
+            var url = $"api/databroker/payments/{id}";
+
+            return await sendRequestAsync<object, List<DatabrokerPaymentDto>>(HttpMethod.Get, url, null);
+        }
+
+        public async Task<byte[]> GetDatabrokerPaymentInvoiceAsync(string id)
+        {
+            return await sendDownloadRequestAsync(HttpMethod.Get, $"api/invoice/receipt/{id}");
+        }
     }
 }
