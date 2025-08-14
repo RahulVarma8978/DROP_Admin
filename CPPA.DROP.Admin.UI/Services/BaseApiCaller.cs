@@ -59,4 +59,47 @@ public abstract class BaseApiCaller
 
         return default;
     }
+
+
+    protected async Task<byte[]> sendDownloadRequestAsync(
+       HttpMethod method,
+       string url
+      )
+    {
+        try
+        {
+            var client = _httpClientFactory.CreateClient("CppaDropAdminApiClient");
+
+            var accessToken = _configuration["Api:AccessToken"];
+            if (!string.IsNullOrEmpty(accessToken))
+            {
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            }
+
+
+            var stream = await client.GetStreamAsync(url);
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+            var bytes = ms.ToArray();
+            return bytes;
+
+        }
+        catch (JsonException ex)
+        {
+            Console.WriteLine($"Deserialization failed: {ex.Message}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Request failed: {ex.Message}");
+        }
+
+        return null;
+    }
+
+
+
+
 }
+
+
+

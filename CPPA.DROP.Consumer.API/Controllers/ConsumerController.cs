@@ -17,6 +17,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using AutoMapper;
 using CPPA.Application.Common.Results;
+using System.Reflection.Metadata.Ecma335;
 
 namespace CPPA.DROP.Consumer.API.Controllers
 {
@@ -233,6 +234,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return StatusCode(500, new { message = "An error occurred", error = ex.Message });
             }
         }
+
         [HttpPost("UpdateExcludedBrokers")]
         public async Task<IActionResult> UpdateExcludedBrokers([FromBody] UpdateExcludedBrokersRequestDto updateData, CancellationToken cancellationToken)
         {
@@ -1090,6 +1092,40 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     topicName: _azureServiceBusOptions.TopicName
                 );
                 return StatusCode(500, new { message = "An error occurred while fetching complaints", error = ex.Message });
+            }
+        }
+
+        [HttpGet("GetDataBrokerDeletionStatuses")]
+        public async Task<IActionResult> GetDataBrokerDeletionStatuses(Guid requestId, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var allBrokers = await _mediator.Send(new GetAllDataBrokersQuery(requestId), cancellationToken);
+                var countsByStatus = await _mediator.Send(new GetDataBrokerDeletionStatusCountQuery(requestId), cancellationToken);
+
+                var response = new
+                {
+                    TotalDataBrokers = allBrokers?.Count ?? 0,
+                    TotalSelectedDataBrokers = allBrokers?.Count(b => b.IsSelected) ?? 0,
+                    CountByStatus = countsByStatus
+                };
+
+                await _messageBusService.PublishAsync(
+                message: $"DropRequestStatusesSummaryFetched|RequestId:{requestId}|{_actor}",
+                payload: response,
+                topicName: _azureServiceBusOptions.TopicName
+                );
+
+                return Ok(response);
+            }
+            catch (Exception ex) {
+                _logger.LogError($"GetDropRequestStatuses failed: {ex.Message}");
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestStatusesSummaryError|RequestId:{requestId}|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred", error = ex.Message });
             }
         }
 

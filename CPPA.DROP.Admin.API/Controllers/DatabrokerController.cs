@@ -1,7 +1,9 @@
 ﻿using CPPA.Application.Common.CQRS;
+using CPPA.Application.Common.CQRS.DataBroker;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.Infrastructure.Messaging;
 using CPPA.SharedKernel.DTOs.DataBrokers;
+using CPPA.SharedKernel.Filtering;
 using CPPA.SharedKernel.Interfaces;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -133,53 +135,120 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
 
 
 
+        //[HttpGet("snapshot/{id}")]
+        //public async Task<IActionResult> DataBrokerSnapshot(Guid id, CancellationToken cancellationToken = default)
+        //{
+        //    try
+        //    {
+        //        Expression<Func<DataBroker, object>>[] includes =
+        //        {
+        //            e => e.FinancialYear,
+        //            e => e.StatusCode,
+        //            e => e.DataBrokerUsers,
+        //            e => e.DataBrokerKeys,
+        //        };
+
+        //        var query = new GetEntityByIdQuery<DataBroker, DataBrokerReadDto>(id, includes);
+        //        var dataBroker = await _mediator.Send(query, cancellationToken);
+
+        //        if (dataBroker == null)
+        //        {
+        //            return NotFound();
+        //        }
+
+        //        var snapshot = new DataBrokerSnapshotDto
+        //        {
+        //            AccountStatus = dataBroker.StatusCode?.Name ?? string.Empty,
+        //            RegistrationStatus = dataBroker.StatusCode?.Description ?? string.Empty,
+        //            PaymentStatus = "Not paid", // you may adjust this based on actual logic
+        //            PaymentAmount = 0,          // same here, pull from PaymentDetails if needed
+        //            RegistrationDate = dataBroker.RegistrationDate ?? dataBroker.AddedAt,
+        //            PaymentDueDate = DateTime.Now, // or extract from payment records
+        //            LastActive = dataBroker.UpdatedAt,
+        //            DownloadDate = dataBroker.UpdatedAt,
+        //            UploadDate = dataBroker.UpdatedAt
+        //        };
+
+        //        await _messageBusService.PublishAsync(
+        //    message: $"DataBrokerSnapshot|{_actor}",
+        //    payload: snapshot,
+        //    topicName: _azureServiceBusOptions.TopicName);
+
+        //        return Ok(snapshot);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError($"DataBroker Snapshot failed: {ex.Message}");
+        //        return BadRequest(new { errorMessage = ex.Message });
+        //    }
+        //}
+
+
         [HttpGet("snapshot/{id}")]
         public async Task<IActionResult> DataBrokerSnapshot(Guid id, CancellationToken cancellationToken = default)
         {
             try
             {
-                Expression<Func<DataBroker, object>>[] includes =
-                {
-                    e => e.FinancialYear,
-                    e => e.StatusCode,
-                    e => e.DataBrokerUsers,
-                    e => e.DataBrokerKeys,
-                };
-
-                var query = new GetEntityByIdQuery<DataBroker, DataBrokerReadDto>(id, includes);
-                var dataBroker = await _mediator.Send(query, cancellationToken);
-
-                if (dataBroker == null)
-                {
-                    return NotFound();
-                }
-
-                var snapshot = new DataBrokerSnapshotDto
-                {
-                    AccountStatus = dataBroker.StatusCode?.Name ?? string.Empty,
-                    RegistrationStatus = dataBroker.StatusCode?.Description ?? string.Empty,
-                    PaymentStatus = "Not paid", // you may adjust this based on actual logic
-                    PaymentAmount = 0,          // same here, pull from PaymentDetails if needed
-                    RegistrationDate = dataBroker.RegistrationDate ?? dataBroker.AddedAt,
-                    PaymentDueDate = DateTime.Now, // or extract from payment records
-                    LastActive = dataBroker.UpdatedAt,
-                    DownloadDate = dataBroker.UpdatedAt,
-                    UploadDate = dataBroker.UpdatedAt
-                };
+                var query = new DataBrokerSnapshotQuery(id);
+                var result = await _mediator.Send(query, cancellationToken);
 
                 await _messageBusService.PublishAsync(
-            message: $"DataBrokerSnapshot|{_actor}",
-            payload: snapshot,
-            topicName: _azureServiceBusOptions.TopicName);
+                    message: $"DataBrokerSnapshotFetched|{_actor}",
+                    payload: result,
+                    topicName: _azureServiceBusOptions.TopicName);
 
-                return Ok(snapshot);
+                return Ok(result);
             }
-            catch (Exception ex)
+            catch (ArgumentException ex)
             {
                 _logger.LogError($"DataBroker Snapshot failed: {ex.Message}");
                 return BadRequest(new { errorMessage = ex.Message });
             }
         }
+
+
+        [HttpGet("payments/{id:guid}")]
+        public async Task<IActionResult> GetDataBrokerPayments(Guid Id, CancellationToken cancellationToken)
+        {
+            try
+            {
+
+                var filters = new List<FilterCondition>
+            {
+                new FilterCondition
+                {
+                    PropertyName = "DatabrokerId",
+                    Operator = FilterOperator.Equals,
+                    Value = Id,
+                }
+
+            };
+
+                Expression<Func<CPPA.Domain.Entities.CpaaAdmin.DatabrokerPayment, object>>[] includes =
+                  {
+                        e => e.FinancialYear,
+                        e => e.PaymentStatus,
+                        e => e.PaymentType,
+                    };
+
+                var query = new ListEntitiesQuery<DatabrokerPayment, DatabrokerPaymentDto>(1, int.MaxValue, filters, includes);
+
+                var userDto = await _mediator.Send(query, cancellationToken);
+
+                await _messageBusService.PublishAsync(
+                    message: $"DataBrokerPaymentFetched|{_actor}",
+                    payload: userDto,
+                    topicName: _azureServiceBusOptions.TopicName);
+
+                return Ok(userDto.Items);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"DataBroker Get failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
+
 
 
         [HttpPut("profile")]
