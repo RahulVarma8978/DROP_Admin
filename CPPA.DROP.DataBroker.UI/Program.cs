@@ -64,32 +64,34 @@ builder.Services.Configure<CookiePolicyOptions>(options =>
     options.Secure = CookieSecurePolicy.Always;
 });
 
-
 builder.Services.AddStackExchangeRedisCache(options =>
 {
     options.Configuration = builder.Configuration["RedisCacheConnectionString"];
     options.InstanceName = "DbrkAdminCache_";
 });
 
-if (!builder.Environment.IsDevelopment())
-{    
+var production = builder.Configuration["Production"];
+if (production == "Y")
+{
+
     builder.Services.AddSignalR().AddAzureSignalR(options =>
     {
         options.ConnectionString = builder.Configuration.GetValue<string>("AzureSignalrConnectionString");
-    });   
-}
-else
-{
-    builder.Services.AddCors(options =>
-    {
-        options.AddPolicy("AllowAll", policy =>
-        {
-            policy.AllowAnyOrigin()
-                  .AllowAnyMethod()
-                  .AllowAnyHeader();
-        });
     });
+   
 }
+
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+                .AllowAnyMethod()
+                .AllowAnyHeader();
+    });
+});
+
 
 builder.Services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
     .AddMicrosoftIdentityWebApp(options =>
@@ -159,6 +161,7 @@ builder.Services.AddAuthorization(options =>
 
 // Add the GraphUserService to the DI container
 builder.Services.AddScoped<GraphUserService>();
+
 
 //Custom authentication provider for Graph tokens
 
