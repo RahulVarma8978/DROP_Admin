@@ -4,12 +4,14 @@
 @using Microsoft.AspNetCore.Authentication
 @using Microsoft.AspNetCore.Authentication.Cookies
 @using CPPA.Infrastructure.AzureCommunicationServices
+@using CPPA.DROP.Consumer.UI.Services
 
 @inject NavigationManager Navigation
 @inject IJSRuntime JSRuntime
 @inject HttpClient Http
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject EmailService EmailService
+@inject PageTitleService PageTitleService
 
 @rendermode InteractiveServer
 
@@ -54,13 +56,13 @@
     </div>
     <div class="row mt-5">
         <div class="col text-center">
-            <button class="btn btn-primary" @onclick="NavigateToHome">Choose another method</button>
+            <button class="btn btn-primary" @onclick="NavigateToHome">Try another way</button>
         </div>
     </div>
 
     <div class="row text-left mt-5">
 
-        <p class="text-left"> If you are member of the military or feel the information you provided is correct, and keep receiving this message, you may attempt an <a href="/ContactUs" @onclick:preventDefault>appeal</a></p>
+        <p class="text-left"> If you are member of the military or feel the information you provided is correct, and keep receiving this message, you may attempt an <a class="link" href="/ContactUs" @onclick:preventDefault>request a review of your eligibility</a></p>
 
     </div>
 
@@ -73,6 +75,10 @@
     private string Keywords = "California, government, NonCaResident"; // Need to ask UI/UX about this as well
     private bool showContactUs = false;
 
+    protected override void OnInitialized()
+    {
+        PageTitleService.SetPageTitle("Unable to verify");
+    }
     private void NavigateToContactUs()
     {
         Navigation.NavigateTo("/ContactUs");

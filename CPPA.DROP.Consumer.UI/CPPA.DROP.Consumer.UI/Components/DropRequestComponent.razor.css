@@ -256,3 +256,43 @@ basic-title {
     padding-left: 14px;
     padding-right: 14px;
 }
+@media (max-width: 640.98px) {
+    .stepper-wrapper {
+        flex-direction: column;
+        align-items: flex-start;
+        width: calc(100% - 2rem);
+    }
+
+    .step {
+        flex-direction: row;
+        align-items: center;
+        width: 100%;
+        gap: 15px;
+    }
+
+    .step-circle {
+        width: 44px;
+        height: 50px;
+    }
+
+    .step-line {
+        width: 7px;
+        height: 18px;
+        margin: 0;
+        transform: rotate(0deg);
+        margin-left: 18px;
+    }
+
+    .step-label {
+        text-align: left;
+        margin-top: 0;
+        font-size: 0.9rem;
+    }
+
+        .step-label.active {
+            font-size: 1rem;
+        }
+    .step-labe.completed {
+        font-size: 1rem;
+    }
+}

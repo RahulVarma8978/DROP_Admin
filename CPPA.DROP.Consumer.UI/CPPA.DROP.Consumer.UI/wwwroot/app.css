@@ -43,7 +43,7 @@ a, .btn-link {
     color: #fff;
     background-color: var(--bs-primary);
     border-color: var(--color-p2-dark);
-}
+    }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
     box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--color-p2-light);
@@ -157,7 +157,7 @@ h1:focus {
     padding: 20px;
     border-radius: 5px;
     text-align: justify-all;
-    width: 610px;
+    width: 700px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
 }
 
@@ -174,3 +174,14 @@ h1:focus {
     background-color: white;
     cursor: pointer;
 }
+.link {
+    color: #006bb7;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+    .link:hover {
+        color: #035a7f;
+    }
+    

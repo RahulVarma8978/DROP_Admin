@@ -142,7 +142,7 @@
     background-color: #046B99;
     color: white;
     border: none;
-    padding: 12px 24px;
+    padding: 12px 12px;
     border-radius: 6px;
     font-weight: 500;
     cursor: pointer;
@@ -164,7 +164,7 @@
 
     .btn-save:hover {
         background-color: #035a7f;
-    }
+}
 
 .btn-cancel {
     background: none;

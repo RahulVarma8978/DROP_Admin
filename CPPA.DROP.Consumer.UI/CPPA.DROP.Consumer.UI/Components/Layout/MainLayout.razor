@@ -2,10 +2,10 @@
 @using CPPA.DROP.Consumer.UI.Services
 @inherits LayoutComponentBase
 @inject PageTitleService PageTitleService
-
+<Header />
 <div class="page">
 
-    <Header/>
+   
     <div class="sidebar">
         <NavMenu />
     </div>
@@ -14,7 +14,6 @@
         <div class="page-title-section">
             <div class="page-title-container">
                 <h1 class="page-title">@currentPageTitle</h1>
-
             </div>
 
         </div>
@@ -26,10 +25,11 @@
                 </article>
             </main>
         </div>
-        <Footer />
+       
     </div>
-    
+   
 </div>
+<Footer />
 
 <div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.

@@ -150,6 +150,7 @@
     font-size: 1rem;
     min-width: 120px;
     border: 1px solid #046B99;
+    background-color: transparent;
 }
 .email-sent-message {
     display: flex;
@@ -213,10 +214,6 @@
     }
 
 
-.exit-link a{
-    text-decoration: underline;
-    color: #046B99 !important;
-}
 
 .link-primary a {
     color: #046B99 !important;

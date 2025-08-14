@@ -1,37 +1,56 @@
-﻿<div class="footer-container">
-    <div class="california-footer">
-        <div class="footer-content">
-            <div class="footer-left">
-                <img src="/Images/cagov-logo-white.svg" alt="California State Logo" class="footer-logo" />
-                <div class="footer-links">
-                    <a href="/ContactUs" class="footer-link">Contact us</a>
-                    <a class="footer-link">Get help</a>
-                    <a class="footer-link">Conditions of use</a>
-                    <a class="footer-link">Privacy policy</a>
-                    <a class="footer-link">Accessibility</a>
-                    <a class="footer-link">Sitemap</a>
-                </div>
-            </div>
-            <div class="footer-right">
-                <div class="social-icons">
-                    <a class="social-icon" aria-label="Facebook">
-                        <img src="/Images/facebook-icon.svg" alt="Facebook" class="social-icon-img" />
+﻿<!-- Global Footer -->
+<footer id="footer" class="global-footer" style="background-color: var(--oceanside-p3);">
+    <div class="container">
+        <div class="d-flex">
+            <a href="https://www.ca.gov?utm_campaign=state_template_link&utm_medium=footer&utm_source=external" class="cagov-logo" style="color:#ffffff;">
+                <span class="sr-only">CA.gov</span>
+                <img src="/Images/cagov-logo-white.svg" alt="California State Logo" />
+            </a>
+            <ul class="footer-links">
+                <li><a href="/ContactUs" style="color:#ffffff;">Contact us</a></li>
+                <li><a href="#" style="color:#ffffff;">Get help</a></li>
+                <li><a href="/conditions-of-use.html" style="color:#ffffff;">Conditions of use</a></li>
+                <li><a href="/privacy-policy.html" style="color:#ffffff;">Privacy policy</a></li>
+                <li><a href="/website-accessibility-certification.html" style="color:#ffffff;">Accessibility</a></li>
+                <li><a href="/sitemap.html" style="color:#ffffff;">Sitemap</a></li>
+            </ul>
+            <ul class="socialsharer-container">
+                <li>
+                    <a href="#" aria-label="Facebook" style="color:#ffffff;">
+                        <img src="/Images/facebook-icon.svg" alt="Facebook" />
                     </a>
-                    <a class="social-icon" aria-label="LinkedIn">
-                        <img src="/Images/linkedin-icon.svg" alt="LinkedIn" class="social-icon-img" />
+                </li>
+                <li>
+                    <a href="#" aria-label="LinkedIn" style="color:#ffffff;">
+                        <img src="/Images/linkedin-icon.svg" alt="LinkedIn" />
                     </a>
-                    <a class="social-icon" aria-label="GitHub">
-                        <img src="/Images/github-icon.svg" alt="GitHub" class="social-icon-img" />
+                </li>
+                <li>
+                    <a href="https://github.com/Office-of-Digital-Services/California-State-Web-Template-HTML" aria-label="GitHub" style="color:#ffffff;">
+                        <img src="/Images/github-icon.svg" alt="GitHub" />
                     </a>
-                </div>
-                <div class="copyright">
-                    Copyright © 2023 State of California
-                </div>
-            </div>
+                </li>
+            </ul>
         </div>
     </div>
-</div>
+    <!-- Copyright Statement -->
+    <div class="copyright" style="color:#ffffff;">
+        <div class="container text-right">
+            ©
+            <span id="thisyear">
+                <script>
+                    document.getElementById('thisyear').appendChild(
+                      document.createTextNode(new Date().getFullYear())
+                    );
+                </script>
+            </span>
+            State of California
+        </div>
+    </div>
+    <button class="return-top">
+        <span class="sr-only">Back to top</span>
+    </button>
+</footer>
 
-@code {
-
-}
+<!-- Extra Decorative Content -->
+<div class="decoration-last">&nbsp;</div>
