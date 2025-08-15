@@ -27,4 +27,10 @@
     <ProjectReference Include="..\CPPA.SharedKernel\CPPA.SharedKernel.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Update="wwwroot\js\downloadFileFromStream.js">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>
