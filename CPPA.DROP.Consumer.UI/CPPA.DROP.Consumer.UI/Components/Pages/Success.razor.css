@@ -1,0 +1,254 @@
+﻿.eligibility-container {
+    max-width: 835px;
+    min-height: 100vh;
+    margin-left: 26px;
+}
+
+.success-header {
+    margin-bottom: 30px;
+}
+
+
+.page-title {
+    color: #046B99;
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.title-underline {
+    height: 3px;
+    background-color: #FFD700;
+    width: 100px;
+    margin-bottom: 20px;
+}
+
+.success-content {
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.confirmation-message {
+    margin-bottom: 25px;
+}
+
+.confirmation-text {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #046B99;
+    margin: 0;
+}
+
+.drop-id-section {
+    margin-bottom: 45px;
+    border-radius: 6px;
+}
+
+    .drop-id-section p {
+        margin-bottom: 10px;
+        color: #333;
+    }
+
+.whats-next-section {
+    margin-bottom: 30px;
+}
+
+    .whats-next-section h3 {
+        color: #3A3947;
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+
+.next-steps-list {
+    list-style-type: disc;
+    padding-left: 20px;
+    color: #555;
+}
+
+    .next-steps-list li {
+        margin-bottom: 10px;
+        line-height: 1.5;
+    }
+
+.confirmation-section {
+    margin-bottom: 15px;
+    border-radius: 6px;
+}
+
+    .confirmation-section h3 {
+        color: #3A3947;
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+
+.confirmation-instruction {
+    margin-bottom: 20px;
+    color: #555;
+}
+
+.email-input-group {
+    margin-bottom: 20px;
+}
+
+    .email-input-group label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 8px;
+        color: #333;
+    }
+
+.email-input {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+    .email-input:focus {
+        outline: none;
+        border-color: #046B99;
+        box-shadow: 0 0 0 2px rgba(4, 107, 153, 0.2);
+    }
+
+.email-description {
+    font-size: 0.9rem;
+    color: #666;
+    margin-top: 8px;
+    line-height: 1.4;
+}
+
+.checkbox-group {
+    margin-bottom: 25px;
+}
+
+.form-check {
+    margin-bottom: 15px;
+}
+
+
+.form-check-label {
+    color: #333;
+    line-height: 1.4;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.submit-btn, .print-btn {
+    color: #046B99;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    font-size: 1rem;
+    min-width: 120px;
+    border: 1px solid #046B99;
+    background-color: transparent;
+}
+.email-sent-message {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 6px;
+    margin-top: 15px;
+}
+
+.success-icon {
+    width: 24px;
+    height: 24px;
+    background-color: #28a745;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.email-sent-text {
+    color: #155724;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: #28a745;
+}
+
+.feedback-section {
+    margin-bottom: 30px;
+    border-radius: 6px;
+}
+
+    .feedback-section p {
+        margin: 0;
+        color: #555;
+    }
+
+.bottom-actions {
+    display: flex;
+    gap: 30px;
+    align-items:flex-end;
+    margin-bottom: 20px;
+}
+
+.review-profile-btn {
+    background-color: #046B99;
+    color: white;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    font-size: 1rem;
+    min-width: 200px;
+}
+
+    .review-profile-btn:hover {
+        background-color: #035a7f;
+    }
+
+
+
+.link-primary a {
+    color: #046B99 !important;
+    text-decoration: underline;
+}
+.error-message {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 6px;
+}
+
+/* Print styles */
+@media print {
+    .success-container {
+        background-color: white;
+        box-shadow: none;
+    }
+
+    .success-content {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+
+    .action-buttons,
+    .bottom-actions {
+        display: none;
+    }
+
+    .email-input-group {
+        display: none;
+    }
+
+    .checkbox-group {
+        display: none;
+    }
+}

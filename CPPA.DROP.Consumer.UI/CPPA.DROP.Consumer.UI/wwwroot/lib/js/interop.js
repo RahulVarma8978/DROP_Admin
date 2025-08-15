@@ -32,3 +32,52 @@ function logout() {
         logout_form.submit();
     }
 }
+
+window.getScrollInfo = function (element) {
+    if (!element) {
+        return {
+            isAtBottom: false,
+            scrollTop: 0,
+            scrollHeight: 0,
+            clientHeight: 0
+        };
+    }
+
+    const scrollTop = element.scrollTop;
+    const scrollHeight = element.scrollHeight;
+    const clientHeight = element.clientHeight;
+
+    // Consider "at bottom" when within 10 pixels of the bottom
+    const isAtBottom = scrollTop + clientHeight >= scrollHeight - 10;
+
+    return {
+        isAtBottom: isAtBottom,
+        scrollTop: scrollTop,
+        scrollHeight: scrollHeight,
+        clientHeight: clientHeight
+    };
+};
+// PDF Download functionality
+window.downloadPdf = function (base64String, fileName) {
+    // Convert base64 to blob
+    const byteCharacters = atob(base64String);
+    const byteNumbers = new Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+    const blob = new Blob([byteArray], { type: 'application/pdf' });
+
+    // Create download link
+    const link = document.createElement('a');
+    link.href = window.URL.createObjectURL(blob);
+    link.download = fileName;
+
+    // Trigger download
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    // Clean up
+    window.URL.revokeObjectURL(link.href);
+};
