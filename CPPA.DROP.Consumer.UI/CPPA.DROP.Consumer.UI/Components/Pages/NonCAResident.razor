@@ -52,7 +52,7 @@
         <h1 class="row text-left mb-3 mt-3">Non California Resident</h1>
     </div>
     <div class="row text-left mt-3">
-        <p class="text-left mt-5"> We could not confirm your information or eligibility.</p>
+        <p class="text-left mt-5"> We couldn’t verify you’re a California resident </p>
     </div>
     <div class="row mt-5">
         <div class="col text-center">
@@ -62,7 +62,7 @@
 
     <div class="row text-left mt-5">
 
-        <p class="text-left"> If you are member of the military or feel the information you provided is correct, and keep receiving this message, you may attempt an <a class="link" href="/ContactUs" @onclick:preventDefault>request a review of your eligibility</a></p>
+        <p class="text-left"> Do you believe you're a California resident and keep receiving this message? You may <a class="link" href="/ContactUs" @onclick:preventDefault>request a review of your eligibility</a>. You must submit requests within 10 calendar days.</p>
 
     </div>
 
@@ -121,9 +121,6 @@
             return;
         }
     }
-
-
-
     private void NavigateToHome()
     {
         Navigation.NavigateTo($"/?prev={Navigation.Uri}");

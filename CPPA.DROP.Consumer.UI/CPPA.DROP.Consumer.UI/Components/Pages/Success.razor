@@ -21,7 +21,7 @@
 
 <div class="eligibility-container">
     <div class="whats-next-section">
-        <h3>You successfully submitted a request to delete your data.</h3>
+        <h2>You successfully submitted a request to delete your data.</h2>
 
     </div>
 
@@ -50,9 +50,10 @@
         <div class="email-input-group">
             <label for="confirmationEmail">Email</label>
             <input type="email"
-                   id="confirmationEmail"
-                   class="form-control email-input"
-                   @bind="confirmationEmail" />
+            id="confirmationEmail"
+            class="form-control email-input"
+            placeholder="example@Email.com"
+            @bind="confirmationEmail" />
             <p class="email-description">This email will only be used to send a confirmation of the request. It won't be stored in our system unless you sign up for DROP updates or the CPPA newsletter.</p>
         </div>
 
@@ -103,10 +104,13 @@
     </div>
 </div>
 
-@if (!string.IsNullOrEmpty(errorMessage))
+@if (showErrorMessage)
 {
-    <div class="error-message">
-        <p class="text-danger">@errorMessage</p>
+    <div class="text-danger mt-3 d-flex justify-content-between align-items-start col-sm-5">
+            <div>
+                @errorMessage
+            </div>
+            <button type="button" class="text-danger btn-close" @onclick="() => { showErrorMessage = false; errorMessage = string.Empty; }" aria-label="Close"></button>
     </div>
 }
 
@@ -115,6 +119,7 @@
     private Task<AuthenticationState>? AuthState { get; set; }
 
     private IEnumerable<Claim> claims = Enumerable.Empty<Claim>();
+    private bool showErrorMessage = false;
     private string? errorMessage = string.Empty;
     private ConsumerIdentityFormDto? consumerIdentity;
     private Guid requestId = Guid.Empty;
@@ -153,6 +158,7 @@
 
                 if (string.IsNullOrEmpty(guidStr))
                 {
+                    showErrorMessage = true;
                     errorMessage = "No user ID found in claims. (Success.cs)";
                     StateHasChanged();
                     return;
@@ -187,12 +193,13 @@
 
                 if (consumerIdentity == null)
                 {
+                    showErrorMessage = true;
                     errorMessage = "No consumer identity was found for the user (Success.cs) NoContent";
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error fetching consumer identity (Success.cs): {ex.Message}");
+                showErrorMessage = true;
                 errorMessage = $"An error occurred while fetching the consumer identity. (Success.cs) {ex.Message}";
             }
             finally
@@ -207,6 +214,7 @@
     {
         if (string.IsNullOrWhiteSpace(confirmationEmail))
         {
+            showErrorMessage = true;
             errorMessage = "Please enter an email address.";
             StateHasChanged();
             return;
@@ -224,6 +232,7 @@
         }
         catch (Exception ex)
         {
+            showErrorMessage = true;
             errorMessage = $"Failed to send confirmation email: {ex.Message}";
         }
         finally
@@ -248,11 +257,13 @@
             }
             else
             {
+                showErrorMessage = true;
                 errorMessage = "Unable to generate PDF: Consumer data not available.";
             }
         }
         catch (Exception ex)
         {
+            showErrorMessage = true;
             errorMessage = $"Failed to generate PDF: {ex.Message}";
         }
         finally

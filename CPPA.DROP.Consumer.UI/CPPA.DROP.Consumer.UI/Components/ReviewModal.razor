@@ -36,93 +36,129 @@
                 <div class="review-data-grid">
                     <div class="row">
                         <div class="col-6">
-                            @if (Names?.Any() == true)
-                            {
-                                <div class="field-group mb-4">
-                                    <div class="field-label"><strong>Name</strong></div>
-                                    <div class="field-value">
+                            <div class="field-group">
+                                <div class="field-label"><h5>Name</h5></div>
+                                <div class="field-value">
+                                    @if (Names?.Any() == true)
+                                    {
                                         @foreach (var name in Names)
                                         {
                                             <div>@name.GetValue()</div>
                                         }
-                                    </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="no-data"></div>
+                                    }
                                 </div>
-                            }
-
-                            @if (!string.IsNullOrEmpty(DateOfBirth))
-                            {
-                                <div class="field-group mb-4">
-                                    <div class="field-label"><strong>Date of birth</strong></div>
-                                    <div class="field-value">@DateOfBirth</div>
-                                </div>
-                            }
-
-                            @if (ZipCodes?.Any() == true)
-                            {
-                                <div>
-                                    <div class="field-label"><strong>ZIP/postal code</strong></div>
-                                    <div class="field-value">
-                                        @foreach (var zip in ZipCodes)
-                                        {
-                                            <div>@zip.ZipCode</div>
-                                        }
-                                    </div>
-                                </div>
-                            }
+                            </div>
                         </div>
                         <div class="col-6">
-                            @if (EmailAddresses?.Any() == true)
-                            {
-                                <div class="field-group mb-4">
-                                    <div class="field-label"><strong>Email address</strong></div>
-                                    <div class="field-value">
+                            <div class="field-group">
+                                <div class="field-label"><h5>Email address</h5></div>
+                                <div class="field-value">
+                                    @if (EmailAddresses?.Any() == true)
+                                    {
                                         @foreach (var email in EmailAddresses)
                                         {
                                             <div>@email.Email</div>
                                         }
-                                    </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="no-data"></div>
+                                    }
                                 </div>
-                            }
+                            </div>
+                        </div>
+                    </div>
 
-                            @if (PhoneNumbers?.Any() == true)
-                            {
-                                <div class="field-group mb-4">
-                                    <div class="field-label"><strong>Phone number</strong></div>
-                                    <div class="field-value">
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="field-group">
+                                <div class="field-label"><h5>Date of birth</h5></div>
+                                <div class="field-value">
+                                    @if (!string.IsNullOrEmpty(DateOfBirth))
+                                    {
+                                        <div>@DateOfBirth</div>
+                                    }
+                                    else
+                                    {
+                                        <div class="no-data"></div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="field-group">
+                                <div class="field-label"><h5>Phone number</h5></div>
+                                <div class="field-value">
+                                    @if (PhoneNumbers?.Any() == true)
+                                    {
                                         @foreach (var phone in PhoneNumbers)
                                         {
                                             <div>@phone.PhoneNumber</div>
                                         }
-                                    </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="no-data"></div>
+                                    }
                                 </div>
-                            }
+                            </div>
+                        </div>
+                    </div>
 
-                            @if (DeviceIdentifiers?.Any() == true)
-                            {
-                                <div>
-                                    <div class="field-label"><strong>Mobile Advertising ID</strong></div>
-                                    <div class="field-value">
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="field-group">
+                                <div class="field-label"><h5>ZIP/postal code</h5></div>
+                                <div class="field-value">
+                                    @if (ZipCodes?.Any() == true)
+                                    {
+                                        @foreach (var zip in ZipCodes)
+                                        {
+                                            <div>@zip.ZipCode</div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="no-data"></div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="field-group">
+                                <div class="field-label"><h5>Mobile Advertising ID</h5></div>
+                                <div class="field-value">
+                                    @if (DeviceIdentifiers?.Any() == true)
+                                    {
                                         @foreach (var device in DeviceIdentifiers)
                                         {
                                             <div>@device.DeviceIdentifier</div>
                                         }
-                                    </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="no-data"></div>
+                                    }
                                 </div>
-                            }
+                            </div>
                         </div>
                     </div>
 
                     @if (AuthorizedAgent)
                     {
                         <div class="row mb-2">
-                            <div class="col-4"><strong>Authorized Agent:</strong></div>
+                            <div class="col-4"><h5>Authorized Agent</h5></div>
                             <div class="col-8">Yes</div>
                         </div>
 
                         @if (!string.IsNullOrEmpty(RelationshipToIndividual))
                         {
                             <div class="row mb-2">
-                                <div class="col-4"><strong>Relationship:</strong></div>
+                                <div class="col-4"><h5>Relationship</h5></div>
                                 <div class="col-8">@RelationshipToIndividual</div>
                             </div>
                         }
@@ -130,7 +166,7 @@
                         @if (!string.IsNullOrEmpty(BusinessName))
                         {
                             <div class="row mb-2">
-                                <div class="col-4"><strong>Business Name:</strong></div>
+                                <div class="col-4"><h5>Business Name</h5></div>
                                 <div class="col-8">@BusinessName</div>
                             </div>
                         }

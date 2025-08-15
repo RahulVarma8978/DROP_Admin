@@ -33,7 +33,7 @@ main {
     font-size: 35px;
     line-height: 0px;
     font-weight: 600;
-    margin-left: 70px;
+    margin-left: 20px;
     text-align: left;
 }
 
@@ -93,7 +93,8 @@ main {
     .main-content {
         width: 100%;
         margin-top: -34px;
-        margin-left:0px;
+        margin-left: 0px;
+        background-color: var(--main-content-bg);
     }
 
     .body {

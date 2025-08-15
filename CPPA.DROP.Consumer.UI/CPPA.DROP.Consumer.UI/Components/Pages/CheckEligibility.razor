@@ -40,24 +40,29 @@
     <div class="eligibility-content">
         <div class="eligibility-text">
             <p>
+                   
                 You can use DROP if you're a <a href="/check-eligibility" @onclick="ShowCaliforniaResidentModal" class="california-link">California resident.</a>
             </p>
             <p>
-                Verify you're a California resident through <strong>
-                    <img src="Images/SocureLogo.jpg" alt="Socure" style="height: 30px; vertical-align: middle;" /><i class="bi bi-question-circle ms-1" @onclick="ShowSocureModal" style="cursor: pointer;"></i>
-                </strong> or through <strong>
+                Verify you're a California resident through our California Identity Gateway by entering your personal information<strong>
+                </strong> or through using <strong>
                     <img src="Images/logingovimg.png" alt="LOGIN.GOV" style="height: 20px; vertical-align: middle;" /><i class="bi bi-question-circle ms-1" @onclick="ShowLoginGovModal" style="cursor: pointer;"></i>
                 </strong>
             </p>
             <p>
-                They are trusted identification service providers. Once verified, you'll be directed back to DROP.
+                Once verified, you’ll be directed back to DROP.
+            </p>
+        </div>
+        <div>
+            <p>
+                Each time you use DROP, you must use the same method to verify you’re a California resident. Example: If you used Login.gov, then you must always use Login.gov.
             </p>
         </div>
 
         <!-- Action Buttons -->
         <div class="eligibility-actions">
-            <button class="btn btn-primary" @onclick="() => LoginUser(AuthOptions[0].ConfigSection)">
-                Use Socure
+            <button class="btn btn-primary" @onclick=ShowSocureModal>
+                Use Personal information
             </button>
             <button class="btn btn-primary" @onclick="() => LoginUser(AuthOptions[1].ConfigSection)">
                 Use Login.gov
@@ -65,7 +70,7 @@
         </div>
 
         <div class="eligibility-links">
-            <a href="" class="link">Having trouble with Login.gov or Socure?</a>
+            <p>Having trouble?<a href="/ContactUs" class="link">Contact us</a></p>
             <a href="" @onclick="ExitDrop" class="link">Exit DROP</a>
         </div>
     </div>
@@ -82,7 +87,7 @@
             </div>
             <div class="modal-body">
                 <h4>What's Socure</h4>
-                <p>Socure is a third-party verification service. You'll be asked a series of questions to verify your identity. You do not need to create an account.</p>
+                <p>The personal information you enter into the California Identity Gateway will only be used to verify you are a California resident. This information will not be shared with the DROP deletion service.</p>
                 <p>For more information on Socure.com, please visit <a href="#" class="modal-link">Socure</a></p>
             </div>
         </div>
@@ -101,7 +106,7 @@
             </div>
             <div class="modal-body">
                 <h4>What's Login.gov?</h4>
-                <p>Login.gov is used by many government agencies for identity verification. If you do not already have an account, you'll have to create one.</p>
+                <p> Login.gov is used by many government agencies for identity verification. They are a trusted identification service provider. If you do not already have an account, you’ll have to create one.</p>
                 <p>For more information on Login.gov, please visit the <a  class="modal-link">Login.gov Help Center</a></p>
             </div>
         </div>
@@ -118,7 +123,7 @@
                 <button type="button" class="btn-close" @onclick="CloseCaliforniaResidentModal"></button>
             </div>
             <div class="modal-body">
-                <p>Generally, you're a california resident if you live in California.</p>
+                <p>Generally, if you live in California, you’re probably a California resident.</p>
                 <p>You're a resident if:</p>
                 <ul>
                     <li>Present in California for other than a temporary or transitory purpose.</li>
