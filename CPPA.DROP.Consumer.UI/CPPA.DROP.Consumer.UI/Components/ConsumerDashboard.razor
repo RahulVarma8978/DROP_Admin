@@ -295,12 +295,7 @@
             </div>
         
     </div>
-    <div class="form-check">
-        <InputCheckbox class="form-check-input"/>
-        <label class="form-check-label">
-            Check this if you’re submitting this information for someone else.
-        </label>
-    </div>
+    
     <!-- Error and Success Messages -->
     @if (showSubmitError)
     {
@@ -368,7 +363,7 @@
             All current and future data brokers who register with our Agency are included in your
             deletion request. If you would like specific data brokers to keep your data, you can remove
             them in the
-            <a href="/brokerlist" @onclick="ShowDataBrokerList" @onclick:preventDefault="true">data broker list</a>
+            <a href="/brokerlist" @onclick="ShowDataBrokerList" @onclick:preventDefault="true">data broker list.</a>
         </div>
     }
 
