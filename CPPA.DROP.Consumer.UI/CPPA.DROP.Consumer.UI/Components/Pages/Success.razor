@@ -29,12 +29,13 @@
     {
         <div class="drop-id-section">
             <p>Your DROP ID is <strong>@requestId.ToString("N").ToUpperInvariant()</strong></p>
-            <p>You can use this ID to check your <a href="#" class="link-primary">DROP status</a>. Be sure to keep this number.</p>
+            <p>You can use this ID to check your <a class="link">DROP status</a>. Be sure to keep this number.</p>
         </div>
     }
 
     <div class="whats-next-section">
         <h3>What's next?</h3>
+        <p>After you submit your request,here what happens:</p>
         <ul class="next-steps-list">
             <li>Data brokers process your deletion request within 45 days, beginning August 1, 2026.</li>
             <li>You can check your DROP status to see if your data was deleted.</li>
@@ -42,31 +43,40 @@
             <li>You can review the <a href="#" class="link-primary">DROP website</a> for resources.</li>
         </ul>
     </div>
-
+    <div class="reminder-section">
+        <p><strong>Reminder:</strong>Each time you use DROP, you must use the same method to verify you’re a <br /> California resident. Example: If you used Login.gov, then you must always use Login.gov.</p>
+    </div>
     <div class="confirmation-section">
         <h3>Confirmation</h3>
         <p class="confirmation-instruction">If you'd like a copy of your request, enter your email. You can also print this page.</p>
 
         <div class="email-input-group">
             <label for="confirmationEmail">Email</label>
-            <input type="email"
-            id="confirmationEmail"
-            class="form-control email-input"
-            placeholder="example@Email.com"
-            @bind="confirmationEmail" />
             <p class="email-description">This email will only be used to send a confirmation of the request. It won't be stored in our system unless you sign up for DROP updates or the CPPA newsletter.</p>
+            <input type="email"
+                   id="confirmationEmail"
+                   class="form-control email-input"
+                   placeholder="Example@email.com"
+                   @bind="confirmationEmail" />
+
+            @if (showErrorMessage)
+            {
+                <div class="text-danger small mt-2">
+                    @errorMessage
+                </div>
+            }
         </div>
 
         <div class="checkbox-group">
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="dropUpdates" @bind="dropUpdates">
-                <label class="form-check-label" for="dropUpdates">
+            <div class="consent-checkbox">
+                <input type="checkbox" id="dropUpdates" @bind="dropUpdates" class="consent-checkbox-input" />
+                <label for="dropUpdates" class="consent-checkbox-label">
                     Please notify me about updates to DROP.
                 </label>
             </div>
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="cppaNewsletter" @bind="cppaNewsletter">
-                <label class="form-check-label" for="cppaNewsletter">
+            <div class="consent-checkbox">
+                <input type="checkbox" id="cppaNewsletter" @bind="cppaNewsletter" class="consent-checkbox-input" />
+                <label for="cppaNewsletter" class="consent-checkbox-label">
                     Please subscribe me to the CPPA Newsletter for helpful information and tips about how to protect my privacy.
                 </label>
             </div>
@@ -93,7 +103,7 @@
     </div>
 
     <div class="feedback-section">
-        <p>We're working to improve the DROP request process and want to hear from you. Send us <a class="exit-link">feedback</a>.</p>
+        <p>We're working to improve the DROP request process and want to hear from you. Send us <a href="/Contactus" class="link">feedback</a>.</p>
     </div>
 
     <div class="bottom-actions">
@@ -104,15 +114,7 @@
     </div>
 </div>
 
-@if (showErrorMessage)
-{
-    <div class="text-danger mt-3 d-flex justify-content-between align-items-start col-sm-5">
-            <div>
-                @errorMessage
-            </div>
-            <button type="button" class="text-danger btn-close" @onclick="() => { showErrorMessage = false; errorMessage = string.Empty; }" aria-label="Close"></button>
-    </div>
-}
+
 
 @code {
     [CascadingParameter]
@@ -212,10 +214,24 @@
 
     private async Task HandleEmailSubmit()
     {
+        // Clear previous error messages
+        showErrorMessage = false;
+        errorMessage = string.Empty;
+
+        // Check if email is empty
         if (string.IsNullOrWhiteSpace(confirmationEmail))
         {
             showErrorMessage = true;
-            errorMessage = "Please enter an email address.";
+            errorMessage = "Please enter a mail";
+            StateHasChanged();
+            return;
+        }
+
+        // Check if email contains @ symbol
+        if (!confirmationEmail.Contains("@"))
+        {
+            showErrorMessage = true;
+            errorMessage = "Please enter a valid email address";
             StateHasChanged();
             return;
         }

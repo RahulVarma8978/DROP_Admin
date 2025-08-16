@@ -335,10 +335,10 @@
                 </div>
             </div>
 
-            <div class="form-check">
-                <InputCheckbox class="form-check-input" @bind-Value="AuthorizedAgent" id="IsAuthorizedAgentSubmit" />
-                <label class="form-check-label" for="IsAuthorizedAgentSubmit">
-                    Check this if you’re submitting this information for someone else.
+            <div class="consent-checkbox">
+                <input type="checkbox" class="consent-checkbox-input" @bind="AuthorizedAgent" id="IsAuthorizedAgentSubmit" />
+                <label class="consent-checkbox-label" for="IsAuthorizedAgentSubmit">
+                    Check this if you're submitting this information for someone else.
                 </label>
             </div>
 
@@ -390,7 +390,7 @@
                     </div>
                 }
             }
-            <div class="mt-2 mb-3">
+            <div class="action-buttons mt-2 mb-3">
                 <button type="submit" class="btn btn-primary" @onclick="async () => await ShowReviewModal()">Confirm Request</button>
                 <ExitDropComponent OnExitRequested="ExitDrop" />
             </div>

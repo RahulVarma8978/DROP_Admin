@@ -123,14 +123,12 @@
 }
 
 .field-group {
-    margin-bottom: 1.5rem;
     min-height: 60px;
     display: flex;
     flex-direction: column;
 }
 
 .field-label {
-    margin-bottom: 0.25rem;
     font-weight: 600;
 }
 

@@ -1,4 +1,4 @@
-:root {
+﻿:root {
     /* Oceanside Theme Colors (Primary) */
     --oceanside-p1: #fdb81e;
     --oceanside-p2: #046b99;
@@ -184,4 +184,55 @@ h1:focus {
     .link:hover {
         color: #035a7f;
     }
+
+.consent-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+}
+
+.consent-checkbox-input {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #000;
+    border-radius: 3px;
+    cursor: pointer;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+    .consent-checkbox-input:checked {
+        background-color: #046B99;
+        border-color: #046B99;
+        position: relative;
+    }
+
+        .consent-checkbox-input:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+.consent-checkbox-label {
+    font-size: 1.2rem;
+    line-height: 1.5;
+    cursor: pointer;
+    margin: 0;
+    flex-grow: 1;
+}
+@media (max-width: 640.98px) {
+    .consent-checkbox {
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    .consent-checkbox-input {
+        margin-top: 0;
+    }
+}
     
