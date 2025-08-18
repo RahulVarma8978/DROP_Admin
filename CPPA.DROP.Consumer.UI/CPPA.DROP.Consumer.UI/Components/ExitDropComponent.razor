@@ -1,28 +1,20 @@
 ﻿@using Microsoft.JSInterop
 @inject IJSRuntime JSRuntime
 
-<a href="authentication/logout"
-   class="exit-link"
-   @onclick="OnExitClick"
-   @onclick:preventDefault>
-    Exit Drop
-</a>
+<form id="logoutForm" action="authentication/logout" method="post" @onsubmit="OnFormSubmit">
+    <AntiforgeryToken />
+    <button type="submit" class="exit-link">
+        Exit Drop
+    </button>
+</form>
 
 @code {
     [Parameter]
     public EventCallback OnExitRequested { get; set; }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            await JSRuntime.InvokeVoidAsync("logout");
-        }
-    }
-
-    private async Task OnExitClick()
+    private async Task<bool> OnFormSubmit()
     {
         await OnExitRequested.InvokeAsync();
-        await JSRuntime.InvokeVoidAsync("eval", "window.location.href='authentication/logout';");
+        return false; 
     }
 }
