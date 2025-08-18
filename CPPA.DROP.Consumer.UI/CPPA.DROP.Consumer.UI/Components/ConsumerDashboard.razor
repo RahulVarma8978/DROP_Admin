@@ -61,7 +61,7 @@
                                               OnSave="@(() => SaveAddName())"
                                               OnRemove="@(() => CancelAddName())">
                             <InputForms>
-                                <div style="display: flex; gap: 10px; width:70%">
+                                <div style="display: flex; gap: 10px; width:65%">
                                     <InputText @bind-Value="newName.FirstName" class="form-control"  style="flex: 1;" />
                                     <InputText @bind-Value="newName.LastName" class="form-control"  style="flex: 1;" />
                                 </div>
@@ -112,7 +112,7 @@
                                               OnSave="@(() => SaveAddZip())"
                                               OnRemove="@(() => CancelAddZip())">
                             <InputForms>
-                                <div style="display: flex; width:70%">
+                                <div style="display: flex; width:65%">
                                 <InputText  @bind-Value="newZip.ZipCode" class="form-control"  />
                                 </div>
                                 @if (IsZipCodeDuplicate(newZip.ZipCode))
@@ -161,7 +161,7 @@
                                               OnSave="@(() => SaveAddEmail())"
                                               OnRemove="@(() => CancelAddEmail())">
                             <InputForms>
-                                <div style="display: flex; width:70%">
+                                <div style="display: flex; width:65%">
                                 <InputText  disabled="@(newEmail.IsVerifiedStatus == VerificationStatus.VERIFIED)"
                                            id="email1" aria-label="Email 1"
                                            @bind-Value="newEmail.Email"
@@ -215,7 +215,7 @@
                                               OnSave="@(() => SaveAddPhone())"
                                               OnRemove="@(() => CancelAddPhone())">
                             <InputForms>
-                                <div style="display: flex; width:70%">
+                                <div style="display: flex; width:65%">
                                 <InputText  disabled="@(newPhone.IsVerifiedStatus == VerificationStatus.VERIFIED)"
                                            id="phone1" aria-label="Phone 1"
                                            @bind-Value="newPhone.PhoneNumber"
@@ -279,7 +279,7 @@
                                               OnSave="@(() => SaveAddDevice())"
                                               OnRemove="@(() => CancelAddDevice())">
                             <InputForms>
-                                <div style="display: flex; width:70%">
+                                <div style="display: flex; width:65%">
                                 <InputText  @bind-Value="newDevice.DeviceIdentifier" class="form-control"/>
                                 </div>
                                 @if (IsNewDeviceDuplicate(newDevice.DeviceIdentifier))

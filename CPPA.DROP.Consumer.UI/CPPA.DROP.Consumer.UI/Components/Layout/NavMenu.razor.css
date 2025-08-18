@@ -63,13 +63,12 @@
         margin-left: 18px;
     }
 
-    .nav-item ::deep a.active {
-        background-color: rgba(255, 255, 255, 0.37);
-    }
+   
 
     .nav-item ::deep .nav-link:hover {
         background-color: rgba(255, 255, 255, 0.1);
-    }
+        
+    }    
 
 .nav-scrollable {
     display: none;
@@ -78,6 +77,32 @@
 .navbar-toggler:checked ~ .nav-scrollable {
     display: block;
 }
+.nav-exit-drop {
+    display: flex;
+    align-items: center;
+}
+
+    .nav-exit-drop .exit-link {
+        background: none !important;
+        border: none !important;
+        color: #d7d7d7;
+        text-decoration: none !important;
+        padding: 0 !important;
+        margin-left:19px;
+        font-size: inherit !important;
+        font-family: inherit !important;
+        cursor: pointer !important;
+        transition: color 0.15s ease-in-out !important;
+    }
+
+        .nav-exit-drop .exit-link:hover {
+            color: rgba(255,255,255,.75) !important;
+        }st
+
+    .nav-exit-drop form {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
 
 @media (min-width: 641px) {
     .navbar-toggler {

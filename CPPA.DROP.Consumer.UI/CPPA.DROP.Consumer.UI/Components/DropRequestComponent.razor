@@ -546,15 +546,7 @@
     }
     private async Task ExitDrop()
     {
-        try
-        {
-            await JSRuntime.InvokeVoidAsync("logoutForm");
-        }
-        catch (Exception ex)
-        {
-            errorMessage = $"Error while exiting: {ex.Message}";
-            StateHasChanged();
-        }
+        await JSRuntime.InvokeVoidAsync("logout");
     }
     private bool ValidateVerificationStatus()
     {
