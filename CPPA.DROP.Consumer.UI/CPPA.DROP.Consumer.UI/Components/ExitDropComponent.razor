@@ -3,7 +3,7 @@
 
 <form id="logoutForm" action="authentication/logout" method="post" @onsubmit="OnFormSubmit">
     <AntiforgeryToken />
-    <button type="submit" class="exit-link">
+    <button type="submit" class="@(UseSideNavStyling ? "nav-link exit-link" : "exit-link")">
         Exit Drop
     </button>
 </form>
@@ -12,9 +12,12 @@
     [Parameter]
     public EventCallback OnExitRequested { get; set; }
 
+    [Parameter]
+    public bool UseSideNavStyling { get; set; } = false;
+
     private async Task<bool> OnFormSubmit()
     {
         await OnExitRequested.InvokeAsync();
-        return false; 
+        return false;
     }
 }

@@ -2,6 +2,7 @@
 @using CPPA.DROP.Consumer.UI.Services
 @using Microsoft.JSInterop
 @using System;
+@using CPPA.DROP.Consumer.UI.Components
 @inject NavigationManager Navigation
 @inject ConsumerApiClient ConsumerApiClient
 @inject NavigationStateService NavigationStateService
@@ -42,12 +43,7 @@
                 <div class="nav-item px-3">
                     <div class="nav-exit-drop">
                         <span aria-hidden="true"></span>
-                        <form id="logoutForm" action="authentication/logout" method="post">
-                            <AntiforgeryToken />
-                            <a class="nav-link exit-link" @onclick="ExitDrop" @onclick:preventDefault="true">
-                                Exit Drop
-                            </a>
-                        </form>
+                        <ExitDropComponent OnExitRequested="ExitDrop" UseSideNavStyling="true" />
                     </div>
                 </div>
             </Authorized>
@@ -64,6 +60,7 @@
 
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private bool isAuthenticationReady = false;
 
     protected override void OnInitialized()
     {
@@ -91,6 +88,11 @@
 
     private async Task ExitDrop()
     {
+        if (!isAuthenticationReady)
+        {
+            await Task.Delay(100);
+        }
+
         await JSRuntime.InvokeVoidAsync("logout");
     }
 
@@ -100,6 +102,10 @@
         {
             var authState = await AuthState;
             var user = authState.User;
+
+            // Mark authentication as ready
+            isAuthenticationReady = true;
+
             var californiaResident = user.FindFirst("res_us_ca")?.Value ?? string.Empty;
 
             // Check if user has a requestId (same logic as Success.razor)
