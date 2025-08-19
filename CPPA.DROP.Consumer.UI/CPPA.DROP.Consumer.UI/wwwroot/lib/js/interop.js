@@ -57,6 +57,29 @@ window.getScrollInfo = function (element) {
         clientHeight: clientHeight
     };
 };
+
+function handleNavClick(event) {
+    // Check if the clicked element is the exit drop button or its container
+    var target = event.target;
+    var isExitDropButton = false;
+
+    // Check if the clicked element is the exit drop button or within the exit drop area
+    while (target && target !== event.currentTarget) {
+        if (target.classList.contains('exit-link') ||
+            target.classList.contains('nav-exit-drop') ||
+            target.closest('.nav-exit-drop')) {
+            isExitDropButton = true;
+            break;
+        }
+        target = target.parentElement;
+    }
+
+    // If it's not the exit drop button, close the mobile menu
+    if (!isExitDropButton) {
+        document.querySelector('.navbar-toggler').click();
+    }
+}
+
 // PDF Download functionality
 window.downloadPdf = function (base64String, fileName) {
     // Convert base64 to blob

@@ -3,12 +3,12 @@
 
 <form id="logoutForm" action="authentication/logout" method="post" @onsubmit="OnFormSubmit">
     <AntiforgeryToken />
-    <button type="button" class="@(UseSideNavStyling ? "nav-link exit-link" : "exit-link")" @onclick="ShowExitConfirmation">
+    <button type="button" class="@(UseSideNavStyling ? "nav-link exit-link" : "exit-link")" @onclick="HandleExitClick">
         Exit Drop
     </button>
 </form>
 
-@if (showExitConfirmation)
+@if (showExitConfirmation && !SkipConfirmation)
 {
     <div class="modal-overlay" @onclick="StayOnPage">
         <div class="modal-content" @onclick:stopPropagation="true">
@@ -33,7 +33,24 @@
     [Parameter]
     public bool UseSideNavStyling { get; set; } = false;
 
+    [Parameter]
+    public bool SkipConfirmation { get; set; } = false;
+
     private bool showExitConfirmation = false;
+
+    private void HandleExitClick()
+    {
+        if (SkipConfirmation)
+        {
+            // Skip popup and directly execute exit
+            ConfirmExit();
+        }
+        else
+        {
+            // Show confirmation popup
+            ShowExitConfirmation();
+        }
+    }
 
     private void ShowExitConfirmation()
     {

@@ -24,6 +24,7 @@
 <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
     <nav class="flex-column">
         <AuthorizeView>
+            <Authorized>
             @if (NavigationStateService.HasRequestId)
             {
                 <div class="nav-item px-3">
@@ -39,26 +40,23 @@
                 <div class="nav-item px-3">
                     <div class="nav-exit-drop">
                         <span aria-hidden="true"></span>
-                        <ExitDropComponent OnExitRequested="ExitDrop" UseSideNavStyling="true" />
+                            <ExitDropComponent OnExitRequested="ExitDrop" UseSideNavStyling="true" SkipConfirmation="true" />
                     </div>
                 </div>
             }
-        </AuthorizeView>
-        <AuthorizeView>
-            <Authorized>
                 @if (!NavigationStateService.HasRequestId)
                 {
                     <div class="nav-item px-3">
                         <div class="nav-exit-drop">
                             <span aria-hidden="true"></span>
-                            <ExitDropComponent OnExitRequested="ExitDrop" UseSideNavStyling="true" />
+                            <ExitDropComponent OnExitRequested="ExitDrop" UseSideNavStyling="true" SkipConfirmation="true" />
                         </div>
                     </div>
                 }
             </Authorized>
             <NotAuthorized>
                 <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="/">
+                    <NavLink class="nav-link" href="/exitpage">
                         <span aria-hidden="true"></span> Exit Drop
                     </NavLink>
                 </div>
