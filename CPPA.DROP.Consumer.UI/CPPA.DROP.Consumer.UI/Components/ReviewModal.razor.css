@@ -123,35 +123,33 @@
 }
 
 .field-group {
-    margin-bottom: 1.5rem;
+    min-height: 60px;
+    display: flex;
+    flex-direction: column;
 }
 
 .field-label {
-    color: #666;
-    font-size: 0.9rem;
-    margin-bottom: 0.25rem;
     font-weight: 600;
 }
 
 .field-value {
-    color: #333;
     font-size: 1rem;
     font-weight: normal;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
 }
-
-
-
 .link {
     margin-left: auto;
 }
-
-    
 
 .modal-title {
     font-size: 1.5rem;
     font-weight: 600;
     margin: 0;
 }
+
 @media (max-width: 640.98px) {
     .stepper-wrapper {
         flex-direction: column;
@@ -168,7 +166,7 @@
 
     .step-circle {
         width: 44px;
-        height: 50px;
+        height: 44px;
     }
 
     .step-line {
@@ -192,3 +190,41 @@
     .step-labe.completed {
         font-size: 1rem;
     }
+
+    .link {
+        align-items: center;
+        margin-left: 0;
+    }
+
+    .modal-footer {
+        justify-content: center;
+    }
+
+    .review-data-grid .row {
+        flex-direction: column;
+    }
+
+    .review-data-grid .col-6 {
+        width: 100%;
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+
+    .modal-content {
+        width: 95%;
+        max-height: 90vh;
+        overflow-x: hidden;
+    }
+
+    .modal-header {
+        padding: 1rem 1.5rem 0 1.5rem;
+    }
+
+    .modal-body {
+        padding: 1rem 1.5rem;
+    }
+
+    .field-group {
+        min-height: auto;
+    }
+}

@@ -175,7 +175,7 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
 
             if (verificationData.Code != code || verificationData.Contact != contact)
                 throw new InvalidOperationException("Invalid verification code or contact");
-
+           
             // Log success without hashing
             string logMessage = $"VerificationCompleted|{userId}|{channel} verified|{DateTime.UtcNow}";
             //   using EventDataBatch eventBatch = await _eventHubClient.CreateBatchAsync();

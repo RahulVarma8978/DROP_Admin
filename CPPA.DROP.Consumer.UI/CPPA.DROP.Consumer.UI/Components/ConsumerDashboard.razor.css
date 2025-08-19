@@ -111,12 +111,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    outline: none;
 }
-
-    .remove-button:hover {
-        color: #035a7f;
+    .remove-button:focus {
+        outline: none; 
     }
-
 .add-link {
     color: #046B99;
     text-decoration: underline;

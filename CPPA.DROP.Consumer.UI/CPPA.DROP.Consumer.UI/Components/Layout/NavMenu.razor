@@ -1,9 +1,12 @@
 ﻿@using Microsoft.AspNetCore.Components.Authorization
 @using CPPA.DROP.Consumer.UI.Services
+@using Microsoft.JSInterop
 @using System;
+@using CPPA.DROP.Consumer.UI.Components
 @inject NavigationManager Navigation
 @inject ConsumerApiClient ConsumerApiClient
 @inject NavigationStateService NavigationStateService
+@inject IJSRuntime JSRuntime
 
 @rendermode InteractiveServer
 
@@ -20,30 +23,51 @@
 
 <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
     <nav class="flex-column">
-        @if (NavigationStateService.HasRequestId)
-        {
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" href="droprequest">
-                    <span aria-hidden="true"></span> My Data Profile
-                </NavLink>
-            </div>
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" href="brokerlist">
-                    <span aria-hidden="true"></span> Data Broker List
-                </NavLink>
-            </div>
-        }
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" Match="NavLinkMatch.All" @onclick=@(() => Navigation.NavigateTo("/", true) )>
-                <span aria-hidden="true"></span> Exit Drop
-            </NavLink>
-        </div>
+        <AuthorizeView>
+            <Authorized>
+            @if (NavigationStateService.HasRequestId)
+            {
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/droprequest">
+                        <span aria-hidden="true"></span> My Data Profile
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/brokerlist">
+                        <span aria-hidden="true"></span> Data Broker List
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <div class="nav-exit-drop">
+                        <span aria-hidden="true"></span>
+                            <ExitDropComponent OnExitRequested="ExitDrop" UseSideNavStyling="true" SkipConfirmation="true" />
+                    </div>
+                </div>
+            }
+                @if (!NavigationStateService.HasRequestId)
+                {
+                    <div class="nav-item px-3">
+                        <div class="nav-exit-drop">
+                            <span aria-hidden="true"></span>
+                            <ExitDropComponent OnExitRequested="ExitDrop" UseSideNavStyling="true" SkipConfirmation="true" />
+                        </div>
+                    </div>
+                }
+            </Authorized>
+            <NotAuthorized>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/exitpage">
+                        <span aria-hidden="true"></span> Exit Drop
+                    </NavLink>
+                </div>
+            </NotAuthorized>
+        </AuthorizeView>
     </nav>
 </div>
 
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private bool isAuthenticationReady = false;
 
     protected override void OnInitialized()
     {
@@ -69,12 +93,21 @@
         }
     }
 
+    private async Task ExitDrop()
+    {
+        await JSRuntime.InvokeVoidAsync("logout");
+    }
+
     protected override async Task OnInitializedAsync()
     {
         if (AuthState != null)
         {
             var authState = await AuthState;
             var user = authState.User;
+
+            // Mark authentication as ready
+            isAuthenticationReady = true;
+
             var californiaResident = user.FindFirst("res_us_ca")?.Value ?? string.Empty;
 
             // Check if user has a requestId (same logic as Success.razor)

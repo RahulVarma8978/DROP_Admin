@@ -40,24 +40,30 @@
     <div class="eligibility-content">
         <div class="eligibility-text">
             <p>
+
                 You can use DROP if you're a <a href="/check-eligibility" @onclick="ShowCaliforniaResidentModal" class="california-link">California resident.</a>
             </p>
             <p>
-                Verify you're a California resident through <strong>
-                    <img src="Images/SocureLogo.jpg" alt="Socure" style="height: 30px; vertical-align: middle;" /><i class="bi bi-question-circle ms-1" @onclick="ShowSocureModal" style="cursor: pointer;"></i>
-                </strong> or through <strong>
+                Verify you're a California resident through our California Identity Gateway by entering your personal information<strong>
+                </strong> or through using <strong>
                     <img src="Images/logingovimg.png" alt="LOGIN.GOV" style="height: 20px; vertical-align: middle;" /><i class="bi bi-question-circle ms-1" @onclick="ShowLoginGovModal" style="cursor: pointer;"></i>
                 </strong>
             </p>
             <p>
-                They are trusted identification service providers. Once verified, you'll be directed back to DROP.
+                Once verified, you’ll be directed back to DROP.
+            </p>
+        </div>
+        <div class="important-note">
+            <div class="note-icon">!</div>
+            <p>
+                Each time you use DROP, you must use the same method to verify you're a California resident. Example: If you used Login.gov, then you must always use Login.gov.
             </p>
         </div>
 
         <!-- Action Buttons -->
         <div class="eligibility-actions">
-            <button class="btn btn-primary" @onclick="() => LoginUser(AuthOptions[0].ConfigSection)">
-                Use Socure
+            <button class="btn btn-primary" @onclick="ShowConsentModal">
+                Use Personal information
             </button>
             <button class="btn btn-primary" @onclick="() => LoginUser(AuthOptions[1].ConfigSection)">
                 Use Login.gov
@@ -65,29 +71,13 @@
         </div>
 
         <div class="eligibility-links">
-            <a href="" class="link">Having trouble with Login.gov or Socure?</a>
-            <a href="" @onclick="ExitDrop" class="link">Exit DROP</a>
+            <span>Having trouble? <a href="/Contactus" class="link">Contact us</a></span>
+            <a href="/exitpage" class="link">Exit DROP</a>
         </div>
     </div>
 </div>
 
-<!-- Socure Modal -->
-@if (showSocureModal)
-{
-    <div class="modal-overlay" @onclick="CloseSocureModal">
-        <div class="modal-content" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3>Learn more about <img src="Images/SocureLogo.jpg" alt="Socure" style="height: 2rem; vertical-align: middle; margin-left: 8px;" /></h3>
-                <button type="button" class="btn-close" @onclick="CloseSocureModal"></button>
-            </div>
-            <div class="modal-body">
-                <h4>What's Socure</h4>
-                <p>Socure is a third-party verification service. You'll be asked a series of questions to verify your identity. You do not need to create an account.</p>
-                <p>For more information on Socure.com, please visit <a href="#" class="modal-link">Socure</a></p>
-            </div>
-        </div>
-    </div>
-}
+
 
 <!-- Login.gov Modal -->
 @if (showLoginGovModal)
@@ -96,13 +86,13 @@
         <div class="modal-content" @onclick:stopPropagation="true">
             <div class="modal-header">
                 <h3>Learn more about <img src="Images/logingovimg.png" alt="LOGIN.GOV" style="height: 24px; vertical-align: middle; margin-left: 8px;" /></h3>
-               
+
                 <button type="button" class="btn-close" @onclick="CloseLoginGovModal"></button>
             </div>
             <div class="modal-body">
                 <h4>What's Login.gov?</h4>
-                <p>Login.gov is used by many government agencies for identity verification. If you do not already have an account, you'll have to create one.</p>
-                <p>For more information on Login.gov, please visit the <a  class="modal-link">Login.gov Help Center</a></p>
+                <p> Login.gov is used by many government agencies for identity verification. They are a trusted identification service provider. If you do not already have an account, you’ll have to create one.</p>
+                <p>For more information on Login.gov, please visit the <a class="modal-link">Login.gov Help Center</a></p>
             </div>
         </div>
     </div>
@@ -118,12 +108,43 @@
                 <button type="button" class="btn-close" @onclick="CloseCaliforniaResidentModal"></button>
             </div>
             <div class="modal-body">
-                <p>Generally, you're a california resident if you live in California.</p>
+                <p>Generally, if you live in California, you're probably a California resident.</p>
                 <p>You're a resident if:</p>
                 <ul>
                     <li>Present in California for other than a temporary or transitory purpose.</li>
                     <li>Domiciled in California, but outside California for a temporary or transitory purpose.</li>
                 </ul>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Consent Modal -->
+@if (showConsentModal)
+{
+    <div class="modal-overlay" @onclick="CloseConsentModal">
+        <div class="modal-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <div></div>
+                <button type="button" class="btn-close" @onclick="CloseConsentModal"></button>
+            </div>
+            <div class="modal-body">
+                <p>The personal information you enter into the California Identity Gateway will only be used to verify you are a California resident. This information will not be shared with the DROP deletion service.</p>
+                <div class="consent-checkbox">
+                    <input type="checkbox" id="consentCheckbox" @bind="consentChecked" class="consent-checkbox-input" />
+                    <label for="consentCheckbox" class="consent-checkbox-label">
+                        I consent to provide my personal information to the California Identity Gateway.
+                    </label>
+                </div>
+                <div class="text-danger small" style="display: @(showConsentError ? "block" : "none")">To continue, select the consent box</div>
+                <div class="modal-actions">
+                    <button class="btn btn-primary" @onclick="ContinueToGateway">
+                        Continue to ID gateway
+                    </button>
+                    <button class="btn btn-secondary" @onclick="CloseConsentModal">
+                        Cancel
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -137,12 +158,14 @@
     private bool isLogged = false;
 
     // Modal state variables
-    private bool showSocureModal = false;
     private bool showLoginGovModal = false;
     private bool showCaliforniaResidentModal = false;
+    private bool showConsentModal = false;
+    private bool consentChecked = false;
+    private bool showConsentError = false;
 
     private record AuthOption(string Display, string ConfigSection);
-@using CPPA.DROP.Consumer.UI.Components.Pages
+    @using CPPA.DROP.Consumer.UI.Components.Pages
 
     private List<AuthOption> AuthOptions = new()
     {
@@ -151,7 +174,7 @@
     };
     protected override void OnInitialized()
     {
-        
+
         PageTitleService.SetPageTitle("Verify you're a California resident");
     }
     protected override async Task OnInitializedAsync()
@@ -251,17 +274,6 @@
     }
 
     // Modal methods
-    private void ShowSocureModal()
-    {
-        showSocureModal = true;
-        StateHasChanged();
-    }
-
-    private void CloseSocureModal()
-    {
-        showSocureModal = false;
-        StateHasChanged();
-    }
 
     private void ShowLoginGovModal()
     {
@@ -285,5 +297,33 @@
     {
         showCaliforniaResidentModal = false;
         StateHasChanged();
+    }
+
+    private void ShowConsentModal()
+    {
+        showConsentModal = true;
+        consentChecked = false; // Reset consent check
+        showConsentError = false; // Hide error
+        StateHasChanged();
+    }
+
+    private void CloseConsentModal()
+    {
+        showConsentModal = false;
+        StateHasChanged();
+    }
+
+    private async Task ContinueToGateway()
+    {
+        if (consentChecked)
+        {
+            showConsentModal = false;
+            await LoginUser(AuthOptions[0].ConfigSection);
+        }
+        else
+        {
+            showConsentError = true;
+            StateHasChanged();
+        }
     }
 }

@@ -17,19 +17,20 @@
             </h5>
         </div>
         <div class="status-circle">
-            <div class="circle">
-                <div class="count">@TotalDataBrokers</div>
-                <div class="text">total</div>
-                <div class="text">data brokers</div>
-            </div>
+            <Donutchartcomponent Data="DonutChartData" TotalCount="@TotalDataBrokers" />
         </div>
         <div class="status-list">
+            <div class="status-list-header">
+                <h4>Deletion status <i class="bi bi-question-circle ms-1"style="cursor: pointer;"></i></h4>
+                
+            </div>
             @foreach (var status in StatusCounts)
             {
-                <h5 class="status-item" @onclick="() => OpenStatusModal(status.Status)" style="cursor: pointer;">
+                var percentage = TotalDataBrokers > 0 ? (double)status.Count / TotalDataBrokers * 100 : 0;
+                <label class="status-item" @onclick="() => OpenStatusModal(status.Status)" style="cursor: pointer;">
                     <span class="status-dot @GetStatusColor(status.Status)"></span>
-                    <span class="status-label">@GetDisplayLabel(status.Status):@status.Count/@TotalDataBrokers</span>
-                </h5>
+                    <span class="status-label">@GetDisplayLabel(status.Status): @status.Count/@TotalDataBrokers</span>
+                </label>
             }
         </div>
     </div>
@@ -118,6 +119,7 @@
     private string CurrentDropRequestStatus { get; set; } = string.Empty;
     private int TotalDataBrokers { get; set; }
     private List<StatusCountDto> StatusCounts { get; set; } = new();
+    private List<Donutchartcomponent.DonutChartData> DonutChartData { get; set; } = new();
     private string errorMessage = string.Empty;
 
     // Modal properties
@@ -126,24 +128,32 @@
     private List<DropRequestStatusDto> statusDetails = new();
     private bool isLoadingStatusDetails = false;
 
+    // Color mapping for donut chart segments based on the image
+    private readonly Dictionary<string, string> StatusColorMapping = new(StringComparer.OrdinalIgnoreCase)
+    {
+        { "Deleted", "#88B8CE" },        // Light blue
+        { "Optedout", "#143554" },       // Dark blue
+        { "Exempted", "#046899" },       // Medium blue
+        { "Recordnotfound", "#FDB81D" }, // Yellow
+        { "Pending", "#BCBBC1" }         // Grey
+    };
+
     private Dictionary<string, string> StatusLabels = new(StringComparer.OrdinalIgnoreCase)
     {
-        { "PendingforSubmission", "Pending For Submission" },
-        { "PostedByConsumer", "Posted By Consumer" },
-        { "PulledByDataBroker", "Pulled By Data Broker" },
-        { "AcknowledgedByDataBroker", "Acknowledged By Data Broker" },
-        { "CompletedByDataBroker", "Completed By Data Broker" },
-        { "WithDrawByConsumer", "Withdraw By Consumer" },
+        { "Deleted", "Deleted" },
+        { "Optedout", "Opted Out" },
+        { "Exempted", "Exempted" },
+        { "Recordnotfound", "Record Not Found" },
+        { "Pending", "Pending" },
     };
 
     private Dictionary<string, string> StatusColors = new(StringComparer.OrdinalIgnoreCase)
     {
-        { "PendingforSubmission", "status-pending-for-submission" },
-        { "PostedByConsumer", "status-posted-by-consumer" },
-        { "PulledByDataBroker", "status-pulled-by-data-broker" },
-        { "AcknowledgedByDataBroker", "status-acknowledged-by-data-broker" },
-        { "CompletedByDataBroker", "status-completed-by-data-broker" },
-        { "WithDrawByConsumer", "status-withdraw-by-consumer" },
+        { "Deleted", "status-deleted" },
+        { "Optedout", "status-opted-out" },
+        { "Exempted", "status-exempted" },
+        { "Recordnotfound", "status-record-not-found" },
+        { "Pending", "status-pending" },
     };
 
     protected override async Task OnInitializedAsync()
@@ -185,6 +195,17 @@
                         {
                             Status = status,
                             Count = statusDict.ContainsKey(status) ? statusDict[status] : 0
+                        })
+                    .ToList();
+
+                // Create donut chart data with actual status counts
+                DonutChartData = StatusCounts
+                    .Where(status => status.Count > 0)
+                    .Select(status => new Donutchartcomponent.DonutChartData
+                        {
+                            Label = GetDisplayLabel(status.Status),
+                            Value = status.Count,
+                            Color = StatusColorMapping.ContainsKey(status.Status) ? StatusColorMapping[status.Status] : "#BCBBC1"
                         })
                     .ToList();
             }
@@ -273,6 +294,7 @@
 
     private string GetStatusClass(string statusId)
     {
+        // For main status (above donut chart) - use DropRequestStatusIds
         if (statusId == DropRequestStatusIds.PendingforSubmission.ToString())
             return "status-pending-for-submission";
         if (statusId == DropRequestStatusIds.PostedByConsumer.ToString())
@@ -286,11 +308,24 @@
         if (statusId == DropRequestStatusIds.WithDrawByConsumer.ToString())
             return "status-withdraw-by-consumer";
 
+        // For status list (below donut chart) - use DropRequestStatuses
+        if (statusId == DropRequestStatuses.Deleted.ToString())
+            return "status-deleted";
+        if (statusId == DropRequestStatuses.Optedout.ToString())
+            return "status-opted-out";
+        if (statusId == DropRequestStatuses.Exempted.ToString())
+            return "status-exempted";
+        if (statusId == DropRequestStatuses.Recordnotfound.ToString())
+            return "status-record-not-found";
+        if (statusId == DropRequestStatuses.Pending.ToString())
+            return "status-pending";
+
         return "";
     }
 
     private string GetStatusLabel(string statusId)
     {
+        // For main status (above donut chart) - use DropRequestStatusIds
         if (statusId == DropRequestStatusIds.PendingforSubmission.ToString())
             return "Pending For Submission";
         if (statusId == DropRequestStatusIds.PostedByConsumer.ToString())
@@ -304,11 +339,24 @@
         if (statusId == DropRequestStatusIds.WithDrawByConsumer.ToString())
             return "Withdraw By Consumer";
 
+        // For status list (below donut chart) - use DropRequestStatuses
+        if (statusId == DropRequestStatuses.Deleted.ToString())
+            return "Deleted";
+        if (statusId == DropRequestStatuses.Optedout.ToString())
+            return "Opted Out";
+        if (statusId == DropRequestStatuses.Exempted.ToString())
+            return "Exempted";
+        if (statusId == DropRequestStatuses.Recordnotfound.ToString())
+            return "Record Not Found";
+        if (statusId == DropRequestStatuses.Pending.ToString())
+            return "Pending";
+
         return "";
     }
 
     private string GetStatusIdFromLabel(string statusLabel)
     {
+        // For main status (above donut chart) - use DropRequestStatusIds
         if (statusLabel == "Pending For Submission")
             return DropRequestStatusIds.PendingforSubmission.ToString();
         if (statusLabel == "Posted By Consumer")
@@ -321,6 +369,18 @@
             return DropRequestStatusIds.CompletedByDataBroker.ToString();
         if (statusLabel == "Withdraw By Consumer")
             return DropRequestStatusIds.WithDrawByConsumer.ToString();
+
+        // For status list (below donut chart) - use DropRequestStatuses
+        if (statusLabel == "Deleted")
+            return DropRequestStatuses.Deleted.ToString();
+        if (statusLabel == "Opted Out")
+            return DropRequestStatuses.Optedout.ToString();
+        if (statusLabel == "Exempted")
+            return DropRequestStatuses.Exempted.ToString();
+        if (statusLabel == "Record Not Found")
+            return DropRequestStatuses.Recordnotfound.ToString();
+        if (statusLabel == "Pending")
+            return DropRequestStatuses.Pending.ToString();
 
         return "";
     }

@@ -24,7 +24,7 @@ else
                 @if (CanSaveField)
                 {
                     <div class="col-auto d-flex align-items-center justify-content-center">
-                        <button type="button" class="btn btn" @onclick=@(() => OnSave.InvokeAsync())> @SaveButtonText </button>
+                        <button type="button" class="btn btn-primary" @onclick=@(() => OnSave.InvokeAsync())> @SaveButtonText </button>
                     </div>
                 }
 
@@ -36,15 +36,16 @@ else
             }
             else if (GetIsVerifiedStatus() == VerificationStatus.VERIFYING)
             {
-                // show email field as "processing" or something similar
+                
                 <div class="col-auto d-flex align-items-center justify-content-center">
                     Processing...
                 </div>
             }
             else if (GetIsVerifiedStatus() == VerificationStatus.VERIFIED)
             {
-                <div class="col-auto d-flex align-items-center justify-content-center">
-                    <span class="badge bg-success">Verified</span>
+                <div class="verify-sent-message">
+                    <div class="success-icon">✓</div>
+                    <span class="verify-sent-text">Email sent</span>
                 </div>
             }
         </div>

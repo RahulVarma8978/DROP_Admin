@@ -34,4 +34,13 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         public static readonly Guid AcknowledgedByDataBroker = new Guid("829B807F-B184-4218-9E4B-D03FE9C6DBAD");
         public static readonly Guid PulledByDataBroker = new Guid("B2DF094E-E8E0-48B6-B65A-D1E2F4DD2754");
     }
+    public class DropRequestStatuses
+    {
+        public static readonly Guid Deleted = new Guid("C6A11AD2-C952-402B-B72F-2DC295C4E71E");
+        public static readonly Guid Optedout = new Guid("F535C66B-1498-4E9C-A500-26F5119C5ADD");
+        public static readonly Guid Exempted = new Guid("1A766FDB-3045-46D3-B175-76E45B6B12CA");
+        public static readonly Guid Recordnotfound = new Guid("358D6103-2271-4BEC-BD3D-ABC66AA73204");
+        public static readonly Guid Pending = new Guid("2C3E17DC-894D-4658-9548-13ED7817AA45");
+    }
+
 }

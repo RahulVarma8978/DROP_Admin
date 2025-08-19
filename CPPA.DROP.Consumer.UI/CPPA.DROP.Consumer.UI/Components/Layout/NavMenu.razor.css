@@ -60,8 +60,13 @@
         align-items: center;
         line-height: 3rem;
         width: 100%;
-        margin-left:18px;
+        margin-left: 18px;
+        text-decoration-line:none;
     }
+    .nav-item ::deep .nav-link:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        
+    }    
 
 .nav-scrollable {
     display: none;
@@ -77,25 +82,28 @@
     }
 
     .nav-scrollable {
-        /* Never collapse the sidebar for wide screens */
         display: block;
-        /* Allow sidebar to scroll for tall menus */
         height: calc(100vh - 3.5rem);
         overflow-y: auto;
     }
 }
+
 @media (max-width: 640.98px) {
     .lock-icon {
         width: 30px;
         height: 42px;
     }
+
     .logo-text {
         font-size: 24px;
         line-height: 15px;
     }
+
     .nav-item:first-of-type {
         padding-top: 1rem;
     }
+    .nav-item ::deep .nav-link {
+        width: 40%;
+        padding: 10px;
+    }
 }
-
-
