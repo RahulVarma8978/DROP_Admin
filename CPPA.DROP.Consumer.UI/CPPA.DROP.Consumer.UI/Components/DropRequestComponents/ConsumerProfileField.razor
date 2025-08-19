@@ -24,13 +24,13 @@ else
                 @if (CanSaveField)
                 {
                     <div class="col-auto d-flex align-items-center justify-content-center">
-                        <button type="button" class="btn btn-light" @onclick=@(() => OnSave.InvokeAsync())> @SaveButtonText </button>
+                        <button type="button" class="btn btn" @onclick=@(() => OnSave.InvokeAsync())> @SaveButtonText </button>
                     </div>
                 }
 
                 <div class="col-auto d-flex align-items-center justify-content-center">
                     <div class="">
-                        <button type="button" class="btn btn-light" @onclick=@(() => OnRemove.InvokeAsync())> Cancel </button>
+                        <button type="button" class="btn btn" @onclick=@(() => OnRemove.InvokeAsync())> Cancel </button>
                     </div>
                 </div>
             }

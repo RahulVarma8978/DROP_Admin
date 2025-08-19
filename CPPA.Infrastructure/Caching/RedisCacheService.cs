@@ -19,7 +19,7 @@ namespace CPPA.Infrastructure.Caching
 
         public async Task<T?> GetAsync<T>(string key)
         {
-            var value = await _distributedCache.GetStringAsync(key);
+                var value = await _distributedCache.GetStringAsync(key);
             if (string.IsNullOrEmpty(value))
             {
                 _logger.Log(LogLevel.Information, $"Distributed Cache GetAsync() called:\nKey: {key}\nValue: {default}");

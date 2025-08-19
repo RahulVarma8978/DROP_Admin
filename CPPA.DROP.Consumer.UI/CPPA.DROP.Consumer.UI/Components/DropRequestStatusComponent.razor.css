@@ -1,4 +1,9 @@
-﻿.custom-modal-size {
+﻿.status-container {
+    max-width: 620px;
+    min-height: 100vh;
+    margin-left: 70px;
+}
+.custom-modal-size {
     max-width: 43%;
     max-height: 100vh;
     overflow-y: auto;
@@ -123,10 +128,6 @@
     color: #333;
 }
 
-/* Modal styles - same as DataBrokerListComponent */
-.modal-content {
-    padding: 0.5rem;
-}
 
 .table {
     border: 2px solid #343a40;
