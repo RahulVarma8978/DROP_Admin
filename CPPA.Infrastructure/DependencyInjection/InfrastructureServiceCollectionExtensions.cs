@@ -17,7 +17,7 @@ public static class InfrastructureServiceCollectionExtensions
     {
         services.AddHttpContextAccessor();
         services.AddHttpClient();
-        services.AddScoped<ICurrentUserService, CurrentUserService>();
+        services.AddScoped<ICurrentUserService, CurrentUserServiceApi>();
         services.AddSingleton<ICacheService, RedisCacheService>();
         services.AddScoped<IMessageBusService, AzureServiceBusService>();
         services.AddScoped<INotificationService, AzureNotificationService>();
