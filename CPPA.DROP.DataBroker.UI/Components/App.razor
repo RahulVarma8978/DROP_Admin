@@ -1,4 +1,12 @@
-﻿<!DOCTYPE html>
+﻿
+@using CPPA.Infrastructure.Identity
+@using CPPA.SharedKernel.Interfaces
+@using System.Security.Claims;
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ICurrentUserService CurrentUserService
+
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -27,3 +35,41 @@
 </body>
 
 </html>
+
+
+
+@code
+{
+
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        // Check if the current user is authenticated
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user != null && user.Identity!.IsAuthenticated)
+        {
+            // If the user is authenticated, set the current user service
+
+            CurrentUserService.UserId = user.FindFirstValue(ClaimTypes.NameIdentifier) ??
+                                        user.FindFirstValue("sub");
+                                        
+
+            CurrentUserService.UserName = user.FindFirstValue("preferred_username") ??
+                                        user.FindFirstValue(ClaimTypes.Email);
+
+            CurrentUserService.Roles = user.Claims
+                    .Where(c => c.Type == ClaimTypes.Role || c.Type == "roles")
+                    .Select(c => c.Value) ?? Enumerable.Empty<string>();
+
+            CurrentUserService.UserType = user.FindFirstValue("user_type") ??
+                                "Unknown";
+
+            CurrentUserService.Email = user.FindFirstValue(ClaimTypes.Email) ??
+                                        user.FindFirstValue("preferred_username");
+        }
+    }
+
+}
