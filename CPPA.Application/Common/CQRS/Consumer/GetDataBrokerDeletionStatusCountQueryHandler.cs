@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace CPPA.Application.Common.CQRS.Consumer
 {
-    public class GetDataBrokerDeletionStatusCountQueryHandler : IRequestHandler<GetDataBrokerDeletionStatusCountQuery, List<DataBrokerDeletionStatusCountDto>>
+    public class GetDataBrokerDeletionStatusCountQueryHandler : IRequestHandler<GetDataBrokerDeletionStatusCountQuery, DataBrokerDeletionStatusCountDto>
     {
         private readonly IGenericRepository<ConsumerDeviceDeletionStatus> _consumerDeviceDeletionStatusRepository;
         private readonly IGenericRepository<ConsumerEmailDeletionStatus> _consumerEmailDeletionStatusRepository;
@@ -32,7 +32,7 @@ namespace CPPA.Application.Common.CQRS.Consumer
             _logger = logger;
         }
 
-        public async Task<List<DataBrokerDeletionStatusCountDto>> Handle(GetDataBrokerDeletionStatusCountQuery request, CancellationToken cancellationToken)
+        public async Task<DataBrokerDeletionStatusCountDto> Handle(GetDataBrokerDeletionStatusCountQuery request, CancellationToken cancellationToken)
         {
             try
             {
@@ -45,58 +45,89 @@ namespace CPPA.Application.Common.CQRS.Consumer
                 var deviceDeletionStatusPairs = await deviceQuery
                     .Where(x => x.RequestId == request.RequestId)
                     .Select(x => new { x.DeletionStatusId, x.DataBrokerId })
-                    .Distinct()
                     .ToListAsync(cancellationToken);
 
                 var emailDeletionStatusPairs = await emailQuery
                     .Where(x => x.RequestId == request.RequestId)
                     .Select(x => new { x.DeletionStatusId, x.DataBrokerId })
-                    .Distinct()
                     .ToListAsync(cancellationToken);
 
                 var namesDeletionStatusPairs = await namesQuery
                     .Where(x => x.RequestId == request.RequestId)
                     .Select(x => new { x.DeletionStatusId, x.DataBrokerId })
-                    .Distinct()
                     .ToListAsync(cancellationToken);
 
                 var phonesDeletionStatusPairs = await phonesQuery
                     .Where(x => x.RequestId == request.RequestId)
                     .Select(x => new { x.DeletionStatusId, x.DataBrokerId })
-                    .Distinct()
                     .ToListAsync(cancellationToken);
 
-                var statusToBrokers = new Dictionary<Guid, HashSet<Guid>>();
-                void AddPairs(IEnumerable<dynamic> pairs)
-                {
-                    foreach (var p in pairs)
-                    {
-                        var statusId = (Guid)p.DeletionStatusId;
-                        var brokerId = (Guid)p.DataBrokerId;
+                var allPairs = deviceDeletionStatusPairs
+                    .Concat(emailDeletionStatusPairs)
+                    .Concat(namesDeletionStatusPairs)
+                    .Concat(phonesDeletionStatusPairs);
 
-                        if (!statusToBrokers.TryGetValue(statusId, out var set))
-                        {
-                            set = new HashSet<Guid>();
-                            statusToBrokers[statusId] = set;
-                        }
-                        set.Add(brokerId);
+                var statusesByBroker = allPairs
+                    .GroupBy(p => p.DataBrokerId)
+                    .ToDictionary(
+                        g => g.Key,
+                        g => g.Select(p => p.DeletionStatusId).ToList()
+                    );
+
+                // priority map
+                const int EXEMPTED = 0;
+                const int DELETED = 1;
+                const int OPTED_OUT = 2;
+                const int NOT_FOUND = 3;
+                const int PENDING = 4;
+
+                int? MapToPriority(Guid id)
+                {
+                    if (id == DeletionStatusIds.Exempted) return EXEMPTED;
+                    if (id == DeletionStatusIds.DeletionCompleted) return DELETED;
+                    if (id == DeletionStatusIds.OptedOut) return OPTED_OUT;
+                    if (id == DeletionStatusIds.NotFound) return NOT_FOUND;
+                    if (id == DeletionStatusIds.ReadyForDeletion) return PENDING;    // pending if status is ReadyForDeletion
+                    return null;
+                }
+
+                int exemptedCount = 0;
+                int deletedCount = 0;
+                int optedOutCount = 0;
+                int notFoundCount = 0;
+                int pendingCount = 0;
+
+                foreach(var eachDataBroker in statusesByBroker)
+                {
+                    var dataBrokerId = eachDataBroker.Key;
+                    var dataBrokerStatusList = eachDataBroker.Value;
+
+                    var status = dataBrokerStatusList
+                        .Select(MapToPriority)
+                        .Where(p => p.HasValue)
+                        .Select(p => p.Value)
+                        .Min();
+
+                    switch (status)
+                    {
+                        case EXEMPTED: exemptedCount++; break;
+                        case DELETED: deletedCount++; break;
+                        case OPTED_OUT: optedOutCount++; break;
+                        case NOT_FOUND: notFoundCount++; break;
+                        case PENDING: pendingCount++; break;
                     }
                 }
 
-                AddPairs(deviceDeletionStatusPairs);
-                AddPairs(emailDeletionStatusPairs);
-                AddPairs(namesDeletionStatusPairs);
-                AddPairs(phonesDeletionStatusPairs);
+                return new DataBrokerDeletionStatusCountDto
+                {
+                    RequestId = request.RequestId,
+                    Exempted = exemptedCount,
+                    Deleted = deletedCount,
+                    OptedOut = optedOutCount,
+                    NotFound = notFoundCount,
+                    Pending = pendingCount
+                };
 
-                var result = statusToBrokers
-                    .Select(kvp => new DataBrokerDeletionStatusCountDto
-                    {
-                        StatusId = kvp.Key,
-                        Count = kvp.Value.Count
-                    })
-                    .ToList();
-
-                return result;
             }
             catch (Exception ex) {
                 _logger.LogError(ex, "GetDeletionStatusBrokerCounts failed: {Message}", ex.Message);

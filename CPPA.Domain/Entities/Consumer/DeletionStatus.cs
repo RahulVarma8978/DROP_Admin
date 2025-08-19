@@ -20,5 +20,8 @@ namespace CPPA.Domain.Entities.Consumer
         public static readonly Guid Recover = new Guid("8B1BC37C-479D-482B-A721-7B0B543CD09E");
         public static readonly Guid DeletionCompleted = new Guid("9924CDEB-DEA2-4BB2-BF1B-8E8A985222B0");
         public static readonly Guid NotFound = new Guid("3142D2D1-E26D-4515-A712-E849B02E8DAC");
+        public static readonly Guid Exempted = new Guid("17111c29-c8b2-4a5f-b05b-75ab357453d8");
+        public static readonly Guid OptedOut = new Guid("277fe1f0-4d28-4427-b9e5-f1aa588af928");        
+        
     }
 }

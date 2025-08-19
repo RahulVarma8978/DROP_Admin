@@ -61,9 +61,9 @@
                                               OnSave="@(() => SaveAddName())"
                                               OnRemove="@(() => CancelAddName())">
                             <InputForms>
-                                <div style="display: flex; gap: 10px; width:70%">
-                                    <InputText @bind-Value="newName.FirstName" class="form-control" placeholder="First Name" style="flex: 1;" />
-                                    <InputText @bind-Value="newName.LastName" class="form-control" placeholder="Last Name" style="flex: 1;" />
+                                <div style="display: flex; gap: 10px; width:65%">
+                                    <InputText @bind-Value="newName.FirstName" class="form-control"  style="flex: 1;" />
+                                    <InputText @bind-Value="newName.LastName" class="form-control"  style="flex: 1;" />
                                 </div>
                                 @if (IsNewNameDuplicate(newName.FirstName, newName.LastName))
                                 {
@@ -112,7 +112,9 @@
                                               OnSave="@(() => SaveAddZip())"
                                               OnRemove="@(() => CancelAddZip())">
                             <InputForms>
-                                <InputText style="display: flex; width:70%" @bind-Value="newZip.ZipCode" class="form-control" placeholder="ZIP Code" />
+                                <div style="display: flex; width:65%">
+                                <InputText  @bind-Value="newZip.ZipCode" class="form-control"  />
+                                </div>
                                 @if (IsZipCodeDuplicate(newZip.ZipCode))
                                 {
                                     <div class="text-danger small">Duplicate zip code is not allowed</div>
@@ -159,11 +161,13 @@
                                               OnSave="@(() => SaveAddEmail())"
                                               OnRemove="@(() => CancelAddEmail())">
                             <InputForms>
-                                <InputText style="display: flex; width:70%" disabled="@(newEmail.IsVerifiedStatus == VerificationStatus.VERIFIED)"
+                                <div style="display: flex; width:65%">
+                                <InputText  disabled="@(newEmail.IsVerifiedStatus == VerificationStatus.VERIFIED)"
                                            id="email1" aria-label="Email 1"
                                            @bind-Value="newEmail.Email"
                                            @bind-Value:after="CheckForDuplicateEmails"
                                            class="form-control" />
+                                </div>
                                 @if (IsNewEmailDuplicate(newEmail.Email))
                                 {
                                     <div class="text-danger small">Duplicate email is not allowed</div>
@@ -211,11 +215,13 @@
                                               OnSave="@(() => SaveAddPhone())"
                                               OnRemove="@(() => CancelAddPhone())">
                             <InputForms>
-                                <InputText style="display: flex; width:70%" disabled="@(newPhone.IsVerifiedStatus == VerificationStatus.VERIFIED)"
+                                <div style="display: flex; width:65%">
+                                <InputText  disabled="@(newPhone.IsVerifiedStatus == VerificationStatus.VERIFIED)"
                                            id="phone1" aria-label="Phone 1"
                                            @bind-Value="newPhone.PhoneNumber"
                                            @bind-Value:after="CheckForDuplicatePhoneNumbers"
                                            class="form-control" />
+                                </div>
                                 @if (IsNewPhoneDuplicate(newPhone.PhoneNumber))
                                 {
                                     <div class="text-danger small">Duplicate phone number is not allowed</div>
@@ -273,7 +279,9 @@
                                               OnSave="@(() => SaveAddDevice())"
                                               OnRemove="@(() => CancelAddDevice())">
                             <InputForms>
-                                <InputText style="display: flex; width:70%" @bind-Value="newDevice.DeviceIdentifier" class="form-control" placeholder="Device ID" />
+                                <div style="display: flex; width:65%">
+                                <InputText  @bind-Value="newDevice.DeviceIdentifier" class="form-control"/>
+                                </div>
                                 @if (IsNewDeviceDuplicate(newDevice.DeviceIdentifier))
                                 {
                                     <div class="text-danger small">Duplicate device is not allowed</div>
@@ -287,6 +295,7 @@
             </div>
         
     </div>
+    
     <!-- Error and Success Messages -->
     @if (showSubmitError)
     {
@@ -354,7 +363,7 @@
             All current and future data brokers who register with our Agency are included in your
             deletion request. If you would like specific data brokers to keep your data, you can remove
             them in the
-            <a href="/brokerlist" @onclick="ShowDataBrokerList" @onclick:preventDefault="true">data broker list</a>
+            <a href="/brokerlist" @onclick="ShowDataBrokerList" @onclick:preventDefault="true">data broker list.</a>
         </div>
     }
 

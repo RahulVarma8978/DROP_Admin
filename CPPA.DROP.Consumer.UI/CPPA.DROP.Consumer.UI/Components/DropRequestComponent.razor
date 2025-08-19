@@ -41,9 +41,9 @@
         </div>
         <div class="drop-requestcontent">
             <p>
-                Start by entering some information about yourself. The more information you provide, the
-                more likely your personal data will be deleted. This information is only used to find and
-                delete your data.
+                Start by entering some information about yourself.
+                The more information you provide, the more likely your personal data will be deleted.
+                This information is only used to find and delete your data.
             </p>
             <a class="deleted-link" href="javascript:void(0)" @onclick="ShowdeleteModal">What will be deleted?</a>
         </div>
@@ -55,10 +55,8 @@
             <div class="dropdown-content @(isSubmittingDropdownExpanded ? "expanded" : "")">
                 <div class="dropdown-text">
                     <p>
-                        You may submit information about another California resident if you're their authorized
-                        agent (e.g., a parent submitting for a child or dependent) as defined in Civil Code section
-                        1798.99.80. Just be sure this request is for the same person whose California residency
-                        was verified.
+                        You may submit information about another California resident if you're their authorized agent (e.g. a parent submitting for a child or dependent).
+                        Just be sure this request is for the same person whose California residency was verified.
                     </p>
                 </div>
             </div>
@@ -67,8 +65,6 @@
 
         <EditForm EditContext="editContext">
             <FluentValidationValidator />
-
-            <!-- Names -->
             <h5>Name</h5>
             <div class="mb-4">
                 @* Removed mt-5 as it's no longer the first section after heading *@
@@ -94,8 +90,7 @@
                                 <InputForms>
                                     <div class="col-sm-6">
                                         <div class="d-flex align-items-center">
-                                            <label for="@firstNameField">@firstNameLabel:</label>
-
+                                            <span class="text-danger">*</span><p>First name</p>
                                         </div>
                                         <InputText style="width:300px" id="@firstNameField" @bind-Value="name.FirstName" @bind-Value:after="() => { CheckRequiredField(name.FirstName); CheckForDuplicateNames(); }" class="form-control" required />
                                         @if (string.IsNullOrWhiteSpace(name.FirstName) && showRequiredErrors)
@@ -110,8 +105,7 @@
                                     </div>
                                     <div class="col-sm-5">
                                         <div class="d-flex align-items-center">
-                                            <label for="@lastNameField">@lastNameLabel:</label>
-
+                                            <span class="text-danger">*</span><p>Last name</p>
                                         </div>
                                         <InputText style="width:300px" id="@lastNameField" @bind-Value="name.LastName" @bind-Value:after="() => { CheckRequiredField(name.LastName); CheckForDuplicateNames(); }" class="form-control" required />
                                         @if (string.IsNullOrWhiteSpace(name.LastName) && showRequiredErrors)
@@ -149,10 +143,8 @@
                 </div>
             </div>
 
-            <!-- Zip Codes -->
             <div class="mb-4">
                 <div class="row flex-nowrap">
-
                     <div class="col-auto">
                         @for (int i = 0; i < ZipCodes?.Count; i++)
                         {
@@ -168,8 +160,7 @@
                                 <InputForms>
                                     <div class="col-auto">
                                         <div class="d-flex align-items-center">
-                                            <label for=@zipCodeLabel>@(zipCodeLabel):</label>
-
+                                            <label for="@zipCodeLabel">Zip/postal code</label>
                                         </div>
                                         <InputText style="width:220px" id=@zipCodeLabel @bind-Value="zipCode.ZipCode" class="form-control" />
                                         @if (IsZipCodeDuplicate(zipCode.ZipCode, index))
@@ -209,7 +200,7 @@
                                 <InputForms>
                                     <div class="col wf-250px">
                                         <div class="d-flex align-items-center">
-                                            <label for=@emailLabel>@(emailLabel):</label>
+                                            <label for=@emailLabel>Email Addresses</label>
                                         </div>
                                         <InputText style="width:300px"
                                                    disabled="@(email.IsVerifiedStatus != VerificationStatus.UNVERIFIED)"
@@ -255,7 +246,7 @@
                                 <InputForms>
                                     <div class="col wf-250px">
                                         <div class="d-flex align-items-center">
-                                            <label for=@numberLabel>@(numberLabel):</label>
+                                            <label for=@numberLabel>Phone number</label>
 
                                         </div>
                                         <InputText style="width:300px"
@@ -295,12 +286,15 @@
                                 </div>
                             </div>
                         }
-                        <div class="field-description">We'll call or text to verify your phone number.</div>
+                        <div class="field-description">We'll call or text to make sure the number is correct.</div>
                         <DropRequestAddButton OnAdd=@(() => AddPhoneNumber()) FieldName="@("another phone number")" VisibleCondition="@(PhoneNumbers?.Count < MAX_PHONE_FIELDS)"></DropRequestAddButton>
                     </div>
                 </div>
             </div>
-
+            <h5>Unique identifiers</h5>
+            <p>A unique identifier is assigned to a specific device or item, like a smartphone, smart TV, or car.
+                Data brokers use these IDs to track your habits and sell or share your data.
+                Providing unique identifiers is optional.</p>
             <!-- Device Identifiers -->
             <div class="mb-4">
                 <div class="row flex-nowrap">
@@ -336,23 +330,18 @@
                         }
 
                         <DropRequestAddButton OnAdd=@(() => formDto.AddDeviceIdentifier()) FieldName="@("another deviceid")" VisibleCondition="@(DeviceIdentifiers?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
-                        <div class="mt-2">
-                            <a class="text-decoration-underline text-primary">Learn more</a> about device identifiers and how to keep your information private
-                        </div>
+                        
                     </div>
                 </div>
             </div>
 
-            <div class="row text-left mb-4">
-                <div class="col text-left">
-                    <div>
-                        <InputCheckbox type="checkbox" @bind-Value="AuthorizedAgent" id="IsAuthorizedAgentSubmit" />
-                        <label for="IsAuthorizedAgentSubmit">
-                            Check this if you’re submitting this information for someone else.
-                        </label>
-                    </div>
-                </div>
+            <div class="consent-checkbox">
+                <input type="checkbox" class="consent-checkbox-input" @bind="AuthorizedAgent" id="IsAuthorizedAgentSubmit" />
+                <label class="consent-checkbox-label" for="IsAuthorizedAgentSubmit">
+                    Check this if you're submitting this information for someone else.
+                </label>
             </div>
+
 
             @if (AuthorizedAgent)
             {
@@ -401,20 +390,22 @@
                     </div>
                 }
             }
-            <div class="mt-2 mb-3">
+            <div class="action-buttons mt-2 mb-3">
                 <button type="submit" class="btn btn-primary" @onclick="async () => await ShowReviewModal()">Confirm Request</button>
+                <ExitDropComponent OnExitRequested="ExitDrop" />
             </div>
+            
             @if (!string.IsNullOrEmpty(customValidationMessage))
             {
                 <div class="text-danger mb-3">
                     @customValidationMessage
                 </div>
             }
-            <div class="col mb-3">
+            <div class="col mb-5">
                 All current and future data brokers who register with our Agency are included in your<br />
                 deletion request. If you would like specific data brokers to keep your data, you can remove<br />
                 them in the
-                <a href="/brokerlist" @onclick="ShowDataBrokerList" @onclick:preventDefault="true" class="text-decoration-underline text-primary">data broker list</a>
+                <a href="/brokerlist" @onclick="ShowDataBrokerList" @onclick:preventDefault="true" class="text-decoration-underline text-primary">data broker list.</a>
             </div>
         </EditForm>
     </div>
@@ -432,11 +423,11 @@
                 <button type="button" class="btn-close" @onclick="CloseSocureModal"></button>
             </div>
             <div class="modal-body">
-                <h4>
+                <p>
                     If a data broker has any personal data about you, they’re required by
                     law to delete that data.
-                </h4>
-                <h4>This may include your:</h4>
+                </p>
+                <p>This may include your:</p>
                 <li>Basic info: name, birthday, phone number, address, email address</li>
                 <li>Digital info: device IDs, geolocation, biometric</li>
                 <li>
@@ -445,9 +436,9 @@
 
             </div>
             <div class="modal-body">
-                <h4>
+                <p>
                     Examples of exceptions:
-                </h4>
+                </p>
 
                 <li>Publicly available information (like a court or property record) </li>
                 <li>Data covered under other laws</li>
@@ -552,6 +543,10 @@
                 formDto.DateOfBirth = _dateOfBirthInput?.ToString("MM/dd/yyyy") ?? string.Empty;
             }
         }
+    }
+    private async Task ExitDrop()
+    {
+        await JSRuntime.InvokeVoidAsync("logout");
     }
     private bool ValidateVerificationStatus()
     {
