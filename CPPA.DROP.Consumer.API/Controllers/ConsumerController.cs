@@ -1095,6 +1095,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
             }
         }
 
+        [AllowAnonymous]
         [HttpGet("GetDataBrokerDeletionStatuses")]
         public async Task<IActionResult> GetDataBrokerDeletionStatuses(Guid requestId, CancellationToken cancellationToken)
         {
@@ -1102,21 +1103,16 @@ namespace CPPA.DROP.Consumer.API.Controllers
             {
                 var allBrokers = await _mediator.Send(new GetAllDataBrokersQuery(requestId), cancellationToken);
                 var countsByStatus = await _mediator.Send(new GetDataBrokerDeletionStatusCountQuery(requestId), cancellationToken);
-
-                var response = new
-                {
-                    TotalDataBrokers = allBrokers?.Count ?? 0,
-                    TotalSelectedDataBrokers = allBrokers?.Count(b => b.IsSelected) ?? 0,
-                    CountByStatus = countsByStatus
-                };
+                countsByStatus.TotalDataBrokers = allBrokers?.Count ?? 0;
+                countsByStatus.TotalSelectedDataBrokers = allBrokers?.Count(b => b.IsSelected) ?? 0;
 
                 await _messageBusService.PublishAsync(
                 message: $"DropRequestStatusesSummaryFetched|RequestId:{requestId}|{_actor}",
-                payload: response,
+                payload: countsByStatus,
                 topicName: _azureServiceBusOptions.TopicName
                 );
 
-                return Ok(response);
+                return Ok(countsByStatus);
             }
             catch (Exception ex) {
                 _logger.LogError($"GetDropRequestStatuses failed: {ex.Message}");
