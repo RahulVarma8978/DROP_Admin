@@ -40,9 +40,7 @@
 .status-item {
     display: flex;
     align-items: center;
-    margin-bottom: 15px;
     text-decoration: underline;
-    padding: 8px 0;
 }
 
 .status-dot {

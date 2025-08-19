@@ -63,6 +63,10 @@
         margin-left: 18px;
         text-decoration-line:none;
     }
+    .nav-item ::deep .nav-link:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        
+    }    
 
 .nav-scrollable {
     display: none;
@@ -98,8 +102,8 @@
     .nav-item:first-of-type {
         padding-top: 1rem;
     }
-    .nav-item{
-        width:40%;
-        padding:10px;
+    .nav-item ::deep .nav-link {
+        width: 40%;
+        padding: 10px;
     }
 }
