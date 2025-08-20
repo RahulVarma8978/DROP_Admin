@@ -21,8 +21,8 @@
         </div>
         <div class="status-list">
             <div class="status-list-header">
-                <h4>Deletion status <i class="bi bi-question-circle ms-1"style="cursor: pointer;"></i></h4>
-                
+                <h4>Deletion status <i class="bi bi-question-circle ms-1" style="cursor: pointer;"></i></h4>
+
             </div>
             @foreach (var status in StatusCounts)
             {
@@ -132,27 +132,27 @@
     private readonly Dictionary<string, string> StatusColorMapping = new(StringComparer.OrdinalIgnoreCase)
     {
         { "Deleted", "#88B8CE" },        // Light blue
-        { "Optedout", "#143554" },       // Dark blue
+        { "OptedOut", "#143554" },       // Dark blue
         { "Exempted", "#046899" },       // Medium blue
-        { "Recordnotfound", "#FDB81D" }, // Yellow
+        { "NotFound", "#FDB81D" },       // Yellow
         { "Pending", "#BCBBC1" }         // Grey
     };
 
     private Dictionary<string, string> StatusLabels = new(StringComparer.OrdinalIgnoreCase)
     {
         { "Deleted", "Deleted" },
-        { "Optedout", "Opted Out" },
+        { "OptedOut", "Opted Out" },
         { "Exempted", "Exempted" },
-        { "Recordnotfound", "Record Not Found" },
+        { "NotFound", "Record Not Found" },
         { "Pending", "Pending" },
     };
 
     private Dictionary<string, string> StatusColors = new(StringComparer.OrdinalIgnoreCase)
     {
         { "Deleted", "status-deleted" },
-        { "Optedout", "status-opted-out" },
+        { "OptedOut", "status-opted-out" },
         { "Exempted", "status-exempted" },
-        { "Recordnotfound", "status-record-not-found" },
+        { "NotFound", "status-record-not-found" },
         { "Pending", "status-pending" },
     };
 
@@ -165,78 +165,77 @@
     {
         try
         {
-            var summary = await ConsumerApiClient.GetDropRequestSummaryAsync(SharedRequestService.CurrentConsumerGuidId);
+            // First get the drop request to obtain the requestId
+            var dropRequest = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(SharedRequestService.CurrentConsumerGuidId);
 
-            if (summary != null)
+            if (dropRequest == null)
+            {
+                errorMessage = "No drop request found for the consumer.";
+                return;
+            }
+
+            // Now get the deletion statuses using the requestId
+            var deletionStatuses = await ConsumerApiClient.GetDataBrokerDeletionStatuses(dropRequest.Id);
+
+            if (deletionStatuses != null)
             {
                 // Format date to MM/dd/yyyy
-                if (DateTime.TryParse(summary.DropRequestDate, out var parsedDate))
+                if (DateTime.TryParse(dropRequest.CreatedAt.ToString(), out var parsedDate))
                     DropRequestDate = parsedDate.ToString("MM/dd/yyyy");
                 else
-                    DropRequestDate = summary.DropRequestDate;
+                    DropRequestDate = dropRequest.CreatedAt.ToString("MM/dd/yyyy");
 
-                TotalDataBrokers = summary.TotalDataBrokers;
+                // Use TotalSelectedDataBrokers as the total count
+                TotalDataBrokers = deletionStatuses.TotalSelectedDataBrokers;
 
-                var statusDict = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-
-                if (summary.StatusCounts != null && summary.StatusCounts.Count > 0)
+                // Create status counts from the new API response
+                StatusCounts = new List<StatusCountDto>
                 {
-                    foreach (var item in summary.StatusCounts)
-                        statusDict[item.Status] = item.Count;
-                }
-                else if (summary.StatusWiseCount?.Count > 0)
+                    new StatusCountDto { Status = "Deleted", Count = deletionStatuses.Deleted },
+                    new StatusCountDto { Status = "OptedOut", Count = deletionStatuses.OptedOut },
+                    new StatusCountDto { Status = "Exempted", Count = deletionStatuses.Exempted },
+                    new StatusCountDto { Status = "NotFound", Count = deletionStatuses.NotFound },
+                    new StatusCountDto { Status = "Pending", Count = deletionStatuses.Pending }
+                };
+
+                // Check if all counts are zero
+                bool allCountsZero = StatusCounts.All(s => s.Count == 0);
+
+                if (allCountsZero)
                 {
-                    foreach (var kvp in summary.StatusWiseCount)
-                        statusDict[kvp.Key] = kvp.Value;
+                    // Show full black circle when all statuses are 0
+                    DonutChartData = new List<Donutchartcomponent.DonutChartData>
+                    {
+                        new Donutchartcomponent.DonutChartData
+                        {
+                            Label = "No Status Available",
+                            Value = TotalDataBrokers,
+                            Color = "#000000"
+                        }
+                    };
                 }
-
-                StatusCounts = StatusLabels.Keys
-                    .Select(status => new StatusCountDto
-                        {
-                            Status = status,
-                            Count = statusDict.ContainsKey(status) ? statusDict[status] : 0
-                        })
-                    .ToList();
-
-                // Create donut chart data with actual status counts
-                DonutChartData = StatusCounts
-                    .Where(status => status.Count > 0)
-                    .Select(status => new Donutchartcomponent.DonutChartData
-                        {
-                            Label = GetDisplayLabel(status.Status),
-                            Value = status.Count,
-                            Color = StatusColorMapping.ContainsKey(status.Status) ? StatusColorMapping[status.Status] : "#BCBBC1"
-                        })
-                    .ToList();
+                else
+                {
+                    // Create donut chart data with actual status counts (only show non-zero counts)
+                    DonutChartData = StatusCounts
+                        .Where(status => status.Count > 0)
+                        .Select(status => new Donutchartcomponent.DonutChartData
+                            {
+                                Label = GetDisplayLabel(status.Status),
+                                Value = status.Count,
+                                Color = StatusColorMapping.ContainsKey(status.Status) ? StatusColorMapping[status.Status] : "#BCBBC1"
+                            })
+                        .ToList();
+                }
             }
 
             // Get the current drop request status
-            await LoadCurrentDropRequestStatus();
+            CurrentDropRequestStatus = GetStatusLabel(dropRequest.DropRequestStatusId.ToString());
         }
         catch (Exception ex)
         {
             errorMessage = $"Error loading drop request summary: {ex.Message}";
             Console.Error.WriteLine(errorMessage);
-        }
-    }
-
-    private async Task LoadCurrentDropRequestStatus()
-    {
-        try
-        {
-            var dropRequest = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(SharedRequestService.CurrentConsumerGuidId);
-
-            if (dropRequest != null)
-            {
-
-                CurrentDropRequestStatus = GetStatusLabel(dropRequest.DropRequestStatusId.ToString());
-            }
-           
-        }
-        catch (Exception ex)
-        {
-            CurrentDropRequestStatus = "Error Loading Status";
-            Console.Error.WriteLine($"Error loading current drop request status: {ex.Message}");
         }
     }
 

@@ -359,6 +359,28 @@ namespace CPPA.DROP.Consumer.UI.Services
                 throw new HttpRequestException($"Error getting complaints: {ex.Message}");
             }
         }
+        public async Task<DataBrokerDeletionStatusCountDto> GetDataBrokerDeletionStatuses(Guid requestId, CancellationToken cancellationToken = default)
+        {
+            var client = _httpClientFactory.CreateClient("ConsumerApi");
+
+            // Call the API (notice the query string parameter for requestId)
+            var response = await client.GetAsync($"Consumer/GetDataBrokerDeletionStatuses?requestId={requestId}", cancellationToken);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<DataBrokerDeletionStatusCountDto>(cancellationToken: cancellationToken);
+                return result!;
+            }
+
+            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+            {
+                var errorResult = await response.Content.ReadAsStringAsync(cancellationToken);
+                throw new HttpRequestException(errorResult);
+            }
+
+            throw new HttpRequestException($"Error fetching data broker deletion statuses: {response.ReasonPhrase}");
+        }
+
         private ConsumerCreateDto MapConsumerFormToCreateDto(ConsumerIdentityFormDto form)
         {
             var dto = new ConsumerCreateDto

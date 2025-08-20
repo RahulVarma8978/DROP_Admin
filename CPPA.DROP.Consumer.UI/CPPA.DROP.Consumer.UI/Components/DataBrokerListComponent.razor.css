@@ -1,138 +1,238 @@
 ﻿
-.custom-modal-size {
-    max-width: 43%;
-    max-height: 100vh;
-    overflow-y: auto;
-    margin-top: 20px;
+.databroker-page-container {
+    min-height: 100vh;
 }
 
-.modal-content {
-    padding: 0.5rem;
+.databroker-content {
+    max-width: 835px;
+    margin-left: 26px;
 }
 
-.selected-column {
-    width: 40px !important;
-    max-width: 40px !important;
-    padding: 2px 0 !important;
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    font-size: 0.8rem;
+.databroker-description {
+    margin-bottom: 25px;
 }
 
-.selected-column-cell {
-    width: 40px !important;
-    max-width: 40px !important;
-    padding: 0 !important;
-    text-align: center;
-    vertical-align: middle;
+.select-all-container .form-check-label {
+    color: #006bb7;
+    cursor: pointer;
+    font-weight: 500;
 }
 
-.checkbox-sm {
-    width: 14px;
-    height: 14px;
-    margin: 0;
-    display: inline-block;
-    vertical-align: middle;
-}
+    .select-all-container .form-check-label u {
+        text-decoration-color: #006bb7;
+    }
 
-.modal-title {
-    font-weight: bold;
-    font-size: 1.2rem;
-}
 
 .table {
-    border: 2px solid #343a40;
-    font-size: 0.85rem;
-    margin-top: 0px !important;
+    margin: 0;
+    border: none;
+    font-size: 1rem;
+    border-collapse: collapse;
+    width: 100%; 
 }
 
-    .table td, .table th {
-        padding: 8px 6px;
-        line-height: 1.3;
+    .table thead th {
+        padding: 12px 15px;
+        font-weight: 600;
         vertical-align: middle;
-        white-space: normal;
+        font-size: 16px;
+        border-bottom: 2px solid black;
+        background-color: white;
     }
 
-    .table tbody tr {
-        min-height: 40px; /* Ensures minimum height for each row */
+    .table tbody td {
+        padding: 15px;
+        vertical-align: middle;
+        border-bottom: 1px solid #e9ecef;
     }
 
-    /* Ensure multi-line text wraps properly */
-    .table td {
-        word-wrap: break-word;
-        overflow-wrap: break-word;
+    .table tbody tr:last-child td {
+        border-bottom: none;
     }
 
-        .table td:first-child, .table th:first-child {
-            padding: 0 !important;
-            width: 20px !important;
-        }
+    .table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
 
-.status-indicator {
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    margin-right: 4px;
+.delete-data-column {
+    width: 100px;
+    text-align: center;
 }
 
-.status-pending-for-submission {
-    background-color: #6c757d; /* Gray */
+.databroker-name-column {
+    width: 250px;
 }
 
-.status-posted-by-consumer {
-    background-color: #007bff; /* Blue */
+.request-status-column {
+    width: 200px;
 }
 
-.status-pulled-by-data-broker {
-    background-color: #17a2b8; /* Teal */
+.date-updated-column {
+    width: 150px;
 }
 
-.status-acknowledged-by-data-broker {
-    background-color: #ffc107; /* Amber */
-}
-
-.status-completed-by-data-broker {
-    background-color: #28a745; /* Green */
-}
-
-.status-withdraw-by-consumer {
-    background-color: #dc3545; /* Red */
-}
-
-.pagination-container {
-    display: flex;
-    justify-content: flex-start;
-}
-
-.page-link {
-    background-color: white;
-    border: 1px solid #dee2e6;
-    padding: 2px 6px;
-    font-size: 0.85rem;
-}
-
-.page-item.active .page-link {
-    background-color: #b8daff;
-    border-color: #b8daff;
-    color: #000;
+.delete-data-cell {
+    text-align: center;
 }
 
 .sortable-header {
     cursor: pointer;
+    user-select: none;
     position: relative;
 }
 
+    .sortable-header:hover {
+        background-color: #c9d2d8 !important; /* Lighter hover effect to match */
+    }
+
 .sort-icon {
-    position: absolute;
-    right: 6px;
+    margin-left: 5px;
+    font-size: 0.8rem;
 }
 
-.btn-primary.rounded-pill, .btn-secondary.rounded-pill {
-    border-radius: 50px;
-    padding-left: 14px;
-    padding-right: 14px;
-    font-size: 0.85rem;
+.status-indicator {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    margin-right: 8px;
+    border: 1px solid #ddd;
 }
 
+.status-deleted {
+    background-color: #88B8CE;
+}
+
+.status-opted-out {
+    background-color: #143554;
+}
+
+.status-exempted {
+    background-color: #046899;
+}
+
+.status-record-not-found {
+    background-color: #FDB81D;
+}
+
+.status-pending {
+    background-color: #BCBBC1;
+}
+
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+}
+
+.pagination {
+    margin: 0;
+}
+
+    .pagination .page-link {
+        color: #006bb7;
+        padding: 8px 12px;
+    }
+
+    .pagination .page-item.active .page-link {
+        background-color: #e8ebee;
+        border-color: #006bb7;
+    }
+
+    .pagination .page-link:hover {
+        border-color: #dee2e6;
+    }
+
+    .pagination .page-item.disabled .page-link {
+        color: #6c757d;
+        background-color: #fff;
+    }
+
+.include-future-container {
+    background-color: #495057;
+    color: white;
+    padding: 15px 20px;
+}
+
+.include-future-checkbox {
+    display: flex;
+    align-items: center;
+}
+
+    .include-future-checkbox input[type="checkbox"] {
+        margin-right: 10px;
+        transform: scale(1.1);
+    }
+
+    .include-future-checkbox label {
+        margin: 0;
+        color: white;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 25px;
+    padding-top: 20px;
+}
+
+    .action-buttons .btn {
+        padding: 10px 25px;
+        font-weight: 500;
+        border-radius: 4px;
+    }
+
+    .action-buttons .btn-primary {
+        background-color: #006bb7;
+        border-color: #006bb7;
+    }
+
+        .action-buttons .btn-primary:hover {
+            background-color: #004d82;
+            border-color: #004d82;
+        }
+
+    
+.alert {
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+
+.form-check-input {
+    transform: scale(1.1);
+}
+
+    .form-check-input:checked {
+        background-color: #006bb7;
+        border-color: #006bb7;
+    }
+
+@media (max-width: 768px) {
+    .databroker-header h1 {
+        padding: 0 20px;
+        font-size: 1.5rem;
+    }
+
+    .databroker-content {
+        padding: 20px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+        .action-buttons .btn {
+            width: 100%;
+        }
+
+    .table {
+        font-size: 0.8rem;
+    }
+
+        .table thead th,
+        .table tbody td {
+            padding: 8px;
+        }
+}

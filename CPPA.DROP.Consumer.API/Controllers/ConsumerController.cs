@@ -1094,8 +1094,6 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return StatusCode(500, new { message = "An error occurred while fetching complaints", error = ex.Message });
             }
         }
-
-        [AllowAnonymous]
         [HttpGet("GetDataBrokerDeletionStatuses")]
         public async Task<IActionResult> GetDataBrokerDeletionStatuses(Guid requestId, CancellationToken cancellationToken)
         {
