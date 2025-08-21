@@ -2,6 +2,7 @@
 using CPPA.SharedKernel.DTOs.CppaUsers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using Microsoft.AspNetCore.Components;
+using Newtonsoft.Json;
 using System.Net.Http;
 
 namespace CPPA.DROP.Admin.UI.Services
@@ -110,6 +111,29 @@ namespace CPPA.DROP.Admin.UI.Services
             };
 
             return await sendRequestAsync<CppaUserListRequestDto, CppaUserListResponseDto>(HttpMethod.Get, url, requestDto);
+        }
+
+        public async Task<List<LookUpCodeDto>> GetDropdownDataAsync(string name)
+        {
+
+            var url = $"api/dropdown/{name}";
+            return await sendRequestAsync<object, List<LookUpCodeDto>>(HttpMethod.Get, url, null);
+
+
+        
+        }
+
+        public async Task<List<DatabrokerPaymentDto>> GetDatabrokerPaymentsAsync(string id)
+        {
+
+            var url = $"api/databroker/payments/{id}";
+
+            return await sendRequestAsync<object, List<DatabrokerPaymentDto>>(HttpMethod.Get, url, null);
+        }
+
+        public async Task<byte[]> GetDatabrokerPaymentInvoiceAsync(string id)
+        {
+            return await sendDownloadRequestAsync(HttpMethod.Get, $"api/invoice/receipt/{id}");
         }
     }
 }

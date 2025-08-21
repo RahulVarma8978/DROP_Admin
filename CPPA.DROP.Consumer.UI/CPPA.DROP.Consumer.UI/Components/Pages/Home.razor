@@ -1,177 +1,168 @@
 ﻿@page "/"
 @rendermode InteractiveServer
 
-@using Microsoft.AspNetCore.Components.Authorization
-@using Microsoft.AspNetCore.Authentication
-@using Microsoft.AspNetCore.Authentication.Cookies
 @using Microsoft.JSInterop
 @using CPPA.DROP.Consumer.UI.Components.Pages
+@using CPPA.DROP.Consumer.UI.Services
 @inject NavigationManager Navigation
-@inject AuthenticationStateProvider AuthenticationStateProvider
-@inject IHttpContextAccessor HttpContextAccessor
 @inject IJSRuntime JSRuntime
-@inject IConfiguration Configuration
-@inject IHttpClientFactory HttpClientFactory
+@inject PageTitleService PageTitleService
+
 
 <PageTitle>Home</PageTitle>
 
-
-
 <div class="container">
-    <br />
-    <h1 class="row text-left mb-3">CPPA Deletion Request and Opt-out Platform</h1>
-
-    <div>
-        <p>
-            Welcome to DROP, California’s official platform for submitting personal data deletion requests to registered data brokers. Under the Delete Act (Senate Bill 362), you have the right to request the removal of your personal information from these entities in a single, streamlined process.
-
-        </p>
-        <p>
-            Our system securely manages your request and ensures compliance with California privacy laws. Get started by verifying your identity, then submit a deletion request to protect your privacy with just a few clicks
-
-
-        </p>
+    <div class="welcome-section">
+        <div class="welcome-text">
+            <p class="lead-text">
+                You have the right to request the deletion of your personal information from data brokers. DROP (Delete Request and Opt-out Platform) allows you to do this in a simple, streamlined process.
+                Our system securely manages your requests and complies with California privacy laws.
+            </p>
+            <p class="base-text">
+                Get started by agreeing to the Terms of use.
+            </p>
+        </div>
     </div>
-    <div>
-        <p><strong>Legal Disclaimer:</strong></p>
-        <p>
-            You are accessing an official California State Government system authorized for use by individual users who have verified their identity under California law. This system is intended exclusively for submitting personal data deletion requests to registered data brokers under the Delete Act (SB 362).
-        </p>
-        <p>
-            By using this system, you expressly consent to security monitoring, auditing, and compliance tracking. Unauthorized access, including attempts to modify, delete, or misuse system data, is strictly prohibited and may be subject to civil and criminal penalties under California law and applicable federal statutes.
-        </p>
-        <p>
-            DROP does not guarantee the deletion of all personal data, as certain exemptions may apply under the law. Registered data brokers are required to process deletion requests within 45 days and may respond with classifications such as Deleted, Not Found, Exempt, or Opt-Out based on their legal obligations.
-        </p>
-        <p>
-            Any unauthorized use, including access for commercial gain, fraudulent activity, or violation of privacy laws, may result in enforcement actions and potential legal consequences. If system monitoring detects evidence of unlawful activity, such information may be provided to law enforcement agencies.
-        </p>
-        <p>
-            For more information, review the FAQs or contact support
-        </p>
-    </div>
-    <div class="row text-left mb-3 mt-3">
-        <div class="col text-left">
-            <div>
-                <input type="checkbox" @bind="isTermsAccepted" id="termsCheckbox" disabled="@isAuthenticated" />
-                <label for="termsCheckbox">I accept the <a href="/termsandconditions" target="_parent">terms and conditions</a></label>
+    <div class="terms-container">
+        <div class="terms-header">
+            <h2 class="terms-title">Terms of use</h2>
+        </div>
+
+        <div class="terms-content" @ref="termsContentRef" @onscroll="OnTermsScroll">
+            <div class="terms-text">
+
+                <p>
+                    By using the Delete Request and Opt-out Platform (DROP) website (Site), you agree to the following terms of use (Terms).
+                </p>
+                <h3>Use of the site</h3>
+                <p>
+                    By submitting a deletion request through the DROP Site, you consent to disclosure of your personal information to data brokers for purposes of processing your deletion request pursuant to Civil Code sections 1798 and 1798.99.80 et seq. unless or until you cancel your deletion request.
+                </p>
+                <p>
+                    Before submitting a deletion request, you will be required to verify you are a California “resident,” as defined in Section 17014 of Title 18 of the California Code of Regulations as that section read on September 1, 2017. Verification is confirmed through a state contracted third-party vendor, currently Socure or Login.gov.
+                </p>
+                <p>
+                    If you are unable to confirm your California residency through these verification service providers, you may request review of your residency classification pursuant to Section 7622 of Title 11 of the California Code of Regulations.
+                </p>
+                <p>
+                    In addition, you will be prompted to provide personal information, such as name, date of birth, and email address, which is voluntary. You must only provide true and accurate information through the DROP Site. Information received will be used and disclosed to facilitate your request to delete and opt-out of the sale/sharing of your personal information maintained by data brokers registered with the Agency. The more personal information you provide, the greater the likelihood of registered data brokers finding the personal information they maintain about you and deleting that information.
+                </p>
+                <p>
+                    Data brokers are required to process deletion requests at least once every 45 days beginning August 1, 2026.  Your submission of personal information through DROP is governed by the Agency’s Privacy Policy which is incorporated into these terms by reference.
+                </p>
+                <p>
+                    While using the Site, you agree you will not:
+
+                    (a) use the Site for any fraudulent or unlawful purpose;
+
+                    (b) impersonate any person or entity or falsely state or otherwise misrepresent your affiliation with any person or entity;
+
+                    (c) interfere with or disrupt the operation of the Site, or the servers or networks used to make the site available, including disrupting or threatening the integrity or security of the Site;
+
+                    (d) restrict, disrupt, interfere, or inhibit any other person from using the Site; or
+
+                    (e) reproduce, duplicate, copy, sell, resell or otherwise exploit for any commercial purposes, any portion of, use of, or access to the Site.
+                </p>
+
+                <h3>Authorized agents</h3>
+                <p>
+                    If you are an “Authorized Agent,” as that term is defined in Civil Code section 1798.99.80, you may aid in a consumer’s deletion request only after the consumer has their residency verified as described in the Use of the Site section above. When aiding a consumer with their request, you or the consumer must disclose your full name, email address, and trade name if you are a business through the DROP Site when prompted.
+                </p>
+
+                <h3>Links</h3>
+                <p>
+                    The Site may contain links to other websites and access to content and services of third parties, including verification services provided by our contracted vendors (Third Party Content). We exercise no control over such Third-Party Content and the Third-Party Content is governed by the respective third party’s website terms and conditions. We do not control any Third-Party Content and are not responsible for its accuracy, completeness or legality. By using this Site, you acknowledge and agree that your use of any Third-Party Content is at your own risk.We shall not be liable for any damages arising from your reliance on or use of such Third-Party Content.
+                </p>
+                <h3>Disclaimer</h3>
+                <p>
+                    EXCEPT WHERE EXPRESSLY PROVIDED OTHERWISE AND TO THE EXTENT ALLOWED BY LAW, THE SITE, AND ALL CONTENT PROVIDED ON OR THROUGH THE SITE, ARE PROVIDED ON AN "AS IS" AND "AS AVAILABLE" BASIS. WE EXPRESSLY DISCLAIM ALL WARRANTIES OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. We do not warrant that use of THE SITE will be uninterrupted, error free or secure, or that all defects will be corrected.
+                </p>
+                <p>
+                    Limitation of Liability<br />
+                    IN NO EVENT SHALL THE AGENCY BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, PUTATIVE, EXEMPLARY OR CONSEQUENTIAL DAMAGES, OR DAMAGES FOR LOSS OF PROFITS, REVENUE, DATA OR DATA USE, INCURRED BY YOU OR ANY THIRD PARTY, WHETHER IN AN ACTION IN CONTRACT OR TORT, ARISING FROM YOUR ACCESS TO, OR USE OF, THE SITE OR ANY CONTENT PROVIDED ON OR THROUGH THE SITE.
+                </p>
+                <p>
+                    Entire Agreement; Waiver and Severability; GOVERNING LAW
+                </p>
+                <p>
+                    These Terms, which incorporate the Privacy Policy and the Notice on Collection, contain the entire agreement between you and the State governing your use and access of the Site. The failure of the State to exercise or enforce any rights or provisions in these Terms shall not constitute a waiver of such right or provision. If any part or provision of these Terms is found to be unenforceable, such part or provision may be modified to make the Terms as modified legal and enforceable. The balance of the Terms shall not be affected. The laws of the State of California, United States, shall apply to any disputes arising out of these Terms or the Site.
+                </p>
+                <p>
+                    Revision of Terms<br />
+                    The Agency may revise the Terms and the Privacy Policy at any time without prior notice. The revised Terms and Privacy Policy will be effective upon posting and we will update the “Last Updated” date at the top of the page. We encourage you to review the Terms and our Privacy Policy at regular intervals to keep up to date.
+                </p>
+                <p>
+                    Your continued use of this Site after the Last Updated date means that you accept the Terms, the Privacy Policy, and any updates.
+                </p>
             </div>
         </div>
+
+
     </div>
-    <div class="row text-left mt-5 mb-3">
-        <div class="col text-left">
-            <button class="btn btn-primary" @onclick="() => LoginUser(AuthOptions[0].ConfigSection)" disabled="@(isTermsAccepted == false)">Get started with PII</button>
-        </div>
-        <div class="col d-flex justify-content-end">
-            <button class="btn btn-primary me-5" @onclick="() => LoginUser(AuthOptions[1].ConfigSection)" disabled="@(isTermsAccepted == false)">Use Login.gov</button>
-        </div>
+    <div class="text-danger small" style="display: @(showError ? "block" : "none")">To continue you must read end of the terms</div>
+    <div class="terms-actions">
+        <button class="btn btn-primary" @onclick="AcceptTerms">
+            I accept
+        </button>
+        <a href="/exitpage"  class="link">Exit DROP</a>
     </div>
 
 </div>
+
 @code {
-    private bool isTermsAccepted = false;
-    private bool isAuthenticated = false;
-    private string? baseUrl;
-    private string? errorMessage;
-    private bool isLogged = false;
+    private bool canAcceptTerms = false;
+    private bool showError = false;
+    private ElementReference termsContentRef;
 
-    private record AuthOption(string Display, string ConfigSection);
-
-    private List<AuthOption> AuthOptions = new()
+    protected override void OnInitialized()
     {
-        new AuthOption("Get started with PII", "OidcPIIConfig"),
-        new AuthOption("Use Login.gov", "OidcConfig")
-    };
 
-    protected override async Task OnInitializedAsync()
-    {
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-
-        if (user.Identity != null && user.Identity.IsAuthenticated && user.FindFirst("res_us_ca")?.Value == "1")
-        {
-            isAuthenticated = true;
-        }
-        else if (user.Identity != null && !user.Identity.IsAuthenticated && isLogged)
-        {
-            isAuthenticated = false;
-            await JSRuntime.InvokeVoidAsync("localStorage.clear");
-        }
+        PageTitleService.SetPageTitle("Delete your data");
     }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            try
-            {
-                await JSRuntime.InvokeVoidAsync("console.log", "Checking reCAPTCHA v3 initialization");
-                var grecaptchaExists = await JSRuntime.InvokeAsync<bool>("eval", "typeof grecaptcha !== 'undefined'");
-                if (!grecaptchaExists)
-                {
-                    errorMessage = "reCAPTCHA v3 failed to load. Please check your network or try again.";
-                    StateHasChanged();
-                }
-                else
-                {
-                    await JSRuntime.InvokeVoidAsync("console.log", "reCAPTCHA v3 initialized successfully");
-                }
-            }
-            catch (Exception ex)
-            {
-                errorMessage = $"reCAPTCHA v3 initialization error: {ex.Message}";
-                StateHasChanged();
-            }
-
-            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-            var user = authState.User;
-
-            if (user.Identity != null && user.Identity.IsAuthenticated)
-            {
-                var californiaResident = user.FindFirst("res_us_ca")?.Value ?? string.Empty;
-
-                if (californiaResident == "1")
-                {
-                    // California resident
-                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
-                    Navigation.NavigateTo("authentication/login?returnUrl=/dropRequest", forceLoad: true);
-                }
-                else
-                {
-                    // Non-California resident
-                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
-                    Navigation.NavigateTo("authentication/login?returnUrl=/NonCAResident", forceLoad: true);
-                }
-            }
-        }
-    }
-
-    private async Task LoginUser(string configSection)
+    private async Task OnTermsScroll()
     {
         try
         {
-            // Get the scheme from the config section in secrets.json
-            var scheme = Configuration[$"{configSection}:AuthnScheme"];
+            var scrollInfo = await JSRuntime.InvokeAsync<ScrollInfo>("getScrollInfo", termsContentRef);
 
-            // Set the cookie for the scheme
-            await JSRuntime.InvokeVoidAsync("eval", $"document.cookie = 'authn_scheme={scheme}; path=/'");
-
-            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-            if (authState?.User?.Identity != null && !authState.User.Identity.IsAuthenticated)
+            if (scrollInfo.IsAtBottom)
             {
-                //Navigation.NavigateTo("authentication/login?returnUrl=/droprequest", forceLoad: true);
-                Navigation.NavigateTo("authentication/login", forceLoad: true);
-            }
-            else
-            {
-                Navigation.NavigateTo("/dropRequest", forceLoad: true);
+                canAcceptTerms = true;
+                showError = false;
+                StateHasChanged();
             }
         }
         catch (Exception ex)
         {
-            errorMessage = $"Login error: {ex.Message}";
+            // Handle any JavaScript errors
+            Console.WriteLine($"Scroll detection error: {ex.Message}");
+        }
+    }
+
+    private void AcceptTerms()
+    {
+        if (canAcceptTerms)
+        {
+            Navigation.NavigateTo("/check-eligibility");
+        }
+        else
+        {
+            showError = true;
             StateHasChanged();
         }
     }
 
+    private void ExitDrop()
+    {
+        // You can customize this to navigate to an exit page or external URL
+        Navigation.NavigateTo("/");
+    }
+
+    public class ScrollInfo
+    {
+        public bool IsAtBottom { get; set; }
+        public double ScrollTop { get; set; }
+        public double ScrollHeight { get; set; }
+        public double ClientHeight { get; set; }
+    }
 }

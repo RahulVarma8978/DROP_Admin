@@ -76,7 +76,23 @@ namespace CPPA.Persistence.Contexts.SeedData
                      IsActive = true,
                      CreatedBy = "System",
                      CreatedAt = new DateTime(2025, 6, 05, 9, 31, 19)
-                 }
+                 },
+                  new LookUpType
+                  {
+                      Id = Guid.Parse("cd849b5b-89f5-484f-8c96-8294c956d3b7"),
+                      Name = "Country",
+                      IsActive = true,
+                      CreatedBy = "System",
+                      CreatedAt = new DateTime(2025, 6, 05, 9, 31, 19)
+                  },
+                   new LookUpType
+                   {
+                       Id = Guid.Parse("e8708f99-36a0-4e39-ae1f-1daa2deab6d6"),
+                       Name = "State",
+                       IsActive = true,
+                       CreatedBy = "System",
+                       CreatedAt = new DateTime(2025, 6, 05, 9, 31, 19)
+                   }
             );
         }
     }

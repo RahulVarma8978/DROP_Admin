@@ -156,12 +156,32 @@ builder.Services.AddSingleton<ILogMessageHandler, AzureBlobLogHandler>();
 builder.Services.AddHostedService<ServiceBusLogSubscriber>();
 
 // 🔄 Redis Caching
+
+
+// ARJUN - Temporarily removing environment check
+
+//if (!builder.Environment.IsDevelopment())
+//{
+
+//}
+//else
+//{
+//    builder.Services.AddDistributedMemoryCache();
+//}
+
+
+
 builder.Services.AddStackExchangeRedisCache(options =>
 {
-    options.Configuration = builder.Configuration.GetConnectionString("Redis");
+    options.Configuration = builder.Configuration["RedisCacheConnectionString"];
+    options.InstanceName = "Consumer.API";
 });
 
-var app = builder.Build();
+
+
+
+
+    var app = builder.Build();
 
 // 🌐 Swagger UI in development
 if (app.Environment.IsDevelopment())

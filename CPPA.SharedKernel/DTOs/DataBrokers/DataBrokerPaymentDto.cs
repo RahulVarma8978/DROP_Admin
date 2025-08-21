@@ -33,6 +33,7 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public virtual LookUpCodeDto PaymentStatus { get; set; } = null!;
 
         public virtual LookUpCodeDto PaymentType { get; set; } = null!;
+        //public virtual DataBrokerDto Databroker { get; set; } = null!;
     }
 
     public class DatabrokerPaymentCreateDto
