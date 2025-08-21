@@ -3,11 +3,11 @@
     "Name": "New Profile",
     "Projects": [
       {
-        "Path": "CPPA.DROP.Consumer.API\\CPPA.DROP.Consumer.API.csproj",
+        "Path": "CPPA.DROP.DataBroker.API\\CPPA.DROP.DataBroker.API.csproj",
         "Action": "Start"
       },
       {
-        "Path": "CPPA.DROP.Consumer.UI\\CPPA.DROP.Consumer.UI\\CPPA.DROP.Consumer.UI.csproj",
+        "Path": "CPPA.DROP.DataBroker.UI\\CPPA.DROP.DataBroker.UI.csproj",
         "Action": "Start"
       }
     ]
