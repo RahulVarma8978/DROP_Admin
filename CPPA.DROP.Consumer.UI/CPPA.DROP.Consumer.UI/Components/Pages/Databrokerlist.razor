@@ -8,6 +8,7 @@
 @inject SpinnerService SpinnerService
 @inject PageTitleService PageTitleService
 @inject NavigationManager NavigationManager
+@rendermode InteractiveServer
 
 @page "/databrokerlist"
 
@@ -21,10 +22,10 @@
         </div>
 
         <div class="select-all-container">
-            <div class="form-check">
-                
-                <input class="form-check-input" type="checkbox" @bind="selectAll" @bind:after="OnSelectAllChanged" id="selectAllCheckbox">
-                <label class="form-check-label" for="selectAllCheckbox">
+            <div class="consent-checkbox">
+
+                <input class="consent-checkbox-input" type="checkbox" @bind="selectAll" @bind:after="OnSelectAllChanged" id="selectAllCheckbox">
+                <label class="consent-checkbox-label" for="selectAllCheckbox">
                     <u>Select/Deselect all</u>
                 </label>
             </div>
@@ -72,15 +73,11 @@
                         {
                             <tr>
                                 <td class="delete-data-cell">
-                                    @* * Each checkbox is bound to its respective broker's IsSelected property.
-                                     * When a single checkbox changes, we call 'UpdateSelectAllState'
-                                     * to make sure the 'Select all' checkbox reflects the change.
-                                     *@
-                                    <input type="checkbox" class="form-check-input"
+                                    <input type="checkbox" class="consent-checkbox-input"
                                            @bind="broker.IsSelected"
                                            @bind:after="UpdateSelectAllState">
                                 </td>
-                                <td class="py-2">@broker.DatabrokerName</td>
+                                <td class="py-2 data-broker-name-cell">@broker.DatabrokerName</td>
                                 <td class="py-2">
                                     <span class="status-indicator @(GetStatusClass(broker?.Status))"></span>
                                     @(GetStatusLabel(broker?.Status) ?? "N/A")
@@ -102,7 +99,7 @@
         </div>
         <div class="include-future-container">
             <div class="include-future-checkbox">
-                <input type="checkbox" id="includeFuture" checked>
+                <input type="checkbox" id="includeFuture">
                 <label for="includeFuture">Include future data brokers</label>
             </div>
         </div>
