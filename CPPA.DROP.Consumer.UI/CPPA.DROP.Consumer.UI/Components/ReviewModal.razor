@@ -1,105 +1,164 @@
 ﻿@using CPPA.SharedKernel.DTOs.Consumers
 @using CPPA.Domain.Entities.Consumer
-
+@inject IJSRuntime JSRuntime
 <div class="modal @(IsVisible ? "show d-block" : "d-none")" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-overlay">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Review page</h5>
+                <h5 class="modal-title">Review and submit</h5>
                 <button type="button" class="btn-close" @onclick="Close"></button>
+            </div>
+            <div class="stepper-wrapper">
+                <div class="step">
+                    <div class="step-circle active"></div>
+                    <div class="step-label completed">Check eligibility</div>
+                </div>
+                <div class="step-line completed"></div>
+                <div class="step">
+                    <div class="step-circle active"></div>
+                    <div class="step-label completed">Fill out request</div>
+                </div>
+                <div class="step-line completed"></div>
+                <div class="step">
+                    <div class="step-circle active"></div>
+                    <div class="step-label active">Submit request</div>
+                </div>
             </div>
             <div class="modal-body">
                 <p class="mb-3">
-                    Please review the information, you are about to submit.
-                    Once submitted you will not be able to submit
-                    to the data brokers again for 45 calendar days.
+                    Please review your information and make sure it's correct.
+                </p>
+                <p class="mb-4">
+                    You can add more personal data at any time. Keep in mind: new information may not be
+                    processed for up to 90 days.
                 </p>
 
-                <div class="review-data">
-                    @if (Names?.Any() == true)
-                    {
-                        <div class="row mb-2">
-                            <div class="col-4"><strong>Name:</strong></div>
-                            <div class="col-8">
-                                @foreach (var name in Names)
-                                {
-                                    <div>@name.GetValue()</div>
-                                }
+                <div class="review-data-grid">
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="field-group">
+                                <div class="field-label"><h5>Name</h5></div>
+                                <div class="field-value">
+                                    @if (Names?.Any() == true)
+                                    {
+                                        @foreach (var name in Names)
+                                        {
+                                            <div>@name.GetValue()</div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="no-data"></div>
+                                    }
+                                </div>
                             </div>
                         </div>
-                    }
-
-                    @if (!string.IsNullOrEmpty(DateOfBirth))
-                    {
-                        <div class="row mb-2">
-                            <div class="col-4"><strong>Date of Birth:</strong></div>
-                            <div class="col-8">@DateOfBirth</div>
-                        </div>
-                    }
-
-                    @if (ZipCodes?.Any() == true)
-                    {
-                        <div class="row mb-2">
-                            <div class="col-4"><strong>ZIP:</strong></div>
-                            <div class="col-8">
-                                @foreach (var zip in ZipCodes)
-                                {
-                                    <div>@zip.ZipCode</div>
-                                }
+                        <div class="col-6">
+                            <div class="field-group">
+                                <div class="field-label"><h5>Email address</h5></div>
+                                <div class="field-value">
+                                    @if (EmailAddresses?.Any() == true)
+                                    {
+                                        @foreach (var email in EmailAddresses)
+                                        {
+                                            <div>@email.Email</div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="no-data"></div>
+                                    }
+                                </div>
                             </div>
                         </div>
-                    }
+                    </div>
 
-                    @if (EmailAddresses?.Any() == true)
-                    {
-                        <div class="row mb-2">
-                            <div class="col-4"><strong>Email:</strong></div>
-                            <div class="col-8">
-                                @foreach (var email in EmailAddresses)
-                                {
-                                    <div>@email.Email</div>
-                                }
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="field-group">
+                                <div class="field-label"><h5>Date of birth</h5></div>
+                                <div class="field-value">
+                                    @if (!string.IsNullOrEmpty(DateOfBirth))
+                                    {
+                                        <div>@DateOfBirth</div>
+                                    }
+                                    else
+                                    {
+                                        <div class="no-data"></div>
+                                    }
+                                </div>
                             </div>
                         </div>
-                    }
-
-                    @if (PhoneNumbers?.Any() == true)
-                    {
-                        <div class="row mb-2">
-                            <div class="col-4"><strong>Phone:</strong></div>
-                            <div class="col-8">
-                                @foreach (var phone in PhoneNumbers)
-                                {
-                                    <div>@phone.PhoneNumber</div>
-                                }
+                        <div class="col-6">
+                            <div class="field-group">
+                                <div class="field-label"><h5>Phone number</h5></div>
+                                <div class="field-value">
+                                    @if (PhoneNumbers?.Any() == true)
+                                    {
+                                        @foreach (var phone in PhoneNumbers)
+                                        {
+                                            <div>@phone.PhoneNumber</div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="no-data"></div>
+                                    }
+                                </div>
                             </div>
                         </div>
-                    }
+                    </div>
 
-                    @if (DeviceIdentifiers?.Any() == true)
-                    {
-                        <div class="row mb-2">
-                            <div class="col-4"><strong>Device ID:</strong></div>
-                            <div class="col-8">
-                                @foreach (var device in DeviceIdentifiers)
-                                {
-                                    <div>@device.DeviceIdentifier</div>
-                                }
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="field-group">
+                                <div class="field-label"><h5>ZIP/postal code</h5></div>
+                                <div class="field-value">
+                                    @if (ZipCodes?.Any() == true)
+                                    {
+                                        @foreach (var zip in ZipCodes)
+                                        {
+                                            <div>@zip.ZipCode</div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="no-data"></div>
+                                    }
+                                </div>
                             </div>
                         </div>
-                    }
+                        <div class="col-6">
+                            <div class="field-group">
+                                <div class="field-label"><h5>Mobile Advertising ID</h5></div>
+                                <div class="field-value">
+                                    @if (DeviceIdentifiers?.Any() == true)
+                                    {
+                                        @foreach (var device in DeviceIdentifiers)
+                                        {
+                                            <div>@device.DeviceIdentifier</div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="no-data"></div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                     @if (AuthorizedAgent)
                     {
                         <div class="row mb-2">
-                            <div class="col-4"><strong>Authorized Agent:</strong></div>
+                            <div class="col-4"><h5>Authorized Agent</h5></div>
                             <div class="col-8">Yes</div>
                         </div>
 
                         @if (!string.IsNullOrEmpty(RelationshipToIndividual))
                         {
                             <div class="row mb-2">
-                                <div class="col-4"><strong>Relationship:</strong></div>
+                                <div class="col-4"><h5>Relationship</h5></div>
                                 <div class="col-8">@RelationshipToIndividual</div>
                             </div>
                         }
@@ -107,20 +166,20 @@
                         @if (!string.IsNullOrEmpty(BusinessName))
                         {
                             <div class="row mb-2">
-                                <div class="col-4"><strong>Business Name:</strong></div>
+                                <div class="col-4"><h5>Business Name</h5></div>
                                 <div class="col-8">@BusinessName</div>
                             </div>
                         }
                     }
                 </div>
 
-                <div class="mt-4">
-                    <p><strong>Would you like to submit this information?</strong></p>
-                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" @onclick="SubmitRequest">Submit</button>
-                <button type="button" class="btn btn-secondary" @onclick="Close">Cancel</button>
+                <button type="button" class="btn btn-primary" @onclick="Close">Go back</button>
+                <div class="link">
+                    <ExitDropComponent OnExitRequested="ExitDrop" />
+                </div>
             </div>
         </div>
     </div>
@@ -178,5 +237,9 @@
     {
         await OnSubmit.InvokeAsync();
         await Close();
+    }
+    private async Task ExitDrop()
+    {
+      await JSRuntime.InvokeVoidAsync("logout");
     }
 }

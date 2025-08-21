@@ -18,7 +18,7 @@
             @if (CanSaveField)
             {
                 <div class="col-auto align-self-end">
-                    <button type="button" class="btn btn-light" @onclick=@(() => OnSave.InvokeAsync())> @SaveButtonText </button>
+                    <button type="button" class="btn-primary" @onclick=@(() => OnSave.InvokeAsync())> @SaveButtonText </button>
                 </div>
             }
         }
@@ -42,7 +42,7 @@
         {
             <div class="col-auto align-self-end">
                 <div class="">
-                    <button type="button" class="btn btn-light" @onclick=@(() => OnRemove.InvokeAsync())> Remove </button>
+                    <button type="button" class="btn btn" @onclick=@(() => OnRemove.InvokeAsync())> Remove </button>
                 </div>
             </div>
         }

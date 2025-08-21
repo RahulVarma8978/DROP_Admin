@@ -1,0 +1,329 @@
+﻿@page "/check-eligibility"
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@using Microsoft.JSInterop
+@using CPPA.DROP.Consumer.UI.Components.Pages
+@using CPPA.DROP.Consumer.UI.Services
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IHttpContextAccessor HttpContextAccessor
+@inject IJSRuntime JSRuntime
+@inject IConfiguration Configuration
+@inject IHttpClientFactory HttpClientFactory
+@inject PageTitleService PageTitleService
+
+<PageTitle>Check Eligibility</PageTitle>
+
+<div class="eligibility-container">
+    <div class="stepper-wrapper">
+        <div class="step">
+            <div class="step-circle active"></div>
+            <div class="step-label active">Check eligibility</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step">
+            <div class="step-circle"></div>
+            <div class="step-label">Fill out request</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step">
+            <div class="step-circle"></div>
+            <div class="step-label">Submit request</div>
+        </div>
+    </div>
+
+
+    <!-- Main Content -->
+    <div class="eligibility-content">
+        <div class="eligibility-text">
+            <p>
+
+                You can use DROP if you're a <a href="/check-eligibility" @onclick="ShowCaliforniaResidentModal" class="california-link">California resident.</a>
+            </p>
+            <p>
+                Verify you're a California resident through our California Identity Gateway by entering your personal information<strong>
+                </strong> or through using <strong>
+                    <img src="Images/logingovimg.png" alt="LOGIN.GOV" style="height: 20px; vertical-align: middle;" /><i class="bi bi-question-circle ms-1" @onclick="ShowLoginGovModal" style="cursor: pointer;"></i>
+                </strong>
+            </p>
+            <p>
+                Once verified, you’ll be directed back to DROP.
+            </p>
+        </div>
+        <div class="important-note">
+            <div class="note-icon">!</div>
+            <p>
+                Each time you use DROP, you must use the same method to verify you're a California resident. Example: If you used Login.gov, then you must always use Login.gov.
+            </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="eligibility-actions">
+            <button class="btn btn-primary" @onclick="ShowConsentModal">
+                Use Personal information
+            </button>
+            <button class="btn btn-primary" @onclick="() => LoginUser(AuthOptions[1].ConfigSection)">
+                Use Login.gov
+            </button>
+        </div>
+
+        <div class="eligibility-links">
+            <span>Having trouble? <a href="/Contactus" class="link">Contact us</a></span>
+            <a href="/exitpage" class="link">Exit DROP</a>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Login.gov Modal -->
+@if (showLoginGovModal)
+{
+    <div class="modal-overlay" @onclick="CloseLoginGovModal">
+        <div class="modal-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <h3>Learn more about <img src="Images/logingovimg.png" alt="LOGIN.GOV" style="height: 24px; vertical-align: middle; margin-left: 8px;" /></h3>
+
+                <button type="button" class="btn-close" @onclick="CloseLoginGovModal"></button>
+            </div>
+            <div class="modal-body">
+                <h4>What's Login.gov?</h4>
+                <p> Login.gov is used by many government agencies for identity verification. They are a trusted identification service provider. If you do not already have an account, you’ll have to create one.</p>
+                <p>For more information on Login.gov, please visit the <a class="modal-link">Login.gov Help Center</a></p>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- California Resident Modal -->
+@if (showCaliforniaResidentModal)
+{
+    <div class="modal-overlay" @onclick="CloseCaliforniaResidentModal">
+        <div class="modal-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <h3>California residency</h3>
+                <button type="button" class="btn-close" @onclick="CloseCaliforniaResidentModal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Generally, if you live in California, you're probably a California resident.</p>
+                <p>You're a resident if:</p>
+                <ul>
+                    <li>Present in California for other than a temporary or transitory purpose.</li>
+                    <li>Domiciled in California, but outside California for a temporary or transitory purpose.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Consent Modal -->
+@if (showConsentModal)
+{
+    <div class="modal-overlay" @onclick="CloseConsentModal">
+        <div class="modal-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <div></div>
+                <button type="button" class="btn-close" @onclick="CloseConsentModal"></button>
+            </div>
+            <div class="modal-body">
+                <p>The personal information you enter into the California Identity Gateway will only be used to verify you are a California resident. This information will not be shared with the DROP deletion service.</p>
+                <div class="consent-checkbox">
+                    <input type="checkbox" id="consentCheckbox" @bind="consentChecked" class="consent-checkbox-input" />
+                    <label for="consentCheckbox" class="consent-checkbox-label">
+                        I consent to provide my personal information to the California Identity Gateway.
+                    </label>
+                </div>
+                <div class="text-danger small" style="display: @(showConsentError ? "block" : "none")">To continue, select the consent box</div>
+                <div class="modal-actions">
+                    <button class="btn btn-primary" @onclick="ContinueToGateway">
+                        Continue to ID gateway
+                    </button>
+                    <button class="btn btn-secondary" @onclick="CloseConsentModal">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private bool isTermsAccepted = false;
+    private bool isAuthenticated = false;
+    private string? baseUrl;
+    private string? errorMessage;
+    private bool isLogged = false;
+
+    // Modal state variables
+    private bool showLoginGovModal = false;
+    private bool showCaliforniaResidentModal = false;
+    private bool showConsentModal = false;
+    private bool consentChecked = false;
+    private bool showConsentError = false;
+
+    private record AuthOption(string Display, string ConfigSection);
+    @using CPPA.DROP.Consumer.UI.Components.Pages
+
+    private List<AuthOption> AuthOptions = new()
+    {
+        new AuthOption("Get started with PII", "OidcPIIConfig"),
+        new AuthOption("Use Login.gov", "OidcConfig")
+    };
+    protected override void OnInitialized()
+    {
+
+        PageTitleService.SetPageTitle("Verify you're a California resident");
+    }
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity != null && user.Identity.IsAuthenticated && user.FindFirst("res_us_ca")?.Value == "1")
+        {
+            isAuthenticated = true;
+        }
+        else if (user.Identity != null && !user.Identity.IsAuthenticated && isLogged)
+        {
+            isAuthenticated = false;
+            await JSRuntime.InvokeVoidAsync("localStorage.clear");
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("console.log", "Checking reCAPTCHA v3 initialization");
+                var grecaptchaExists = await JSRuntime.InvokeAsync<bool>("eval", "typeof grecaptcha !== 'undefined'");
+                if (!grecaptchaExists)
+                {
+                    errorMessage = "reCAPTCHA v3 failed to load. Please check your network or try again.";
+                    StateHasChanged();
+                }
+                else
+                {
+                    await JSRuntime.InvokeVoidAsync("console.log", "reCAPTCHA v3 initialized successfully");
+                }
+            }
+            catch (Exception ex)
+            {
+                errorMessage = $"reCAPTCHA v3 initialization error: {ex.Message}";
+                StateHasChanged();
+            }
+
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity != null && user.Identity.IsAuthenticated)
+            {
+                var californiaResident = user.FindFirst("res_us_ca")?.Value ?? string.Empty;
+
+                if (californiaResident == "1")
+                {
+                    // California resident
+                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
+                    Navigation.NavigateTo("authentication/login?returnUrl=/dropRequest", forceLoad: true);
+                }
+                else
+                {
+                    // Non-California resident
+                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
+                    Navigation.NavigateTo("authentication/login?returnUrl=/NonCAResident", forceLoad: true);
+                }
+            }
+        }
+    }
+
+    private async Task LoginUser(string configSection)
+    {
+        try
+        {
+            // Get the scheme from the config section in secrets.json
+            var scheme = Configuration[$"{configSection}:AuthnScheme"];
+
+            // Set the cookie for the scheme
+            await JSRuntime.InvokeVoidAsync("eval", $"document.cookie = 'authn_scheme={scheme}; path=/'");
+
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            if (authState?.User?.Identity != null && !authState.User.Identity.IsAuthenticated)
+            {
+                Navigation.NavigateTo("authentication/login?returnUrl=/droprequest", forceLoad: true);
+                //Navigation.NavigateTo("authentication/login", forceLoad: true);
+            }
+            else
+            {
+                Navigation.NavigateTo("/dropRequest", forceLoad: true);
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Login error: {ex.Message}";
+            StateHasChanged();
+        }
+    }
+
+    private void ExitDrop()
+    {
+        Navigation.NavigateTo("/");
+    }
+
+    // Modal methods
+
+    private void ShowLoginGovModal()
+    {
+        showLoginGovModal = true;
+        StateHasChanged();
+    }
+
+    private void CloseLoginGovModal()
+    {
+        showLoginGovModal = false;
+        StateHasChanged();
+    }
+
+    private void ShowCaliforniaResidentModal()
+    {
+        showCaliforniaResidentModal = true;
+        StateHasChanged();
+    }
+
+    private void CloseCaliforniaResidentModal()
+    {
+        showCaliforniaResidentModal = false;
+        StateHasChanged();
+    }
+
+    private void ShowConsentModal()
+    {
+        showConsentModal = true;
+        consentChecked = false; // Reset consent check
+        showConsentError = false; // Hide error
+        StateHasChanged();
+    }
+
+    private void CloseConsentModal()
+    {
+        showConsentModal = false;
+        StateHasChanged();
+    }
+
+    private async Task ContinueToGateway()
+    {
+        if (consentChecked)
+        {
+            showConsentModal = false;
+            await LoginUser(AuthOptions[0].ConfigSection);
+        }
+        else
+        {
+            showConsentError = true;
+            StateHasChanged();
+        }
+    }
+}

@@ -12,294 +12,296 @@
 @inject SpinnerService SpinnerService
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JSRuntime
+@inject NavigationStateService NavigationStateService
 
 @inherits DropRequestBase
 
-<h3>Data requested</h3>
 
 <EditForm EditContext="@editContext" OnValidSubmit=@HandleSubmitRequest>
     <FluentValidationValidator />
-
-    <h5>Name(s)</h5>
-    <div class="mb-4">
-        @foreach (var name in Consumer.Names)
-        {
-            <div class="row mb-2">
-                <div class="col d-flex align-items-center">
-                    <div class="flex-grow-1">
-                        @(ShouldShowActualValue(name) ? name.GetValue() : name.GetFilteredNameValue())
-                    </div>
-                    @if (ShouldShowCrossIcon(name))
-                    {
-                        <button type="button" class="btn btn-link" @onclick="() => RemoveName(name)">
-                            <i class="bi bi-x fs-3 text-danger"></i>
-                        </button>
-                    }
-                </div>
+    <div class="consumer-container">
+        
+            <div class="consumer-requestcontent">
+                <p>
+                    Below is the data used in your current deletion request. Your
+                    data looks like this to protect you. When we collect your data,
+                    we securely store it in a format that is difficult to understand in
+                    the unlikely event of a breach.<br>
+                    You can add more data and submit an updated request
+                    anytime. Updates can only be processed every 45 days.
+                </p>
             </div>
-        }
+            <h2 class="data-provided">Data you provided</h2>
+            <div class="profile-data">
+                <h5>Name</h5>
+                @foreach (var name in Consumer.Names)
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            @(ShouldShowActualValue(name) ? name.GetValue() : name.GetFilteredNameValue())
+                        </div>
+                        <div class="field-actions">
+                            @if (ShouldShowCrossIcon(name))
+                            {
+                                <button type="button" class="remove-button" @onclick="() => RemoveName(name)">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
 
-        @if (isAddingName)
-        {
-            <div class="row mb-2">
-                <div class="col d-flex align-items-center">
-                    <ConsumerProfileField ConsumerField="@newName"
-                    FilteredValue="@newName.GetFilteredNameValue()"
-                    NoWrap="true"
-                    CanSaveField="@(!string.IsNullOrEmpty(newName.FirstName) && !string.IsNullOrEmpty(newName.LastName) && !IsNewNameDuplicate(newName.FirstName, newName.LastName))"
-                    OnSave="@(() => SaveAddName())"
-                    OnRemove="@(() => CancelAddName())">
-                        <InputForms>
-                            <div class="col wf-250px">
-                                <InputText @bind-Value="newName.FirstName" class="form-control" placeholder="First Name" />
+                @if (isAddingName)
+                {
+                    <div class="data-field">
+                        <ConsumerProfileField ConsumerField="@newName"
+                                              FilteredValue="@newName.GetFilteredNameValue()"
+                                              NoWrap="true"
+                                              CanSaveField="@(!string.IsNullOrEmpty(newName.FirstName) && !string.IsNullOrEmpty(newName.LastName) && !IsNewNameDuplicate(newName.FirstName, newName.LastName))"
+                                              OnSave="@(() => SaveAddName())"
+                                              OnRemove="@(() => CancelAddName())">
+                            <InputForms>
+                                <div style="display: flex; gap: 10px; width:65%">
+                                    <InputText @bind-Value="newName.FirstName" class="form-control"  style="flex: 1;" />
+                                    <InputText @bind-Value="newName.LastName" class="form-control"  style="flex: 1;" />
+                                </div>
                                 @if (IsNewNameDuplicate(newName.FirstName, newName.LastName))
                                 {
                                     <div class="text-danger small">Duplicate name is not allowed</div>
                                 }
                                 <ValidationMessage For="@(() => newName.FirstName)" />
-
-                                <InputText @bind-Value="newName.MiddleName" class="form-control" placeholder="Middle Name" />
-                                <ValidationMessage For="@(() => newName.MiddleName)" />
-
-                                <InputText @bind-Value="newName.LastName" class="form-control" placeholder="Last Name" />
                                 <ValidationMessage For="@(() => newName.LastName)" />
-
-                                <InputText @bind-Value="newName.Suffix" class="form-control" placeholder="Suffix" />
-                                <ValidationMessage For="@(() => newName.Suffix)" />
-                            </div>
-                        </InputForms>
-                    </ConsumerProfileField>
-                </div>
-            </div>
-        }
-        <DropRequestAddButton OnAdd=@(() => StartAddName()) FieldName="@("Name")" VisibleCondition="@(Consumer.Names?.Count < MAX_NAME_FIELDS)"></DropRequestAddButton>
-    </div>
-
-    <div class="mb-4">
-        <h5>Date of Birth</h5>
-        <div class="row mb-2">
-            <div class="col">
-                @DateOfBirthExtensions.GetFilteredDateValue(Consumer.DateOfBirth)
-            </div>
-        </div>
-    </div>
-
-    <div class="mb-4">
-        <h5>Zip Code(s)</h5>
-        @foreach (var zip in Consumer.ZipCodes)
-        {
-            <div class="row mb-2">
-                <div class="col d-flex align-items-center">
-                    <div class="flex-grow-1">
-                        @(ShouldShowActualValue(zip) ? zip.GetValue() : zip.GetFilteredZipCodeValue())
+                            </InputForms>
+                        </ConsumerProfileField>
                     </div>
-                    @if (ShouldShowCrossIcon(zip))
-                    {
-                        <button type="button" class="btn btn-link" @onclick="() => RemoveZip(zip)">
-                            <i class="bi bi-x fs-3 text-danger"></i>
-                        </button>
-                    }
+                }
+                <DropRequestAddButton OnAdd=@(() => StartAddName()) FieldName="@("another name")" VisibleCondition="@(Consumer.Names?.Count < MAX_NAME_FIELDS)"></DropRequestAddButton>
+
+
+                <h5>Date of birth</h5>
+                <div class="data-field">
+                    <div class="field-value">
+                        @DateOfBirthExtensions.GetFilteredDateValue(Consumer.DateOfBirth)
+                    </div>
                 </div>
-            </div>
-        }
-        @if (isAddingZip)
-        {
-            <div class="row mb-2">
-                <div class="col d-flex align-items-center">
-                    <ConsumerProfileField ConsumerField="@newZip"
-                    FilteredValue="@newZip.GetFilteredZipCodeValue()"
-                    NoWrap="true"
-                    CanSaveField="@(!string.IsNullOrWhiteSpace(newZip.ZipCode))"
-                    OnSave="@(() => SaveAddZip())"
-                    OnRemove="@(() => CancelAddZip())">
-                        <InputForms>
-                            <div class="col wf-250px">
-                                <InputText @bind-Value="newZip.ZipCode" class="form-control" placeholder="Zip Code" />
+
+                <h5>ZIP/postal code</h5>
+                @foreach (var zip in Consumer.ZipCodes) 
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            @(ShouldShowActualValue(zip) ? zip.GetValue() : zip.GetFilteredZipCodeValue())
+                        </div>
+                        <div class="field-actions">
+                            @if (ShouldShowCrossIcon(zip))
+                            {
+                                <button type="button" class="remove-button" @onclick="() => RemoveZip(zip)">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+                @if (isAddingZip)
+                {
+                    <div class="data-field">
+                        <ConsumerProfileField ConsumerField="@newZip"
+                                              FilteredValue="@newZip.GetFilteredZipCodeValue()"
+                                              NoWrap="true"
+                                              CanSaveField="@(!string.IsNullOrWhiteSpace(newZip.ZipCode))"
+                                              OnSave="@(() => SaveAddZip())"
+                                              OnRemove="@(() => CancelAddZip())">
+                            <InputForms>
+                                <div style="display: flex; width:65%">
+                                <InputText  @bind-Value="newZip.ZipCode" class="form-control"  />
+                                </div>
                                 @if (IsZipCodeDuplicate(newZip.ZipCode))
                                 {
                                     <div class="text-danger small">Duplicate zip code is not allowed</div>
                                 }
                                 <ValidationMessage For="@(() => newZip.ZipCode)" />
-                            </div>
-                        </InputForms>
-                    </ConsumerProfileField>
-                </div>
-            </div>
-        }
-        <DropRequestAddButton OnAdd=@(() => StartAddZip()) FieldName="@("Zip Code")" VisibleCondition="@(Consumer.ZipCodes?.Count < MAX_ZIP_FIELDS)"></DropRequestAddButton>
-    </div>
-
-    <div class="mb-4">
-        <h5>Email(s)</h5>
-        @foreach (var email in Consumer.EmailAddresses)
-        {
-            <div class="row mb-2">
-                <div class="col d-flex align-items-center">
-                    <div class="flex-grow-1">
-                        @(ShouldShowActualValue(email) ? email.GetValue() : email.GetFilteredEmailValue())
+                            </InputForms>
+                        </ConsumerProfileField>
                     </div>
-                    @if (ShouldShowVerificationBadge(email))
-                    {
-                        <div class="col-auto d-flex align-items-center justify-content-center">
-                            <span class="badge bg-success">Verified</span>
-                        </div>
-                    }
-                    @if (ShouldShowCrossIcon(email))
-                    {
-                        <button type="button" class="btn btn-link" @onclick="() => RemoveEmail(email)">
-                            <i class="bi bi-x fs-3 text-danger"></i>
-                        </button>
-                    }
+                }
+                <DropRequestAddButton OnAdd=@(() => StartAddZip()) FieldName="@("another Zip code")" VisibleCondition="@(Consumer.ZipCodes?.Count < MAX_ZIP_FIELDS)"></DropRequestAddButton>
 
-                </div>
-            </div>
-        }
-        @if (isAddingEmail)
-        {
-            <div class="row mb-2">
-                <div class="col d-flex align-items-center">
-                    <ConsumerProfileField ConsumerField="@newEmail"
-                    FilteredValue="@newEmail.GetFilteredEmailValue()"
-                    NoWrap="true"
-                    SaveButtonText="Verify"
-                    CanSaveField="@(!string.IsNullOrWhiteSpace(newEmail.Email) && !IsNewEmailDuplicate(newEmail.Email))"
-                    OnSave="@(() => SaveAddEmail())"
-                    OnRemove="@(() => CancelAddEmail())">
-                        <InputForms>
-                            <div class="col wf-250px">
-                                <InputText disabled="@(newEmail.IsVerifiedStatus == VerificationStatus.VERIFIED)"
-                                id="email1" aria-label="Email 1"
-                                @bind-Value="newEmail.Email"
-                                @bind-Value:after="CheckForDuplicateEmails"
-                                class="form-control" />
+                <h5>Email address</h5>
+                @foreach (var email in Consumer.EmailAddresses)
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            @(ShouldShowActualValue(email) ? email.GetValue() : email.GetFilteredEmailValue())
+                        </div>
+                        <div class="field-actions">
+                            @if (ShouldShowVerificationBadge(email))
+                            {
+                                <div class="verified-badge">
+                                    <div class="success-icon">✓</div>
+                                    <span class="verified-text">Verified</span>
+                                </div>
+                            }
+                            @if (ShouldShowCrossIcon(email))
+                            {
+                                <button type="button" class="remove-button" @onclick="() => RemoveEmail(email)">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+                @if (isAddingEmail)
+                {
+                    <div class="data-field">
+                        <ConsumerProfileField ConsumerField="@newEmail"
+                                              FilteredValue="@newEmail.GetFilteredEmailValue()"
+                                              NoWrap="true"
+                                              SaveButtonText="Verify"
+                                              CanSaveField="@(!string.IsNullOrWhiteSpace(newEmail.Email) && !IsNewEmailDuplicate(newEmail.Email))"
+                                              OnSave="@(() => SaveAddEmail())"
+                                              OnRemove="@(() => CancelAddEmail())">
+                            <InputForms>
+                                <div style="display: flex; width:65%">
+                                <InputText  disabled="@(newEmail.IsVerifiedStatus == VerificationStatus.VERIFIED)"
+                                           id="email1" aria-label="Email 1"
+                                           @bind-Value="newEmail.Email"
+                                           @bind-Value:after="CheckForDuplicateEmails"
+                                           class="form-control" />
+                                </div>
                                 @if (IsNewEmailDuplicate(newEmail.Email))
                                 {
                                     <div class="text-danger small">Duplicate email is not allowed</div>
                                 }
                                 <ValidationMessage For="@(() => newEmail.Email)" />
-                            </div>
-                        </InputForms>
-                    </ConsumerProfileField>
-                </div>
-            </div>
-        }
-        <DropRequestAddButton OnAdd=@(() => StartAddEmail()) FieldName="@("Email")" VisibleCondition="@(Consumer.EmailAddresses?.Count < MAX_EMAIL_FIELDS)"></DropRequestAddButton>
-    </div>
-
-    <div class="mb-4">
-        <h5>Phone Number(s)</h5>
-        @foreach (var phone in Consumer.PhoneNumbers)
-        {
-            <div class="row mb-2">
-                <div class="col d-flex align-items-center">
-                    <div class="flex-grow-1">
-                        @(ShouldShowActualValue(phone) ? phone.GetValue() : phone.GetFilteredPhoneValue())
+                            </InputForms>
+                        </ConsumerProfileField>
                     </div>
-                    @if (ShouldShowVerificationBadge(phone))
-                    {
-                        <div class="col-auto d-flex align-items-center justify-content-center">
-                            <span class="badge bg-success">Verified</span>
-                        </div>
-                    }
-                    @if (ShouldShowCrossIcon(phone))
-                    {
-                        <div class="col-auto d-flex align-items-center justify-content-center">
-                            <button type="button" class="btn btn-link" @onclick="() => RemovePhone(phone)">
-                                <i class="bi bi-x fs-3 text-danger"></i>
-                            </button>
-                        </div>
-                    }
+                }
+                <DropRequestAddButton OnAdd=@(() => StartAddEmail()) FieldName="@("another email")" VisibleCondition="@(Consumer.EmailAddresses?.Count < MAX_EMAIL_FIELDS)"></DropRequestAddButton>
 
-                </div>
-            </div>
-        }
-        @if (isAddingPhone)
-        {
-            <div class="row mb-2">
-                <div class="col d-flex align-items-center">
-                    <ConsumerProfileField ConsumerField="@newPhone"
-                    FilteredValue="@newPhone.GetFilteredPhoneValue()"
-                    NoWrap="true"
-                    SaveButtonText="Verify"
-                    CanSaveField="@(!string.IsNullOrWhiteSpace(newPhone.PhoneNumber) && !IsNewPhoneDuplicate(newPhone.PhoneNumber))"
-                    OnSave="@(() => SaveAddPhone())"
-                    OnRemove="@(() => CancelAddPhone())">
-                        <InputForms>
-                            <div class="col wf-250px">
-                                <InputText disabled="@(newPhone.IsVerifiedStatus == VerificationStatus.VERIFIED)"
-                                id="phone1" aria-label="Phone 1"
-                                @bind-Value="newPhone.PhoneNumber"
-                                @bind-Value:after="CheckForDuplicatePhoneNumbers"
-                                class="form-control" />
+
+                <h5>Phone number</h5>
+                @foreach (var phone in Consumer.PhoneNumbers)
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            @(ShouldShowActualValue(phone) ? phone.GetValue() : phone.GetFilteredPhoneValue())
+                        </div>
+                        <div class="field-actions">
+                            @if (ShouldShowVerificationBadge(phone))
+                            {
+                                <div class="verified-badge">
+                                    <div class="success-icon">✓</div>
+                                    <span class="verified-text">Verified</span>
+                                </div>
+                            }
+                            @if (ShouldShowCrossIcon(phone))
+                            {
+                                <button type="button" class="remove-button" @onclick="() => RemovePhone(phone)">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+                @if (isAddingPhone)
+                {
+                    <div class="data-field">
+                        <ConsumerProfileField ConsumerField="@newPhone"
+                                              FilteredValue="@newPhone.GetFilteredPhoneValue()"
+                                              NoWrap="true"
+                                              SaveButtonText="Verify"
+                                              CanSaveField="@(!string.IsNullOrWhiteSpace(newPhone.PhoneNumber) && !IsNewPhoneDuplicate(newPhone.PhoneNumber))"
+                                              OnSave="@(() => SaveAddPhone())"
+                                              OnRemove="@(() => CancelAddPhone())">
+                            <InputForms>
+                                <div style="display: flex; width:65%">
+                                <InputText  disabled="@(newPhone.IsVerifiedStatus == VerificationStatus.VERIFIED)"
+                                           id="phone1" aria-label="Phone 1"
+                                           @bind-Value="newPhone.PhoneNumber"
+                                           @bind-Value:after="CheckForDuplicatePhoneNumbers"
+                                           class="form-control" />
+                                </div>
                                 @if (IsNewPhoneDuplicate(newPhone.PhoneNumber))
                                 {
                                     <div class="text-danger small">Duplicate phone number is not allowed</div>
                                 }
                                 <ValidationMessage For="@(() => newPhone.PhoneNumber)" />
-
-                            </div>
-                        </InputForms>
-                    </ConsumerProfileField>
-                </div>
-            </div>
-            <div class="mt-2">
-                <InputCheckbox @bind-Value="newPhoneLandline" id="newPhoneLandline" />
-                <label for="newPhoneLandline" class="ms-1">Select this if it is landline</label>
-            </div>
-        }
-        <DropRequestAddButton OnAdd=@(() => StartAddPhone()) FieldName="@("Number")" VisibleCondition="@(Consumer.PhoneNumbers?.Count < MAX_PHONE_FIELDS)"></DropRequestAddButton>
-    </div>
-
-    <div class="mb-4">
-        <h5>Device ID(s)</h5>
-        @foreach (var device in Consumer.DeviceIdentifiers)
-        {
-            <div class="row mb-2">
-                <div class="col d-flex align-items-center">
-                    <div class="flex-grow-1">
-                        @(ShouldShowActualValue(device) ? device.GetValue() : device.GetFilteredDeviceValue())
+                            </InputForms>
+                        </ConsumerProfileField>
                     </div>
-                    @if (ShouldShowCrossIcon(device))
-                    {
-                        <button type="button" class="btn btn-link" @onclick="() => RemoveDevice(device)">
-                            <i class="bi bi-x fs-3 text-danger"></i>
-                        </button>
-                    }
-                </div>
-            </div>
-        }
-        @if (isAddingDevice)
-        {
-            <div class="row mb-2">
-                <div class="col d-flex align-items-center">
-                    <ConsumerProfileField ConsumerField="@newDevice"
-                    FilteredValue="@newDevice.GetFilteredDeviceValue()"
-                    NoWrap="true"
-                    CanSaveField="@(!string.IsNullOrWhiteSpace(newDevice.DeviceIdentifier))"
-                    OnSave="@(() => SaveAddDevice())"
-                    OnRemove="@(() => CancelAddDevice())">
-                        <InputForms>
-                            <div class="col wf-250px">
-                                <InputText @bind-Value="newDevice.DeviceIdentifier" class="form-control" placeholder="Device ID" />
+
+                    <div class="phone-verification">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="newPhoneMethod" id="textMeNew"
+                                   value="text" @onchange="@((e) => SetNewPhoneVerificationMethod("text"))"
+                                   checked="@(newPhoneVerificationMethod == "text")" />
+                            <label class="form-check-label" for="textMeNew">
+                                Text me
+                            </label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="newPhoneMethod" id="callMeNew"
+                                   value="call" @onchange="@((e) => SetNewPhoneVerificationMethod("call"))"
+                                   checked="@(newPhoneVerificationMethod == "call")" />
+                            <label class="form-check-label" for="callMeNew">
+                                Call me
+                            </label>
+                        </div>
+                    </div>
+                }
+                <DropRequestAddButton OnAdd=@(() => StartAddPhone()) FieldName="@("another phone number")" VisibleCondition="@(Consumer.PhoneNumbers?.Count < MAX_PHONE_FIELDS)"></DropRequestAddButton>
+
+                <h5>Device ID</h5>
+                @foreach (var device in Consumer.DeviceIdentifiers)
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            @(ShouldShowActualValue(device) ? device.GetValue() : device.GetFilteredDeviceValue())
+                        </div>
+                        <div class="field-actions">
+                            @if (ShouldShowCrossIcon(device))
+                            {
+                                <button type="button" class="remove-button" @onclick="() => RemoveDevice(device)">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+                @if (isAddingDevice)
+                {
+                    <div class="data-field">
+                        <ConsumerProfileField ConsumerField="@newDevice"
+                                              FilteredValue="@newDevice.GetFilteredDeviceValue()"
+                                              NoWrap="true"
+                                              CanSaveField="@(!string.IsNullOrWhiteSpace(newDevice.DeviceIdentifier))"
+                                              OnSave="@(() => SaveAddDevice())"
+                                              OnRemove="@(() => CancelAddDevice())">
+                            <InputForms>
+                                <div style="display: flex; width:65%">
+                                <InputText  @bind-Value="newDevice.DeviceIdentifier" class="form-control"/>
+                                </div>
                                 @if (IsNewDeviceDuplicate(newDevice.DeviceIdentifier))
                                 {
                                     <div class="text-danger small">Duplicate device is not allowed</div>
                                 }
                                 <ValidationMessage For="@(() => newDevice.DeviceIdentifier)" />
-                            </div>
-                        </InputForms>
-                    </ConsumerProfileField>
-                </div>
+                            </InputForms>
+                        </ConsumerProfileField>
+                    </div>
+                }
+                <DropRequestAddButton OnAdd=@(() => StartAddDevice()) FieldName="@("another Device ID")" VisibleCondition="@(Consumer.DeviceIdentifiers?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
             </div>
-        }
-        <DropRequestAddButton OnAdd=@(() => StartAddDevice()) FieldName="@("Device ID")" VisibleCondition="@(Consumer.DeviceIdentifiers?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
+        
     </div>
-
+    
+    <!-- Error and Success Messages -->
     @if (showSubmitError)
     {
         <div class="text-danger mt-3 d-flex justify-content-between align-items-start">
             <div>
-                  @submitErrorMessage
+                @submitErrorMessage
             </div>
             <button type="button" class="text-danger btn-close" @onclick="() => { showSubmitError = false; submitErrorMessage = string.Empty; }" aria-label="Close"></button>
         </div>
@@ -308,7 +310,7 @@
     {
         <div class="text-danger mt-3 d-flex justify-content-between align-items-start">
             <div>
-                    @withdrawErrorMessage
+                @withdrawErrorMessage
             </div>
             <button type="button" class="text-danger btn-close" @onclick="() => { showWithdrawErrorMessage = false; withdrawErrorMessage = string.Empty; }" aria-label="Close"></button>
         </div>
@@ -347,24 +349,24 @@
             </div>
         </div>
     }
-    <div class="row mt-4 mb-3">
 
-        <div class="col-sm-auto">
-            <button type="submit" class="btn btn-success" @onclick="HandleSubmitRequest">Submit New Request</button>
+    <!-- Conditional Action Buttons -->
+    @if (HasAnyAddingState())
+    {
+        <div class="action-buttons">
+            <button type="submit" class="btn-submit" @onclick="HandleSubmitRequest">Submit New Request</button>
+            <button type="button" class="btn-save" @onclick="HandleSaveChanges">Save</button>
+            <a href="/droprequest" class="btn-cancel" @onclick="HandleWithdrawRequest" @onclick:preventDefault>Cancel Previous Request</a>
         </div>
-        <div class="col-sm-auto">
-            <button type="button" class="btn btn-primary" @onclick="HandleSaveChanges">Save</button>
-        </div>
-        <div class="col-sm-auto">
-            <a href="/droprequest" class="text-decoration-underline text-primary" @onclick="HandleWithdrawRequest" @onclick:preventDefault>Cancel Previous Request</a>
-        </div>
-    </div>
 
-    <div class="col mb-3">
-        By default all current and future data brokers are included in your deletion request.<br />
-        If you would like to remove data brokers, it can be specified on our
-        <a href="javascript:void(0)" @onclick="ShowDataBrokerList" @onclick:preventDefault="true" class="text-decoration-underline text-primary">full list</a>
-    </div>
+        <div class="footer-disclaimer">
+            All current and future data brokers who register with our Agency are included in your
+            deletion request. If you would like specific data brokers to keep your data, you can remove
+            them in the
+            <a href="/brokerlist" @onclick="ShowDataBrokerList" @onclick:preventDefault="true">data broker list.</a>
+        </div>
+    }
+
 </EditForm>
 
 @if (isDataBrokerListVisible)
@@ -372,21 +374,34 @@
     <DataBrokerListComponent IsVisible="true" IsVisibleChanged="HandleVisibilityChanged" OnDataBrokersUpdated="HandleDataBrokersUpdated" />
 }
 
+<Consumerreviewmodal IsVisible="isReviewModalVisible"
+                     IsVisibleChanged="HandleReviewModalVisibilityChanged"
+                     OnSubmit="HandleReviewModalSubmit"
+                     Names="@GetCombinedNames()"
+                     DateOfBirth="@formDto.DateOfBirth"
+                     ZipCodes="@GetCombinedZipCodes()"
+                     EmailAddresses="@GetCombinedEmails()"
+                     PhoneNumbers="@GetCombinedPhones()"
+                     DeviceIdentifiers="@GetCombinedDevices()"
+                     />
+
 <DropRequestBase @ref="verificationComponent"
-Emails="@Consumer.EmailAddresses"
-Phones="@Consumer.PhoneNumbers"
-GetUserId="@(() => userId)"
-OnMarkVerified="ClearVerifyingStates" />
+                 Emails="@Consumer.EmailAddresses"
+                 Phones="@Consumer.PhoneNumbers"
+                 GetUserId="@(() => userId)"
+                 OnMarkVerified="ClearVerifyingStates" />
 
 @code {
     [CascadingParameter]
     public ConsumerIdentityFormDto? Consumer { get; set; }
 
     private bool isDataBrokerListVisible = false;
+    private bool isReviewModalVisible = false;
     private DropRequestBase? verificationComponent;
     private ConsumerIdentityFormDto formDto = new();
     protected string userId = string.Empty;
     private bool newPhoneLandline = false;
+    private string newPhoneVerificationMethod = "text"; // Default to text
 
     // Track newly added items that should show cross icon
     private HashSet<Guid> newlyAddedFieldIds = new();
@@ -435,6 +450,8 @@ OnMarkVerified="ClearVerifyingStates" />
         if (dropRequest != null)
         {
             SharedRequestService.SetRequestId(dropRequest.Id);
+            // Notify navigation service that user has a request
+            NavigationStateService.SetRequestIdStatus(true);
         }
     }
     private Task HandleWithdrawRequest()
@@ -461,6 +478,10 @@ OnMarkVerified="ClearVerifyingStates" />
             var result = await ConsumerApiClient.CancelDropRequest(requestDto);
             showWithdrawMessage = true;
             withdrawMessage = "Drop request is cancelled Successfully";
+
+            // Notify navigation service that user no longer has a request
+            NavigationStateService.SetRequestIdStatus(true);
+
             NavigationManager.NavigateTo("/droprequest", forceLoad: true);
             showCancelDialog = false;
             StateHasChanged();
@@ -484,7 +505,7 @@ OnMarkVerified="ClearVerifyingStates" />
     {
         var unverifiedEmails = new List<ConsumerEmailDto>();
         var unverifiedPhones = new List<ConsumerPhoneDto>();
-      
+
         if (isAddingEmail && !string.IsNullOrWhiteSpace(newEmail.Email) && newEmail.IsVerifiedStatus != VerificationStatus.VERIFIED)
         {
             unverifiedEmails.Add(newEmail);
@@ -564,13 +585,13 @@ OnMarkVerified="ClearVerifyingStates" />
     private void StartAddName() { isAddingName = true; newName = new(); }
     private void StartAddZip() { isAddingZip = true; newZip = new(); }
     private void StartAddEmail() { isAddingEmail = true; newEmail = new(); }
-    private void StartAddPhone() { isAddingPhone = true; newPhone = new(); newPhoneLandline = false; }
+    private void StartAddPhone() { isAddingPhone = true; newPhone = new(); newPhoneVerificationMethod = "text"; }
     private void StartAddDevice() { isAddingDevice = true; newDevice = new(); }
 
     private void CancelAddName() { isAddingName = false; newName = new(); }
     private void CancelAddZip() { isAddingZip = false; newZip = new(); }
     private void CancelAddEmail() { isAddingEmail = false; newEmail = new(); }
-    private void CancelAddPhone() { isAddingPhone = false; newPhone = new(); newPhoneLandline = false; }
+    private void CancelAddPhone() { isAddingPhone = false; newPhone = new(); newPhoneVerificationMethod = "text"; }
     private void CancelAddDevice() { isAddingDevice = false; newDevice = new(); }
 
     private void SaveAddName()
@@ -644,7 +665,7 @@ OnMarkVerified="ClearVerifyingStates" />
 
         if (!string.IsNullOrEmpty(phoneToSave))
         {
-            var channel = newPhoneLandline ? "voice" : "phone";
+            var channel = newPhoneVerificationMethod == "call" ? "voice" : "phone";
             verificationComponent?.InitiateVerification(channel, phoneToSave);
         }
     }
@@ -757,8 +778,8 @@ OnMarkVerified="ClearVerifyingStates" />
 
                 editContext = new EditContext(formDto);
                 newlyAddedFieldIds.Clear();
-                
-                successMessage = "Your deletion request data saved successfully."; 
+
+                successMessage = "Your deletion request data saved successfully.";
                 showSuccessMessage = true;
                 StateHasChanged();
             }
@@ -953,8 +974,6 @@ OnMarkVerified="ClearVerifyingStates" />
             return null;
         }
     }
-
-
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -992,47 +1011,20 @@ OnMarkVerified="ClearVerifyingStates" />
                 StateHasChanged();
                 return;
             }
-            SpinnerService.Show();
-            showSubmitError = false;
-            submitErrorMessage = string.Empty;
 
-            if (Consumer != null)
-            {
-                Consumer.DateOfBirth = formDto.DateOfBirth;
-            }
-            await ConsumerApiClient.CreateConsumerWithDropRequestAsync(formDto);
-
-            var dropRequest = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(Consumer.ConsumerGuid);
-            if (dropRequest != null)
-            {
-                SharedRequestService.SetRequestId(dropRequest.Id);
-                SharedRequestService.NotifyRequestIdChanged();
-
-                if (SharedRequestService.PendingSelections.Any())
-                {
-                    await ProcessPendingSelections(dropRequest.Id);
-                }
-            }
-
-            NavigationManager.NavigateTo("/success");
-        }
-        catch (HttpRequestException ex)
-        {
-            submitErrorMessage = ex.Message;
-            showSubmitError = true;
+            // Show review modal instead of directly submitting
+            isReviewModalVisible = true;
+            StateHasChanged();
         }
         catch (Exception ex)
         {
-            submitErrorMessage = $"Failed to submit drop request: {ex.Message}";
+            submitErrorMessage = $"Failed to prepare review: {ex.Message}";
             showSubmitError = true;
-        }
-        finally
-        {
-            SpinnerService.Hide();
+            StateHasChanged();
         }
     }
 
-   
+
 
     private void ShowDataBrokerList()
     {
@@ -1203,5 +1195,100 @@ OnMarkVerified="ClearVerifyingStates" />
         }
 
         return !hasEmptyNames && !hasEmptyZipCodes && !hasEmptyEmails && !hasEmptyPhones && !hasEmptyDevices;
+    }
+
+    private void SetNewPhoneVerificationMethod(string method)
+    {
+        newPhoneVerificationMethod = method;
+        StateHasChanged();
+    }
+
+    private bool HasAnyAddingState()
+    {
+        // Check if currently adding any field
+        bool isCurrentlyAdding = isAddingName || isAddingZip || isAddingEmail || isAddingPhone || isAddingDevice;
+
+
+        bool hasNewData = newlyAddedFieldIds.Count > 0;
+
+        return isCurrentlyAdding || hasNewData;
+    }
+
+    private void HandleReviewModalVisibilityChanged(bool isVisible)
+    {
+        isReviewModalVisible = isVisible;
+        StateHasChanged();
+    }
+
+    private async Task HandleReviewModalSubmit()
+    {
+        try
+        {
+            SpinnerService.Show();
+            showSubmitError = false;
+            submitErrorMessage = string.Empty;
+
+            if (Consumer != null)
+            {
+                Consumer.DateOfBirth = formDto.DateOfBirth;
+            }
+            await ConsumerApiClient.CreateConsumerWithDropRequestAsync(formDto);
+
+            var dropRequest = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(Consumer.ConsumerGuid);
+            if (dropRequest != null)
+            {
+                SharedRequestService.SetRequestId(dropRequest.Id);
+                SharedRequestService.NotifyRequestIdChanged();
+
+                // Notify navigation service that user has a request
+                NavigationStateService.SetRequestIdStatus(true);
+
+                if (SharedRequestService.PendingSelections.Any())
+                {
+                    await ProcessPendingSelections(dropRequest.Id);
+                }
+            }
+
+            NavigationManager.NavigateTo("/success");
+        }
+        catch (HttpRequestException ex)
+        {
+            submitErrorMessage = ex.Message;
+            showSubmitError = true;
+        }
+        catch (Exception ex)
+        {
+            submitErrorMessage = $"Failed to submit drop request: {ex.Message}";
+            showSubmitError = true;
+        }
+        finally
+        {
+            SpinnerService.Hide();
+        }
+    }
+
+    private List<ConsumerNameDto> GetCombinedNames()
+    {
+        return formDto.Names ?? new List<ConsumerNameDto>();
+    }
+
+    private List<ConsumerZipCodeDto> GetCombinedZipCodes()
+    {
+        return formDto.ZipCodes ?? new List<ConsumerZipCodeDto>();
+    }
+
+    private List<ConsumerEmailDto> GetCombinedEmails()
+    {
+        return formDto.EmailAddresses ?? new List<ConsumerEmailDto>();
+    }
+
+    private List<ConsumerPhoneDto> GetCombinedPhones()
+    {
+        return formDto.PhoneNumbers ?? new List<ConsumerPhoneDto>();
+    }
+
+    private List<ConsumerDeviceDto> GetCombinedDevices()
+    {
+        return formDto.DeviceIdentifiers ?? new List<ConsumerDeviceDto>();
     }
 }

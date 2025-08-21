@@ -1,9 +1,11 @@
-﻿@using CPPA.SharedKernel.DTOs.DataBrokers
+﻿@using CPPA.DROP.Admin.UI.Services
+@using CPPA.SharedKernel.DTOs.DataBrokers
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
 @inject IAuthorizationService AuthorizationService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @attribute [Authorize(Policy = "ReadAccess")]
+@inject DropAdminApiCaller DataBrokerApiClient
 
 @rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
 
@@ -65,7 +67,13 @@
                 </div>
                 <div class="col-md-2">
                     <label>State</label>
-                    <input class="form-control" @bind="DataBroker.State" />
+                    <select class="form-control" @bind="DataBroker.State">
+                        <option value="" disabled selected>Select State</option>
+                        @foreach (var state in States)
+                        {
+                            <option value="@state">@state</option>
+                        }
+                    </select>
                 </div>
                 <div class="col-md-2">
                     <label>Zip</label>
@@ -93,13 +101,23 @@
     public EventCallback OnUpdate { get; set; }
     private bool isAuthorized = false;
 
+    private List<string> States = new List<string> { "CA" };
+    private List<string> Countries = new List<string> { "United States" };
 
     protected override async Task OnInitializedAsync()
     {
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
 
+        var countries = await DataBrokerApiClient.GetDropdownDataAsync("country");
+        var states = await DataBrokerApiClient.GetDropdownDataAsync("state");
+        States = states.Select(s => s.Description).ToList();
+        Countries = countries.Select(s => s.Description).ToList();
+
+
         var result = await AuthorizationService.AuthorizeAsync(user, "WriteAccess");
         isAuthorized = result.Succeeded;
+
+        StateHasChanged();
     }
 }

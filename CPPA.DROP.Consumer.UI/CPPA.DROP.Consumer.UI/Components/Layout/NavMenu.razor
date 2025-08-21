@@ -1,70 +1,102 @@
 ﻿@using Microsoft.AspNetCore.Components.Authorization
+@using CPPA.DROP.Consumer.UI.Services
+@using Microsoft.JSInterop
+@using System;
+@using CPPA.DROP.Consumer.UI.Components
 @inject NavigationManager Navigation
+@inject ConsumerApiClient ConsumerApiClient
+@inject NavigationStateService NavigationStateService
+@inject IJSRuntime JSRuntime
 
 @rendermode InteractiveServer
 
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">CPPA.DROP.Consumer.UI</a>
-        <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+        <div class="logo-container">
+            <img src="/Images/CPPA lock.svg" alt="Lock Icon" class="lock-icon" />
+            <span class="logo-text">DROP</span>
+        </div>
     </div>
 </div>
 
-<div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
-    <nav class="nav flex-column">
-        @* <div class="nav-item px-3">
-            <NavLink class="nav-link" href="terms">
-                <span class="oi oi-document"></span> Home
-            </NavLink>
-        </div> *@
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" Match="NavLinkMatch.All" @onclick=@(() => Navigation.NavigateTo("/", true) )>
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" @onclick=@(() => Navigation.NavigateTo("/about", true) )>
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> About
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" @onclick=@(() => Navigation.NavigateTo("/translate", true) )>
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Translate
-            </NavLink>
-        </div>
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="flex-column">
         <AuthorizeView>
-            @if (isCaliforniaResident)
+            <Authorized>
+            @if (NavigationStateService.HasRequestId)
             {
                 <div class="nav-item px-3">
-                    <NavLink class="nav-link" @onclick=@(() => Navigation.NavigateTo("/droprequest", true) )>
-                        <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Drop Request
+                    <NavLink class="nav-link" href="/droprequest">
+                        <span aria-hidden="true"></span> My Data Profile
                     </NavLink>
                 </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/brokerlist">
+                        <span aria-hidden="true"></span> Data Broker List
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <div class="nav-exit-drop">
+                        <span aria-hidden="true"></span>
+                            <ExitDropComponent OnExitRequested="ExitDrop" UseSideNavStyling="true" SkipConfirmation="true" />
+                    </div>
+                </div>
             }
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" @onclick=@(() => Navigation.NavigateTo("/user-claims", true) )>
-                    <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> User Claims
-                </NavLink>
-            </div>
+                @if (!NavigationStateService.HasRequestId)
+                {
+                    <div class="nav-item px-3">
+                        <div class="nav-exit-drop">
+                            <span aria-hidden="true"></span>
+                            <ExitDropComponent OnExitRequested="ExitDrop" UseSideNavStyling="true" SkipConfirmation="true" />
+                        </div>
+                    </div>
+                }
+            </Authorized>
+            <NotAuthorized>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/exitpage">
+                        <span aria-hidden="true"></span> Exit Drop
+                    </NavLink>
+                </div>
+            </NotAuthorized>
         </AuthorizeView>
-        <LogInOrOut />
     </nav>
 </div>
 
 @code {
-    private bool collapseNavMenu = true;
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
-    private bool isCaliforniaResident = false;
-    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+    private bool isAuthenticationReady = false;
 
-    private void ToggleNavMenu()
+    protected override void OnInitialized()
     {
-        collapseNavMenu = !collapseNavMenu;
+        // Subscribe to navigation state changes
+        NavigationStateService.OnRequestIdChanged += OnRequestIdChangedHandler;
     }
-   
+
+    public void Dispose()
+    {
+        // Unsubscribe to prevent memory leaks
+        NavigationStateService.OnRequestIdChanged -= OnRequestIdChangedHandler;
+    }
+
+    private async void OnRequestIdChangedHandler()
+    {
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (InvalidOperationException)
+        {
+            StateHasChanged();
+        }
+    }
+
+    private async Task ExitDrop()
+    {
+        await JSRuntime.InvokeVoidAsync("logout");
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -72,8 +104,36 @@
         {
             var authState = await AuthState;
             var user = authState.User;
+
+            // Mark authentication as ready
+            isAuthenticationReady = true;
+
             var californiaResident = user.FindFirst("res_us_ca")?.Value ?? string.Empty;
-            isCaliforniaResident = californiaResident == "1";
+
+            // Check if user has a requestId (same logic as Success.razor)
+            try
+            {
+                string? guidStr = user.FindFirst("sub")?.Value;
+                if (!string.IsNullOrEmpty(guidStr))
+                {
+                    var consumerGuid = Guid.Parse(guidStr);
+                    var dropRequest = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumerGuid);
+
+                    if (dropRequest != null)
+                    {
+                        NavigationStateService.SetRequestIdStatus(true);
+                    }
+                    else
+                    {
+                        NavigationStateService.SetRequestIdStatus(false);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error checking for requestId in NavMenu: {ex.Message}");
+                NavigationStateService.SetRequestIdStatus(false);
+            }
         }
     }
 }

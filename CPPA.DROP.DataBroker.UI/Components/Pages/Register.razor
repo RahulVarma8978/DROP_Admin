@@ -4,12 +4,15 @@
 @using Blazored.FluentValidation;
 @using BlazorBootstrap
 
+@using System.Security.Claims
+
 @rendermode InteractiveServer
 @attribute [Authorize()]
 
 @inject ICurrentUserService CurrentUserService
 @inject DataBrokerApiClient DataBorkerApiClient
 @inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
 <PageTitle>Data Broker Register</PageTitle>
 
@@ -189,6 +192,12 @@
     {
         if (firstRender)
         {
+            var countries = await DataBorkerApiClient.GetDropdownDataAsync("country");
+            var states = await DataBorkerApiClient.GetDropdownDataAsync("state");
+            States = states.Select(s => s.Description).ToList();
+            Countries = countries.Select(s => s.Description).ToList();
+
+          
             registrationModel.Databroker = new DataBrokerCreateDto
             {
                 AddressFields = new DataBrokerAddressDto
@@ -202,6 +211,32 @@
             editContext = new EditContext(registrationModel);
             //isFormValid = ValidateSilently();
 
+            // Check if the current user is authenticated
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user != null && user.Identity!.IsAuthenticated)
+            {
+                // If the user is authenticated, set the current user service
+
+                CurrentUserService.UserId = user.FindFirstValue(ClaimTypes.NameIdentifier) ??
+                                            user.FindFirstValue("sub");
+
+
+                CurrentUserService.UserName = user.FindFirstValue("preferred_username") ??
+                                            user.FindFirstValue(ClaimTypes.Email);
+
+                CurrentUserService.Roles = user.Claims
+                        .Where(c => c.Type == ClaimTypes.Role || c.Type == "roles")
+                        .Select(c => c.Value) ?? Enumerable.Empty<string>();
+
+                CurrentUserService.UserType = user.FindFirstValue("user_type") ??
+                                    "Unknown";
+
+                CurrentUserService.Email = user.FindFirstValue(ClaimTypes.Email) ??
+                                            user.FindFirstValue("preferred_username");
+            }
+    
             registrationModel.LoginEmail = CurrentUserService?.Email ?? string.Empty;
             ContentLoading = false;
             StateHasChanged();

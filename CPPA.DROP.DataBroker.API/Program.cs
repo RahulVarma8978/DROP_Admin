@@ -9,6 +9,7 @@ using CPPA.Infrastructure.AzureBlobStorage;
 using CPPA.Infrastructure.AzureDataLakeStorage;
 using CPPA.Infrastructure.DataExport;
 using CPPA.Infrastructure.Messaging;
+using CPPA.Infrastructure.Identity;
 using CPPA.Persistence.DependencyInjection;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Interfaces;
@@ -177,7 +178,8 @@ builder.Services.AddHostedService<DataExportBackgroundService>();
 // Redis Caching
 builder.Services.AddStackExchangeRedisCache(options =>
 {
-    options.Configuration = builder.Configuration.GetConnectionString("Redis");
+    options.Configuration = builder.Configuration["RedisCacheConnectionString"];
+    options.InstanceName = "DataBroker.API";
 });
 
 #if DEBUG
@@ -200,6 +202,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseMiddleware<GlobalExceptionMiddleware>();
 app.UseMiddleware<ApiKeyMiddleware>();
+app.UseJwtTokenDecoderMiddleware();
 app.UseCors("CorsPolicy");
 app.UseAuthentication();
 app.UseAuthorization();

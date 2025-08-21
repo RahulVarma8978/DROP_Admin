@@ -39,7 +39,8 @@ builder.Services.AddScoped<DataBrokerApiClient>();
 builder.Services.AddHttpClient("DataBrokerApi", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["Api:BaseUrl"] ?? "https://localhost:5001/");
-}).AddHttpMessageHandler<AuthorizationHeaderHttpHandler>();
+});
+    //.AddHttpMessageHandler<AuthorizationHeaderHttpHandler>();
 
 builder.Services.AddScoped(sp =>
     sp.GetRequiredService<IHttpClientFactory>().CreateClient("DataBrokerApi"));
@@ -64,33 +65,34 @@ builder.Services.Configure<CookiePolicyOptions>(options =>
     options.Secure = CookieSecurePolicy.Always;
 });
 
-if (!builder.Environment.IsDevelopment())
+builder.Services.AddStackExchangeRedisCache(options =>
 {
-    builder.Services.AddDistributedMemoryCache();  //This won't be sufficient in LB situations
+    options.Configuration = builder.Configuration["RedisCacheConnectionString"];
+    options.InstanceName = "DbrkAdminCache_";
+});
+
+var production = builder.Configuration["Production"];
+if (production == "Y")
+{
 
     builder.Services.AddSignalR().AddAzureSignalR(options =>
     {
         options.ConnectionString = builder.Configuration.GetValue<string>("AzureSignalrConnectionString");
     });
+   
+}
 
-    builder.Services.AddStackExchangeRedisCache(options =>
-    {
-        options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
-        options.InstanceName = "DbrkAdminCache_";
-    });
-}
-else
+
+builder.Services.AddCors(options =>
 {
-    builder.Services.AddCors(options =>
+    options.AddPolicy("AllowAll", policy =>
     {
-        options.AddPolicy("AllowAll", policy =>
-        {
-            policy.AllowAnyOrigin()
-                  .AllowAnyMethod()
-                  .AllowAnyHeader();
-        });
+        policy.AllowAnyOrigin()
+                .AllowAnyMethod()
+                .AllowAnyHeader();
     });
-}
+});
+
 
 builder.Services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
     .AddMicrosoftIdentityWebApp(options =>
@@ -160,6 +162,7 @@ builder.Services.AddAuthorization(options =>
 
 // Add the GraphUserService to the DI container
 builder.Services.AddScoped<GraphUserService>();
+
 
 //Custom authentication provider for Graph tokens
 

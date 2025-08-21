@@ -6,8 +6,9 @@
 @inject IJSRuntime JSRuntime
 @inject SharedRequestService SharedRequestData
 @inject SpinnerService SpinnerService
+@inject PageTitleService PageTitleService
 
-
+@page "/brokerlist"
 
 <div class="modal @(IsVisible ? "show d-block" : "d-none")" tabindex="-1">
     <div class="modal-dialog custom-modal-size">
@@ -261,8 +262,6 @@
             StateHasChanged();
         }
     }
-
-    // Check if all items are selected
     private bool AreAllSelected()
     {
         if (dataBrokers == null || !dataBrokers.Any())

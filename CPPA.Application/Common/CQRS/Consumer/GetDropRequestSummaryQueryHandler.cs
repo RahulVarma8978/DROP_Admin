@@ -38,7 +38,7 @@ namespace CPPA.Application.Common.CQRS.Consumer
             }
 
             // Get the status description from the Status table
-            var dropRequestStatus = dropRequest.Status?.StatusDescription ?? "N/A";
+            var dropRequestStatus = dropRequest.Status?.StatusDescription;
 
             // Determine DropRequestDate (UpdatedAt if available, otherwise CreatedAt)
             DateTime dropRequestDate = dropRequest.UpdatedAt ?? dropRequest.CreatedAt;

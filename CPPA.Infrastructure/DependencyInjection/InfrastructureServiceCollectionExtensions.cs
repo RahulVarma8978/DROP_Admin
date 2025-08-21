@@ -17,8 +17,8 @@ public static class InfrastructureServiceCollectionExtensions
     {
         services.AddHttpContextAccessor();
         services.AddHttpClient();
-        services.AddScoped<ICurrentUserService, CurrentUserService>();
-        services.AddScoped<ICacheService, RedisCacheService>();
+        services.AddScoped<ICurrentUserService, CurrentUserServiceApi>();
+        services.AddSingleton<ICacheService, RedisCacheService>();
         services.AddScoped<IMessageBusService, AzureServiceBusService>();
         services.AddScoped<INotificationService, AzureNotificationService>();
         services.AddHttpClient<IPaymentGateway, ElavonPaymentGateway>();

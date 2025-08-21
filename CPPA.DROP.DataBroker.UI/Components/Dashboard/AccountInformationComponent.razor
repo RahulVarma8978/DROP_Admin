@@ -221,6 +221,12 @@
     {
         if (firstRender)
         {
+            var countries = await DataBrokerApiClient.GetDropdownDataAsync("country");
+            var states = await DataBrokerApiClient.GetDropdownDataAsync("state");
+            States = states.Select(s => s.Description).ToList();
+            Countries = countries.Select(s => s.Description).ToList();
+
+
             registrationModel = new DataBrokerDto
             {
                 PrimaryAddressComments = string.Empty,
