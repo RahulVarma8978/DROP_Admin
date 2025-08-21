@@ -1,12 +1,11 @@
-﻿using CPPA.Domain.Entities.CpaaAdmin;
-using CPPA.SharedKernel.DTOs.DataBrokers;
-using CPPA.SharedKernel.DTOs.Zendesk;
-using Newtonsoft.Json;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.SharedKernel.DTOs.DataBrokers;
+using Newtonsoft.Json;
 
 namespace CPPA.DROP.DataBroker.UI.Services
 {
@@ -260,18 +259,6 @@ namespace CPPA.DROP.DataBroker.UI.Services
             }
             throw new HttpRequestException($"Error fetching dropdown");
         }
-
-        public async Task<ApiResult> CreateZendeskTicketAsync(ContactFormModel request)
-        {
-            var client = _httpClientFactory.CreateClient("DataBrokerApi");
-            var response = await client.PostAsJsonAsync("api/zendesk/create", request);
-            if (response.IsSuccessStatusCode)
-            {
-                return await response.Content.ReadFromJsonAsync<ApiResult>();
-            }
-            throw new HttpRequestException($"Error creating Zendesk ticket: {response.ReasonPhrase}");
-        }
-
 
         public async Task<byte[]> GetDatabrokerPaymentInvoiceAsync(string id)
         {
