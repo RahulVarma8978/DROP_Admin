@@ -9,6 +9,7 @@ using CPPA.Infrastructure.AzureBlobStorage;
 using CPPA.Infrastructure.AzureDataLakeStorage;
 using CPPA.Infrastructure.DataExport;
 using CPPA.Infrastructure.Messaging;
+using CPPA.Infrastructure.Zendesk;
 using CPPA.Infrastructure.Identity;
 using CPPA.Persistence.DependencyInjection;
 using CPPA.SharedKernel.DTOs.DataBrokers;
@@ -160,6 +161,7 @@ builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
 // Recaptcha Settings
 builder.Services.Configure<RecaptchaSettings>(builder.Configuration.GetSection("Recaptcha"));
+builder.Services.Configure<ZendeskOptions>(builder.Configuration.GetSection("Zendesk"));
 
 // AzureServiceBus
 builder.Services.Configure<AzureServiceBusOptions>(builder.Configuration.GetSection("AzureServiceBus"));
