@@ -2,6 +2,7 @@
 @using CPPA.SharedKernel.DTOs.Consumers
 @using CPPA.SharedKernel.DTOs.DataBrokers
 @using CPPA.Domain.Entities.CpaaAdmin
+@using CPPA.Domain.Entities.Consumer
 
 @inject ConsumerApiClient ConsumerApiClient
 @inject SharedRequestService SharedRequestService
@@ -227,7 +228,7 @@
                     DropRequestDate = dropRequest.CreatedAt.ToString("MM/dd/yyyy");
 
                 // Use TotalSelectedDataBrokers as the total count
-                TotalDataBrokers = deletionStatuses.TotalSelectedDataBrokers;
+                TotalDataBrokers = deletionStatuses.TotalDataBrokers;
 
                 // Create status counts from the new API response
                 StatusCounts = new List<StatusCountDto>
@@ -349,15 +350,15 @@
             return "status-withdraw-by-consumer";
 
         // For status list (below donut chart) - use DropRequestStatuses
-        if (statusId == DropRequestStatuses.Deleted.ToString())
+        if (statusId == DeletionStatusIds.DeletionCompleted.ToString())
             return "status-deleted";
-        if (statusId == DropRequestStatuses.Optedout.ToString())
+        if (statusId == DeletionStatusIds.OptedOut.ToString())
             return "status-opted-out";
-        if (statusId == DropRequestStatuses.Exempted.ToString())
+        if (statusId == DeletionStatusIds.Exempted.ToString())
             return "status-exempted";
-        if (statusId == DropRequestStatuses.Recordnotfound.ToString())
+        if (statusId == DeletionStatusIds.NotFound.ToString())
             return "status-record-not-found";
-        if (statusId == DropRequestStatuses.Pending.ToString())
+        if (statusId == DeletionStatusIds.ReadyForDeletion.ToString())
             return "status-pending";
 
         return "";
@@ -380,15 +381,15 @@
             return "Withdraw By Consumer";
 
         // For status list (below donut chart) - use DropRequestStatuses
-        if (statusId == DropRequestStatuses.Deleted.ToString())
+        if (statusId == DeletionStatusIds.DeletionCompleted.ToString())
             return "Deleted";
-        if (statusId == DropRequestStatuses.Optedout.ToString())
+        if (statusId == DeletionStatusIds.OptedOut.ToString())
             return "Opted Out";
-        if (statusId == DropRequestStatuses.Exempted.ToString())
+        if (statusId == DeletionStatusIds.Exempted.ToString())
             return "Exempted";
-        if (statusId == DropRequestStatuses.Recordnotfound.ToString())
+        if (statusId == DeletionStatusIds.NotFound.ToString())
             return "Record Not Found";
-        if (statusId == DropRequestStatuses.Pending.ToString())
+        if (statusId == DeletionStatusIds.ReadyForDeletion.ToString())
             return "Pending";
 
         return "";
@@ -412,15 +413,15 @@
 
         // For status list (below donut chart) - use DropRequestStatuses
         if (statusLabel == "Deleted")
-            return DropRequestStatuses.Deleted.ToString();
+            return DeletionStatusIds.DeletionCompleted.ToString();
         if (statusLabel == "Opted Out")
-            return DropRequestStatuses.Optedout.ToString();
+            return DeletionStatusIds.OptedOut.ToString();
         if (statusLabel == "Exempted")
-            return DropRequestStatuses.Exempted.ToString();
+            return DeletionStatusIds.Exempted.ToString();
         if (statusLabel == "Record Not Found")
-            return DropRequestStatuses.Recordnotfound.ToString();
+            return DeletionStatusIds.NotFound.ToString();
         if (statusLabel == "Pending")
-            return DropRequestStatuses.Pending.ToString();
+            return DeletionStatusIds.ReadyForDeletion.ToString();
 
         return "";
     }
