@@ -1099,10 +1099,10 @@ namespace CPPA.DROP.Consumer.API.Controllers
         {
             try
             {
-                var allBrokers = await _mediator.Send(new GetAllDataBrokersQuery(requestId), cancellationToken);
+                var allBrokersCount = await _mediator.Send(new GetAllDataBrokerCountQuery(requestId), cancellationToken);
                 var countsByStatus = await _mediator.Send(new GetDataBrokerDeletionStatusCountQuery(requestId), cancellationToken);
-                countsByStatus.TotalDataBrokers = allBrokers?.Count ?? 0;
-                countsByStatus.TotalSelectedDataBrokers = allBrokers?.Count(b => b.IsSelected) ?? 0;
+                countsByStatus.TotalDataBrokers = allBrokersCount.TotalDataBrokers;
+                countsByStatus.Exempted = allBrokersCount.ExcludedDataBrokers;
 
                 await _messageBusService.PublishAsync(
                 message: $"DropRequestStatusesSummaryFetched|RequestId:{requestId}|{_actor}",
