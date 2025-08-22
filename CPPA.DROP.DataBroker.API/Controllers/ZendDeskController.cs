@@ -120,7 +120,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
         {
             var requesterName = string.Join(' ', new[] { form.FirstName, form.MiddleName, form.LastName, form.Suffix }.Where(x => !string.IsNullOrWhiteSpace(x)));
             var subject = $"New Contact Form Submission – {form.Reason}";
-            var description = $"Role: {form.Role}\nReason: {form.Reason}\nPhone: {form.Phone}\nMessage:\n{form.Message}";
+            var description = $"Requester Name:{requesterName}\n Email Id: {form.Email} \nRole: {form.Role}\nReason: {form.Reason}\nPhone: {form.Phone}\nMessage:\n{form.Message}";
             var payload = new ZendeskTicketCreatePayload { ticket = new ZendeskTicketCreatePayload.Ticket { subject = subject, comment = new ZendeskTicketCreatePayload.Comment { body = description }, requester = new ZendeskTicketCreatePayload.Requester { name = requesterName, email = form.Email }, tags = BuildTags(form.Role, form.Reason), 
                 custom_fields = new(), } }; // Optionally map reason/role to custom fields (IDs are configured in appsettings)
 

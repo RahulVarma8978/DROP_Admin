@@ -269,6 +269,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
             {
                 return await response.Content.ReadFromJsonAsync<ApiResult>();
             }
+
             throw new HttpRequestException($"Error creating Zendesk ticket: {response.ReasonPhrase}");
         }
 
