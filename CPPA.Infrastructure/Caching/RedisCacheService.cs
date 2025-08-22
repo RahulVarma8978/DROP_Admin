@@ -19,16 +19,16 @@ namespace CPPA.Infrastructure.Caching
 
         public async Task<T?> GetAsync<T>(string key)
         {
-                var value = await _distributedCache.GetStringAsync(key);
+            var value = await _distributedCache.GetStringAsync(key);
             if (string.IsNullOrEmpty(value))
             {
-                _logger.Log(LogLevel.Information, $"Distributed Cache GetAsync() called:\nKey: {key}\nValue: {default}");
+                //_logger.Log(LogLevel.Information, $"Distributed Cache GetAsync() called:\nKey: {key}\nValue: {default}");
                 return default;
             }
 
             var deserializedValue = JsonSerializer.Deserialize<T>(value);
 
-            _logger.Log(LogLevel.Information, $"Distributed Cache GetAsync() called:\nKey: {key}\nValue: {deserializedValue}");
+            //_logger.Log(LogLevel.Information, $"Distributed Cache GetAsync() called:\nKey: {key}\nValue: {deserializedValue}");
 
             return deserializedValue;
             
@@ -43,13 +43,13 @@ namespace CPPA.Infrastructure.Caching
             var serialized = JsonSerializer.Serialize(value);
             await _distributedCache.SetStringAsync(key, serialized, options);
 
-            _logger.Log(LogLevel.Information, $"Distributed Cache SetAsync() called:\nKey: {key}\nValue: {value}");
+            //_logger.Log(LogLevel.Information, $"Distributed Cache SetAsync() called:\nKey: {key}\nValue: {value}");
         }
 
         public async Task RemoveAsync(string key)
         {
             await _distributedCache.RemoveAsync(key);
-            _logger.Log(LogLevel.Information, $"Distributed Cache RemoveAsync() called:\nKey: {key}");
+            //_logger.Log(LogLevel.Information, $"Distributed Cache RemoveAsync() called:\nKey: {key}");
         }
     }
 }

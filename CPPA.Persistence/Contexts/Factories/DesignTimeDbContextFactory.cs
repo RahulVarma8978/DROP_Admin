@@ -29,12 +29,11 @@ namespace CPPA.Persistence.Contexts.Factories
 
         private class DummyCurrentUserService : ICurrentUserService
         {
-            public string? UserId => "design-user";
-            public string? UserName => "design-user";
-            public IEnumerable<string> Roles => Enumerable.Empty<string>();
-            public string? UserType => "System";
-
-            public string? Email => "design-user@gmail.com";
+            public string? UserId { get => "design-user"; set { } }
+            public string? UserName { get => "design-user"; set { } }
+            public IEnumerable<string> Roles { get => Enumerable.Empty<string>(); set { } }
+            public string? UserType { get => "System"; set { } }
+            public string? Email { get => "design-user@gmail.com"; set { } }
         }
     }
 }
