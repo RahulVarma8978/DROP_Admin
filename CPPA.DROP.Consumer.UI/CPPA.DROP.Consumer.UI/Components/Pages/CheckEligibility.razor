@@ -199,17 +199,14 @@
         {
             try
             {
-                await JSRuntime.InvokeVoidAsync("console.log", "Checking reCAPTCHA v3 initialization");
+                
                 var grecaptchaExists = await JSRuntime.InvokeAsync<bool>("eval", "typeof grecaptcha !== 'undefined'");
                 if (!grecaptchaExists)
                 {
                     errorMessage = "reCAPTCHA v3 failed to load. Please check your network or try again.";
                     StateHasChanged();
                 }
-                else
-                {
-                    await JSRuntime.InvokeVoidAsync("console.log", "reCAPTCHA v3 initialized successfully");
-                }
+               
             }
             catch (Exception ex)
             {

@@ -207,7 +207,14 @@
     {
         SharedRequestData.OnRequestIdChanged += HandleRequestIdChanged;
         PageTitleService.SetPageTitle("Data broker list");
-        await LoadDataBrokers();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await LoadDataBrokers();
+        }
     }
 
     // New method to handle the 'select all' checkbox change
@@ -288,15 +295,14 @@
             else
             {
                 errorMessage = "No data brokers found";
-                await JSRuntime.InvokeVoidAsync("console.log", errorMessage);
+
             }
         }
         catch (Exception ex)
         {
             // General error handling
             errorMessage = $"Error loading data brokers: {ex.Message}";
-            await JSRuntime.InvokeVoidAsync("console.log", errorMessage);
-            await JSRuntime.InvokeVoidAsync("console.log", ex.StackTrace);
+
         }
         finally
         {
@@ -450,8 +456,7 @@
         catch (Exception ex)
         {
             errorMessage = $"Error updating selection: {ex.Message}";
-            await JSRuntime.InvokeVoidAsync("console.log", errorMessage);
-            await JSRuntime.InvokeVoidAsync("console.log", ex.StackTrace);
+
         }
         finally
         {
@@ -509,8 +514,8 @@
         return sortAscending ? "▲" : "▼";
     }
 
-    private async Task ReturnToPreviousPage()
+    private void ReturnToPreviousPage()
     {
-        await JSRuntime.InvokeVoidAsync("history.back");
+        NavigationManager.NavigateTo("/droprequest");
     }
 }

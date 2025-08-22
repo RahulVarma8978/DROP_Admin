@@ -967,17 +967,7 @@
             return null;
         }
     }
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            await JSRuntime.InvokeVoidAsync("eval", @"
-                window.submitLogoutForm = function() {
-                    document.getElementById('logoutForm').submit();
-                }
-            ");
-        }
-    }
+    
 
     private async Task HandleSubmitRequest()
     {

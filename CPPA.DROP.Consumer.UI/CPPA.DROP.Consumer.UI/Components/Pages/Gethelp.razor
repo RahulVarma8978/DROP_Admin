@@ -1,7 +1,13 @@
-﻿@page "/gethelp"
+﻿@inject IJSRuntime JSRuntime
+@rendermode InteractiveServer
+@page "/gethelp"
 
 <h3>Get help page is coming soon...</h3>
+<button class="btn btn-primary" @onclick="ReturnToPreviousPage">Back</button>
 
 @code {
-
+    private async Task ReturnToPreviousPage()
+    {
+        await JSRuntime.InvokeVoidAsync("history.back");
+    }
 }

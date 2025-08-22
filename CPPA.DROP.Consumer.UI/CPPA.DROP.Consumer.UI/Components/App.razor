@@ -42,7 +42,7 @@
                 grecaptcha.ready(function () {
                     grecaptcha.execute('6Lc5wf0pAAAAAKy-SPeWp0HGMxq_i8gK7XWJs5Jw', { action: 'login' })
                         .then(function (token) {
-                            console.log('reCAPTCHA v3 token generated: ', token);
+                            
                             resolve(token);
                         })
                         .catch(function (error) {
@@ -51,6 +51,9 @@
                         });
                 });
             });
+        };
+        window.submitLogoutForm = function() {
+            document.getElementById('logoutForm').submit();
         };
     </script>
 
