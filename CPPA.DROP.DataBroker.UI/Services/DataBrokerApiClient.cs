@@ -365,6 +365,10 @@ namespace CPPA.DROP.DataBroker.UI.Services
         public async Task<ApiResult> CreateZendeskTicketAsync(ContactFormModel request)
         {
             var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            var scopes = _configuration["Api:Scopes"]?.Split(" ");
+            var accessToken = await _tokenAcquisition.GetAccessTokenForUserAsync(scopes);
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
             var response = await client.PostAsJsonAsync("api/zendesk/create", request);
             if (response.IsSuccessStatusCode)
             {
