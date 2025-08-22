@@ -136,12 +136,12 @@ main[b-h5a7tzljcp] {
 
     .nav-item[b-xkn2zgfyaw] a.active {
         background-color: rgba(255,255,255,0.37);
-        color: white;
+        
     }
 
     .nav-item[b-xkn2zgfyaw] a:hover {
         background-color: rgba(255,255,255,0.1);
-        color: white;
+       
     }
 
 @media (min-width: 641px) {

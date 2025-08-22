@@ -39,7 +39,8 @@ builder.Services.AddScoped<DataBrokerApiClient>();
 builder.Services.AddHttpClient("DataBrokerApi", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["Api:BaseUrl"] ?? "https://localhost:5001/");
-}).AddHttpMessageHandler<AuthorizationHeaderHttpHandler>();
+});
+    //.AddHttpMessageHandler<AuthorizationHeaderHttpHandler>();
 
 builder.Services.AddScoped(sp =>
     sp.GetRequiredService<IHttpClientFactory>().CreateClient("DataBrokerApi"));

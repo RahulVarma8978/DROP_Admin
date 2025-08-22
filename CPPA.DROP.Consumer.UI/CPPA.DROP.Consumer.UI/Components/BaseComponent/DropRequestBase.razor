@@ -8,9 +8,15 @@
 
 @inherits ComponentBase
 
+<Consentmodal @ref="consentModal"
+Id="consentModal"
+Title="@GetConsentModalTitle()"
+OnSubmit="OnConsentGiven"
+OnClose="CancelVerification" />
+
 <VerificationCodeModal @ref="verificationCodeModal"
 Id="verifyModal"
-Title="Verify"
+Title="Verification code"
 OnSubmit="@(async (channel) => await VerifyCodeAsync(channel, FieldIdentifier.Create(() => infoBeingVerified)))"
 OnResend="ResendCodeAsync"
 OnClose="CancelVerification" />
@@ -34,10 +40,12 @@ OnClose="CancelVerification" />
     public string? EmailAddWarning { get; private set; }
     public string? PhoneAddWarning { get; private set; }
 
+    public Consentmodal? consentModal;
     public VerificationCodeModal? verificationCodeModal;
 
     public string? infoBeingVerified;
     public bool isInfoBeingVerified = false;
+    public string? currentVerificationChannel;
 
     [Parameter] public List<ConsumerEmailDto> Emails { get; set; } = new();
     [Parameter] public List<ConsumerPhoneDto> Phones { get; set; } = new();
@@ -281,6 +289,7 @@ OnClose="CancelVerification" />
     {
         infoBeingVerified = contact;
         isInfoBeingVerified = true;
+        currentVerificationChannel = channel;
 
         var target = FindTarget(channel, contact);
 
@@ -293,31 +302,10 @@ OnClose="CancelVerification" />
             phone.SetIsVerified(VerificationStatus.UNVERIFIED);
         }
 
-        await verificationCodeModal.SetChannel(channel);
-
-        try
-        {
-            // Initiate the actual verification
-            if (channel == "email")
-            {
-                await EmailVerificationApiService.InitiateVerificationAsync(GetUserId!(), contact);
-            }
-            else if (channel == "voice")
-            {
-                await PhoneVerificationApiService.InitiateVoiceVerificationAsync(GetUserId!(), contact);
-            }
-            else
-            {
-                await PhoneVerificationApiService.InitiateVerificationAsync(GetUserId!(), contact);
-            }
-
-            await verificationCodeModal.ShowModalAsync();
-        }
-        catch (Exception ex)
-        {
-            isInfoBeingVerified = false;
-            await verificationCodeModal.SetErrorMessage(ex.Message);
-        }
+        // Show consent modal first
+        await consentModal!.SetChannel(channel);
+        await consentModal.SetContact(contact);
+        await consentModal.ShowpopupAsync();
     }
 
 
@@ -338,6 +326,13 @@ OnClose="CancelVerification" />
     {
         var contact = infoBeingVerified ?? "";
         var target = FindTarget(channel, contact);
+
+        // Check if code is empty
+        if (string.IsNullOrWhiteSpace(verificationCodeModal!.VerificationCode))
+        {
+            await verificationCodeModal.SetErrorMessage("To continue, enter in your verification code.");
+            return;
+        }
 
         try
         {
@@ -361,12 +356,13 @@ OnClose="CancelVerification" />
 
             editContext?.NotifyFieldChanged(fieldIdentifier);
             isInfoBeingVerified = false;
-            await verificationCodeModal.HideModalAsync();
+            await verificationCodeModal!.HidepopupAsync();
             await OnMarkVerified.InvokeAsync();
         }
         catch (Exception ex)
         {
-            await verificationCodeModal!.SetErrorMessage(ex.Message);
+            var errorMessage = MapErrorMessage(ex.Message);
+            await verificationCodeModal!.SetErrorMessage(errorMessage);
         }
     }
 
@@ -389,17 +385,106 @@ OnClose="CancelVerification" />
         }
         catch (Exception ex)
         {
-            await verificationCodeModal!.SetErrorMessage(ex.Message);
+            var errorMessage = MapErrorMessage(ex.Message);
+            await verificationCodeModal!.SetErrorMessage(errorMessage);
+        }
+        finally
+        {
+            verificationCodeModal!.ResendButtonDisabled = false;
         }
     }
 
-    public void CancelVerification()
+    public async Task CancelVerification()
     {
         isInfoBeingVerified = false;
         infoBeingVerified = null; // This resets the tracking
-        _ = OnMarkVerified.InvokeAsync();
+        
+        // Hide any open modals
+        if (consentModal != null)
+            await consentModal.HidepopupAsync();
+        if (verificationCodeModal != null)
+            await verificationCodeModal.HidepopupAsync();
+        
+        await OnMarkVerified.InvokeAsync();
     }
 
     private void MarkVerified() => OnMarkVerified.InvokeAsync();
+
+    private string GetConsentModalTitle()
+    {
+        return currentVerificationChannel == "email" ? "Verify your email" : "Verify your phone number";
+    }
+
+    public async Task OnConsentGiven(string channel)
+    {
+        try
+        {
+            // Hide consent modal
+            await consentModal!.HidepopupAsync();
+
+            // Set up verification code modal
+            await verificationCodeModal!.SetChannel(channel);
+
+            // Initiate the actual verification
+            var contact = infoBeingVerified ?? "";
+            if (channel == "email")
+            {
+                await EmailVerificationApiService.InitiateVerificationAsync(GetUserId!(), contact);
+            }
+            else if (channel == "voice")
+            {
+                await PhoneVerificationApiService.InitiateVoiceVerificationAsync(GetUserId!(), contact);
+            }
+            else
+            {
+                await PhoneVerificationApiService.InitiateVerificationAsync(GetUserId!(), contact);
+            }
+
+            // Show verification code modal
+            await verificationCodeModal.ShowpopupAsync();
+        }
+        catch (Exception ex)
+        {
+            isInfoBeingVerified = false;
+            var errorMessage = MapErrorMessage(ex.Message);
+            await verificationCodeModal!.SetErrorMessage(errorMessage);
+            await verificationCodeModal.ShowpopupAsync();
+        }
+    }
+
+    private string MapErrorMessage(string originalError)
+    {
+        // Map technical error messages to user-friendly messages matching wireframes
+        var lowerError = originalError.ToLower();
+
+        if (lowerError.Contains("expired") || lowerError.Contains("timeout"))
+        {
+            return "Your verification code expired. Request a new one.";
+        }
+        else if (lowerError.Contains("incorrect") || lowerError.Contains("invalid") || lowerError.Contains("wrong"))
+        {
+            return "Your verification code is incorrect. Try again.";
+        }
+        else if (lowerError.Contains("already been used") || lowerError.Contains("already used"))
+        {
+            return "This verification code has already been used.";
+        }
+        else if (lowerError.Contains("not recognized") || lowerError.Contains("not found"))
+        {
+            return "Verification code not recognized.";
+        }
+        else if (lowerError.Contains("too many") || lowerError.Contains("rate limit") || lowerError.Contains("attempts"))
+        {
+            return "There are too many verification attempts. Try again later.";
+        }
+        else if (lowerError.Contains("unable to send") || lowerError.Contains("send failed") || lowerError.Contains("delivery failed"))
+        {
+            return "Unable to send verification code. Please try again or contact support.";
+        }
+        else
+        {
+            return "Unable to send verification code. Please try again or contact support.";
+        }
+    }
 
 }

@@ -104,13 +104,9 @@
     color: white;
     padding: 10px 20px;
     border-radius: 4px;
-    font-weight: 400;
+    font-weight: 500;
 }
 
-    .btn-primary:hover:not(:disabled) {
-        background-color: #1a202c;
-        border-color: #1a202c;
-    }
 
     .btn-primary:disabled {
         background-color: #888790;

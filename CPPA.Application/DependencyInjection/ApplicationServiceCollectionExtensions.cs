@@ -119,7 +119,7 @@ namespace CPPA.Application.DependencyInjection
 
             services.AddScoped<IRequestHandler<CPPA.Application.Common.CQRS.Consumer.GetAllDataBrokersQuery, List<CPPA.SharedKernel.DTOs.Consumers.GetAllDataBrokersDto>>, CPPA.Application.Common.CQRS.Consumer.GetAllDataBrokersQueryHandler>();
             services.AddScoped<IRequestHandler<CPPA.Application.Common.CQRS.Consumer.GetDropRequestSummaryQuery, CPPA.SharedKernel.DTOs.Consumers.DropRequestSummaryDto>, CPPA.Application.Common.CQRS.Consumer.GetDropRequestSummaryQueryHandler>();
-            services.AddScoped<IRequestHandler<GetDataBrokerDeletionStatusCountQuery,List<DataBrokerDeletionStatusCountDto>>, GetDataBrokerDeletionStatusCountQueryHandler>();
+            services.AddScoped<IRequestHandler<GetDataBrokerDeletionStatusCountQuery,DataBrokerDeletionStatusCountDto>, GetDataBrokerDeletionStatusCountQueryHandler>();
 
             services.AddScoped<IRequestHandler<DeleteEntityCommand<DataBrokerKeyPreference>, Unit>, DeleteEntityCommandHandler<DataBrokerKeyPreference>>();
             services.AddScoped<IRequestHandler<DeleteEntityCommand<DropRequestExcludedDataBroker>, Unit>, DeleteEntityCommandHandler<DropRequestExcludedDataBroker>>();

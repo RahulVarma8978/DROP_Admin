@@ -17,9 +17,7 @@
 
 <PageTitle>@(Title + PageCommonMetadata.PageTitleExtension)</PageTitle>
 
-
 <HeadContent>
-
     <!-- HTML Meta Tags -->
     <meta name="Title" content="@Title" />
     <meta name="Description" content="@Description" />
@@ -35,37 +33,27 @@
     <meta name="twitter:title" content="@Title">
     <meta property="twitter:url" content="@PageUrl">
     <meta name="twitter:description" content="@Description">
-
-
 </HeadContent>
+
 <div class="container">
+    <!-- Light Gray Main Content -->
+    <div class="content">
+        <div class="content-wrapper">
+            <h2 class="error-message">We couldn't verify you're a California <br/>resident.</h2>
 
-    <!-- Breadcrumbs -->
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="/">Home</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Non California Resident</li>
-        </ol>
-    </nav>
+            <div class="action-section">
+                <button class="btn btn-primary" @onclick="NavigateToHome">Try another way</button>
+            </div>
 
-    <div class="text-left">
-        <h1 class="row text-left mb-3 mt-3">Non California Resident</h1>
-    </div>
-    <div class="row text-left mt-3">
-        <p class="text-left mt-5"> We could not confirm your information or eligibility.</p>
-    </div>
-    <div class="row mt-5">
-        <div class="col text-center">
-            <button class="btn btn-primary" @onclick="NavigateToHome">Try another way</button>
+            <div class="instruction-section">
+                <p>
+                    Do you believe you're a California resident and keep receiving this message? You may<br/>
+                    <a href="/ContactUs" class="link">request a review of your eligibility</a>.
+                    You must submit requests within 10 calendar days.
+                </p>
+            </div>
         </div>
     </div>
-
-    <div class="row text-left mt-5">
-
-        <p class="text-left"> If you are member of the military or feel the information you provided is correct, and keep receiving this message, you may attempt an <a class="link" href="/ContactUs" @onclick:preventDefault>request a review of your eligibility</a></p>
-
-    </div>
-
 </div>
 
 @code {
@@ -78,10 +66,6 @@
     protected override void OnInitialized()
     {
         PageTitleService.SetPageTitle("Unable to verify");
-    }
-    private void NavigateToContactUs()
-    {
-        Navigation.NavigateTo("/ContactUs");
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -104,7 +88,6 @@
         {
             if (auth.User.Identity == null || !auth.User.Identity.IsAuthenticated)
             {
-                
                 return;
             }
 
@@ -113,19 +96,15 @@
             var body = "We could not confirm your information or eligibility. If you feel the information you provided is correct, and keep receiving this message, you may attempt an appeal.";
 
             await EmailService.SendEmailAsync(emailAddress, subject, body);
-
         }
         catch (Exception ex)
         {
-            
             return;
         }
     }
 
-
-
     private void NavigateToHome()
     {
-        Navigation.NavigateTo($"/?prev={Navigation.Uri}");
+        Navigation.NavigateTo("/");
     }
 }

@@ -1,6 +1,8 @@
 ﻿@using CPPA.SharedKernel.DTOs.Consumers
 @using CPPA.Domain.Entities.Consumer
+@using Microsoft.JSInterop
 
+@inject IJSRuntime JSRuntime
 
 <div class="modal @(IsVisible ? "show d-block" : "d-none")" tabindex="-1">
     <div class="modal-overlay">
@@ -110,7 +112,7 @@
                     <button type="button" class="btn btn-primary" @onclick="SubmitRequest">Submit</button>
                 <button type="button" class="btn button-primary" @onclick="Close">Go back</button>
                     <div class="link">
-                        <a>Exit DROP</a>
+                    <ExitDropComponent OnExitRequested="ExitDrop" />
                 </div>
             </div>
         </div>
@@ -183,5 +185,9 @@
             ConsumerDeviceDto device => device.DbId == null && device.TempId.HasValue,
             _ => false
         };
+    }
+    private async Task ExitDrop()
+    {
+        await JSRuntime.InvokeVoidAsync("logout");
     }
 }
