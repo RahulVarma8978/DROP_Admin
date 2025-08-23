@@ -222,7 +222,21 @@
         box-shadow: 0 0 0 2px rgba(4, 107, 153, 0.25);
     }
 
+.processing-message {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-radius: 4px;
+    padding: 15px;
+    margin-top: 20px;
+}
 
+    .processing-message .text-danger {
+        color: #dc3545 !important;
+        font-size: 16px;
+        line-height: 1.5;
+        margin: 0;
+    }
 .text-danger {
     color: #dc3545;
     font-size: 12px;

@@ -8,8 +8,12 @@ namespace CPPA.DROP.Consumer.UI.Services
     {
         public event Action? OnRequestIdChanged;
         private bool _hasRequestId = false;
+        private bool _cameFromSuccessPage = false;
+        private string _dropRequestProcessDate = string.Empty;
 
         public bool HasRequestId => _hasRequestId;
+        public bool CameFromSuccessPage => _cameFromSuccessPage;
+        public string DropRequestProcessDate => _dropRequestProcessDate;
 
         public void SetRequestIdStatus(bool hasRequestId)
         {
@@ -27,7 +31,7 @@ namespace CPPA.DROP.Consumer.UI.Services
                 }
             }
         }
-        
+
 
         public async Task CheckAndUpdateRequestIdStatus(string userId)
         {
@@ -42,6 +46,18 @@ namespace CPPA.DROP.Consumer.UI.Services
                 Console.WriteLine($"Error checking requestId status: {ex.Message}");
                 SetRequestIdStatus(false);
             }
+        }
+
+        public void SetCameFromSuccessPage(bool cameFromSuccess, string processDate = "")
+        {
+            _cameFromSuccessPage = cameFromSuccess;
+            _dropRequestProcessDate = processDate;
+        }
+
+        public void ClearSuccessPageNavigation()
+        {
+            _cameFromSuccessPage = false;
+            _dropRequestProcessDate = string.Empty;
         }
     }
 }

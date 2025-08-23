@@ -65,7 +65,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                             topicName: _azureServiceBusOptions.TopicName
                         );
 
-                        return BadRequest($"You have submitted a drop request on {addedDate}. Next drop request can be submitted after 45 days.");
+                        return BadRequest($"Only one request can be processed for every 45 days . Your last request has been submitted will be processed:{addedDate}.");
                     }
                 }
 
@@ -354,6 +354,13 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 // Get the most recent drop request (latest CreatedAt)
                 var mostRecentDropRequest = result.Items.OrderByDescending(dr => dr.CreatedAt).First();
 
+                // Also include the total count of drop requests
+                var response = new
+                {
+                    DropRequest = mostRecentDropRequest,
+                    TotalCount = result.Items.Count
+                };
+
                 await _messageBusService.PublishAsync<object, DropRequestReadDto>(
                     messageType: $"MostRecentDropRequestRead|{_actor}",
                     oldPayload: null,
@@ -361,7 +368,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     topicName: _azureServiceBusOptions.TopicName
                 );
 
-                return Ok(mostRecentDropRequest);
+                return Ok(response);
             }
             catch (Exception ex)
             {

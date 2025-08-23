@@ -117,7 +117,7 @@
                 if (!string.IsNullOrEmpty(guidStr))
                 {
                     var consumerGuid = Guid.Parse(guidStr);
-                    var dropRequest = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumerGuid);
+                    var (dropRequest,_) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumerGuid);
 
                     if (dropRequest != null)
                     {

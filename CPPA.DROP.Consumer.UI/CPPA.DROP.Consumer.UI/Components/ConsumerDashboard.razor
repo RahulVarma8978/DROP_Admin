@@ -299,11 +299,14 @@
     <!-- Error and Success Messages -->
     @if (showSubmitError)
     {
-        <div class="text-danger mt-3 d-flex justify-content-between align-items-start">
-            <div>
-                @submitErrorMessage
-            </div>
-            <button type="button" class="text-danger btn-close" @onclick="() => { showSubmitError = false; submitErrorMessage = string.Empty; }" aria-label="Close"></button>
+        <div class="alert alert-danger mt-3" role="alert">
+            @submitErrorMessage
+        </div>
+    }
+    @if (showSuccessNavigationMessage)
+    {
+        <div class="alert alert-info mt-3" role="alert">
+            @successNavigationMessage
         </div>
     }
     @if (showWithdrawErrorMessage)
@@ -415,6 +418,9 @@
     private bool showWithdrawErrorMessage = false;
     private string withdrawErrorMessage = string.Empty;
 
+    private bool showSuccessNavigationMessage = false;
+    private string successNavigationMessage = string.Empty;
+
     // Add state flags
     private bool isAddingName = false;
     private bool isAddingZip = false;
@@ -445,6 +451,16 @@
             SharedRequestService.SetRequestId(dropRequest.Id);
             // Notify navigation service that user has a request
             NavigationStateService.SetRequestIdStatus(true);
+        }
+
+        // Check if user came from Success page
+        if (NavigationStateService.CameFromSuccessPage)
+        {
+            showSuccessNavigationMessage = true;
+            successNavigationMessage = $"Only one request can be processed every 45 days.{Environment.NewLine}Your updated request has been submitted and will be processed after: {NavigationStateService.DropRequestProcessDate}";
+
+            // Clear the flag so it doesn't show again on refresh
+            NavigationStateService.ClearSuccessPageNavigation();
         }
     }
     private Task HandleWithdrawRequest()
@@ -959,7 +975,8 @@
     {
         try
         {
-            return await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumerGuid);
+            var (dropRequest, _) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumerGuid);
+            return dropRequest;
         }
         catch (Exception ex)
         {
@@ -967,7 +984,7 @@
             return null;
         }
     }
-    
+
 
     private async Task HandleSubmitRequest()
     {
@@ -1200,7 +1217,7 @@
             }
             await ConsumerApiClient.CreateConsumerWithDropRequestAsync(formDto);
 
-            var dropRequest = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(Consumer.ConsumerGuid);
+            var (dropRequest,_) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(Consumer.ConsumerGuid);
             if (dropRequest != null)
             {
                 SharedRequestService.SetRequestId(dropRequest.Id);
