@@ -299,13 +299,13 @@
     <!-- Error and Success Messages -->
     @if (showSubmitError)
     {
-        <div class="alert alert-danger mt-3" role="alert">
+        <div class="text-danger mt-3 d-flex justify-content-between align-items-start" >
             @submitErrorMessage
         </div>
     }
     @if (showSuccessNavigationMessage)
     {
-        <div class="alert alert-info mt-3" role="alert">
+        <div class="text-danger mt-3 d-flex justify-content-between align-items-start">
             @successNavigationMessage
         </div>
     }
@@ -342,12 +342,12 @@
     }
     @if (showCancelDialog)
     {
-        <div class="modal-overlay">
-            <div class="modal-content">
+        <div class="popup-overlay">
+            <div class="popup-content">
                 <p>Are you sure to cancel the drop request</p>
-                <div class="modal-buttons">
-                    <button class="modal-button" @onclick="CancelTrue">Yes</button>
-                    <button class="modal-button" @onclick="CancelFalse">No</button>
+                <div class="popup-actions">
+                    <button class="btn-save" @onclick="CancelTrue">Yes</button>
+                    <button class="btn-save" @onclick="CancelFalse">No</button>
                 </div>
             </div>
         </div>

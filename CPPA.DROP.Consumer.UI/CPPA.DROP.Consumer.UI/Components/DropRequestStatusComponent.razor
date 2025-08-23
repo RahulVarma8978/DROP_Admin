@@ -13,7 +13,7 @@
         <div class="status-header">
             <h3>Status</h3>
             <h5 class="status-submitted">
-                <span class="status-indicator @GetStatusClass(GetStatusIdFromLabel(CurrentDropRequestStatus))"></span>
+                <span class="status-indicator @GetStatusClass(CurrentDropRequestStatusId)"></span>
                 @CurrentDropRequestStatus: @(DropRequestDate)
             </h5>
         </div>
@@ -27,7 +27,6 @@
             </div>
             @foreach (var status in StatusCounts)
             {
-                var percentage = TotalDataBrokers > 0 ? (double)status.Count / TotalDataBrokers * 100 : 0;
                 <label class="status-item" @onclick="() => OpenStatusModal(status.Status)" style="cursor: pointer;">
                     <span class="status-dot @GetStatusColor(status.Status)"></span>
                     <span class="status-label">@GetDisplayLabel(status.Status): @status.Count/@TotalDataBrokers</span>
@@ -36,6 +35,7 @@
         </div>
     </div>
 }
+
 @if (IsDeletedModalVisible)
 {
     <div class="popup-overlay" @onclick="CloseDeletedModal">
@@ -45,7 +45,7 @@
                 <button type="button" class="btn-close" @onclick="CloseDeletedModal"></button>
             </div>
             <div class="popup-body">
-                <p>These data brokers have deleted* your data and will no longer sell your information. Data brokers are required to delete your personal information covered by the Delete Act at your request. However, some information is exempt. See the 'Exempted' definition for more details.</p>
+                <p>These data brokers have deleted your data and will no longer sell your information. Data brokers are required to delete your personal information covered by the Delete Act at your request. However, some information is exempt. See the 'Exempted' definition for more details.</p>
 
                 @if (!string.IsNullOrEmpty(errorMessage))
                 {
@@ -61,7 +61,7 @@
                                     <span class="sort-icon">@(GetSortIcon("DataBrokerName"))</span>
                                 </th>
                                 <th style="width: 100px;">Request Status</th>
-                                <th style="width: 75px;" class="sortable-header" @onclick='() => SortStatusTable(" DateUpdated")'>
+                                <th style="width: 75px;" class="sortable-header" @onclick='() => SortStatusTable("DateUpdated")'>
                                     Date updated
                                     <span class="sort-icon">@(GetSortIcon("DateUpdated"))</span>
                                 </th>
@@ -176,7 +176,7 @@
             </div>
             <div class="popup-footer">
                 <div style="text-align: center;">
-                    <button type="button" class="link" @onclick="CloseDeletedModal">Close</button>
+                    <a  class="link" style="cursor:pointer" @onclick="CloseDeletedModal">Close</a>
                 </div>
             </div>
         </div>
@@ -209,7 +209,7 @@
                                     <span class="sort-icon">@(GetSortIcon("DataBrokerName"))</span>
                                 </th>
                                 <th style="width: 100px;">Request Status</th>
-                                <th style="width: 75px;" class="sortable-header" @onclick='() => SortStatusTable(" DateUpdated")'>
+                                <th style="width: 75px;" class="sortable-header" @onclick='() => SortStatusTable("DateUpdated")'>
                                     Date updated
                                     <span class="sort-icon">@(GetSortIcon("DateUpdated"))</span>
                                 </th>
@@ -324,7 +324,7 @@
             </div>
             <div class="popup-footer">
                 <div style="text-align: center;">
-                    <button type="button" class="link" @onclick="CloseOptedOutModal">Close</button>
+                    <a class="link" style="cursor:pointer" @onclick="CloseOptedOutModal">Close</a>
                 </div>
             </div>
         </div>
@@ -357,7 +357,7 @@
                                     <span class="sort-icon">@(GetSortIcon("DataBrokerName"))</span>
                                 </th>
                                 <th style="width: 100px;">Request Status</th>
-                                <th style="width: 75px;" class="sortable-header" @onclick='() => SortStatusTable(" DateUpdated")'>
+                                <th style="width: 75px;" class="sortable-header" @onclick='() => SortStatusTable("DateUpdated")'>
                                     Date updated
                                     <span class="sort-icon">@(GetSortIcon("DateUpdated"))</span>
                                 </th>
@@ -472,7 +472,7 @@
             </div>
             <div class="popup-footer">
                 <div style="text-align: center;">
-                    <button type="button" class="link" @onclick="CloseExemptedModal">Close</button>
+                    <a style="cursor:pointer" class="link" @onclick="CloseExemptedModal">Close</a>
                 </div>
             </div>
         </div>
@@ -624,7 +624,7 @@
             </div>
             <div class="popup-footer">
                 <div style="text-align: center;">
-                    <button type="button" class="link" @onclick="CloseRecordNotFoundModal">Close</button>
+                    <a style="cursor:pointer" class="link" @onclick="CloseRecordNotFoundModal">Close</a>
                 </div>
             </div>
         </div>
@@ -657,7 +657,7 @@
                                     <span class="sort-icon">@(GetSortIcon("DataBrokerName"))</span>
                                 </th>
                                 <th style="width: 100px;">Request Status</th>
-                                <th style="width: 75px;" class="sortable-header" @onclick='() => SortStatusTable(" DateUpdated")'>
+                                <th style="width: 75px;" class="sortable-header" @onclick='() => SortStatusTable("DateUpdated")'>
                                     Date updated
                                     <span class="sort-icon">@(GetSortIcon("DateUpdated"))</span>
                                 </th>
@@ -772,7 +772,7 @@
             </div>
             <div class="popup-footer">
                 <div style="text-align: center;">
-                    <button type="button" class="link" @onclick="ClosePendingModal">Close</button>
+                    <a style="cursor:pointer" class="link" @onclick="ClosePendingModal">Close</a>
                 </div>
             </div>
         </div>
@@ -810,7 +810,7 @@
             </div>
             <div class="popup-footer">
                 <div style="text-align: center;">
-                    <button type="button" class="link" @onclick="CloseStatusTooltip">Close</button>
+                    <a style="cursor:pointer" class="link" @onclick="CloseStatusTooltip">Close</a>
                 </div>
             </div>
         </div>
@@ -824,8 +824,9 @@
     [Parameter]
     public EventCallback<bool> IsVisibleSatatusChanged { get; set; }
 
-    private string DropRequestDate { get; set; }
+    private string DropRequestDate { get; set; } = string.Empty;
     private string CurrentDropRequestStatus { get; set; } = string.Empty;
+    private string CurrentDropRequestStatusId { get; set; } = string.Empty;
     private int TotalDataBrokers { get; set; }
     private List<StatusCountDto> StatusCounts { get; set; } = new();
     private List<Donutchartcomponent.DonutChartData> DonutChartData { get; set; } = new();
@@ -838,11 +839,8 @@
     private bool IsRecordNotFoundModalVisible { get; set; } = false;
     private bool IsPendingModalVisible { get; set; } = false;
 
-    private List<DropRequestStatusDto> deletedStatusDetails = new();
-    private List<DropRequestStatusDto> optedOutStatusDetails = new();
-    private List<DropRequestStatusDto> exemptedStatusDetails = new();
-    private List<DropRequestStatusDto> recordNotFoundStatusDetails = new();
-    private List<DropRequestStatusDto> pendingStatusDetails = new();
+    // Store the API response data
+    private DataBrokerDeletionStatusCountDto? deletionStatusData = null;
 
     private bool isLoadingStatusDetails = false;
 
@@ -855,7 +853,7 @@
     // Tooltip properties
     private bool IsStatusTooltipVisible { get; set; } = false;
 
-    // Color mapping for donut chart segments based on the image
+    // Color mapping for donut chart segments
     private readonly Dictionary<string, string> StatusColorMapping = new(StringComparer.OrdinalIgnoreCase)
     {
         { "Deleted", "#88B8CE" },        // Light blue
@@ -865,6 +863,7 @@
         { "Pending", "#BCBBC1" }         // Grey
     };
 
+    // Status labels for display
     private Dictionary<string, string> StatusLabels = new(StringComparer.OrdinalIgnoreCase)
     {
         { "Deleted", "Deleted" },
@@ -874,6 +873,7 @@
         { "Pending", "Pending" },
     };
 
+    // Status colors for dots
     private Dictionary<string, string> StatusColors = new(StringComparer.OrdinalIgnoreCase)
     {
         { "Deleted", "status-deleted" },
@@ -893,7 +893,7 @@
         try
         {
             // First get the drop request to obtain the requestId
-            var (dropRequest,_) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(SharedRequestService.CurrentConsumerGuidId);
+            var (dropRequest, _) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(SharedRequestService.CurrentConsumerGuidId);
 
             if (dropRequest == null)
             {
@@ -901,28 +901,32 @@
                 return;
             }
 
-            // Now get the deletion statuses using the requestId
-            var deletionStatuses = await ConsumerApiClient.GetDataBrokerDeletionStatuses(dropRequest.Id);
+            // Store the main drop request status (above circle)
+            CurrentDropRequestStatusId = dropRequest.DropRequestStatusId.ToString();
+            CurrentDropRequestStatus = GetDropRequestStatusLabel(dropRequest.DropRequestStatusId.ToString());
 
-            if (deletionStatuses != null)
+            // Format date to MM/dd/yyyy
+            if (DateTime.TryParse(dropRequest.CreatedAt.ToString(), out var parsedDate))
+                DropRequestDate = parsedDate.ToString("MM/dd/yyyy");
+            else
+                DropRequestDate = dropRequest.CreatedAt.ToString("MM/dd/yyyy");
+
+            // Get the deletion statuses using the requestId
+            deletionStatusData = await ConsumerApiClient.GetDataBrokerDeletionStatuses(dropRequest.Id);
+
+            if (deletionStatusData != null)
             {
-                // Format date to MM/dd/yyyy
-                if (DateTime.TryParse(dropRequest.CreatedAt.ToString(), out var parsedDate))
-                    DropRequestDate = parsedDate.ToString("MM/dd/yyyy");
-                else
-                    DropRequestDate = dropRequest.CreatedAt.ToString("MM/dd/yyyy");
+                // Set total data brokers from API response
+                TotalDataBrokers = deletionStatusData.TotalDataBrokers;
 
-                // Use TotalSelectedDataBrokers as the total count
-                TotalDataBrokers = deletionStatuses.TotalDataBrokers;
-
-                // Create status counts from the new API response
+                // Create status counts - always show all 5 statuses
                 StatusCounts = new List<StatusCountDto>
                 {
-                    new StatusCountDto { Status = "Deleted", Count = deletionStatuses.Deleted },
-                    new StatusCountDto { Status = "OptedOut", Count = deletionStatuses.OptedOut },
-                    new StatusCountDto { Status = "Exempted", Count = deletionStatuses.Exempted },
-                    new StatusCountDto { Status = "NotFound", Count = deletionStatuses.NotFound },
-                    new StatusCountDto { Status = "Pending", Count = deletionStatuses.Pending }
+                    new StatusCountDto { Status = "Deleted", Count = deletionStatusData.Deleted },
+                    new StatusCountDto { Status = "OptedOut", Count = deletionStatusData.OptedOut },
+                    new StatusCountDto { Status = "Exempted", Count = deletionStatusData.Exempted },
+                    new StatusCountDto { Status = "NotFound", Count = deletionStatusData.NotFound },
+                    new StatusCountDto { Status = "Pending", Count = deletionStatusData.Pending }
                 };
 
                 // Check if all counts are zero
@@ -936,7 +940,7 @@
                         new Donutchartcomponent.DonutChartData
                         {
                             Label = "No Status Available",
-                            Value = TotalDataBrokers,
+                            Value = TotalDataBrokers > 0 ? TotalDataBrokers : 1,
                             Color = "#000000"
                         }
                     };
@@ -955,9 +959,6 @@
                         .ToList();
                 }
             }
-
-            // Get the current drop request status
-            CurrentDropRequestStatus = GetStatusLabel(dropRequest.DropRequestStatusId.ToString());
         }
         catch (Exception ex)
         {
@@ -970,7 +971,7 @@
         => StatusLabels.TryGetValue(statusName, out var label) ? label : statusName;
 
     private string GetStatusColor(string statusName)
-        => StatusColors.TryGetValue(statusName, out var color) ? color : "gray";
+        => StatusColors.TryGetValue(statusName, out var color) ? color : "status-pending";
 
     private async Task OpenStatusModal(string status)
     {
@@ -987,58 +988,31 @@
             errorMessage = string.Empty;
             StateHasChanged();
 
-            // Get all status details once
-            var allStatusDetails = await ConsumerApiClient.GetDataBrokerStatusAsync(SharedRequestService.CurrentRequestId);
-
-           
-                // Open the specific modal based on the status
-                if (status == "Deleted")
-                {
-                    IsDeletedModalVisible = true;
-                    deletedStatusDetails = allStatusDetails.Where(s =>
-                        GetStatusLabel(s.DropRequestStatusId.ToString()).Equals("Deleted", StringComparison.OrdinalIgnoreCase))
-                        .ToList();
-                }
-                else if (status == "OptedOut")
-                {
-                    IsOptedOutModalVisible = true;
-                    optedOutStatusDetails = allStatusDetails.Where(s =>
-                        GetStatusLabel(s.DropRequestStatusId.ToString()).Equals("Opted Out", StringComparison.OrdinalIgnoreCase))
-                        .ToList();
-                }
-                else if (status == "Exempted")
-                {
-                    IsExemptedModalVisible = true;
-                    exemptedStatusDetails = allStatusDetails.Where(s =>
-                        GetStatusLabel(s.DropRequestStatusId.ToString()).Equals("Exempted", StringComparison.OrdinalIgnoreCase))
-                        .ToList();
-                }
-                else if (status == "NotFound")
-                {
-                    IsRecordNotFoundModalVisible = true;
-                    recordNotFoundStatusDetails = allStatusDetails.Where(s =>
-                        GetStatusLabel(s.DropRequestStatusId.ToString()).Equals("Record Not Found", StringComparison.OrdinalIgnoreCase))
-                        .ToList();
-                }
-                else if (status == "Pending")
-                {
-                    IsPendingModalVisible = true;
-                    pendingStatusDetails = allStatusDetails.Where(s =>
-                        GetStatusLabel(s.DropRequestStatusId.ToString()).Equals("Pending", StringComparison.OrdinalIgnoreCase))
-                        .ToList();
-                }
-            
-            
+            // Open the specific modal based on the status
+            if (status == "Deleted")
+            {
+                IsDeletedModalVisible = true;
+            }
+            else if (status == "OptedOut")
+            {
+                IsOptedOutModalVisible = true;
+            }
+            else if (status == "Exempted")
+            {
+                IsExemptedModalVisible = true;
+            }
+            else if (status == "NotFound")
+            {
+                IsRecordNotFoundModalVisible = true;
+            }
+            else if (status == "Pending")
+            {
+                IsPendingModalVisible = true;
+            }
         }
         catch (Exception ex)
         {
             errorMessage = $"Error loading status details: {ex.Message}";
-            // Clear details if an error occurs
-            deletedStatusDetails.Clear();
-            optedOutStatusDetails.Clear();
-            exemptedStatusDetails.Clear();
-            recordNotFoundStatusDetails.Clear();
-            pendingStatusDetails.Clear();
         }
         finally
         {
@@ -1050,7 +1024,6 @@
     private async Task CloseDeletedModal()
     {
         IsDeletedModalVisible = false;
-        deletedStatusDetails.Clear();
         errorMessage = string.Empty;
         ResetPaginationAndSorting();
         StateHasChanged();
@@ -1059,7 +1032,6 @@
     private async Task CloseOptedOutModal()
     {
         IsOptedOutModalVisible = false;
-        optedOutStatusDetails.Clear();
         errorMessage = string.Empty;
         ResetPaginationAndSorting();
         StateHasChanged();
@@ -1068,7 +1040,6 @@
     private async Task CloseExemptedModal()
     {
         IsExemptedModalVisible = false;
-        exemptedStatusDetails.Clear();
         errorMessage = string.Empty;
         ResetPaginationAndSorting();
         StateHasChanged();
@@ -1077,7 +1048,6 @@
     private async Task CloseRecordNotFoundModal()
     {
         IsRecordNotFoundModalVisible = false;
-        recordNotFoundStatusDetails.Clear();
         errorMessage = string.Empty;
         ResetPaginationAndSorting();
         StateHasChanged();
@@ -1086,7 +1056,6 @@
     private async Task ClosePendingModal()
     {
         IsPendingModalVisible = false;
-        pendingStatusDetails.Clear();
         errorMessage = string.Empty;
         ResetPaginationAndSorting();
         StateHasChanged();
@@ -1115,33 +1084,10 @@
         if (statusId == DropRequestStatusIds.WithDrawByConsumer.ToString())
             return "status-withdraw-by-consumer";
 
-        if (statusId == DropRequestStatuses.Deleted.ToString())
-            return "status-deleted";
-        if (statusId == DropRequestStatuses.Optedout.ToString())
-            return "status-opted-out";
-        if (statusId == DropRequestStatuses.Exempted.ToString())
-            return "status-exempted";
-        if (statusId == DropRequestStatuses.Recordnotfound.ToString())
-            return "status-record-not-found";
-        if (statusId == DropRequestStatuses.Pending.ToString())
-            return "status-pending";
-
-        // For status list (below donut chart) - use DropRequestStatuses
-        if (statusId == DeletionStatusIds.DeletionCompleted.ToString())
-            return "status-deleted";
-        if (statusId == DeletionStatusIds.OptedOut.ToString())
-            return "status-opted-out";
-        if (statusId == DeletionStatusIds.Exempted.ToString())
-            return "status-exempted";
-        if (statusId == DeletionStatusIds.NotFound.ToString())
-            return "status-record-not-found";
-        if (statusId == DeletionStatusIds.ReadyForDeletion.ToString())
-            return "status-pending";
-
         return "";
     }
 
-    private string GetStatusLabel(string statusId)
+    private string GetDropRequestStatusLabel(string statusId)
     {
         // For main status (above donut chart) - use DropRequestStatusIds
         if (statusId == DropRequestStatusIds.PendingforSubmission.ToString())
@@ -1156,60 +1102,6 @@
             return "Completed By Data Broker";
         if (statusId == DropRequestStatusIds.WithDrawByConsumer.ToString())
             return "Withdraw By Consumer";
-
-        // For status list (below donut chart) - use DropRequestStatuses
-        if (statusId == DeletionStatusIds.DeletionCompleted.ToString())
-            return "Deleted";
-        if (statusId == DeletionStatusIds.OptedOut.ToString())
-            return "Opted Out";
-        if (statusId == DeletionStatusIds.Exempted.ToString())
-            return "Exempted";
-        if (statusId == DeletionStatusIds.NotFound.ToString())
-            return "Record Not Found";
-        if (statusId == DeletionStatusIds.ReadyForDeletion.ToString())
-            return "Pending";
-
-        return "";
-    }
-
-    private string GetStatusIdFromLabel(string statusLabel)
-    {
-        // For main status (above donut chart) - use DropRequestStatusIds
-        if (statusLabel == "Pending For Submission")
-            return DropRequestStatusIds.PendingforSubmission.ToString();
-        if (statusLabel == "Posted By Consumer")
-            return DropRequestStatusIds.PostedByConsumer.ToString();
-        if (statusLabel == "Pulled By Data Broker")
-            return DropRequestStatusIds.PulledByDataBroker.ToString();
-        if (statusLabel == "Acknowledged By Data Broker")
-            return DropRequestStatusIds.AcknowledgedByDataBroker.ToString();
-        if (statusLabel == "Completed By Data Broker")
-            return DropRequestStatusIds.CompletedByDataBroker.ToString();
-        if (statusLabel == "Withdraw By Consumer")
-            return DropRequestStatusIds.WithDrawByConsumer.ToString();
-
-        if (statusLabel == "Deleted")
-            return DropRequestStatuses.Deleted.ToString();
-        if (statusLabel == "Opted Out")
-            return DropRequestStatuses.Optedout.ToString();
-        if (statusLabel == "Exempted")
-            return DropRequestStatuses.Exempted.ToString();
-        if (statusLabel == "Record Not Found")
-            return DropRequestStatuses.Recordnotfound.ToString();
-        if (statusLabel == "Pending")
-            return DropRequestStatuses.Pending.ToString();
-
-        // For status list (below donut chart) - use DropRequestStatuses
-        if (statusLabel == "Deleted")
-            return DeletionStatusIds.DeletionCompleted.ToString();
-        if (statusLabel == "Opted Out")
-            return DeletionStatusIds.OptedOut.ToString();
-        if (statusLabel == "Exempted")
-            return DeletionStatusIds.Exempted.ToString();
-        if (statusLabel == "Record Not Found")
-            return DeletionStatusIds.NotFound.ToString();
-        if (statusLabel == "Pending")
-            return DeletionStatusIds.ReadyForDeletion.ToString();
 
         return "";
     }
@@ -1239,18 +1131,73 @@
 
     private List<DropRequestStatusDto> GetCurrentStatusItems()
     {
-        if (IsDeletedModalVisible)
-            return deletedStatusDetails;
-        if (IsOptedOutModalVisible)
-            return optedOutStatusDetails;
-        if (IsExemptedModalVisible)
-            return exemptedStatusDetails;
-        if (IsRecordNotFoundModalVisible)
-            return recordNotFoundStatusDetails;
-        if (IsPendingModalVisible)
-            return pendingStatusDetails;
+        if (deletionStatusData?.details == null)
+            return new List<DropRequestStatusDto>();
 
-        return new List<DropRequestStatusDto>();
+        var filteredDetails = new List<DropRequestStatusDto>();
+
+        if (IsDeletedModalVisible)
+        {
+            // Filter by DeletionCompleted status
+            filteredDetails = deletionStatusData.details
+                .Where(d => d.DeletionStatus.Equals("DeletionCompleted", StringComparison.OrdinalIgnoreCase))
+                .Select(d => new DropRequestStatusDto
+                    {
+                        DataBrokerName = d.DatabrokerName,
+                        DateUpdated = d.DateUpdated
+                    })
+                .ToList();
+        }
+        else if (IsOptedOutModalVisible)
+        {
+            // Filter by OptedOut status
+            filteredDetails = deletionStatusData.details
+                .Where(d => d.DeletionStatus.Equals("OptedOut", StringComparison.OrdinalIgnoreCase))
+                .Select(d => new DropRequestStatusDto
+                    {
+                        DataBrokerName = d.DatabrokerName,
+                        DateUpdated = d.DateUpdated
+                    })
+                .ToList();
+        }
+        else if (IsExemptedModalVisible)
+        {
+            // Filter by Exempted status
+            filteredDetails = deletionStatusData.details
+                .Where(d => d.DeletionStatus.Equals("Exempted", StringComparison.OrdinalIgnoreCase))
+                .Select(d => new DropRequestStatusDto
+                    {
+                        DataBrokerName = d.DatabrokerName,
+                        DateUpdated = d.DateUpdated
+                    })
+                .ToList();
+        }
+        else if (IsRecordNotFoundModalVisible)
+        {
+            // Filter by NotFound status
+            filteredDetails = deletionStatusData.details
+                .Where(d => d.DeletionStatus.Equals("NotFound", StringComparison.OrdinalIgnoreCase))
+                .Select(d => new DropRequestStatusDto
+                    {
+                        DataBrokerName = d.DatabrokerName,
+                        DateUpdated = d.DateUpdated
+                    })
+                .ToList();
+        }
+        else if (IsPendingModalVisible)
+        {
+            // Filter by ReadyForDeletion status (which maps to Pending)
+            filteredDetails = deletionStatusData.details
+                .Where(d => d.DeletionStatus.Equals("ReadyForDeletion", StringComparison.OrdinalIgnoreCase))
+                .Select(d => new DropRequestStatusDto
+                    {
+                        DataBrokerName = d.DatabrokerName,
+                        DateUpdated = d.DateUpdated
+                    })
+                .ToList();
+        }
+
+        return filteredDetails;
     }
 
     private List<DropRequestStatusDto> GetSortedItems(List<DropRequestStatusDto> items)

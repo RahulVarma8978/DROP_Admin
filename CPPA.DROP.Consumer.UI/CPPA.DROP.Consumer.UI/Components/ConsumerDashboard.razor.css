@@ -105,12 +105,13 @@
     font-size: 30px;
     cursor: pointer;
     padding: 0;
-    width: 400px;
+    width: 24px;
     height: 24px;
     display: flex;
     align-items: center;
     justify-content: center;
     outline: none;
+    margin-right:200px;
 }
     .remove-button:focus {
         outline: none; 
@@ -135,7 +136,15 @@
     margin-bottom: 20px;
     margin-left:34px;
 }
-
+.popup-actions{
+    justify-content:space-between;
+}
+.popup-content{
+    padding:40px;
+}
+    .popup-content p{
+        margin-bottom:40px;
+    }
 .btn-submit {
     background-color: #046B99;
     color: white;
