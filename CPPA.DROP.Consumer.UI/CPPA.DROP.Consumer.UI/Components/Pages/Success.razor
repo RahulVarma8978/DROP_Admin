@@ -18,7 +18,7 @@
 @rendermode InteractiveServer
 
 @page "/success"
-
+<PagetitleComponent Title="Deletion request submitted" />
 <div class="eligibility-container">
     <div class="whats-next-section">
         <h2>You successfully submitted a request to delete your data.</h2>
@@ -140,11 +140,6 @@
     private string userId = string.Empty;
     private bool showDropRequestMessage = false;
     private string dropRequestProcessDate = string.Empty;
-
-    protected override void OnInitialized()
-    {
-        PageTitleService.SetPageTitle("Deletion request submitted");
-    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

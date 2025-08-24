@@ -13,10 +13,10 @@
 @inject IJSRuntime JSRuntime
 @inject IConfiguration Configuration
 @inject IHttpClientFactory HttpClientFactory
-@inject PageTitleService PageTitleService
+
 
 <PageTitle>Check Eligibility</PageTitle>
-
+<PagetitleComponent Title="Verify you're a California resident" />
 <div class="eligibility-container">
     <div class="stepper-wrapper">
         <div class="step">
@@ -172,11 +172,6 @@
         new AuthOption("Get started with PII", "OidcPIIConfig"),
         new AuthOption("Use Login.gov", "OidcConfig")
     };
-    protected override void OnInitialized()
-    {
-
-        PageTitleService.SetPageTitle("Verify you're a California resident");
-    }
     protected override async Task OnInitializedAsync()
     {
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();

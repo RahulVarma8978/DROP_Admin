@@ -13,6 +13,8 @@
 @inject SpinnerService SpinnerService
 @inject PageTitleService PageTitleService
 
+<PagetitleComponent @key="hasConsumerForm" Title="@(hasConsumerForm ? "My data profile" : "Protect your privacy")" />
+
 <PageTitle>Drop Request</PageTitle>
 
 @if (hasError)
@@ -51,18 +53,7 @@ else if (!hasConsumerForm && requestMade)
     private bool hasConsumerForm = false;
     private string errorMessage = string.Empty;
 
-    protected override async Task OnInitializedAsync()
-    {
-
-        if (hasConsumerForm)
-        {
-            PageTitleService.SetPageTitle("My data profile");
-        }
-        else
-        {
-            PageTitleService.SetPageTitle("Protect your privacy");
-        }
-    }
+    
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -112,14 +103,15 @@ else if (!hasConsumerForm && requestMade)
                 {
                     hasConsumerForm = true;
                     requestMade = true;
-                    PageTitleService.SetPageTitle("My data profile");
+                    
                 }
                 else
                 {
                     hasConsumerForm = false;
                     requestMade = true;
-                    PageTitleService.SetPageTitle("Protect your privacy");
+                   
                 }
+                PageTitleService.SetPageTitle(hasConsumerForm ? "My data profile" : "Protect your privacy");
 
             }
             catch (Exception ex)
