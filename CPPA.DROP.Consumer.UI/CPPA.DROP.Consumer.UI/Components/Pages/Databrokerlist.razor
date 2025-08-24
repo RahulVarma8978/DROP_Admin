@@ -6,13 +6,12 @@
 @inject IJSRuntime JSRuntime
 @inject SharedRequestService SharedRequestData
 @inject SpinnerService SpinnerService
-@inject PageTitleService PageTitleService
 @inject NavigationManager NavigationManager
 @rendermode InteractiveServer
 
 @page "/databrokerlist"
 
-<PageTitle>Data broker list</PageTitle>
+<PagetitleComponent Title="Data broker list" />
 
 <div class="databroker-page-container">
     <div class="databroker-content">
@@ -42,21 +41,21 @@
         }
 
         <div class="table-container">
-            <table class="table">
+            <table class="grid-table">
                 <thead>
                     <tr>
                         <th class="delete-data-column">Delete data</th>
-                        <th class="databroker-name-column sortable-header" @onclick="() => SortTable(nameof(GetAllDataBrokersDto.DatabrokerName))">
+                        <th class="databroker-name-column sortable-header" @onclick='() => ShowFilterModal("DataBrokerName")'>
                             Data broker
-                            <span class="sort-icon">@(GetSortIcon(nameof(GetAllDataBrokersDto.DatabrokerName)))</span>
+                            <img src="/Images/filter_icon_136624.svg" alt="Filter" />
                         </th>
-                        <th class="request-status-column sortable-header" @onclick="() => SortTable(nameof(GetAllDataBrokersDto.Status))">
+                        <th class="request-status-column sortable-header" @onclick='() => ShowFilterModal("Status")'>
                             Request status
-                            <span class="sort-icon">@(GetSortIcon(nameof(GetAllDataBrokersDto.Status)))</span>
+                            <img src="/Images/filter_icon_136624.svg" alt="Filter" />
                         </th>
-                        <th class="date-updated-column sortable-header" @onclick="() => SortTable(nameof(GetAllDataBrokersDto.UpdatedAt))">
+                        <th class="date-updated-column sortable-header" @onclick='() => ShowFilterModal("UpdatedAt")'>
                             Date updated
-                            <span class="sort-icon">@(GetSortIcon(nameof(GetAllDataBrokersDto.UpdatedAt)))</span>
+                            <img src="/Images/filter_icon_136624.svg" alt="Filter" />
                         </th>
                     </tr>
                 </thead>
@@ -67,23 +66,29 @@
                             <td colspan="4" class="text-center py-3">Loading data brokers...</td>
                         </tr>
                     }
-                    else if (dataBrokers != null && dataBrokers.Any())
+                    else if (GetDisplayData() != null && GetDisplayData().Any())
                     {
-                        @foreach (var broker in dataBrokers.Skip((currentPage - 1) * pageSize).Take(pageSize))
+                        @for (int i = 0; i < GetDisplayData().Skip((currentPage - 1) * pageSize).Take(pageSize).Count(); i++)
                         {
-                            <tr>
+                            var broker = GetDisplayData().Skip((currentPage - 1) * pageSize).Take(pageSize).ElementAt(i);
+                            var rowClass = i % 2 == 0 ? "table-row-white" : "table-row-gray";
+                            <tr class="@rowClass">
                                 <td class="delete-data-cell">
                                     <input type="checkbox" class="consent-checkbox-input"
                                            @bind="broker.IsSelected"
                                            @bind:after="UpdateSelectAllState">
                                 </td>
-                                <td class="py-2 data-broker-name-cell">@broker.DatabrokerName</td>
-                                <td class="py-2">
-                                    <span class="status-indicator @(GetStatusClass(broker?.Status))"></span>
-                                    @(GetStatusLabel(broker?.Status) )
+                                <td class="py-2 data-broker-name-cell">
+                                    <span class="data-broker-link" @onclick="() => ShowDataBrokerDetails(broker)" style="cursor: pointer; text-decoration: underline;">
+                                        @broker.DatabrokerName
+                                    </span>
                                 </td>
                                 <td class="py-2">
-                                    @(broker?.UpdatedAt?.ToString("MM/dd/yy"))
+                                    <span class="status-indicator @(GetStatusClass(broker?.Status))"></span>
+                                    @(GetStatusLabel(broker?.Status) ?? "N/A")
+                                </td>
+                                <td class="py-2">
+                                    @(broker?.UpdatedAt?.ToString("MM/dd/yy") ?? "N/A")
                                 </td>
                             </tr>
                         }
@@ -91,7 +96,7 @@
                     else
                     {
                         <tr>
-                            <td colspan="4" class="text-center py-3">No data brokers found.</td>
+                            <td colspan="4" class="text-center py-3">@(isFiltered ? "No data brokers found matching the filter." : "No data brokers found.")</td>
                         </tr>
                     }
                 </tbody>
@@ -103,9 +108,10 @@
                 <label for="includeFuture">Include future data brokers</label>
             </div>
         </div>
-        @if (dataBrokers != null && dataBrokers.Any())
+        @if (GetDisplayData() != null && GetDisplayData().Any())
         {
             <div class="pagination-container">
+
                 <nav>
                     <ul class="pagination">
                         <li class="page-item @(currentPage == 1 ? "disabled" : "")">
@@ -186,12 +192,85 @@
     </div>
 </div>
 
+<!-- Filter Modal -->
+@if (IsFilterModalVisible)
+{
+    <div class="popup-overlay" @onclick="CloseFilterModal">
+        <div class="popup-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+
+                <button type="button" class="btn-close" @onclick="CloseFilterModal"></button>
+            </div>
+            <div class="popup-body">
+                @if (CurrentFilterColumn == "DataBrokerName")
+                {
+                    <div class="mb-3">
+                        <label for="filterInput" class="form-label">Data Broker Name</label>
+                        <input type="text" id="filterInput" class="form-control" @bind="FilterValue" @bind:event="oninput" placeholder="Enter data broker name..." />
+                    </div>
+                }
+                else if (CurrentFilterColumn == "Status")
+                {
+                    <div class="mb-3">
+                        <label for="filterSelect" class="form-label">Request Status</label>
+                        <select id="filterSelect" class="form-select" @bind="FilterValue">
+                            <option value="">All Statuses</option>
+                            <option value="deleted">Deleted</option>
+                            <option value="optedout">Opted-out</option>
+                            <option value="exempted">Exempted</option>
+                            <option value="recordnotfound">Record not found</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                }
+                else if (CurrentFilterColumn == "UpdatedAt")
+                {
+                    <div class="mb-3">
+                        <label for="filterDate" class="form-label">Date Updated</label>
+                        <input type="date" id="filterDate" class="form-control" @bind="FilterDateValue" />
+                    </div>
+                }
+
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-primary" @onclick="ClearFilter">Clear Filter</button>
+                    <button type="button" class="btn btn-primary" @onclick="ApplyFilter">Apply Filter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Data Broker Details Modal -->
+@if (IsDataBrokerDetailsModalVisible)
+{
+    <div class="popup-overlay" @onclick="CloseDataBrokerDetailsModal">
+        <div class="popup-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <button type="button" class="btn-close" @onclick="CloseDataBrokerDetailsModal"></button>
+            </div>
+            <div class="popup-header">
+                <h3>@(selectedDataBroker?.DatabrokerName ?? "Data Broker")</h3>
+                
+            </div>
+            <div class="popup-body">
+                <h4><strong>Data Broker ID: @(selectedDataBroker?.DatabrokerId.ToString() ?? "N/A")</strong></h4>
+
+                
+                <p>Here is a full list of the data brokers website URLs:</p>
+                <ul>
+                    <li><p>@(selectedDataBroker?.PrimaryWebsite)</p></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
     private List<GetAllDataBrokersDto> dataBrokers;
     private List<GetAllDataBrokersDto> originalDataBrokers = new List<GetAllDataBrokersDto>();
     private int currentPage = 1;
     private int pageSize = 10;
-    private int totalPages => dataBrokers == null ? 0 : (int)Math.Ceiling(dataBrokers.Count / (double)pageSize);
+    private int totalPages => GetDisplayData() == null ? 0 : (int)Math.Ceiling(GetDisplayData().Count / (double)pageSize);
     private string errorMessage;
     private string successMessage;
 
@@ -203,10 +282,21 @@
     private string sortColumn = "";
     private bool sortAscending = true;
 
+    // Filter variables
+    private bool IsFilterModalVisible = false;
+    private string CurrentFilterColumn = "";
+    private string FilterValue = "";
+    private DateTime? FilterDateValue = null;
+    private List<GetAllDataBrokersDto> filteredDataBrokers = new();
+    private bool isFiltered = false;
+
+    // Data Broker Details Modal variables
+    private bool IsDataBrokerDetailsModalVisible = false;
+    private GetAllDataBrokersDto? selectedDataBroker = null;
+
     protected override async Task OnInitializedAsync()
     {
         SharedRequestData.OnRequestIdChanged += HandleRequestIdChanged;
-       
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -345,7 +435,7 @@
     private string GetStatusLabel(string? status)
     {
         if (string.IsNullOrEmpty(status))
-            return "";
+            return "N/A";
 
         return status.ToLower() switch
         {
@@ -517,5 +607,86 @@
     private void ReturnToPreviousPage()
     {
         NavigationManager.NavigateTo("/droprequest");
+    }
+
+    // Filter methods
+    private void ShowFilterModal(string columnName)
+    {
+        CurrentFilterColumn = columnName;
+        FilterValue = "";
+        IsFilterModalVisible = true;
+        StateHasChanged();
+    }
+
+    private void CloseFilterModal()
+    {
+        IsFilterModalVisible = false;
+        CurrentFilterColumn = "";
+        FilterValue = "";
+        StateHasChanged();
+    }
+
+    private string GetFilterColumnDisplayName()
+    {
+        return CurrentFilterColumn switch
+        {
+            "DataBrokerName" => "Data Broker Name",
+            "Status" => "Request Status",
+            "UpdatedAt" => "Date Updated",
+            _ => CurrentFilterColumn
+        };
+    }
+
+    private void ApplyFilter()
+    {
+        if (string.IsNullOrWhiteSpace(FilterValue))
+        {
+            ClearFilter();
+            return;
+        }
+
+        var originalData = dataBrokers ?? new List<GetAllDataBrokersDto>();
+        filteredDataBrokers = CurrentFilterColumn switch
+        {
+            "DataBrokerName" => originalData.Where(x => x.DatabrokerName?.Contains(FilterValue, StringComparison.OrdinalIgnoreCase) == true).ToList(),
+            "Status" => originalData.Where(x => x.Status?.Equals(FilterValue, StringComparison.OrdinalIgnoreCase) == true).ToList(),
+            "UpdatedAt" => originalData.Where(x => x.UpdatedAt?.ToString("yyyy-MM-dd") == FilterValue).ToList(),
+            _ => originalData
+        };
+
+        isFiltered = true;
+        currentPage = 1; // Reset to first page
+        CloseFilterModal();
+        StateHasChanged();
+    }
+
+    private void ClearFilter()
+    {
+        filteredDataBrokers.Clear();
+        isFiltered = false;
+        FilterValue = "";
+        currentPage = 1; // Reset to first page
+        CloseFilterModal();
+        StateHasChanged();
+    }
+
+    private List<GetAllDataBrokersDto> GetDisplayData()
+    {
+        return isFiltered ? filteredDataBrokers : dataBrokers;
+    }
+
+    // Data Broker Details Modal methods
+    private void ShowDataBrokerDetails(GetAllDataBrokersDto dataBroker)
+    {
+        selectedDataBroker = dataBroker;
+        IsDataBrokerDetailsModalVisible = true;
+        StateHasChanged();
+    }
+
+    private void CloseDataBrokerDetailsModal()
+    {
+        IsDataBrokerDetailsModalVisible = false;
+        selectedDataBroker = null;
+        StateHasChanged();
     }
 }

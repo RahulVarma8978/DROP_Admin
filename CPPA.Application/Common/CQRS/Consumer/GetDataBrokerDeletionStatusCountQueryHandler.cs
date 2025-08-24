@@ -83,7 +83,7 @@ namespace CPPA.Application.Common.CQRS.Consumer
                     );
 
                 // priority map
-                const int EXEMPTED = 0;
+                
                 const int DELETED = 1;
                 const int OPTED_OUT = 2;
                 const int NOT_FOUND = 3;
@@ -91,7 +91,7 @@ namespace CPPA.Application.Common.CQRS.Consumer
 
                 int? MapToPriority(Guid id)
                 {
-                    if (id == DeletionStatusIds.Exempted) return EXEMPTED;
+                    
                     if (id == DeletionStatusIds.DeletionCompleted) return DELETED;
                     if (id == DeletionStatusIds.OptedOut) return OPTED_OUT;
                     if (id == DeletionStatusIds.NotFound) return NOT_FOUND;
@@ -99,7 +99,7 @@ namespace CPPA.Application.Common.CQRS.Consumer
                     return null;
                 }
 
-                int exemptedCount = 0;
+                
                 int deletedCount = 0;
                 int optedOutCount = 0;
                 int notFoundCount = 0;
@@ -134,7 +134,7 @@ namespace CPPA.Application.Common.CQRS.Consumer
 
                     switch (status)
                     {
-                        case EXEMPTED: exemptedCount++; break;
+                        
                         case DELETED: deletedCount++; break;
                         case OPTED_OUT: optedOutCount++; break;
                         case NOT_FOUND: notFoundCount++; break;
@@ -146,7 +146,6 @@ namespace CPPA.Application.Common.CQRS.Consumer
                 {
                     RequestId = request.RequestId,
                     TotalDataBrokers = statusesByBroker.Count,
-                    Exempted = exemptedCount,
                     Deleted = deletedCount,
                     OptedOut = optedOutCount,
                     NotFound = notFoundCount,
