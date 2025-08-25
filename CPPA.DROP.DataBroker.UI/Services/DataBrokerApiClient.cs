@@ -6,6 +6,10 @@ using Microsoft.Identity.Web;
 using Newtonsoft.Json;
 using System.Net.Http.Json;
 using System.Text.Json;
+using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.SharedKernel.DTOs.DataBrokers;
+using CPPA.SharedKernel.DTOs.Zendesk;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -357,6 +361,23 @@ namespace CPPA.DROP.DataBroker.UI.Services
             }
             throw new HttpRequestException($"Error fetching dropdown");
         }
+
+        public async Task<ApiResult> CreateZendeskTicketAsync(ContactFormModel request)
+        {
+            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            var scopes = _configuration["Api:Scopes"]?.Split(" ");
+            var accessToken = await _tokenAcquisition.GetAccessTokenForUserAsync(scopes);
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+            var response = await client.PostAsJsonAsync("api/zendesk/create", request);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<ApiResult>();
+            }
+
+            throw new HttpRequestException($"Error creating Zendesk ticket: {response.ReasonPhrase}");
+        }
+
 
         public async Task<byte[]> GetDatabrokerPaymentInvoiceAsync(string id)
         {

@@ -22,8 +22,8 @@ namespace CPPA.Application.Common.CQRS.Consumer
             IGenericRepository<ConsumerNamesDeletionStatus> consumerNamesDeletionStatusRepository,
             IGenericRepository<ConsumerPhonesDeletionStatus> consumerPhonesDeletionStatusRepository,
             IGenericRepository<DeletionStatus> deletionStatusRepository,
-            ILogger<GetDataBrokerDeletionStatusCountQueryHandler> logger) 
-        { 
+            ILogger<GetDataBrokerDeletionStatusCountQueryHandler> logger)
+        {
             _consumerEmailDeletionStatusRepository = consumerEmailDeletionStatusRepository;
             _consumerDeviceDeletionStatusRepository = consumerDeviceDeletionStatusRepository;
             _consumerNamesDeletionStatusRepository = consumerNamesDeletionStatusRepository;
@@ -44,22 +44,30 @@ namespace CPPA.Application.Common.CQRS.Consumer
 
                 var deviceDeletionStatusPairs = await deviceQuery
                     .Where(x => x.RequestId == request.RequestId)
-                    .Select(x => new { x.DeletionStatusId, x.DataBrokerId })
+                    .Include(x => x.DataBroker)
+                    .Include(x => x.DeletionStatus)
+                    .Select(x => new { x.DeletionStatusId, x.DataBrokerId, x.DataBroker.OrganizationName, x.DeletionStatus.StatusDescription, x.UpdatedAt, x.CreatedAt })
                     .ToListAsync(cancellationToken);
 
                 var emailDeletionStatusPairs = await emailQuery
                     .Where(x => x.RequestId == request.RequestId)
-                    .Select(x => new { x.DeletionStatusId, x.DataBrokerId })
+                    .Include(x => x.DataBroker)
+                    .Include(x => x.DeletionStatus)
+                    .Select(x => new { x.DeletionStatusId, x.DataBrokerId, x.DataBroker.OrganizationName, x.DeletionStatus.StatusDescription, x.UpdatedAt, x.CreatedAt })
                     .ToListAsync(cancellationToken);
 
                 var namesDeletionStatusPairs = await namesQuery
                     .Where(x => x.RequestId == request.RequestId)
-                    .Select(x => new { x.DeletionStatusId, x.DataBrokerId })
+                    .Include(x => x.DataBroker)
+                    .Include(x => x.DeletionStatus)
+                    .Select(x => new { x.DeletionStatusId, x.DataBrokerId, x.DataBroker.OrganizationName, x.DeletionStatus.StatusDescription, x.UpdatedAt, x.CreatedAt })
                     .ToListAsync(cancellationToken);
 
                 var phonesDeletionStatusPairs = await phonesQuery
                     .Where(x => x.RequestId == request.RequestId)
-                    .Select(x => new { x.DeletionStatusId, x.DataBrokerId })
+                    .Include(x => x.DataBroker)
+                    .Include(x => x.DeletionStatus)
+                    .Select(x => new { x.DeletionStatusId, x.DataBrokerId, x.DataBroker.OrganizationName, x.DeletionStatus.StatusDescription, x.UpdatedAt, x.CreatedAt })
                     .ToListAsync(cancellationToken);
 
                 var allPairs = deviceDeletionStatusPairs
@@ -71,11 +79,11 @@ namespace CPPA.Application.Common.CQRS.Consumer
                     .GroupBy(p => p.DataBrokerId)
                     .ToDictionary(
                         g => g.Key,
-                        g => g.Select(p => p.DeletionStatusId).ToList()
+                        g => g.Select(p => new { p.DeletionStatusId, p.OrganizationName, p.StatusDescription, p.UpdatedAt, p.CreatedAt }).ToList()
                     );
 
                 // priority map
-                const int EXEMPTED = 0;
+                
                 const int DELETED = 1;
                 const int OPTED_OUT = 2;
                 const int NOT_FOUND = 3;
@@ -83,7 +91,7 @@ namespace CPPA.Application.Common.CQRS.Consumer
 
                 int? MapToPriority(Guid id)
                 {
-                    if (id == DeletionStatusIds.Exempted) return EXEMPTED;
+                    
                     if (id == DeletionStatusIds.DeletionCompleted) return DELETED;
                     if (id == DeletionStatusIds.OptedOut) return OPTED_OUT;
                     if (id == DeletionStatusIds.NotFound) return NOT_FOUND;
@@ -91,26 +99,42 @@ namespace CPPA.Application.Common.CQRS.Consumer
                     return null;
                 }
 
-                int exemptedCount = 0;
+                
                 int deletedCount = 0;
                 int optedOutCount = 0;
                 int notFoundCount = 0;
                 int pendingCount = 0;
+                var details = new List<DataBrokerDeletionStatusDetails>();
 
-                foreach(var eachDataBroker in statusesByBroker)
+                foreach (var eachDataBroker in statusesByBroker)
                 {
                     var dataBrokerId = eachDataBroker.Key;
                     var dataBrokerStatusList = eachDataBroker.Value;
 
                     var status = dataBrokerStatusList
-                        .Select(MapToPriority)
+                        .Select(s => MapToPriority(s.DeletionStatusId))
                         .Where(p => p.HasValue)
                         .Select(p => p.Value)
                         .Min();
 
+                    // Get the status details for this data broker
+                    var statusDetails = dataBrokerStatusList
+                        .Where(s => MapToPriority(s.DeletionStatusId) == status)
+                        .FirstOrDefault();
+
+                    if (statusDetails != null)
+                    {
+                        details.Add(new DataBrokerDeletionStatusDetails
+                        {
+                            DatabrokerName = statusDetails.OrganizationName,
+                            DeletionStatus = statusDetails.StatusDescription,
+                            DateUpdated = statusDetails.UpdatedAt??statusDetails.CreatedAt
+                        });
+                    }
+
                     switch (status)
                     {
-                        case EXEMPTED: exemptedCount++; break;
+                        
                         case DELETED: deletedCount++; break;
                         case OPTED_OUT: optedOutCount++; break;
                         case NOT_FOUND: notFoundCount++; break;
@@ -121,15 +145,17 @@ namespace CPPA.Application.Common.CQRS.Consumer
                 return new DataBrokerDeletionStatusCountDto
                 {
                     RequestId = request.RequestId,
-                    Exempted = exemptedCount,
+                    TotalDataBrokers = statusesByBroker.Count,
                     Deleted = deletedCount,
                     OptedOut = optedOutCount,
                     NotFound = notFoundCount,
-                    Pending = pendingCount
+                    Pending = pendingCount,
+                    details = details
                 };
 
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
                 _logger.LogError(ex, "GetDeletionStatusBrokerCounts failed: {Message}", ex.Message);
                 throw;
             }

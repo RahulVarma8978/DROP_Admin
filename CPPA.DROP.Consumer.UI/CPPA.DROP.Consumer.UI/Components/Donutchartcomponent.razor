@@ -10,38 +10,88 @@
                 var centerX = 100;
                 var centerY = 100;
                 var strokeWidth = 35;
+                var allValuesZero = Data.All(x => x.Value == 0);
             }
 
-            @for (int i = 0; i < Data.Count; i++)
+            @* Show black circle when all values are 0 *@
+            @if (allValuesZero)
             {
-                var item = Data[i];
-                var percentage = total > 0 ? (double)item.Value / total : 0;
-                var angle = percentage * 360;
-                var startAngle = currentAngle;
-                var endAngle = currentAngle + angle;
+                <circle cx="@centerX" cy="@centerY" r="@radius"
+                        stroke="black"
+                        stroke-width="@strokeWidth"
+                        fill="none" />
+            }
+            @* Special case: Single item with 100% (full circle) *@
+            else if (Data.Count == 1 && total > 0)
+            {
+                var item = Data[0];
+                var percentage = (double)item.Value / total;
 
-                // Convert angles to radians
-                var startAngleRad = startAngle * Math.PI / 180;
-                var endAngleRad = endAngle * Math.PI / 180;
+                @if (percentage >= 0.999) @* Treat as full circle if 99.9% or more *@
+                {
+                    <circle cx="@centerX" cy="@centerY" r="@radius"
+                            stroke="@item.Color"
+                            stroke-width="@strokeWidth"
+                            fill="none" />
+                }
+                else
+                {
+                    @* Normal arc drawing for single partial item *@
+                    var angle = percentage * 360;
+                    var startAngle = currentAngle;
+                    var endAngle = currentAngle + angle;
 
-                // Calculate arc coordinates
-                var x1 = centerX + radius * Math.Cos(startAngleRad);
-                var y1 = centerY + radius * Math.Sin(startAngleRad);
-                var x2 = centerX + radius * Math.Cos(endAngleRad);
-                var y2 = centerY + radius * Math.Sin(endAngleRad);
+                    var startAngleRad = startAngle * Math.PI / 180;
+                    var endAngleRad = endAngle * Math.PI / 180;
 
-                // Determine if arc is large (more than 180 degrees)
-                var largeArcFlag = angle > 180 ? 1 : 0;
+                    var x1 = centerX + radius * Math.Cos(startAngleRad);
+                    var y1 = centerY + radius * Math.Sin(startAngleRad);
+                    var x2 = centerX + radius * Math.Cos(endAngleRad);
+                    var y2 = centerY + radius * Math.Sin(endAngleRad);
 
-                // Create the arc path
-                var pathData = $"M {x1} {y1} A {radius} {radius} 0 {largeArcFlag} 1 {x2} {y2}";
+                    var largeArcFlag = angle > 180 ? 1 : 0;
+                    var pathData = $"M {x1} {y1} A {radius} {radius} 0 {largeArcFlag} 1 {x2} {y2}";
 
-                <path d="@pathData"
-                      stroke="@item.Color"
-                      stroke-width="@strokeWidth"
-                      fill="none" />
+                    <path d="@pathData"
+                          stroke="@item.Color"
+                          stroke-width="@strokeWidth"
+                          fill="none" />
+                }
+            }
+            else
+            {
+                @* Multiple items - normal arc drawing *@
+                @for (int i = 0; i < Data.Count; i++)
+                {
+                    var item = Data[i];
+                    var percentage = total > 0 ? (double)item.Value / total : 0;
+                    var angle = percentage * 360;
+                    var startAngle = currentAngle;
+                    var endAngle = currentAngle + angle;
 
-                currentAngle += angle;
+                    // Convert angles to radians
+                    var startAngleRad = startAngle * Math.PI / 180;
+                    var endAngleRad = endAngle * Math.PI / 180;
+
+                    // Calculate arc coordinates
+                    var x1 = centerX + radius * Math.Cos(startAngleRad);
+                    var y1 = centerY + radius * Math.Sin(startAngleRad);
+                    var x2 = centerX + radius * Math.Cos(endAngleRad);
+                    var y2 = centerY + radius * Math.Sin(endAngleRad);
+
+                    // Determine if arc is large (more than 180 degrees)
+                    var largeArcFlag = angle > 180 ? 1 : 0;
+
+                    // Create the arc path
+                    var pathData = $"M {x1} {y1} A {radius} {radius} 0 {largeArcFlag} 1 {x2} {y2}";
+
+                    <path d="@pathData"
+                          stroke="@item.Color"
+                          stroke-width="@strokeWidth"
+                          fill="none" />
+
+                    currentAngle += angle;
+                }
             }
         </svg>
 

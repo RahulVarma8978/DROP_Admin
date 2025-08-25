@@ -14,16 +14,26 @@ namespace CPPA.DROP.Consumer.UI.Services
         public Guid CurrentRequestId { get; private set; }
         public Guid CurrentConsumerGuidId { get; private set; }
 
-
         // To store pending databroker selections before form submission
         public List<GetAllDataBrokersDto> PendingSelections { get; private set; } = new List<GetAllDataBrokersDto>();
+
+        // To store form data during navigation
+        public ConsumerIdentityFormDto? StoredFormData { get; private set; }
+        public bool HasStoredFormData => StoredFormData != null;
+
+        // To manage authentication reset state
+        public bool ShouldResetAuthentication { get; private set; } = false;
+
+        // To store processing date for success page
+        public string ProcessingDate { get; private set; } = string.Empty;
+
         private readonly AuthenticationStateProvider _authStateProvider;
         private readonly ConsumerApiClient _consumerApiClient;
 
         public SharedRequestService(AuthenticationStateProvider authStateProvider, ConsumerApiClient consumerApiClient)
         {
             _authStateProvider = authStateProvider;
-            _consumerApiClient = consumerApiClient; 
+            _consumerApiClient = consumerApiClient;
         }
 
         // Method to update the RequestID
@@ -47,6 +57,52 @@ namespace CPPA.DROP.Consumer.UI.Services
         public void ClearPendingSelections()
         {
             PendingSelections.Clear();
+        }
+
+        // Save form data for navigation
+        public void SaveFormData(ConsumerIdentityFormDto formData)
+        {
+            StoredFormData = formData;
+        }
+
+        // Retrieve and clear stored form data
+        public ConsumerIdentityFormDto? GetAndClearStoredFormData()
+        {
+            var data = StoredFormData;
+            StoredFormData = null;
+            return data;
+        }
+
+        // Clear stored form data
+        public void ClearStoredFormData()
+        {
+            StoredFormData = null;
+        }
+
+        // Set authentication reset flag
+        public void SetAuthenticationReset()
+        {
+            ShouldResetAuthentication = true;
+        }
+
+        // Clear authentication reset flag
+        public void ClearAuthenticationReset()
+        {
+            ShouldResetAuthentication = false;
+        }
+
+        // Set processing date for success page
+        public void SetProcessingDate(string processingDate)
+        {
+            ProcessingDate = processingDate;
+        }
+
+        // Get and clear processing date
+        public string GetAndClearProcessingDate()
+        {
+            var date = ProcessingDate;
+            ProcessingDate = string.Empty;
+            return date;
         }
 
         // Event to notify subscribers when RequestID changes
@@ -75,7 +131,7 @@ namespace CPPA.DROP.Consumer.UI.Services
             try
             {
                 // Get the most recent drop request for the consumer
-                var dropRequest = await _consumerApiClient.GetDropRequestByConsumerGuidAsync(consumerGuid);
+                var (dropRequest, _) = await _consumerApiClient.GetDropRequestByConsumerGuidAsync(consumerGuid);
                 return dropRequest?.Id;
             }
             catch (Exception)

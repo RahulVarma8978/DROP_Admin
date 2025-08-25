@@ -261,7 +261,7 @@ h1:focus {
     .popup-body p {
         margin: 0 0 1rem 0;
         line-height: 1.6;
-        font-size: 1.2rem;
+        font-size: 1rem;
     }
 
     .popup-body ul {
@@ -292,6 +292,13 @@ h1:focus {
     .popup-actions .btn {
         min-width: 140px;
     }
+.table-row-white {
+    background-color: white;
+}
+
+.table-row-gray {
+    background-color: #F2F2F4;
+}
 
 @media (max-width: 640.98px) {
     .consent-checkbox {

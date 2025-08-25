@@ -13,10 +13,10 @@
 @inject IJSRuntime JSRuntime
 @inject IConfiguration Configuration
 @inject IHttpClientFactory HttpClientFactory
-@inject PageTitleService PageTitleService
+
 
 <PageTitle>Check Eligibility</PageTitle>
-
+<PagetitleComponent Title="Verify you're a California resident" />
 <div class="eligibility-container">
     <div class="stepper-wrapper">
         <div class="step">
@@ -172,11 +172,6 @@
         new AuthOption("Get started with PII", "OidcPIIConfig"),
         new AuthOption("Use Login.gov", "OidcConfig")
     };
-    protected override void OnInitialized()
-    {
-
-        PageTitleService.SetPageTitle("Verify you're a California resident");
-    }
     protected override async Task OnInitializedAsync()
     {
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
@@ -199,43 +194,42 @@
         {
             try
             {
-                await JSRuntime.InvokeVoidAsync("console.log", "Checking reCAPTCHA v3 initialization");
+                
                 var grecaptchaExists = await JSRuntime.InvokeAsync<bool>("eval", "typeof grecaptcha !== 'undefined'");
                 if (!grecaptchaExists)
                 {
                     errorMessage = "reCAPTCHA v3 failed to load. Please check your network or try again.";
                     StateHasChanged();
                 }
-                else
-                {
-                    await JSRuntime.InvokeVoidAsync("console.log", "reCAPTCHA v3 initialized successfully");
-                }
+               
             }
             catch (Exception ex)
             {
                 errorMessage = $"reCAPTCHA v3 initialization error: {ex.Message}";
                 StateHasChanged();
             }
+        }
 
-            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-            var user = authState.User;
+        // Check authentication state on every render (not just first render)
+        // This ensures we catch users returning from authentication
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
 
-            if (user.Identity != null && user.Identity.IsAuthenticated)
+        if (user.Identity != null && user.Identity.IsAuthenticated)
+        {
+            var californiaResident = user.FindFirst("res_us_ca")?.Value ?? string.Empty;
+
+            if (californiaResident == "1")
             {
-                var californiaResident = user.FindFirst("res_us_ca")?.Value ?? string.Empty;
-
-                if (californiaResident == "1")
-                {
-                    // California resident
-                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
-                    Navigation.NavigateTo("authentication/login?returnUrl=/dropRequest", forceLoad: true);
-                }
-                else
-                {
-                    // Non-California resident
-                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
-                    Navigation.NavigateTo("authentication/login?returnUrl=/NonCAResident", forceLoad: true);
-                }
+                // California resident
+                await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
+                Navigation.NavigateTo("/dropRequest", forceLoad: true);
+            }
+            else
+            {
+                // Non-California resident
+                await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
+                Navigation.NavigateTo("/NonCAResident", forceLoad: true);
             }
         }
     }
@@ -253,12 +247,22 @@
             var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
             if (authState?.User?.Identity != null && !authState.User.Identity.IsAuthenticated)
             {
-                Navigation.NavigateTo("authentication/login?returnUrl=/droprequest", forceLoad: true);
-                //Navigation.NavigateTo("authentication/login", forceLoad: true);
+                // Don't hardcode return URL - let the authentication complete first
+                Navigation.NavigateTo("authentication/login?returnUrl=/check-eligibility", forceLoad: true);
             }
             else
             {
-                Navigation.NavigateTo("/dropRequest", forceLoad: true);
+                // If already authenticated, check residency and redirect appropriately
+                var californiaResident = authState.User.FindFirst("res_us_ca")?.Value ?? string.Empty;
+
+                if (californiaResident == "1")
+                {
+                    Navigation.NavigateTo("/dropRequest", forceLoad: true);
+                }
+                else
+                {
+                    Navigation.NavigateTo("/NonCAResident", forceLoad: true);
+                }
             }
         }
         catch (Exception ex)
