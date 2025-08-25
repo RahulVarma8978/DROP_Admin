@@ -44,7 +44,6 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 0;
 }
 
     .data-field:last-child {
@@ -106,12 +105,13 @@
     font-size: 30px;
     cursor: pointer;
     padding: 0;
-    width: 400px;
+    width: 24px;
     height: 24px;
     display: flex;
     align-items: center;
     justify-content: center;
     outline: none;
+    margin-right:200px;
 }
     .remove-button:focus {
         outline: none; 
@@ -136,7 +136,15 @@
     margin-bottom: 20px;
     margin-left:34px;
 }
-
+.popup-actions{
+    justify-content:space-between;
+}
+.popup-content{
+    padding:40px;
+}
+    .popup-content p{
+        margin-bottom:40px;
+    }
 .btn-submit {
     background-color: #046B99;
     color: white;
@@ -223,14 +231,27 @@
         box-shadow: 0 0 0 2px rgba(4, 107, 153, 0.25);
     }
 
+.processing-message {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-radius: 4px;
+    padding: 15px;
+    margin-top: 20px;
+}
 
+    .processing-message .text-danger {
+        color: #dc3545 !important;
+        font-size: 16px;
+        line-height: 1.5;
+        margin: 0;
+    }
 .text-danger {
     color: #dc3545;
     font-size: 12px;
     margin-top: 4px;
 }
 .phone-verification {
-    margin-top: 10px;
     padding: 10px;
     border-radius: 4px;
 }

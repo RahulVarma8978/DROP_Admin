@@ -59,6 +59,7 @@ namespace CPPA.Application.Common.CQRS.Consumer
                     {
                         DatabrokerId = db.Id,
                         DatabrokerName = db.OrganizationName,
+                        PrimaryWebsite = db.PrimaryWebSite,
                         DropRequestStatus = dropRequestStatusQuery
                             .Where(drs => drs.DataBrokerId == db.Id)
                             .OrderByDescending(drs => drs.UpdatedAt)
@@ -97,6 +98,7 @@ namespace CPPA.Application.Common.CQRS.Consumer
                     {
                         DatabrokerId = db.DatabrokerId,
                         DatabrokerName = db.DatabrokerName,
+                        PrimaryWebsite = db.PrimaryWebsite,
                         RequestId = db.DropRequestStatus?.DropRequestId,
                         StatusCodeId = db.DropRequestStatus?.DropRequestStatusId,
                         Status = db.StatusCodeDescription ?? "N/A",
@@ -112,6 +114,7 @@ namespace CPPA.Application.Common.CQRS.Consumer
                     {
                         DatabrokerId = db.DatabrokerId,
                         DatabrokerName = db.DatabrokerName,
+                        PrimaryWebsite = db.PrimaryWebsite,
                         RequestId = db.DropRequestStatus?.DropRequestId,
                         StatusCodeId = db.DropRequestStatus?.DropRequestStatusId,
                         Status = db.StatusCodeDescription ?? "N/A",

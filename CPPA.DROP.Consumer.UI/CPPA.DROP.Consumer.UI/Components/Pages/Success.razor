@@ -18,7 +18,7 @@
 @rendermode InteractiveServer
 
 @page "/success"
-
+<PagetitleComponent Title="Deletion request submitted" />
 <div class="eligibility-container">
     <div class="whats-next-section">
         <h2>You successfully submitted a request to delete your data.</h2>
@@ -100,6 +100,14 @@
                 Print
             </button>
         </div>
+
+        @if (showDropRequestMessage)
+        {
+            <div class="text-danger mt-3 d-flex justify-content-between align-items-start">
+                Only one request can be processed every 45 days.<br />
+                Your updated request has been submitted and will be processed after: @dropRequestProcessDate
+            </div>
+        }
     </div>
 
     <div class="feedback-section">
@@ -130,11 +138,8 @@
     private bool cppaNewsletter = false;
     private bool emailSent = false;
     private string userId = string.Empty;
-
-    protected override void OnInitialized()
-    {
-        PageTitleService.SetPageTitle("Deletion request submitted");
-    }
+    private bool showDropRequestMessage = false;
+    private string dropRequestProcessDate = string.Empty;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -185,12 +190,30 @@
                         };
                 }
 
-                var dropRequest = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumer.Id);
+                var (dropRequest,_) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumer.Id);
                 if (dropRequest != null)
                 {
                     requestId = dropRequest.Id;
                     // Notify navigation service that user has a request
                     NavigationStateService.SetRequestIdStatus(true);
+
+                   
+                    try
+                    {
+                        var (_, dropRequestCount) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumer.Id);
+
+                        // Show message only if this is NOT the first drop request (count > 1)
+                        if (dropRequestCount > 1)
+                        {
+                            showDropRequestMessage = true;
+                            dropRequestProcessDate = dropRequest.CreatedAt.AddDays(45).ToString("MM/dd/yyyy");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error getting drop request count: {ex.Message}");
+                        // If we can't get the count, don't show the message to be safe
+                    }
                 }
 
                 if (consumerIdentity == null)
@@ -291,6 +314,11 @@
 
     private void NavigateToDropRequest()
     {
+        // Set flag that user is navigating from Success page to Consumer Dashboard
+        if (showDropRequestMessage)
+        {
+            NavigationStateService.SetCameFromSuccessPage(true, dropRequestProcessDate);
+        }
         Navigation.NavigateTo("/droprequest");
     }
 

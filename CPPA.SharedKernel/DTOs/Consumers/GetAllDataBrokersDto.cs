@@ -14,5 +14,6 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         public DateTime? UpdatedAt { get; set; }
         public bool IsSelected { get; set; }
         public bool OriginalIsSelected { get; set; }
+        public string? PrimaryWebsite { get; set; }
     }
 }
