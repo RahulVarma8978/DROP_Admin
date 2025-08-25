@@ -113,7 +113,7 @@
                                           OnRemove="@(() => CancelAddZip())">
                         <InputForms>
                             <div style="display: flex; width:65%">
-                                <InputText @bind-Value="newZip.ZipCode" class="form-control" />
+                                <InputText @bind-Value="newZip.ZipCode" class="form-control" maxlength="5" />
                             </div>
                             @if (IsZipCodeDuplicate(newZip.ZipCode))
                             {
