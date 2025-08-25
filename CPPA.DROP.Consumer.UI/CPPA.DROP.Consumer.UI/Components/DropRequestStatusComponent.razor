@@ -41,8 +41,10 @@
     <div class="popup-overlay" @onclick="CloseDeletedModal">
         <div class="popup-content" @onclick:stopPropagation="true">
             <div class="modal-header">
-                <h3>Deleted</h3>
                 <button type="button" class="btn-close" @onclick="CloseDeletedModal"></button>
+            </div>
+            <div class="popup-header">
+                <h3>Deleted</h3>
             </div>
             <div class="popup-body">
                 <p>These data brokers have deleted your data and will no longer sell your information. Data brokers are required to delete your personal information covered by the Delete Act at your request. However, some information is exempt. See the 'Exempted' definition for more details.</p>
@@ -52,18 +54,18 @@
                     <div class="alert alert-danger py-1 my-2">@errorMessage</div>
                 }
 
-                <div class="table-responsive">
-                    <table class="table table-bordered border-dark mb-1">
+                <div class="table-container">
+                    <table class="grid-table">
                         <thead>
                             <tr>
-                                <th style="width: 160px;" class="sortable-header" @onclick='() => SortStatusTable("DataBrokerName")'>
+                                <th class="databroker-name-column sortable-header" @onclick='() => ShowFilterModal("DataBrokerName")'>
                                     Data broker
-                                    <span class="sort-icon">@(GetSortIcon("DataBrokerName"))</span>
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
                                 </th>
-                                <th style="width: 100px;">Request Status</th>
-                                <th style="width: 75px;" class="sortable-header" @onclick='() => SortStatusTable("DateUpdated")'>
+                                <th class="request-status-column">Request Status</th>
+                                <th class="date-updated-column sortable-header" @onclick='() => ShowFilterModal("DateUpdated")'>
                                     Date updated
-                                    <span class="sort-icon">@(GetSortIcon("DateUpdated"))</span>
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
                                 </th>
                             </tr>
                         </thead>
@@ -71,7 +73,7 @@
                             @if (isLoadingStatusDetails)
                             {
                                 <tr>
-                                    <td colspan="3" class="text-center py-1">Loading status details...</td>
+                                    <td colspan="3" class="text-center py-3">Loading status details...</td>
                                 </tr>
                             }
                             else if (GetCurrentPageItems().Any())
@@ -81,12 +83,12 @@
                                     var status = GetCurrentPageItems()[i];
                                     var rowClass = i % 2 == 0 ? "table-row-white" : "table-row-gray";
                                     <tr class="@rowClass">
-                                        <td class="py-1">@status.DataBrokerName</td>
-                                        <td class="py-1">
+                                        <td class="py-2">@status.DataBrokerName</td>
+                                        <td class="py-2">
                                             <span class="status-indicator status-deleted"></span>
                                             Deleted
                                         </td>
-                                        <td class="py-1">
+                                        <td class="py-2">
                                             @(status.DateUpdated.ToString("MM/dd/yy"))
                                         </td>
                                     </tr>
@@ -95,7 +97,7 @@
                             else
                             {
                                 <tr>
-                                    <td colspan="3" class="text-center py-1">No data brokers found with this status.</td>
+                                    <td colspan="3" class="text-center py-3">No data brokers found with this status.</td>
                                 </tr>
                             }
                         </tbody>
@@ -176,7 +178,7 @@
             </div>
             <div class="popup-footer">
                 <div style="text-align: center;">
-                    <a  class="link" style="cursor:pointer" @onclick="CloseDeletedModal">Close</a>
+                    <a class="link" style="cursor:pointer" @onclick="CloseDeletedModal">Close</a>
                 </div>
             </div>
         </div>
@@ -189,8 +191,10 @@
     <div class="popup-overlay" @onclick="CloseOptedOutModal">
         <div class="popup-content" @onclick:stopPropagation="true">
             <div class="modal-header">
-                <h3>Opted-out of sale</h3>
                 <button type="button" class="btn-close" @onclick="CloseOptedOutModal"></button>
+            </div>
+            <div class="popup-header">
+                <h3>Opted-out of sale</h3>
             </div>
             <div class="popup-body">
                 <p>Data brokers found multiple people linked with the information you submitted. For now, these data brokers still have your data, but can no longer sell it. If you want them to delete your data, try updating your profile with more information.</p>
@@ -200,18 +204,18 @@
                     <div class="alert alert-danger py-1 my-2">@errorMessage</div>
                 }
 
-                <div class="table-responsive">
-                    <table class="table table-bordered border-dark mb-1">
+                <div class="table-container">
+                    <table class="grid-table">
                         <thead>
                             <tr>
-                                <th style="width: 160px;" class="sortable-header" @onclick='() => SortStatusTable("DataBrokerName")'>
+                                <th class="databroker-name-column sortable-header" @onclick='() => ShowFilterModal("DataBrokerName")'>
                                     Data broker
-                                    <span class="sort-icon">@(GetSortIcon("DataBrokerName"))</span>
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
                                 </th>
-                                <th style="width: 100px;">Request Status</th>
-                                <th style="width: 75px;" class="sortable-header" @onclick='() => SortStatusTable("DateUpdated")'>
+                                <th class="request-status-column">Request Status</th>
+                                <th class="date-updated-column sortable-header" @onclick='() => ShowFilterModal("DateUpdated")'>
                                     Date updated
-                                    <span class="sort-icon">@(GetSortIcon("DateUpdated"))</span>
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
                                 </th>
                             </tr>
                         </thead>
@@ -219,7 +223,7 @@
                             @if (isLoadingStatusDetails)
                             {
                                 <tr>
-                                    <td colspan="3" class="text-center py-1">Loading status details...</td>
+                                    <td colspan="3" class="text-center py-3">Loading status details...</td>
                                 </tr>
                             }
                             else if (GetCurrentPageItems().Any())
@@ -229,12 +233,12 @@
                                     var status = GetCurrentPageItems()[i];
                                     var rowClass = i % 2 == 0 ? "table-row-white" : "table-row-gray";
                                     <tr class="@rowClass">
-                                        <td class="py-1">@status.DataBrokerName</td>
-                                        <td class="py-1">
+                                        <td class="py-2">@status.DataBrokerName</td>
+                                        <td class="py-2">
                                             <span class="status-indicator status-opted-out"></span>
                                             Opted-out
                                         </td>
-                                        <td class="py-1">
+                                        <td class="py-2">
                                             @(status.DateUpdated.ToString("MM/dd/yy"))
                                         </td>
                                     </tr>
@@ -243,7 +247,7 @@
                             else
                             {
                                 <tr>
-                                    <td colspan="3" class="text-center py-1">No data brokers found with this status.</td>
+                                    <td colspan="3" class="text-center py-3">No data brokers found with this status.</td>
                                 </tr>
                             }
                         </tbody>
@@ -337,8 +341,10 @@
     <div class="popup-overlay" @onclick="CloseExemptedModal">
         <div class="popup-content" @onclick:stopPropagation="true">
             <div class="modal-header">
-                <h3>Exempted</h3>
                 <button type="button" class="btn-close" @onclick="CloseExemptedModal"></button>
+            </div>
+            <div class="popup-header">
+                <h3>Exempted</h3>
             </div>
             <div class="popup-body">
                 <p>These data brokers have data about you but haven't deleted it because it's exempt under the law. In many cases, this data is subject to privacy protections in other laws, such as sensitive patient health information and information held by financial institutions.</p>
@@ -348,18 +354,18 @@
                     <div class="alert alert-danger py-1 my-2">@errorMessage</div>
                 }
 
-                <div class="table-responsive">
-                    <table class="table table-bordered border-dark mb-1">
+                <div class="table-container">
+                    <table class="grid-table">
                         <thead>
                             <tr>
-                                <th style="width: 160px;" class="sortable-header" @onclick='() => SortStatusTable("DataBrokerName")'>
+                                <th class="databroker-name-column sortable-header" @onclick='() => ShowFilterModal("DataBrokerName")'>
                                     Data broker
-                                    <span class="sort-icon">@(GetSortIcon("DataBrokerName"))</span>
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
                                 </th>
-                                <th style="width: 100px;">Request Status</th>
-                                <th style="width: 75px;" class="sortable-header" @onclick='() => SortStatusTable("DateUpdated")'>
+                                <th class="request-status-column">Request Status</th>
+                                <th class="date-updated-column sortable-header" @onclick='() => ShowFilterModal("DateUpdated")'>
                                     Date updated
-                                    <span class="sort-icon">@(GetSortIcon("DateUpdated"))</span>
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
                                 </th>
                             </tr>
                         </thead>
@@ -367,7 +373,7 @@
                             @if (isLoadingStatusDetails)
                             {
                                 <tr>
-                                    <td colspan="3" class="text-center py-1">Loading status details...</td>
+                                    <td colspan="3" class="text-center py-3">Loading status details...</td>
                                 </tr>
                             }
                             else if (GetCurrentPageItems().Any())
@@ -377,12 +383,12 @@
                                     var status = GetCurrentPageItems()[i];
                                     var rowClass = i % 2 == 0 ? "table-row-white" : "table-row-gray";
                                     <tr class="@rowClass">
-                                        <td class="py-1">@status.DataBrokerName</td>
-                                        <td class="py-1">
+                                        <td class="py-2">@status.DataBrokerName</td>
+                                        <td class="py-2">
                                             <span class="status-indicator status-exempted"></span>
                                             Exempted
                                         </td>
-                                        <td class="py-1">
+                                        <td class="py-2">
                                             @(status.DateUpdated.ToString("MM/dd/yy"))
                                         </td>
                                     </tr>
@@ -391,7 +397,7 @@
                             else
                             {
                                 <tr>
-                                    <td colspan="3" class="text-center py-1">No data brokers found with this status.</td>
+                                    <td colspan="3" class="text-center py-3">No data brokers found with this status.</td>
                                 </tr>
                             }
                         </tbody>
@@ -485,8 +491,10 @@
     <div class="popup-overlay" @onclick="CloseRecordNotFoundModal">
         <div class="popup-content" @onclick:stopPropagation="true">
             <div class="modal-header">
-                <h3>Record not found</h3>
                 <button type="button" class="btn-close" @onclick="CloseRecordNotFoundModal"></button>
+            </div>
+            <div class="popup-header">
+                <h3>Record not found</h3>
             </div>
             <div class="popup-body">
                 <p>These data brokers didn't find data about you. This could be because:</p>
@@ -500,18 +508,18 @@
                     <div class="alert alert-danger py-1 my-2">@errorMessage</div>
                 }
 
-                <div class="table-responsive">
-                    <table class="table table-bordered border-dark mb-1">
+                <div class="table-container">
+                    <table class="grid-table">
                         <thead>
                             <tr>
-                                <th style="width: 160px;" class="sortable-header" @onclick='() => SortStatusTable("DataBrokerName")'>
+                                <th class="databroker-name-column sortable-header" @onclick='() => ShowFilterModal("DataBrokerName")'>
                                     Data broker
-                                    <span class="sort-icon">@(GetSortIcon("DataBrokerName"))</span>
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
                                 </th>
-                                <th style="width: 100px;">Request Status</th>
-                                <th style="width: 75px;" class="sortable-header" @onclick='() => SortStatusTable("DateUpdated")'>
+                                <th class="request-status-column">Request Status</th>
+                                <th class="date-updated-column sortable-header" @onclick='() => ShowFilterModal("DateUpdated")'>
                                     Date updated
-                                    <span class="sort-icon">@(GetSortIcon("DateUpdated"))</span>
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
                                 </th>
                             </tr>
                         </thead>
@@ -519,7 +527,7 @@
                             @if (isLoadingStatusDetails)
                             {
                                 <tr>
-                                    <td colspan="3" class="text-center py-1">Loading status details...</td>
+                                    <td colspan="3" class="text-center py-3">Loading status details...</td>
                                 </tr>
                             }
                             else if (GetCurrentPageItems().Any())
@@ -529,12 +537,12 @@
                                     var status = GetCurrentPageItems()[i];
                                     var rowClass = i % 2 == 0 ? "table-row-white" : "table-row-gray";
                                     <tr class="@rowClass">
-                                        <td class="py-1">@status.DataBrokerName</td>
-                                        <td class="py-1">
+                                        <td class="py-2">@status.DataBrokerName</td>
+                                        <td class="py-2">
                                             <span class="status-indicator status-record-not-found"></span>
                                             Not found
                                         </td>
-                                        <td class="py-1">
+                                        <td class="py-2">
                                             @(status.DateUpdated.ToString("MM/dd/yy"))
                                         </td>
                                     </tr>
@@ -543,7 +551,7 @@
                             else
                             {
                                 <tr>
-                                    <td colspan="3" class="text-center py-1">No data brokers found with this status.</td>
+                                    <td colspan="3" class="text-center py-3">No data brokers found with this status.</td>
                                 </tr>
                             }
                         </tbody>
@@ -637,9 +645,12 @@
     <div class="popup-overlay" @onclick="ClosePendingModal">
         <div class="popup-content" @onclick:stopPropagation="true">
             <div class="modal-header">
-                <h3>Pending</h3>
                 <button type="button" class="btn-close" @onclick="ClosePendingModal"></button>
             </div>
+            <div class="popup-header">
+                <h3>Pending</h3>
+            </div>
+            
             <div class="popup-body">
                 <p>These data brokers haven't processed your deletion request yet. Under the law, data brokers have 45 days to delete your data after they receive your request.</p>
 
@@ -648,18 +659,18 @@
                     <div class="alert alert-danger py-1 my-2">@errorMessage</div>
                 }
 
-                <div class="table-responsive">
-                    <table class="table table-bordered border-dark mb-1">
+                <div class="table-container">
+                    <table class="grid-table">
                         <thead>
                             <tr>
-                                <th style="width: 160px;" class="sortable-header" @onclick='() => SortStatusTable("DataBrokerName")'>
+                                <th class="databroker-name-column sortable-header" @onclick='() => ShowFilterModal("DataBrokerName")'>
                                     Data broker
-                                    <span class="sort-icon">@(GetSortIcon("DataBrokerName"))</span>
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
                                 </th>
-                                <th style="width: 100px;">Request Status</th>
-                                <th style="width: 75px;" class="sortable-header" @onclick='() => SortStatusTable("DateUpdated")'>
+                                <th class="request-status-column">Request Status</th>
+                                <th class="date-updated-column sortable-header" @onclick='() => ShowFilterModal("DateUpdated")'>
                                     Date updated
-                                    <span class="sort-icon">@(GetSortIcon("DateUpdated"))</span>
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
                                 </th>
                             </tr>
                         </thead>
@@ -667,7 +678,7 @@
                             @if (isLoadingStatusDetails)
                             {
                                 <tr>
-                                    <td colspan="3" class="text-center py-1">Loading status details...</td>
+                                    <td colspan="3" class="text-center py-3">Loading status details...</td>
                                 </tr>
                             }
                             else if (GetCurrentPageItems().Any())
@@ -677,12 +688,12 @@
                                     var status = GetCurrentPageItems()[i];
                                     var rowClass = i % 2 == 0 ? "table-row-white" : "table-row-gray";
                                     <tr class="@rowClass">
-                                        <td class="py-1">@status.DataBrokerName</td>
-                                        <td class="py-1">
+                                        <td class="py-2">@status.DataBrokerName</td>
+                                        <td class="py-2">
                                             <span class="status-indicator status-pending"></span>
                                             Pending
                                         </td>
-                                        <td class="py-1">
+                                        <td class="py-2">
                                             @(status.DateUpdated.ToString("MM/dd/yy"))
                                         </td>
                                     </tr>
@@ -691,7 +702,7 @@
                             else
                             {
                                 <tr>
-                                    <td colspan="3" class="text-center py-1">No data brokers found with this status.</td>
+                                    <td colspan="3" class="text-center py-3">No data brokers found with this status.</td>
                                 </tr>
                             }
                         </tbody>
@@ -779,14 +790,50 @@
     </div>
 }
 
+<!-- Filter Modal -->
+@if (IsFilterModalVisible)
+{
+    <div class="popup-overlay" @onclick="CloseFilterModal">
+        <div class="popup-content" @onclick:stopPropagation="true">
+
+            <div class="modal-header">
+                <button type="button" class="btn-close" @onclick="CloseFilterModal"></button>
+            </div>
+            <div class="popup-body">
+                @if (CurrentFilterColumn == "DataBrokerName")
+                {
+                    <div class="mb-3">
+                        <label for="filterInput" class="form-label">Data Broker Name</label>
+                        <input type="text" id="filterInput" class="form-control" @bind="FilterValue" @bind:event="oninput" placeholder="Enter data broker name..." />
+                    </div>
+                }
+                else if (CurrentFilterColumn == "DateUpdated")
+                {
+                    <div class="mb-3">
+                        <label for="filterDate" class="form-label">Date Updated</label>
+                        <input type="date" id="filterDate" class="form-control" @bind="FilterDateValue" />
+                    </div>
+                }
+
+                <div class="action-buttons d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-primary" @onclick="ClearFilter">Clear Filter</button>
+                    <button type="button" class="btn btn-primary" @onclick="ApplyFilter">Apply Filter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
 <!-- Status Tooltip Popup -->
 @if (IsStatusTooltipVisible)
 {
     <div class="popup-overlay" @onclick="CloseStatusTooltip">
         <div class="popup-content" @onclick:stopPropagation="true">
             <div class="modal-header">
-                <h3>Data broker statuses</h3>
                 <button type="button" class="btn-close" @onclick="CloseStatusTooltip"></button>
+            </div>
+            <div class="popup-header">
+                <h3>Data broker statuses</h3>
             </div>
             <div class="popup-body">
                 <h4>Deleted</h4>
@@ -852,6 +899,14 @@
 
     // Tooltip properties
     private bool IsStatusTooltipVisible { get; set; } = false;
+
+    // Filter variables
+    private bool IsFilterModalVisible = false;
+    private string CurrentFilterColumn = "";
+    private string FilterValue = "";
+    private DateTime? FilterDateValue = null;
+    private List<DropRequestStatusDto> filteredStatusItems = new();
+    private bool isFiltered = false;
 
     // Color mapping for donut chart segments
     private readonly Dictionary<string, string> StatusColorMapping = new(StringComparer.OrdinalIgnoreCase)
@@ -1026,6 +1081,7 @@
         IsDeletedModalVisible = false;
         errorMessage = string.Empty;
         ResetPaginationAndSorting();
+        ClearFilter();
         StateHasChanged();
     }
 
@@ -1034,6 +1090,7 @@
         IsOptedOutModalVisible = false;
         errorMessage = string.Empty;
         ResetPaginationAndSorting();
+        ClearFilter();
         StateHasChanged();
     }
 
@@ -1042,6 +1099,7 @@
         IsExemptedModalVisible = false;
         errorMessage = string.Empty;
         ResetPaginationAndSorting();
+        ClearFilter();
         StateHasChanged();
     }
 
@@ -1050,6 +1108,7 @@
         IsRecordNotFoundModalVisible = false;
         errorMessage = string.Empty;
         ResetPaginationAndSorting();
+        ClearFilter();
         StateHasChanged();
     }
 
@@ -1058,6 +1117,7 @@
         IsPendingModalVisible = false;
         errorMessage = string.Empty;
         ResetPaginationAndSorting();
+        ClearFilter();
         StateHasChanged();
     }
 
@@ -1121,7 +1181,7 @@
     // Pagination and sorting methods
     private List<DropRequestStatusDto> GetCurrentPageItems()
     {
-        var currentItems = GetCurrentStatusItems();
+        var currentItems = isFiltered ? filteredStatusItems : GetCurrentStatusItems();
         if (currentItems == null || !currentItems.Any())
             return new List<DropRequestStatusDto>();
 
@@ -1219,7 +1279,7 @@
 
     private int GetTotalPages()
     {
-        var currentItems = GetCurrentStatusItems();
+        var currentItems = isFiltered ? filteredStatusItems : GetCurrentStatusItems();
         if (currentItems == null || !currentItems.Any())
             return 0;
 
@@ -1257,5 +1317,57 @@
             return "▼";
 
         return statusSortAscending ? "▲" : "▼";
+    }
+
+    // Filter methods
+    private void ShowFilterModal(string columnName)
+    {
+        CurrentFilterColumn = columnName;
+        FilterValue = "";
+        FilterDateValue = null;
+        IsFilterModalVisible = true;
+        StateHasChanged();
+    }
+
+    private void CloseFilterModal()
+    {
+        IsFilterModalVisible = false;
+        CurrentFilterColumn = "";
+        FilterValue = "";
+        FilterDateValue = null;
+        StateHasChanged();
+    }
+
+    private void ApplyFilter()
+    {
+        if (string.IsNullOrWhiteSpace(FilterValue) && FilterDateValue == null)
+        {
+            ClearFilter();
+            return;
+        }
+
+        var originalData = GetCurrentStatusItems();
+        filteredStatusItems = CurrentFilterColumn switch
+        {
+            "DataBrokerName" => originalData.Where(x => x.DataBrokerName?.Contains(FilterValue, StringComparison.OrdinalIgnoreCase) == true).ToList(),
+            "DateUpdated" => originalData.Where(x => x.DateUpdated.ToString("yyyy-MM-dd") == FilterDateValue?.ToString("yyyy-MM-dd")).ToList(),
+            _ => originalData
+        };
+
+        isFiltered = true;
+        currentStatusPage = 1; // Reset to first page
+        CloseFilterModal();
+        StateHasChanged();
+    }
+
+    private void ClearFilter()
+    {
+        filteredStatusItems.Clear();
+        isFiltered = false;
+        FilterValue = "";
+        FilterDateValue = null;
+        currentStatusPage = 1; // Reset to first page
+        CloseFilterModal();
+        StateHasChanged();
     }
 }
