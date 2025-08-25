@@ -16,7 +16,7 @@
 @rendermode InteractiveServer
 
 <PageTitle>@(Title + PageCommonMetadata.PageTitleExtension)</PageTitle>
-
+<PagetitleComponent Title="Unable to verify"/>
 <HeadContent>
     <!-- HTML Meta Tags -->
     <meta name="Title" content="@Title" />
@@ -48,7 +48,7 @@
             <div class="instruction-section">
                 <p>
                     Do you believe you're a California resident and keep receiving this message? You may<br />
-                    <a href="/ContactUs" class="link">request a review of your eligibility</a>.
+                    <a href="/ContactUs?reason=appeal" class="link">request a review of your eligibility</a>.
                     You must submit requests within 10 calendar days.
                 </p>
             </div>

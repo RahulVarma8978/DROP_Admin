@@ -194,14 +194,14 @@
         {
             try
             {
-                
+
                 var grecaptchaExists = await JSRuntime.InvokeAsync<bool>("eval", "typeof grecaptcha !== 'undefined'");
                 if (!grecaptchaExists)
                 {
                     errorMessage = "reCAPTCHA v3 failed to load. Please check your network or try again.";
                     StateHasChanged();
                 }
-               
+
             }
             catch (Exception ex)
             {
@@ -255,14 +255,14 @@
                 // If already authenticated, check residency and redirect appropriately
                 var californiaResident = authState.User.FindFirst("res_us_ca")?.Value ?? string.Empty;
 
-                if (californiaResident == "1")
-                {
-                    Navigation.NavigateTo("/dropRequest", forceLoad: true);
-                }
-                else
-                {
-                    Navigation.NavigateTo("/NonCAResident", forceLoad: true);
-                }
+                    if (californiaResident == "1")
+                    {
+                        Navigation.NavigateTo("/dropRequest", forceLoad: true);
+                    }
+                    else
+                    {
+                        Navigation.NavigateTo("/NonCAResident", forceLoad: true);
+                    } 
             }
         }
         catch (Exception ex)
