@@ -151,11 +151,15 @@
 }
 
 @code {
+    [Parameter]
+    public string? skipAuthCheck { get; set; }
+
     private bool isTermsAccepted = false;
     private bool isAuthenticated = false;
     private string? baseUrl;
     private string? errorMessage;
     private bool isLogged = false;
+    private bool shouldSkipAuthCheck = false;
 
     // Modal state variables
     private bool showLoginGovModal = false;
@@ -174,6 +178,10 @@
     };
     protected override async Task OnInitializedAsync()
     {
+        // Check if we should skip auth check based on parameter or query string
+        shouldSkipAuthCheck = skipAuthCheck == "true" ||
+                             Navigation.Uri.Contains("skipAuthCheck=true");
+
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
 
@@ -194,14 +202,14 @@
         {
             try
             {
-                
+
                 var grecaptchaExists = await JSRuntime.InvokeAsync<bool>("eval", "typeof grecaptcha !== 'undefined'");
                 if (!grecaptchaExists)
                 {
                     errorMessage = "reCAPTCHA v3 failed to load. Please check your network or try again.";
                     StateHasChanged();
                 }
-               
+
             }
             catch (Exception ex)
             {
@@ -215,7 +223,8 @@
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
 
-        if (user.Identity != null && user.Identity.IsAuthenticated)
+        // Skip automatic redirect if shouldSkipAuthCheck is true
+        if (!shouldSkipAuthCheck && user.Identity != null && user.Identity.IsAuthenticated)
         {
             var californiaResident = user.FindFirst("res_us_ca")?.Value ?? string.Empty;
 

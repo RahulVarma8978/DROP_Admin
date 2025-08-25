@@ -113,7 +113,7 @@
                                           OnRemove="@(() => CancelAddZip())">
                         <InputForms>
                             <div style="display: flex; width:65%">
-                                <InputText @bind-Value="newZip.ZipCode" class="form-control" />
+                                <InputText @bind-Value="newZip.ZipCode" class="form-control" maxlength="5" />
                             </div>
                             @if (IsZipCodeDuplicate(newZip.ZipCode))
                             {
@@ -352,14 +352,16 @@
             </div>
         </div>
     }
-
+    <div class="action-buttons">
+    <a href="/droprequest" class="btn-cancel" @onclick="HandleWithdrawRequest" @onclick:preventDefault>Cancel Previous Request</a>
+    </div>
     <!-- Conditional Action Buttons -->
     @if (HasAnyAddingState())
     {
         <div class="action-buttons">
             <button type="submit" class="btn-submit" @onclick="HandleSubmitRequest">Submit New Request</button>
             <button type="button" class="btn-save" @onclick="HandleSaveChanges">Save</button>
-            <a href="/droprequest" class="btn-cancel" @onclick="HandleWithdrawRequest" @onclick:preventDefault>Cancel Previous Request</a>
+            
         </div>
 
         <div class="footer-disclaimer">
