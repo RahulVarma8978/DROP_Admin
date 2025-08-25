@@ -16,7 +16,7 @@
 @rendermode InteractiveServer
 
 <PageTitle>@(Title + PageCommonMetadata.PageTitleExtension)</PageTitle>
-<PagetitleComponent Title="Unable to verify"/>
+<PagetitleComponent Title="Unable to verify" />
 <HeadContent>
     <!-- HTML Meta Tags -->
     <meta name="Title" content="@Title" />
@@ -64,7 +64,7 @@
     private string Keywords = "California, government, NonCaResident"; // Need to ask UI/UX about this as well
     private bool showContactUs = false;
 
-    
+
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -115,13 +115,13 @@
             // Clear authentication cookies directly in JavaScript
             await JSRuntime.InvokeVoidAsync("clearAuthenticationCookies");
 
-            // Navigate to check-eligibility page
-            Navigation.NavigateTo("/check-eligibility", forceLoad: true);
+            // Navigate to check-eligibility page with parameter to skip auto-redirect
+            Navigation.NavigateTo("/check-eligibility?skipAuthCheck=true", forceLoad: true);
         }
         catch (Exception ex)
         {
             // Fallback: if any error occurs, still navigate to check-eligibility
-            Navigation.NavigateTo("/check-eligibility", forceLoad: true);
+            Navigation.NavigateTo("/check-eligibility?skipAuthCheck=true", forceLoad: true);
         }
     }
 }

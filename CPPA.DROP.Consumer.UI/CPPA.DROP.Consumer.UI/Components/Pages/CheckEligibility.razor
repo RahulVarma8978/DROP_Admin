@@ -151,11 +151,15 @@
 }
 
 @code {
+    [Parameter]
+    public string? skipAuthCheck { get; set; }
+
     private bool isTermsAccepted = false;
     private bool isAuthenticated = false;
     private string? baseUrl;
     private string? errorMessage;
     private bool isLogged = false;
+    private bool shouldSkipAuthCheck = false;
 
     // Modal state variables
     private bool showLoginGovModal = false;
@@ -174,6 +178,10 @@
     };
     protected override async Task OnInitializedAsync()
     {
+        // Check if we should skip auth check based on parameter or query string
+        shouldSkipAuthCheck = skipAuthCheck == "true" ||
+                             Navigation.Uri.Contains("skipAuthCheck=true");
+
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
 
@@ -215,7 +223,8 @@
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
 
-        if (user.Identity != null && user.Identity.IsAuthenticated)
+        // Skip automatic redirect if shouldSkipAuthCheck is true
+        if (!shouldSkipAuthCheck && user.Identity != null && user.Identity.IsAuthenticated)
         {
             var californiaResident = user.FindFirst("res_us_ca")?.Value ?? string.Empty;
 
@@ -255,14 +264,14 @@
                 // If already authenticated, check residency and redirect appropriately
                 var californiaResident = authState.User.FindFirst("res_us_ca")?.Value ?? string.Empty;
 
-                    if (californiaResident == "1")
-                    {
-                        Navigation.NavigateTo("/dropRequest", forceLoad: true);
-                    }
-                    else
-                    {
-                        Navigation.NavigateTo("/NonCAResident", forceLoad: true);
-                    } 
+                if (californiaResident == "1")
+                {
+                    Navigation.NavigateTo("/dropRequest", forceLoad: true);
+                }
+                else
+                {
+                    Navigation.NavigateTo("/NonCAResident", forceLoad: true);
+                }
             }
         }
         catch (Exception ex)
