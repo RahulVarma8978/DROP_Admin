@@ -19,7 +19,10 @@
     position: relative;
     flex-shrink: 0;
 }
-
+.col-6 {
+    flex: 0 0 50%;
+    width: 52%;
+}
 .step-circle {
     width: 32px;
     height: 30px;
