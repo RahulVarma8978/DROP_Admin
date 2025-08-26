@@ -280,7 +280,7 @@
                                           OnRemove="@(() => CancelAddDevice())">
                         <InputForms>
                             <div style="display: flex; width:65%">
-                                <InputText @bind-Value="newDevice.DeviceIdentifier" class="form-control" />
+                                <InputText @bind-Value="newDevice.DeviceIdentifier" class="form-control" maxlength ="36"/>
                             </div>
                             @if (IsNewDeviceDuplicate(newDevice.DeviceIdentifier))
                             {
