@@ -162,7 +162,7 @@
                                         <div class="d-flex align-items-center">
                                             <label for="@zipCodeLabel">Zip/postal code</label>
                                         </div>
-                                        <InputText style="width:220px" id=@zipCodeLabel @bind-Value="zipCode.ZipCode" class="form-control" />
+                                        <InputText style="width:220px" id=@zipCodeLabel @bind-Value="zipCode.ZipCode" class="form-control" maxlength="5"/>
                                         @if (IsZipCodeDuplicate(zipCode.ZipCode, index))
                                         {
                                             <div class="text-danger small">Duplicate zip code is not allowed</div>
