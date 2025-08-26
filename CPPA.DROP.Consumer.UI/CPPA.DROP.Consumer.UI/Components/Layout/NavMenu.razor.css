@@ -63,10 +63,9 @@
         margin-left: 18px;
         text-decoration-line:none;
     }
-    .nav-item ::deep .nav-link:hover {
-        background-color: rgba(255, 255, 255, 0.1);
-        
-    }    
+        .nav-item ::deep .nav-link:hover {
+            background-color: #50667C;
+        }    
 
 .nav-scrollable {
     display: none;
