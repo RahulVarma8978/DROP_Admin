@@ -1,22 +1,23 @@
-﻿using CPPA.Application.Common.CQRS;
+﻿using AutoMapper;
+using CPPA.Application.Common.CQRS;
 using CPPA.Application.Common.CQRS.Consumer;
+using CPPA.Application.Common.Results;
 using CPPA.Domain.Entities.Consumer;
 using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.Infrastructure.Messaging;
+using CPPA.Infrastructure.Zendesk;
 using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.DTOs.Security;
+using CPPA.SharedKernel.Interfaces;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using CPPA.Infrastructure.Messaging;
 using Microsoft.AspNetCore.Mvc;
-using System.Linq.Expressions;
-using System.Linq;
-using CPPA.SharedKernel.Interfaces;
-using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using AutoMapper;
-using CPPA.Application.Common.Results;
+using Microsoft.Extensions.Options;
+using System.Linq;
+using System.Linq.Expressions;
 using System.Reflection.Metadata.Ecma335;
 
 namespace CPPA.DROP.Consumer.API.Controllers
@@ -30,13 +31,16 @@ namespace CPPA.DROP.Consumer.API.Controllers
         private readonly AzureServiceBusOptions _azureServiceBusOptions;
         private readonly ILogger<ConsumerController> _logger;
         private readonly string _actor;
+        private readonly IZendeskService _zendeskService;
+
 
         public ConsumerController(
             IMediator mediator,
             IMessageBusService messageBusService,
             IOptions<AzureServiceBusOptions> azureServiceBusOptions,
             ILogger<ConsumerController> logger,
-            ICurrentUserService currentUserService
+            ICurrentUserService currentUserService,
+            IZendeskService zendeskService
         )
         {
             _mediator = mediator;
@@ -44,6 +48,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
             _azureServiceBusOptions = azureServiceBusOptions.Value;
             _logger = logger;
             _actor = $"{currentUserService?.UserId}:{currentUserService?.UserName}";
+            _zendeskService = zendeskService;
         }
 
         [HttpPost("CreateConsumerDropRequest")]
@@ -664,12 +669,12 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 var query = new GetEntityByIdQuery<Domain.Entities.CpaaAdmin.DropRequest, DropRequestReadDto>(dropRequestId);
 
                 result = await _mediator.Send(query, cancellationToken);
-                
+
                 await _messageBusService.PublishAsync(
                     message: $"DropRequestById|{_actor}",
                     payload: result,
                     topicName: _azureServiceBusOptions.TopicName
-                ); 
+                );
             }
             catch (Exception ex)
             {
@@ -1043,6 +1048,25 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 {
                     return BadRequest("Complaint data is required.");
                 }
+
+                var response = await _zendeskService.CreateTicketAsync(new CPPA.SharedKernel.DTOs.Zendesk.ContactFormModel
+                {
+                    FirstName = complaintDto.ContactFirstName,
+                    Email = complaintDto.ContactEmail,
+                    LastName = complaintDto.ContactLastName,
+                    Message = complaintDto.AdditionalInformation,
+                    MiddleName = complaintDto.ContactMiddleName,
+                    Reason = Convert.ToString(complaintDto.ContactReasonId),
+                    Phone = complaintDto.ContactPhoneNumber,
+                    Suffix = complaintDto.ContactSuffix,
+                    IsAppealFlow = false
+                }, cancellationToken);
+
+                if (response.Success)
+                {
+                    complaintDto.ZendeskTicketID = response.Message;
+                }
+
                 var createCommand = new CreateEntityCommand<Complaint, ComplaintDto, Guid>(complaintDto);
                 var result = await _mediator.Send(createCommand, cancellationToken);
                 await _messageBusService.PublishAsync(
@@ -1119,7 +1143,8 @@ namespace CPPA.DROP.Consumer.API.Controllers
 
                 return Ok(countsByStatus);
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
                 _logger.LogError($"GetDropRequestStatuses failed: {ex.Message}");
                 await _messageBusService.PublishAsync(
                     message: $"DropRequestStatusesSummaryError|RequestId:{requestId}|{_actor}",
