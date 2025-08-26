@@ -147,27 +147,36 @@
                             </div>
                         </div>
                     </div>
-
+                    
                     @if (AuthorizedAgent)
                     {
-                        <div class="row mb-2">
-                            <div class="col-4"><h5>Authorized Agent</h5></div>
-                            <div class="col-8">Yes</div>
-                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="field-group">
+                                    <div class="field-label"><h5>Authorized Agent</h5></div>
+                                    <div class="field-value">Yes</div>
+                                </div>
+                            </div>
 
                         @if (!string.IsNullOrEmpty(RelationshipToIndividual))
                         {
-                            <div class="row mb-2">
-                                <div class="col-4"><h5>Relationship</h5></div>
-                                <div class="col-8">@RelationshipToIndividual</div>
+                            <div class="col-6">
+                                    <div class="field-group">
+                                        <div class="field-label"><h5>Relationship</h5></div>
+                                        <div class="field-value">@RelationshipToIndividual</div>
+                                    </div>
                             </div>
                         }
-
+                    </div>
                         @if (!string.IsNullOrEmpty(BusinessName))
                         {
-                            <div class="row mb-2">
-                                <div class="col-4"><h5>Business Name</h5></div>
-                                <div class="col-8">@BusinessName</div>
+                            <div class="row">
+                                 <div class="col-6">
+                                      <div class="field-group">
+                                            <div class="field-label"><h5>Business Name</h5></div>
+                                            <div class="field-value">@BusinessName</div>
+                                      </div>
+                                 </div>
                             </div>
                         }
                     }

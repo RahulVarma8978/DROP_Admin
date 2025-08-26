@@ -261,7 +261,7 @@ h1:focus {
     .popup-body p {
         margin: 0 0 1rem 0;
         line-height: 1.6;
-        font-size: 1.2rem;
+        font-size: 1rem;
     }
 
     .popup-body ul {
@@ -292,7 +292,44 @@ h1:focus {
     .popup-actions .btn {
         min-width: 140px;
     }
+.table-row-white {
+    background-color: white;
+}
 
+.table-row-gray {
+    background-color: #F2F2F4;
+}
+.grid-table {
+    margin: 0;
+    border: none;
+    font-size: 1rem;
+    border-collapse: collapse;
+    width: 100%;
+    background-color: none;
+}
+
+    .grid-table thead th {
+        padding: 12px 15px;
+        font-weight: 600;
+        vertical-align: middle;
+        font-size: 16px;
+        border-bottom: 2px solid black;
+        background-color: white;
+    }
+
+.table tbody td {
+    padding: 15px;
+    vertical-align: middle;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.table tbody tr:hover {
+    background-color: #f8f9fa;
+}
 @media (max-width: 640.98px) {
     .consent-checkbox {
         align-items: flex-start;

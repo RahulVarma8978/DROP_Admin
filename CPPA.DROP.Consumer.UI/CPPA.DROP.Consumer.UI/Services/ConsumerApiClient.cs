@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http.Json;
-using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Azure;
 using CPPA.Domain.Entities.Consumer;
@@ -70,7 +70,7 @@ namespace CPPA.DROP.Consumer.UI.Services
                 {
                     return JsonConvert.DeserializeObject<Guid>(responseContent);
                 }
-                catch (JsonException ex)
+                catch (System.Text.Json.JsonException ex)
                 {
                     throw new HttpRequestException($"Invalid JSON response: {responseContent}. Error: {ex.Message}");
                 }
@@ -141,7 +141,7 @@ namespace CPPA.DROP.Consumer.UI.Services
             throw new HttpRequestException($"Error updating excluded brokers: {response.ReasonPhrase}");
         }
 
-        public async Task<DropRequestReadDto?> GetDropRequestByConsumerGuidAsync(Guid consumerGuid)
+        public async Task<(DropRequestReadDto? DropRequest, int TotalCount)> GetDropRequestByConsumerGuidAsync(Guid consumerGuid)
         {
             var client = _httpClientFactory.CreateClient("ConsumerApi");
             var response = await client.GetAsync($"Consumer/GetDropRequestByConsumerGuid?consumerGuid={consumerGuid}");
@@ -151,16 +151,43 @@ namespace CPPA.DROP.Consumer.UI.Services
                 var result = await response.Content.ReadAsStringAsync();
                 if (string.IsNullOrEmpty(result))
                 {
-                    return null;
+                    return (null, 0);
                 }
                 else
                 {
-                    return await response.Content.ReadFromJsonAsync<DropRequestReadDto>();
+                    try
+                    {
+                        // Try to deserialize as the new format with DropRequest and TotalCount
+                        var jsonString = await response.Content.ReadAsStringAsync();
+                        var apiResponse = JObject.Parse(jsonString);
+
+                        if (apiResponse["dropRequest"] != null)
+                        {
+                            var dropRequest = apiResponse["dropRequest"].ToObject<DropRequestReadDto>();
+                            var totalCount = apiResponse["totalCount"]?.Value<int>() ?? 1;
+                            return (dropRequest, totalCount);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error deserializing new format: {ex.Message}");
+                        // Fallback: try to deserialize as direct DropRequestReadDto (old format)
+                        try
+                        {
+                            var dropRequest = await response.Content.ReadFromJsonAsync<DropRequestReadDto>();
+                            return (dropRequest, 1); // Assume count of 1 for backward compatibility
+                        }
+                        catch (Exception fallbackEx)
+                        {
+                            Console.WriteLine($"Error deserializing fallback format: {fallbackEx.Message}");
+                            throw;
+                        }
+                    }
                 }
             }
             if (response.StatusCode == System.Net.HttpStatusCode.NoContent)
             {
-                return null;
+                return (null, 0);
             }
             throw new HttpRequestException($"Error getting drop request: {response.ReasonPhrase}");
         }
@@ -359,6 +386,28 @@ namespace CPPA.DROP.Consumer.UI.Services
                 throw new HttpRequestException($"Error getting complaints: {ex.Message}");
             }
         }
+        public async Task<DataBrokerDeletionStatusCountDto> GetDataBrokerDeletionStatuses(Guid requestId, CancellationToken cancellationToken = default)
+        {
+            var client = _httpClientFactory.CreateClient("ConsumerApi");
+
+            // Call the API (notice the query string parameter for requestId)
+            var response = await client.GetAsync($"Consumer/GetDataBrokerDeletionStatuses?requestId={requestId}", cancellationToken);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<DataBrokerDeletionStatusCountDto>(cancellationToken: cancellationToken);
+                return result!;
+            }
+
+            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+            {
+                var errorResult = await response.Content.ReadAsStringAsync(cancellationToken);
+                throw new HttpRequestException(errorResult);
+            }
+
+            throw new HttpRequestException($"Error fetching data broker deletion statuses: {response.ReasonPhrase}");
+        }
+
         private ConsumerCreateDto MapConsumerFormToCreateDto(ConsumerIdentityFormDto form)
         {
             var dto = new ConsumerCreateDto

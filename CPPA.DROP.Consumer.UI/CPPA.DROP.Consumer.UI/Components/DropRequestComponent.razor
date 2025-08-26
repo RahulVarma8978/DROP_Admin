@@ -45,7 +45,7 @@
                 The more information you provide, the more likely your personal data will be deleted.
                 This information is only used to find and delete your data.
             </p>
-            <a class="deleted-link" href="javascript:void(0)" @onclick="ShowdeleteModal">What will be deleted?</a>
+            <a class="deleted-link" @onclick="ShowdeleteModal">What will be deleted?</a>
         </div>
         <div class="dropdown-section mt-3">
             <div class="dropdown-header">
@@ -162,7 +162,7 @@
                                         <div class="d-flex align-items-center">
                                             <label for="@zipCodeLabel">Zip/postal code</label>
                                         </div>
-                                        <InputText style="width:220px" id=@zipCodeLabel @bind-Value="zipCode.ZipCode" class="form-control" />
+                                        <InputText style="width:220px" id=@zipCodeLabel @bind-Value="zipCode.ZipCode" class="form-control" maxlength="5"/>
                                         @if (IsZipCodeDuplicate(zipCode.ZipCode, index))
                                         {
                                             <div class="text-danger small">Duplicate zip code is not allowed</div>
@@ -292,9 +292,11 @@
                 </div>
             </div>
             <h5>Unique identifiers</h5>
-            <p>A unique identifier is assigned to a specific device or item, like a smartphone, smart TV, or car.
+            <p>
+                A unique identifier is assigned to a specific device or item, like a smartphone, smart TV, or car.
                 Data brokers use these IDs to track your habits and sell or share your data.
-                Providing unique identifiers is optional.</p>
+                Providing unique identifiers is optional.
+            </p>
             <!-- Device Identifiers -->
             <div class="mb-4">
                 <div class="row flex-nowrap">
@@ -330,7 +332,7 @@
                         }
 
                         <DropRequestAddButton OnAdd=@(() => formDto.AddDeviceIdentifier()) FieldName="@("another deviceid")" VisibleCondition="@(DeviceIdentifiers?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
-                        
+
                     </div>
                 </div>
             </div>
@@ -394,7 +396,7 @@
                 <button type="submit" class="btn btn-primary" @onclick="async () => await ShowReviewModal()">Confirm Request</button>
                 <ExitDropComponent OnExitRequested="ExitDrop" />
             </div>
-            
+
             @if (!string.IsNullOrEmpty(customValidationMessage))
             {
                 <div class="text-danger mb-3">
@@ -405,15 +407,11 @@
                 All current and future data brokers who register with our Agency are included in your<br />
                 deletion request. If you would like specific data brokers to keep your data, you can remove<br />
                 them in the
-                <a href="/brokerlist" @onclick="ShowDataBrokerList" @onclick:preventDefault="true" class="text-decoration-underline text-primary">data broker list.</a>
+                <a href="/databrokerlist" class="text-decoration-underline text-primary">data broker list.</a>
             </div>
         </EditForm>
     </div>
 </div>
-@if (isDataBrokerListVisible)
-{
-    <DataBrokerListComponent IsVisible="true" IsVisibleChanged="HandleVisibilityChanged" />
-}
 @if (deleteModal)
 {
     <div class="modal-overlay" @onclick="CloseSocureModal">
@@ -424,7 +422,7 @@
             </div>
             <div class="modal-body">
                 <p>
-                    If a data broker has any personal data about you, they’re required by
+                    If a data broker has any personal data about you, they're required by
                     law to delete that data.
                 </p>
                 <p>This may include your:</p>
@@ -473,7 +471,6 @@
                  OnMarkVerified="ClearVerifyingStates" />
 
 @code {
-    private bool isDataBrokerListVisible = false;
     private bool isReviewModalVisible = false;
     private DropRequestBase? verificationComponent;
 
@@ -579,10 +576,7 @@
         isSubmittingDropdownExpanded = !isSubmittingDropdownExpanded;
         StateHasChanged();
     }
-    protected override void OnInitialized()
-    {
-        PageTitleService.SetPageTitle("Protect your privacy");
-    }
+    
     private bool AuthorizedAgent
     {
         get => formDto.AuthorizedAgent;
@@ -608,17 +602,6 @@
                 }
             }
         }
-    }
-    private void ShowDataBrokerList()
-    {
-        isDataBrokerListVisible = true;
-        StateHasChanged();
-    }
-
-    private void HandleVisibilityChanged(bool isVisible)
-    {
-        isDataBrokerListVisible = isVisible;
-        StateHasChanged();
     }
 
     private void HandleReviewModalVisibilityChanged(bool isVisible)

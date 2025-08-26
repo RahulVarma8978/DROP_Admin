@@ -42,5 +42,4 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         public static readonly Guid Recordnotfound = new Guid("358D6103-2271-4BEC-BD3D-ABC66AA73204");
         public static readonly Guid Pending = new Guid("2C3E17DC-894D-4658-9548-13ED7817AA45");
     }
-
 }

@@ -70,7 +70,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                             topicName: _azureServiceBusOptions.TopicName
                         );
 
-                        return BadRequest($"You have submitted a drop request on {addedDate}. Next drop request can be submitted after 45 days.");
+                        return BadRequest($"Only one request can be processed for every 45 days . Your last request has been submitted will be processed:{addedDate}.");
                     }
                 }
 
@@ -359,6 +359,13 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 // Get the most recent drop request (latest CreatedAt)
                 var mostRecentDropRequest = result.Items.OrderByDescending(dr => dr.CreatedAt).First();
 
+                // Also include the total count of drop requests
+                var response = new
+                {
+                    DropRequest = mostRecentDropRequest,
+                    TotalCount = result.Items.Count
+                };
+
                 await _messageBusService.PublishAsync<object, DropRequestReadDto>(
                     messageType: $"MostRecentDropRequestRead|{_actor}",
                     oldPayload: null,
@@ -366,7 +373,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     topicName: _azureServiceBusOptions.TopicName
                 );
 
-                return Ok(mostRecentDropRequest);
+                return Ok(response);
             }
             catch (Exception ex)
             {
@@ -1118,17 +1125,15 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return StatusCode(500, new { message = "An error occurred while fetching complaints", error = ex.Message });
             }
         }
-
-        [AllowAnonymous]
         [HttpGet("GetDataBrokerDeletionStatuses")]
         public async Task<IActionResult> GetDataBrokerDeletionStatuses(Guid requestId, CancellationToken cancellationToken)
         {
             try
             {
-                var allBrokers = await _mediator.Send(new GetAllDataBrokersQuery(requestId), cancellationToken);
+                var allBrokersCount = await _mediator.Send(new GetAllDataBrokerCountQuery(requestId), cancellationToken);
                 var countsByStatus = await _mediator.Send(new GetDataBrokerDeletionStatusCountQuery(requestId), cancellationToken);
-                countsByStatus.TotalDataBrokers = allBrokers?.Count ?? 0;
-                countsByStatus.TotalSelectedDataBrokers = allBrokers?.Count(b => b.IsSelected) ?? 0;
+                countsByStatus.TotalDataBrokers = allBrokersCount.TotalDataBrokers;
+                countsByStatus.Exempted = allBrokersCount.ExcludedDataBrokers;
 
                 await _messageBusService.PublishAsync(
                 message: $"DropRequestStatusesSummaryFetched|RequestId:{requestId}|{_actor}",
