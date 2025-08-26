@@ -9,17 +9,17 @@
 @inherits ComponentBase
 
 <Consentmodal @ref="consentModal"
-Id="consentModal"
-Title="@GetConsentModalTitle()"
-OnSubmit="OnConsentGiven"
-OnClose="CancelVerification" />
+              Id="consentModal"
+              Title="@GetConsentModalTitle()"
+              OnSubmit="OnConsentGiven"
+              OnClose="CancelVerification" />
 
 <VerificationCodeModal @ref="verificationCodeModal"
-Id="verifyModal"
-Title="Verification code"
-OnSubmit="@(async (channel) => await VerifyCodeAsync(channel, FieldIdentifier.Create(() => infoBeingVerified)))"
-OnResend="ResendCodeAsync"
-OnClose="CancelVerification" />
+                       Id="verifyModal"
+                       Title="Verification code"
+                       OnSubmit="@(async (channel) => await VerifyCodeAsync(channel, FieldIdentifier.Create(() => infoBeingVerified)))"
+                       OnResend="ResendCodeAsync"
+                       OnClose="CancelVerification" />
 
 @code {
     public const int MAX_NAME_FIELDS = 3;
@@ -96,7 +96,7 @@ OnClose="CancelVerification" />
         editContext = new EditContext(this);
     }
 
-   
+
     public void CheckForDuplicateEmails()
     {
         MarkDuplicateEmails();
@@ -111,7 +111,7 @@ OnClose="CancelVerification" />
         }
     }
 
-    
+
     public void CheckForDuplicatePhoneNumbers()
     {
         MarkDuplicatePhoneNumbers();
@@ -125,7 +125,7 @@ OnClose="CancelVerification" />
         }
     }
 
-    
+
     public void MarkDuplicateEmails()
     {
         for (int i = 0; i < Emails.Count; i++)
@@ -134,7 +134,7 @@ OnClose="CancelVerification" />
         }
     }
 
-    
+
     public void MarkDuplicatePhoneNumbers()
     {
         for (int i = 0; i < Phones.Count; i++)
@@ -143,33 +143,33 @@ OnClose="CancelVerification" />
         }
     }
 
-   
+
     public ConsumerIdentityFormDto CloneIdGraphWithoutNullOrEmptyValues()
     {
         var clonedForm = new ConsumerIdentityFormDto
             {
                 ConsumerGuid = formDto.ConsumerGuid,
                 Names = formDto.Names
-                    .Where(name => !string.IsNullOrWhiteSpace(name.FirstName) && !string.IsNullOrWhiteSpace(name.LastName))
-                    .ToList(),
+                        .Where(name => !string.IsNullOrWhiteSpace(name.FirstName) && !string.IsNullOrWhiteSpace(name.LastName))
+                        .ToList(),
 
                 DateOfBirth = formDto.DateOfBirth,
 
                 ZipCodes = formDto.ZipCodes
-                    .Where(zip => !string.IsNullOrWhiteSpace(zip.ZipCode))
-                    .ToList(),
+                        .Where(zip => !string.IsNullOrWhiteSpace(zip.ZipCode))
+                        .ToList(),
 
                 EmailAddresses = formDto.EmailAddresses
-                    .Where(email => !string.IsNullOrWhiteSpace(email.Email))
-                    .ToList(),
+                        .Where(email => !string.IsNullOrWhiteSpace(email.Email))
+                        .ToList(),
 
                 PhoneNumbers = formDto.PhoneNumbers
-                    .Where(phone => !string.IsNullOrWhiteSpace(phone.PhoneNumber))
-                    .ToList(),
+                        .Where(phone => !string.IsNullOrWhiteSpace(phone.PhoneNumber))
+                        .ToList(),
 
                 DeviceIdentifiers = formDto.DeviceIdentifiers
-                    .Where(device => !string.IsNullOrWhiteSpace(device.DeviceIdentifier))
-                    .ToList(),
+                        .Where(device => !string.IsNullOrWhiteSpace(device.DeviceIdentifier))
+                        .ToList(),
 
                 AuthorizedAgent = formDto.AuthorizedAgent
             };
@@ -398,13 +398,13 @@ OnClose="CancelVerification" />
     {
         isInfoBeingVerified = false;
         infoBeingVerified = null; // This resets the tracking
-        
+
         // Hide any open modals
         if (consentModal != null)
             await consentModal.HidepopupAsync();
         if (verificationCodeModal != null)
             await verificationCodeModal.HidepopupAsync();
-        
+
         await OnMarkVerified.InvokeAsync();
     }
 
@@ -433,6 +433,8 @@ OnClose="CancelVerification" />
             }
             else if (channel == "voice")
             {
+                // For voice verification, show the OTP input box first, then initiate the call
+                await verificationCodeModal.ShowpopupAsync();
                 await PhoneVerificationApiService.InitiateVoiceVerificationAsync(GetUserId!(), contact);
             }
             else
@@ -440,8 +442,11 @@ OnClose="CancelVerification" />
                 await PhoneVerificationApiService.InitiateVerificationAsync(GetUserId!(), contact);
             }
 
-            // Show verification code modal
-            await verificationCodeModal.ShowpopupAsync();
+            // Show verification code modal (except for voice which is already shown)
+            if (channel != "voice")
+            {
+                await verificationCodeModal.ShowpopupAsync();
+            }
         }
         catch (Exception ex)
         {
