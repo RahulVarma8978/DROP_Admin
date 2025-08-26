@@ -170,6 +170,7 @@ builder.Services.AddSingleton<IMessageBusService, AzureServiceBusService>();
 // ADLS
 builder.Services.Configure<AzureBlobStorageOptions>(builder.Configuration.GetSection("AzureDataLakeStorage"));
 builder.Services.AddSingleton<ILogMessageHandler, AzureBlobLogHandler>();
+builder.Services.AddTransient<IZendeskService, ZendeskService>();
 builder.Services.AddHostedService<ServiceBusLogSubscriber>();
 
 // DataExport

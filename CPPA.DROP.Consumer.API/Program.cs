@@ -22,6 +22,7 @@ using CPPA.Infrastructure.Messaging;
 using Azure.Identity;
 using Microsoft.AspNetCore.DataProtection;
 using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.Infrastructure.Zendesk;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -139,6 +140,11 @@ builder.Services.AddTransient(
     typeof(IRequestHandler<UpdateEntityCommandTracking<DropRequest, DropRequestUpdateDto>, Unit>),
     typeof(UpdateEntityCommandTrackingHandler<DropRequest, DropRequestUpdateDto>)
 );
+
+builder.Services.Configure<ZendeskOptions>(builder.Configuration.GetSection("Zendesk"));
+
+
+builder.Services.AddTransient<IZendeskService, ZendeskService>();
 
 // 🔁 AutoMapper
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
