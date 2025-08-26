@@ -17,6 +17,8 @@ namespace CPPA.SharedKernel.DTOs.Consumers
 
         public Guid? CPPAStaffId { get; set; }
 
+        public string? ZendeskTicketID { get; set; }
+
         [StringLength(100)]
         [Required(ErrorMessage = "First Name is required.")]
         [RegularExpression("^[a-zA-Z]+$", ErrorMessage = "First Name can only contain letters.")]
