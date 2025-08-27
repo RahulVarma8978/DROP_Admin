@@ -62,8 +62,8 @@
                                           OnRemove="@(() => CancelAddName())">
                         <InputForms>
                             <div style="display: flex; gap: 10px; width:65%">
-                                <InputText @bind-Value="newName.FirstName" class="form-control" style="flex: 1;" />
-                                <InputText @bind-Value="newName.LastName" class="form-control" style="flex: 1;" />
+                                <InputText @bind-Value="newName.FirstName" class="form-control" style="flex: 1;" maxlength="256"/>
+                                <InputText @bind-Value="newName.LastName" class="form-control" style="flex: 1;" maxlength="256" />
                             </div>
                             @if (IsNewNameDuplicate(newName.FirstName, newName.LastName))
                             {
@@ -280,7 +280,7 @@
                                           OnRemove="@(() => CancelAddDevice())">
                         <InputForms>
                             <div style="display: flex; width:65%">
-                                <InputText @bind-Value="newDevice.DeviceIdentifier" class="form-control" />
+                                <InputText @bind-Value="newDevice.DeviceIdentifier" class="form-control" maxlength ="36"/>
                             </div>
                             @if (IsNewDeviceDuplicate(newDevice.DeviceIdentifier))
                             {

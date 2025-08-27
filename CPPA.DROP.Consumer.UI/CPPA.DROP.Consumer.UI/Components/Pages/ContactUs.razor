@@ -47,7 +47,7 @@
             <div class="mb-4">
                 <h5>Your information</h5>
                 <div class="row g-3">
-                    
+
                     <div class="col-md-3">
                         <span class="text-danger">*</span><label for="firstName" class="form-label fw-semibold">First</label>
                         @if (existingComplaint != null)
@@ -93,7 +93,7 @@
                         else
                         {
                             <InputText id="Suffix" class="form-control" style="width: 38px; height: 38px; padding: 0"
-                            @bind-Value="complaint.ContactSuffix" />
+                                       @bind-Value="complaint.ContactSuffix" />
                             <ValidationMessage For="@(() => complaint.ContactSuffix)" />
                         }
                     </div>
@@ -163,7 +163,7 @@
                         else
                         {
                             <InputTextArea id="additionalInfo" class="form-control" @bind-Value="complaint.AdditionalInformation" rows="5" />
-                            <ValidationMessage For="@(() => complaint.AdditionalInformation)" /> 
+                            <ValidationMessage For="@(() => complaint.AdditionalInformation)" />
                         }
                     </div>
                 </div>
@@ -289,8 +289,7 @@ else
             var id when id == ComplaintReasonIds.Issueswithrequest => "Issues with request",
             var id when id == ComplaintReasonIds.Issueswithmydataprofile => "Issues with my data profile",
             var id when id == ComplaintReasonIds.Feedbackandsuggestions => "Feedback and suggestions",
-            var id when id == ComplaintReasonIds.Other => "Other"
-            
+            var id when id == ComplaintReasonIds.Other => "Other"           
         };
     }
 
@@ -306,14 +305,16 @@ else
             if (consumerGuid.HasValue)
             {
                 complaint.ConsumerGuId = consumerGuid.Value;
-            
+            }
+
+
             complaint.StatusId = ComplaintStatusIds.PendingApproval;
-            complaint.Category = "Consumer"; 
+            complaint.Category = "Consumer";
 
             await ConsumerApiClient.CreateComplaintAsync(complaint);
             isSubmitted = true;
             await JSRuntime.InvokeVoidAsync("window.scrollTo", 0, 0);
-            }
+
         }
         catch (Exception ex)
         {
