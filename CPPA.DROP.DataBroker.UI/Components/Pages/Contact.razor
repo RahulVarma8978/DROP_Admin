@@ -18,9 +18,7 @@
 
     <div class="container">
         <h5 class="text-left mb-4">Contact form</h5>
-        <h5 class="text-left mb-4">Instruction information</h5>
-        <h5 class="text-left mb-4">Your information</h5>
-
+       
         <div class="d-flex justify-content-left">
             <EditForm Model="Model" OnValidSubmit="HandleSubmit">
                 <DataAnnotationsValidator />
@@ -30,7 +28,7 @@
 
                 <div class="row g-3">
                     <div class="col-md-3">
-                        <label class="form-label">@T("contact.firstName")</label>
+                        <label class="form-label">@T("contact.firstName") *</label>
                         <InputText class="form-control" @bind-Value="Model.FirstName" />
                         <ValidationMessage For="() => Model.FirstName" />
                     </div>
@@ -39,20 +37,21 @@
                         <InputText class="form-control" @bind-Value="Model.MiddleName" />
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">@T("contact.lastName")</label>
+                        <label class="form-label">@T("contact.lastName") *</label>
                         <InputText class="form-control" @bind-Value="Model.LastName" />
                         <ValidationMessage For="() => Model.LastName" />
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label">@T("contact.suffix") (@T("contact.optional"))</label>
+                        <label class="form-label">@T("contact.suffix") *</label>
                         <InputText class="form-control" @bind-Value="Model.Suffix" />
+                        <ValidationMessage For="() => Model.Suffix" />
                     </div>
                 </div>
 
                 <div class="row g-3 mt-1">
 
                     <div class="col-md-6">
-                        <label class="form-label">@T("contact.email")</label>
+                        <label class="form-label">@T("contact.email") *</label>
                         <InputText class="form-control" @bind-Value="Model.Email" />
                         <ValidationMessage For="() => Model.Email" />
                     </div>
@@ -63,7 +62,7 @@
 
 
                     <div class="col-md-6">
-                        <label class="form-label">@T("contact.phone")</label>
+                        <label class="form-label">@T("contact.phone") *</label>
                         <InputText class="form-control" @bind-Value="Model.PhoneNumber" maxlength="10" />
                         <ValidationMessage For="() => Model.PhoneNumber" />
                     </div>
@@ -73,10 +72,13 @@
                 <fieldset class="mt-3">
                     <div class="fs-6">@T("contact.roleLegend")</div>
                     <div class="form-check form-check-inline">
-                        <InputRadioGroup Value="Model.Role" Name="RoleGroup" ValueExpression="() => Model.Role">
+                        @* <InputRadioGroup Value="Model.Role" Name="RoleGroup" ValueExpression="() => Model.Role">
                             <InputRadio Value="UserRole.Consumer" @onchange="OnRoleChanged" ValueExpression="()=> Model.Role" /> Consumer
-                            <InputRadio Value="UserRole.DataBroker" @onchange="OnRoleChanged" ValueExpression="()=> Model.Role" /> DataBroker
-                        </InputRadioGroup>
+                            <InputRadio Value="UserRole.DataBroker" @onchange="OnRoleChanged" ValueExpression="()=> Model.Role"  /> DataBroker
+                        </InputRadioGroup> *@
+                        <RadioInput Name="EnableNotifications" Label="DataBroker" @bind-Value="isYesOn"  />
+                        <RadioInput Name="EnableNotifications" Label="Consumer" @bind-Value="isNoOn" Disabled="disabled" />
+                        
                     </div>
                 </fieldset>
 
@@ -98,7 +100,7 @@
                 </div>
 
                 <div class="mt-3">
-                    <label class="form-label">@T("contact.message")</label>
+                    <label class="form-label">@T("contact.message") *</label>
                     <InputTextArea class="form-control" @bind-Value="Model.Message" rows="6" />
                     <ValidationMessage For="() => Model.Message" />
                 </div>
@@ -140,6 +142,9 @@ else
     private string? ErrorMessage;
     private bool Submitting;
     private string? LastTicketId;
+    private bool isYesOn = true;
+    private bool isNoOn = false;
+    private bool disabled = true;
 
     // Simple string table for Translate option
     private readonly Dictionary<string, Dictionary<string, string>> L = new()
