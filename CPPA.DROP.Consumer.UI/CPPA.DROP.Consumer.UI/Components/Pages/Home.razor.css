@@ -33,7 +33,7 @@
 }
 
 .terms-header {
-    padding: 20px;
+    padding: 8px;
 }
 
 .terms-title {
@@ -96,7 +96,6 @@
     gap: 36px;
     padding: 20px;
     margin-bottom:3rem;
-   
 }
 
 .btn-primary {
