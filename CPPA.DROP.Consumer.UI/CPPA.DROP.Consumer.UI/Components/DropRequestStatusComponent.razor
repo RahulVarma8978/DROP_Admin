@@ -2,6 +2,7 @@
 @using CPPA.SharedKernel.DTOs.Consumers
 @using CPPA.SharedKernel.DTOs.DataBrokers
 @using CPPA.Domain.Entities.CpaaAdmin
+@using CPPA.Domain.Entities.Consumer
 
 @inject ConsumerApiClient ConsumerApiClient
 @inject SharedRequestService SharedRequestService
@@ -12,7 +13,7 @@
         <div class="status-header">
             <h3>Status</h3>
             <h5 class="status-submitted">
-                <span class="status-indicator @GetStatusClass(GetStatusIdFromLabel(CurrentDropRequestStatus))"></span>
+                <span class="status-indicator @GetStatusClass(CurrentDropRequestStatusId)"></span>
                 @CurrentDropRequestStatus: @(DropRequestDate)
             </h5>
         </div>
@@ -21,12 +22,11 @@
         </div>
         <div class="status-list">
             <div class="status-list-header">
-                <h4>Deletion status <i class="bi bi-question-circle ms-1"style="cursor: pointer;"></i></h4>
-                
+                <h4>Deletion status <i class="bi bi-question-circle ms-1" style="cursor: pointer;" @onclick="ShowStatusTooltip"></i></h4>
+
             </div>
             @foreach (var status in StatusCounts)
             {
-                var percentage = TotalDataBrokers > 0 ? (double)status.Count / TotalDataBrokers * 100 : 0;
                 <label class="status-item" @onclick="() => OpenStatusModal(status.Status)" style="cursor: pointer;">
                     <span class="status-dot @GetStatusColor(status.Status)"></span>
                     <span class="status-label">@GetDisplayLabel(status.Status): @status.Count/@TotalDataBrokers</span>
@@ -36,51 +36,59 @@
     </div>
 }
 
-<!-- Status Detail Modal -->
-<div class="modal @(IsStatusModalVisible ? "show d-block" : "d-none")" tabindex="-1">
-    <div class="modal-dialog custom-modal-size">
-        <div class="modal-content">
-            <div class="modal-header py-2">
-                <h2>Data broker request status</h2>
-                <button type="button" class="btn-close" @onclick="CloseStatusModal"></button>
+@if (IsDeletedModalVisible)
+{
+    <div class="popup-overlay" @onclick="CloseDeletedModal">
+        <div class="popup-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <button type="button" class="btn-close" @onclick="CloseDeletedModal"></button>
             </div>
-            <div class="modal-body py-2">
-                <div class="overall-status mb-3">
-                    <h4 class="mb-1">@GetDisplayLabel(SelectedStatus)</h4>
-                </div>
+            <div class="popup-header">
+                <h3>Deleted</h3>
+            </div>
+            <div class="popup-body">
+                <p>These data brokers have deleted your data and will no longer sell your information. Data brokers are required to delete your personal information covered by the Delete Act at your request. However, some information is exempt. See the 'Exempted' definition for more details.</p>
 
                 @if (!string.IsNullOrEmpty(errorMessage))
                 {
                     <div class="alert alert-danger py-1 my-2">@errorMessage</div>
                 }
 
-                <div class="table-responsive">
-                    <table class="table table-bordered border-dark mb-1">
+                <div class="table-container">
+                    <table class="grid-table">
                         <thead>
                             <tr>
-                                <th style="width: 160px;">Data Broker Name</th>
-                                <th style="width: 100px;">Status</th>
-                                <th style="width: 75px;">Date Updated</th>
+                                <th class="databroker-name-column sortable-header" @onclick='() => ShowFilterModal("DataBrokerName")'>
+                                    Data broker
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                                </th>
+                                <th class="request-status-column">Request Status</th>
+                                <th class="date-updated-column sortable-header" @onclick='() => ShowFilterModal("DateUpdated")'>
+                                    Date updated
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
                             @if (isLoadingStatusDetails)
                             {
                                 <tr>
-                                    <td colspan="3" class="text-center py-1">Loading status details...</td>
+                                    <td colspan="3" class="text-center py-3">Loading status details...</td>
                                 </tr>
                             }
-                            else if (statusDetails != null && statusDetails.Any())
+                            else if (GetCurrentPageItems().Any())
                             {
-                                @foreach (var status in statusDetails)
+                                @for (int i = 0; i < GetCurrentPageItems().Count; i++)
                                 {
-                                    <tr>
-                                        <td class="py-1">@status.DataBrokerName</td>
-                                        <td class="py-1">
-                                            <span class="status-indicator @(GetStatusClass(status.DropRequestStatusId.ToString()))"></span>
-                                            @(GetStatusLabel(status.DropRequestStatusId.ToString()))
+                                    var status = GetCurrentPageItems()[i];
+                                    var rowClass = i % 2 == 0 ? "table-row-white" : "table-row-gray";
+                                    <tr class="@rowClass">
+                                        <td class="py-2">@status.DataBrokerName</td>
+                                        <td class="py-2">
+                                            <span class="status-indicator status-deleted"></span>
+                                            Deleted
                                         </td>
-                                        <td class="py-1">
+                                        <td class="py-2">
                                             @(status.DateUpdated.ToString("MM/dd/yy"))
                                         </td>
                                     </tr>
@@ -89,23 +97,771 @@
                             else
                             {
                                 <tr>
-                                    <td colspan="3" class="text-center py-1">No data brokers found with this status.</td>
+                                    <td colspan="3" class="text-center py-3">No data brokers found with this status.</td>
                                 </tr>
                             }
                         </tbody>
                     </table>
                 </div>
+
+                @if (GetTotalPages() > 1)
+                {
+                    <div class="pagination-container">
+                        <nav>
+                            <ul class="pagination">
+                                <li class="page-item @(currentStatusPage == 1 ? "disabled" : "")">
+                                    <button class="page-link" @onclick="() => ChangeStatusPage(currentStatusPage - 1)" disabled="@(currentStatusPage == 1)">
+                                        <span>&lt; Previous</span>
+                                    </button>
+                                </li>
+
+                                @{
+                                    var startPage = Math.Max(1, currentStatusPage - 2);
+                                    var endPage = Math.Min(GetTotalPages(), currentStatusPage + 2);
+
+                                    if (endPage - startPage < 4)
+                                    {
+                                        if (startPage == 1)
+                                        {
+                                            endPage = Math.Min(GetTotalPages(), startPage + 4);
+                                        }
+                                        else if (endPage == GetTotalPages())
+                                        {
+                                            startPage = Math.Max(1, endPage - 4);
+                                        }
+                                    }
+                                }
+
+                                @if (startPage > 1)
+                                {
+                                    <li class="page-item @(1 == currentStatusPage ? "active" : "")">
+                                        <button class="page-link" @onclick="() => ChangeStatusPage(1)">1</button>
+                                    </li>
+                                    @if (startPage > 2)
+                                    {
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    }
+                                }
+
+                                @for (int i = startPage; i <= endPage; i++)
+                                {
+                                    var pageNumber = i;
+                                    <li class="page-item @(pageNumber == currentStatusPage ? "active" : "")">
+                                        <button class="page-link" @onclick="() => ChangeStatusPage(pageNumber)">@pageNumber</button>
+                                    </li>
+                                }
+
+                                @if (endPage < GetTotalPages())
+                                {
+                                    @if (endPage < GetTotalPages() - 1)
+                                    {
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    }
+                                    <li class="page-item @(GetTotalPages() == currentStatusPage ? "active" : "")">
+                                        <button class="page-link" @onclick="() => ChangeStatusPage(GetTotalPages())">@GetTotalPages()</button>
+                                    </li>
+                                }
+
+                                <li class="page-item @(currentStatusPage == GetTotalPages() ? "disabled" : "")">
+                                    <button class="page-link" @onclick="() => ChangeStatusPage(currentStatusPage + 1)" disabled="@(currentStatusPage == GetTotalPages())">
+                                        <span>Next &gt;</span>
+                                    </button>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                }
             </div>
-            <div class="modal-footer justify-content-start py-2">
-                <button type="button" class="btn btn-secondary rounded-pill px-4" @onclick="CloseStatusModal">Close</button>
+            <div class="popup-footer">
+                <div style="text-align: center;">
+                    <a class="link" style="cursor:pointer" @onclick="CloseDeletedModal">Close</a>
+                </div>
             </div>
         </div>
     </div>
-</div>
+}
 
-@if (IsStatusModalVisible)
+<!-- Opted-out Status Popup -->
+@if (IsOptedOutModalVisible)
 {
-    <div class="modal-backdrop show"></div>
+    <div class="popup-overlay" @onclick="CloseOptedOutModal">
+        <div class="popup-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <button type="button" class="btn-close" @onclick="CloseOptedOutModal"></button>
+            </div>
+            <div class="popup-header">
+                <h3>Opted-out of sale</h3>
+            </div>
+            <div class="popup-body">
+                <p>Data brokers found multiple people linked with the information you submitted. For now, these data brokers still have your data, but can no longer sell it. If you want them to delete your data, try updating your profile with more information.</p>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert-danger py-1 my-2">@errorMessage</div>
+                }
+
+                <div class="table-container">
+                    <table class="grid-table">
+                        <thead>
+                            <tr>
+                                <th class="databroker-name-column sortable-header" @onclick='() => ShowFilterModal("DataBrokerName")'>
+                                    Data broker
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                                </th>
+                                <th class="request-status-column">Request Status</th>
+                                <th class="date-updated-column sortable-header" @onclick='() => ShowFilterModal("DateUpdated")'>
+                                    Date updated
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (isLoadingStatusDetails)
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-3">Loading status details...</td>
+                                </tr>
+                            }
+                            else if (GetCurrentPageItems().Any())
+                            {
+                                @for (int i = 0; i < GetCurrentPageItems().Count; i++)
+                                {
+                                    var status = GetCurrentPageItems()[i];
+                                    var rowClass = i % 2 == 0 ? "table-row-white" : "table-row-gray";
+                                    <tr class="@rowClass">
+                                        <td class="py-2">@status.DataBrokerName</td>
+                                        <td class="py-2">
+                                            <span class="status-indicator status-opted-out"></span>
+                                            Opted-out
+                                        </td>
+                                        <td class="py-2">
+                                            @(status.DateUpdated.ToString("MM/dd/yy"))
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-3">No data brokers found with this status.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (GetTotalPages() > 1)
+                {
+                    <div class="pagination-container">
+                        <nav>
+                            <ul class="pagination">
+                                <li class="page-item @(currentStatusPage == 1 ? "disabled" : "")">
+                                    <button class="page-link" @onclick="() => ChangeStatusPage(currentStatusPage - 1)" disabled="@(currentStatusPage == 1)">
+                                        <span>&lt; Previous</span>
+                                    </button>
+                                </li>
+
+                                @{
+                                    var startPage = Math.Max(1, currentStatusPage - 2);
+                                    var endPage = Math.Min(GetTotalPages(), currentStatusPage + 2);
+
+                                    if (endPage - startPage < 4)
+                                    {
+                                        if (startPage == 1)
+                                        {
+                                            endPage = Math.Min(GetTotalPages(), startPage + 4);
+                                        }
+                                        else if (endPage == GetTotalPages())
+                                        {
+                                            startPage = Math.Max(1, endPage - 4);
+                                        }
+                                    }
+                                }
+
+                                @if (startPage > 1)
+                                {
+                                    <li class="page-item @(1 == currentStatusPage ? "active" : "")">
+                                        <button class="page-link" @onclick="() => ChangeStatusPage(1)">1</button>
+                                    </li>
+                                    @if (startPage > 2)
+                                    {
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    }
+                                }
+
+                                @for (int i = startPage; i <= endPage; i++)
+                                {
+                                    var pageNumber = i;
+                                    <li class="page-item @(pageNumber == currentStatusPage ? "active" : "")">
+                                        <button class="page-link" @onclick="() => ChangeStatusPage(pageNumber)">@pageNumber</button>
+                                    </li>
+                                }
+
+                                @if (endPage < GetTotalPages())
+                                {
+                                    @if (endPage < GetTotalPages() - 1)
+                                    {
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    }
+                                    <li class="page-item @(GetTotalPages() == currentStatusPage ? "active" : "")">
+                                        <button class="page-link" @onclick="() => ChangeStatusPage(GetTotalPages())">@GetTotalPages()</button>
+                                    </li>
+                                }
+
+                                <li class="page-item @(currentStatusPage == GetTotalPages() ? "disabled" : "")">
+                                    <button class="page-link" @onclick="() => ChangeStatusPage(currentStatusPage + 1)" disabled="@(currentStatusPage == GetTotalPages())">
+                                        <span>Next &gt;</span>
+                                    </button>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                }
+            </div>
+            <div class="popup-footer">
+                <div style="text-align: center;">
+                    <a class="link" style="cursor:pointer" @onclick="CloseOptedOutModal">Close</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Exempted Status Popup -->
+@if (IsExemptedModalVisible)
+{
+    <div class="popup-overlay" @onclick="CloseExemptedModal">
+        <div class="popup-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <button type="button" class="btn-close" @onclick="CloseExemptedModal"></button>
+            </div>
+            <div class="popup-header">
+                <h3>Exempted</h3>
+            </div>
+            <div class="popup-body">
+                <p>These data brokers have data about you but haven't deleted it because it's exempt under the law. In many cases, this data is subject to privacy protections in other laws, such as sensitive patient health information and information held by financial institutions.</p>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert-danger py-1 my-2">@errorMessage</div>
+                }
+
+                <div class="table-container">
+                    <table class="grid-table">
+                        <thead>
+                            <tr>
+                                <th class="databroker-name-column sortable-header" @onclick='() => ShowFilterModal("DataBrokerName")'>
+                                    Data broker
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                                </th>
+                                <th class="request-status-column">Request Status</th>
+                                <th class="date-updated-column sortable-header" @onclick='() => ShowFilterModal("DateUpdated")'>
+                                    Date updated
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (isLoadingStatusDetails)
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-3">Loading status details...</td>
+                                </tr>
+                            }
+                            else if (GetCurrentPageItems().Any())
+                            {
+                                @for (int i = 0; i < GetCurrentPageItems().Count; i++)
+                                {
+                                    var status = GetCurrentPageItems()[i];
+                                    var rowClass = i % 2 == 0 ? "table-row-white" : "table-row-gray";
+                                    <tr class="@rowClass">
+                                        <td class="py-2">@status.DataBrokerName</td>
+                                        <td class="py-2">
+                                            <span class="status-indicator status-exempted"></span>
+                                            Exempted
+                                        </td>
+                                        <td class="py-2">
+                                            @(status.DateUpdated.ToString("MM/dd/yy"))
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-3">No data brokers found with this status.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (GetTotalPages() > 1)
+                {
+                    <div class="pagination-container">
+                        <nav>
+                            <ul class="pagination">
+                                <li class="page-item @(currentStatusPage == 1 ? "disabled" : "")">
+                                    <button class="page-link" @onclick="() => ChangeStatusPage(currentStatusPage - 1)" disabled="@(currentStatusPage == 1)">
+                                        <span>&lt; Previous</span>
+                                    </button>
+                                </li>
+
+                                @{
+                                    var startPage = Math.Max(1, currentStatusPage - 2);
+                                    var endPage = Math.Min(GetTotalPages(), currentStatusPage + 2);
+
+                                    if (endPage - startPage < 4)
+                                    {
+                                        if (startPage == 1)
+                                        {
+                                            endPage = Math.Min(GetTotalPages(), startPage + 4);
+                                        }
+                                        else if (endPage == GetTotalPages())
+                                        {
+                                            startPage = Math.Max(1, endPage - 4);
+                                        }
+                                    }
+                                }
+
+                                @if (startPage > 1)
+                                {
+                                    <li class="page-item @(1 == currentStatusPage ? "active" : "")">
+                                        <button class="page-link" @onclick="() => ChangeStatusPage(1)">1</button>
+                                    </li>
+                                    @if (startPage > 2)
+                                    {
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    }
+                                }
+
+                                @for (int i = startPage; i <= endPage; i++)
+                                {
+                                    var pageNumber = i;
+                                    <li class="page-item @(pageNumber == currentStatusPage ? "active" : "")">
+                                        <button class="page-link" @onclick="() => ChangeStatusPage(pageNumber)">@pageNumber</button>
+                                    </li>
+                                }
+
+                                @if (endPage < GetTotalPages())
+                                {
+                                    @if (endPage < GetTotalPages() - 1)
+                                    {
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    }
+                                    <li class="page-item @(GetTotalPages() == currentStatusPage ? "active" : "")">
+                                        <button class="page-link" @onclick="() => ChangeStatusPage(GetTotalPages())">@GetTotalPages()</button>
+                                    </li>
+                                }
+
+                                <li class="page-item @(currentStatusPage == GetTotalPages() ? "disabled" : "")">
+                                    <button class="page-link" @onclick="() => ChangeStatusPage(currentStatusPage + 1)" disabled="@(currentStatusPage == GetTotalPages())">
+                                        <span>Next &gt;</span>
+                                    </button>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                }
+            </div>
+            <div class="popup-footer">
+                <div style="text-align: center;">
+                    <a style="cursor:pointer" class="link" @onclick="CloseExemptedModal">Close</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Record Not Found Status Popup -->
+@if (IsRecordNotFoundModalVisible)
+{
+    <div class="popup-overlay" @onclick="CloseRecordNotFoundModal">
+        <div class="popup-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <button type="button" class="btn-close" @onclick="CloseRecordNotFoundModal"></button>
+            </div>
+            <div class="popup-header">
+                <h3>Record not found</h3>
+            </div>
+            <div class="popup-body">
+                <p>These data brokers didn't find data about you. This could be because:</p>
+                <ul>
+                    <li>They don't currently have any data about you.</li>
+                    <li>They can't find any data they have about you based on the information you provided in DROP.</li>
+                </ul>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert-danger py-1 my-2">@errorMessage</div>
+                }
+
+                <div class="table-container">
+                    <table class="grid-table">
+                        <thead>
+                            <tr>
+                                <th class="databroker-name-column sortable-header" @onclick='() => ShowFilterModal("DataBrokerName")'>
+                                    Data broker
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                                </th>
+                                <th class="request-status-column">Request Status</th>
+                                <th class="date-updated-column sortable-header" @onclick='() => ShowFilterModal("DateUpdated")'>
+                                    Date updated
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (isLoadingStatusDetails)
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-3">Loading status details...</td>
+                                </tr>
+                            }
+                            else if (GetCurrentPageItems().Any())
+                            {
+                                @for (int i = 0; i < GetCurrentPageItems().Count; i++)
+                                {
+                                    var status = GetCurrentPageItems()[i];
+                                    var rowClass = i % 2 == 0 ? "table-row-white" : "table-row-gray";
+                                    <tr class="@rowClass">
+                                        <td class="py-2">@status.DataBrokerName</td>
+                                        <td class="py-2">
+                                            <span class="status-indicator status-record-not-found"></span>
+                                            Not found
+                                        </td>
+                                        <td class="py-2">
+                                            @(status.DateUpdated.ToString("MM/dd/yy"))
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-3">No data brokers found with this status.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (GetTotalPages() > 1)
+                {
+                    <div class="pagination-container">
+                        <nav>
+                            <ul class="pagination">
+                                <li class="page-item @(currentStatusPage == 1 ? "disabled" : "")">
+                                    <button class="page-link" @onclick="() => ChangeStatusPage(currentStatusPage - 1)" disabled="@(currentStatusPage == 1)">
+                                        <span>&lt; Previous</span>
+                                    </button>
+                                </li>
+
+                                @{
+                                    var startPage = Math.Max(1, currentStatusPage - 2);
+                                    var endPage = Math.Min(GetTotalPages(), currentStatusPage + 2);
+
+                                    if (endPage - startPage < 4)
+                                    {
+                                        if (startPage == 1)
+                                        {
+                                            endPage = Math.Min(GetTotalPages(), startPage + 4);
+                                        }
+                                        else if (endPage == GetTotalPages())
+                                        {
+                                            startPage = Math.Max(1, endPage - 4);
+                                        }
+                                    }
+                                }
+
+                                @if (startPage > 1)
+                                {
+                                    <li class="page-item @(1 == currentStatusPage ? "active" : "")">
+                                        <button class="page-link" @onclick="() => ChangeStatusPage(1)">1</button>
+                                    </li>
+                                    @if (startPage > 2)
+                                    {
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    }
+                                }
+
+                                @for (int i = startPage; i <= endPage; i++)
+                                {
+                                    var pageNumber = i;
+                                    <li class="page-item @(pageNumber == currentStatusPage ? "active" : "")">
+                                        <button class="page-link" @onclick="() => ChangeStatusPage(pageNumber)">@pageNumber</button>
+                                    </li>
+                                }
+
+                                @if (endPage < GetTotalPages())
+                                {
+                                    @if (endPage < GetTotalPages() - 1)
+                                    {
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    }
+                                    <li class="page-item @(GetTotalPages() == currentStatusPage ? "active" : "")">
+                                        <button class="page-link" @onclick="() => ChangeStatusPage(GetTotalPages())">@GetTotalPages()</button>
+                                    </li>
+                                }
+
+                                <li class="page-item @(currentStatusPage == GetTotalPages() ? "disabled" : "")">
+                                    <button class="page-link" @onclick="() => ChangeStatusPage(currentStatusPage + 1)" disabled="@(currentStatusPage == GetTotalPages())">
+                                        <span>Next &gt;</span>
+                                    </button>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                }
+            </div>
+            <div class="popup-footer">
+                <div style="text-align: center;">
+                    <a style="cursor:pointer" class="link" @onclick="CloseRecordNotFoundModal">Close</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Pending Status Popup -->
+@if (IsPendingModalVisible)
+{
+    <div class="popup-overlay" @onclick="ClosePendingModal">
+        <div class="popup-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <button type="button" class="btn-close" @onclick="ClosePendingModal"></button>
+            </div>
+            <div class="popup-header">
+                <h3>Pending</h3>
+            </div>
+            
+            <div class="popup-body">
+                <p>These data brokers haven't processed your deletion request yet. Under the law, data brokers have 45 days to delete your data after they receive your request.</p>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert-danger py-1 my-2">@errorMessage</div>
+                }
+
+                <div class="table-container">
+                    <table class="grid-table">
+                        <thead>
+                            <tr>
+                                <th class="databroker-name-column sortable-header" @onclick='() => ShowFilterModal("DataBrokerName")'>
+                                    Data broker
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                                </th>
+                                <th class="request-status-column">Request Status</th>
+                                <th class="date-updated-column sortable-header" @onclick='() => ShowFilterModal("DateUpdated")'>
+                                    Date updated
+                                    <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (isLoadingStatusDetails)
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-3">Loading status details...</td>
+                                </tr>
+                            }
+                            else if (GetCurrentPageItems().Any())
+                            {
+                                @for (int i = 0; i < GetCurrentPageItems().Count; i++)
+                                {
+                                    var status = GetCurrentPageItems()[i];
+                                    var rowClass = i % 2 == 0 ? "table-row-white" : "table-row-gray";
+                                    <tr class="@rowClass">
+                                        <td class="py-2">@status.DataBrokerName</td>
+                                        <td class="py-2">
+                                            <span class="status-indicator status-pending"></span>
+                                            Pending
+                                        </td>
+                                        <td class="py-2">
+                                            @(status.DateUpdated.ToString("MM/dd/yy"))
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-3">No data brokers found with this status.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (GetTotalPages() > 1)
+                {
+                    <div class="pagination-container">
+                        <nav>
+                            <ul class="pagination">
+                                <li class="page-item @(currentStatusPage == 1 ? "disabled" : "")">
+                                    <button class="page-link" @onclick="() => ChangeStatusPage(currentStatusPage - 1)" disabled="@(currentStatusPage == 1)">
+                                        <span>&lt; Previous</span>
+                                    </button>
+                                </li>
+
+                                @{
+                                    var startPage = Math.Max(1, currentStatusPage - 2);
+                                    var endPage = Math.Min(GetTotalPages(), currentStatusPage + 2);
+
+                                    if (endPage - startPage < 4)
+                                    {
+                                        if (startPage == 1)
+                                        {
+                                            endPage = Math.Min(GetTotalPages(), startPage + 4);
+                                        }
+                                        else if (endPage == GetTotalPages())
+                                        {
+                                            startPage = Math.Max(1, endPage - 4);
+                                        }
+                                    }
+                                }
+
+                                @if (startPage > 1)
+                                {
+                                    <li class="page-item @(1 == currentStatusPage ? "active" : "")">
+                                        <button class="page-link" @onclick="() => ChangeStatusPage(1)">1</button>
+                                    </li>
+                                    @if (startPage > 2)
+                                    {
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    }
+                                }
+
+                                @for (int i = startPage; i <= endPage; i++)
+                                {
+                                    var pageNumber = i;
+                                    <li class="page-item @(pageNumber == currentStatusPage ? "active" : "")">
+                                        <button class="page-link" @onclick="() => ChangeStatusPage(pageNumber)">@pageNumber</button>
+                                    </li>
+                                }
+
+                                @if (endPage < GetTotalPages())
+                                {
+                                    @if (endPage < GetTotalPages() - 1)
+                                    {
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    }
+                                    <li class="page-item @(GetTotalPages() == currentStatusPage ? "active" : "")">
+                                        <button class="page-link" @onclick="() => ChangeStatusPage(GetTotalPages())">@GetTotalPages()</button>
+                                    </li>
+                                }
+
+                                <li class="page-item @(currentStatusPage == GetTotalPages() ? "disabled" : "")">
+                                    <button class="page-link" @onclick="() => ChangeStatusPage(currentStatusPage + 1)" disabled="@(currentStatusPage == GetTotalPages())">
+                                        <span>Next &gt;</span>
+                                    </button>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                }
+            </div>
+            <div class="popup-footer">
+                <div style="text-align: center;">
+                    <a style="cursor:pointer" class="link" @onclick="ClosePendingModal">Close</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Filter Modal -->
+@if (IsFilterModalVisible)
+{
+    <div class="popup-overlay" @onclick="CloseFilterModal">
+        <div class="popup-content" @onclick:stopPropagation="true">
+
+            <div class="modal-header">
+                <button type="button" class="btn-close" @onclick="CloseFilterModal"></button>
+            </div>
+            <div class="popup-body">
+                @if (CurrentFilterColumn == "DataBrokerName")
+                {
+                    <div class="mb-3">
+                        <label for="filterInput" class="form-label">Data Broker Name</label>
+                        <input type="text" id="filterInput" class="form-control" @bind="FilterValue" @bind:event="oninput" placeholder="Enter data broker name..." />
+                    </div>
+                }
+                else if (CurrentFilterColumn == "DateUpdated")
+                {
+                    <div class="mb-3">
+                        <label for="filterDate" class="form-label">Date Updated</label>
+                        <input type="date" id="filterDate" class="form-control" @bind="FilterDateValue" />
+                    </div>
+                }
+
+                <div class="action-buttons d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-primary" @onclick="ClearFilter">Clear Filter</button>
+                    <button type="button" class="btn btn-primary" @onclick="ApplyFilter">Apply Filter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Status Tooltip Popup -->
+@if (IsStatusTooltipVisible)
+{
+    <div class="popup-overlay" @onclick="CloseStatusTooltip">
+        <div class="popup-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <button type="button" class="btn-close" @onclick="CloseStatusTooltip"></button>
+            </div>
+            <div class="popup-header">
+                <h3>Data broker statuses</h3>
+            </div>
+            <div class="popup-body">
+                <h4>Deleted</h4>
+                <p>These data brokers have deleted your data and will no longer sell your information. Data brokers are required to delete your personal information covered by the Delete Act at your request. However, some personal information is exempt. See the "Exempted" definition for more details.</p>
+
+                <h4>Opted-out</h4>
+                <p>Data brokers found multiple people linked with the information you submitted. For now, these data brokers still have your data, but can no longer sell it. If you want them to delete your data, try updating your profile with more information.</p>
+
+                <h4>Exempted</h4>
+                <p>These data brokers have data about you but haven't deleted it because it's exempt under the law. In many cases, this data is subject to privacy protections in other laws, such as sensitive patient health information and information held by financial institutions.</p>
+
+                <h4>Record not found</h4>
+                <p>These data brokers didn't find data about you. This could be because:</p>
+                <ul>
+                    <li>They don't currently have any data about you.</li>
+                    <li>They can't find any data they have about you based on the information you provided in DROP.</li>
+                </ul>
+
+                <h4>Pending</h4>
+                <p>These data brokers haven't processed your deletion request yet. Under the law, data brokers have 45 days to delete your data after they receive your request.</p>
+            </div>
+            <div class="popup-footer">
+                <div style="text-align: center;">
+                    <a style="cursor:pointer" class="link" @onclick="CloseStatusTooltip">Close</a>
+                </div>
+            </div>
+        </div>
+    </div>
 }
 
 @code {
@@ -115,44 +871,70 @@
     [Parameter]
     public EventCallback<bool> IsVisibleSatatusChanged { get; set; }
 
-    private string DropRequestDate { get; set; }
+    private string DropRequestDate { get; set; } = string.Empty;
     private string CurrentDropRequestStatus { get; set; } = string.Empty;
+    private string CurrentDropRequestStatusId { get; set; } = string.Empty;
     private int TotalDataBrokers { get; set; }
     private List<StatusCountDto> StatusCounts { get; set; } = new();
     private List<Donutchartcomponent.DonutChartData> DonutChartData { get; set; } = new();
     private string errorMessage = string.Empty;
 
     // Modal properties
-    private bool IsStatusModalVisible { get; set; } = false;
-    private string SelectedStatus { get; set; } = string.Empty;
-    private List<DropRequestStatusDto> statusDetails = new();
+    private bool IsDeletedModalVisible { get; set; } = false;
+    private bool IsOptedOutModalVisible { get; set; } = false;
+    private bool IsExemptedModalVisible { get; set; } = false;
+    private bool IsRecordNotFoundModalVisible { get; set; } = false;
+    private bool IsPendingModalVisible { get; set; } = false;
+
+    // Store the API response data
+    private DataBrokerDeletionStatusCountDto? deletionStatusData = null;
+
     private bool isLoadingStatusDetails = false;
 
-    // Color mapping for donut chart segments based on the image
+    // Pagination and sorting properties
+    private int currentStatusPage = 1;
+    private int statusPageSize = 10;
+    private string statusSortColumn = "";
+    private bool statusSortAscending = true;
+
+    // Tooltip properties
+    private bool IsStatusTooltipVisible { get; set; } = false;
+
+    // Filter variables
+    private bool IsFilterModalVisible = false;
+    private string CurrentFilterColumn = "";
+    private string FilterValue = "";
+    private DateTime? FilterDateValue = null;
+    private List<DropRequestStatusDto> filteredStatusItems = new();
+    private bool isFiltered = false;
+
+    // Color mapping for donut chart segments
     private readonly Dictionary<string, string> StatusColorMapping = new(StringComparer.OrdinalIgnoreCase)
     {
         { "Deleted", "#88B8CE" },        // Light blue
-        { "Optedout", "#143554" },       // Dark blue
+        { "OptedOut", "#143554" },       // Dark blue
         { "Exempted", "#046899" },       // Medium blue
-        { "Recordnotfound", "#FDB81D" }, // Yellow
+        { "NotFound", "#FDB81D" },       // Yellow
         { "Pending", "#BCBBC1" }         // Grey
     };
 
+    // Status labels for display
     private Dictionary<string, string> StatusLabels = new(StringComparer.OrdinalIgnoreCase)
     {
         { "Deleted", "Deleted" },
-        { "Optedout", "Opted Out" },
+        { "OptedOut", "Opted Out" },
         { "Exempted", "Exempted" },
-        { "Recordnotfound", "Record Not Found" },
+        { "NotFound", "Record Not Found" },
         { "Pending", "Pending" },
     };
 
+    // Status colors for dots
     private Dictionary<string, string> StatusColors = new(StringComparer.OrdinalIgnoreCase)
     {
         { "Deleted", "status-deleted" },
-        { "Optedout", "status-opted-out" },
+        { "OptedOut", "status-opted-out" },
         { "Exempted", "status-exempted" },
-        { "Recordnotfound", "status-record-not-found" },
+        { "NotFound", "status-record-not-found" },
         { "Pending", "status-pending" },
     };
 
@@ -165,53 +947,73 @@
     {
         try
         {
-            var summary = await ConsumerApiClient.GetDropRequestSummaryAsync(SharedRequestService.CurrentConsumerGuidId);
+            // First get the drop request to obtain the requestId
+            var (dropRequest, _) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(SharedRequestService.CurrentConsumerGuidId);
 
-            if (summary != null)
+            if (dropRequest == null)
             {
-                // Format date to MM/dd/yyyy
-                if (DateTime.TryParse(summary.DropRequestDate, out var parsedDate))
-                    DropRequestDate = parsedDate.ToString("MM/dd/yyyy");
-                else
-                    DropRequestDate = summary.DropRequestDate;
-
-                TotalDataBrokers = summary.TotalDataBrokers;
-
-                var statusDict = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-
-                if (summary.StatusCounts != null && summary.StatusCounts.Count > 0)
-                {
-                    foreach (var item in summary.StatusCounts)
-                        statusDict[item.Status] = item.Count;
-                }
-                else if (summary.StatusWiseCount?.Count > 0)
-                {
-                    foreach (var kvp in summary.StatusWiseCount)
-                        statusDict[kvp.Key] = kvp.Value;
-                }
-
-                StatusCounts = StatusLabels.Keys
-                    .Select(status => new StatusCountDto
-                        {
-                            Status = status,
-                            Count = statusDict.ContainsKey(status) ? statusDict[status] : 0
-                        })
-                    .ToList();
-
-                // Create donut chart data with actual status counts
-                DonutChartData = StatusCounts
-                    .Where(status => status.Count > 0)
-                    .Select(status => new Donutchartcomponent.DonutChartData
-                        {
-                            Label = GetDisplayLabel(status.Status),
-                            Value = status.Count,
-                            Color = StatusColorMapping.ContainsKey(status.Status) ? StatusColorMapping[status.Status] : "#BCBBC1"
-                        })
-                    .ToList();
+                errorMessage = "No drop request found for the consumer.";
+                return;
             }
 
-            // Get the current drop request status
-            await LoadCurrentDropRequestStatus();
+            // Store the main drop request status (above circle)
+            CurrentDropRequestStatusId = dropRequest.DropRequestStatusId.ToString();
+            CurrentDropRequestStatus = GetDropRequestStatusLabel(dropRequest.DropRequestStatusId.ToString());
+
+            // Format date to MM/dd/yyyy
+            if (DateTime.TryParse(dropRequest.CreatedAt.ToString(), out var parsedDate))
+                DropRequestDate = parsedDate.ToString("MM/dd/yyyy");
+            else
+                DropRequestDate = dropRequest.CreatedAt.ToString("MM/dd/yyyy");
+
+            // Get the deletion statuses using the requestId
+            deletionStatusData = await ConsumerApiClient.GetDataBrokerDeletionStatuses(dropRequest.Id);
+
+            if (deletionStatusData != null)
+            {
+                // Set total data brokers from API response
+                TotalDataBrokers = deletionStatusData.TotalDataBrokers;
+
+                // Create status counts - always show all 5 statuses
+                StatusCounts = new List<StatusCountDto>
+                {
+                    new StatusCountDto { Status = "Deleted", Count = deletionStatusData.Deleted },
+                    new StatusCountDto { Status = "OptedOut", Count = deletionStatusData.OptedOut },
+                    new StatusCountDto { Status = "Exempted", Count = deletionStatusData.Exempted },
+                    new StatusCountDto { Status = "NotFound", Count = deletionStatusData.NotFound },
+                    new StatusCountDto { Status = "Pending", Count = deletionStatusData.Pending }
+                };
+
+                // Check if all counts are zero
+                bool allCountsZero = StatusCounts.All(s => s.Count == 0);
+
+                if (allCountsZero)
+                {
+                    // Show full black circle when all statuses are 0
+                    DonutChartData = new List<Donutchartcomponent.DonutChartData>
+                    {
+                        new Donutchartcomponent.DonutChartData
+                        {
+                            Label = "No Status Available",
+                            Value = TotalDataBrokers > 0 ? TotalDataBrokers : 1,
+                            Color = "#000000"
+                        }
+                    };
+                }
+                else
+                {
+                    // Create donut chart data with actual status counts (only show non-zero counts)
+                    DonutChartData = StatusCounts
+                        .Where(status => status.Count > 0)
+                        .Select(status => new Donutchartcomponent.DonutChartData
+                            {
+                                Label = GetDisplayLabel(status.Status),
+                                Value = status.Count,
+                                Color = StatusColorMapping.ContainsKey(status.Status) ? StatusColorMapping[status.Status] : "#BCBBC1"
+                            })
+                        .ToList();
+                }
+            }
         }
         catch (Exception ex)
         {
@@ -220,61 +1022,52 @@
         }
     }
 
-    private async Task LoadCurrentDropRequestStatus()
-    {
-        try
-        {
-            var dropRequest = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(SharedRequestService.CurrentConsumerGuidId);
-
-            if (dropRequest != null)
-            {
-
-                CurrentDropRequestStatus = GetStatusLabel(dropRequest.DropRequestStatusId.ToString());
-            }
-           
-        }
-        catch (Exception ex)
-        {
-            CurrentDropRequestStatus = "Error Loading Status";
-            Console.Error.WriteLine($"Error loading current drop request status: {ex.Message}");
-        }
-    }
-
     private string GetDisplayLabel(string statusName)
         => StatusLabels.TryGetValue(statusName, out var label) ? label : statusName;
 
     private string GetStatusColor(string statusName)
-        => StatusColors.TryGetValue(statusName, out var color) ? color : "gray";
+        => StatusColors.TryGetValue(statusName, out var color) ? color : "status-pending";
 
     private async Task OpenStatusModal(string status)
     {
         try
         {
-            SelectedStatus = status;
-            IsStatusModalVisible = true;
+            // Close all other modals first
+            IsDeletedModalVisible = false;
+            IsOptedOutModalVisible = false;
+            IsExemptedModalVisible = false;
+            IsRecordNotFoundModalVisible = false;
+            IsPendingModalVisible = false;
+
             isLoadingStatusDetails = true;
             errorMessage = string.Empty;
             StateHasChanged();
 
-            // Get all status details and filter by selected status
-            var allStatusDetails = await ConsumerApiClient.GetDataBrokerStatusAsync(SharedRequestService.CurrentRequestId);
-
-            if (allStatusDetails != null && allStatusDetails.Any())
+            // Open the specific modal based on the status
+            if (status == "Deleted")
             {
-                // Filter by the selected status
-                statusDetails = allStatusDetails.Where(s =>
-                    GetStatusLabel(s.DropRequestStatusId.ToString()).Equals(GetDisplayLabel(status), StringComparison.OrdinalIgnoreCase))
-                    .ToList();
+                IsDeletedModalVisible = true;
             }
-            else
+            else if (status == "OptedOut")
             {
-                statusDetails = new List<DropRequestStatusDto>();
+                IsOptedOutModalVisible = true;
+            }
+            else if (status == "Exempted")
+            {
+                IsExemptedModalVisible = true;
+            }
+            else if (status == "NotFound")
+            {
+                IsRecordNotFoundModalVisible = true;
+            }
+            else if (status == "Pending")
+            {
+                IsPendingModalVisible = true;
             }
         }
         catch (Exception ex)
         {
             errorMessage = $"Error loading status details: {ex.Message}";
-            statusDetails = new List<DropRequestStatusDto>();
         }
         finally
         {
@@ -283,13 +1076,56 @@
         }
     }
 
-    private async Task CloseStatusModal()
+    private async Task CloseDeletedModal()
     {
-        IsStatusModalVisible = false;
-        SelectedStatus = string.Empty;
-        statusDetails.Clear();
+        IsDeletedModalVisible = false;
         errorMessage = string.Empty;
+        ResetPaginationAndSorting();
+        ClearFilter();
         StateHasChanged();
+    }
+
+    private async Task CloseOptedOutModal()
+    {
+        IsOptedOutModalVisible = false;
+        errorMessage = string.Empty;
+        ResetPaginationAndSorting();
+        ClearFilter();
+        StateHasChanged();
+    }
+
+    private async Task CloseExemptedModal()
+    {
+        IsExemptedModalVisible = false;
+        errorMessage = string.Empty;
+        ResetPaginationAndSorting();
+        ClearFilter();
+        StateHasChanged();
+    }
+
+    private async Task CloseRecordNotFoundModal()
+    {
+        IsRecordNotFoundModalVisible = false;
+        errorMessage = string.Empty;
+        ResetPaginationAndSorting();
+        ClearFilter();
+        StateHasChanged();
+    }
+
+    private async Task ClosePendingModal()
+    {
+        IsPendingModalVisible = false;
+        errorMessage = string.Empty;
+        ResetPaginationAndSorting();
+        ClearFilter();
+        StateHasChanged();
+    }
+
+    private void ResetPaginationAndSorting()
+    {
+        currentStatusPage = 1;
+        statusSortColumn = "";
+        statusSortAscending = true;
     }
 
     private string GetStatusClass(string statusId)
@@ -308,80 +1144,230 @@
         if (statusId == DropRequestStatusIds.WithDrawByConsumer.ToString())
             return "status-withdraw-by-consumer";
 
-        // For status list (below donut chart) - use DropRequestStatuses
-        if (statusId == DropRequestStatuses.Deleted.ToString())
-            return "status-deleted";
-        if (statusId == DropRequestStatuses.Optedout.ToString())
-            return "status-opted-out";
-        if (statusId == DropRequestStatuses.Exempted.ToString())
-            return "status-exempted";
-        if (statusId == DropRequestStatuses.Recordnotfound.ToString())
-            return "status-record-not-found";
-        if (statusId == DropRequestStatuses.Pending.ToString())
-            return "status-pending";
-
         return "";
     }
 
-    private string GetStatusLabel(string statusId)
+    private string GetDropRequestStatusLabel(string statusId)
     {
         // For main status (above donut chart) - use DropRequestStatusIds
         if (statusId == DropRequestStatusIds.PendingforSubmission.ToString())
-            return "Pending For Submission";
+            return "Pending for submission";
         if (statusId == DropRequestStatusIds.PostedByConsumer.ToString())
-            return "Posted By Consumer";
+            return "Posted by consumer";
         if (statusId == DropRequestStatusIds.PulledByDataBroker.ToString())
-            return "Pulled By Data Broker";
+            return "Pulled by databroker";
         if (statusId == DropRequestStatusIds.AcknowledgedByDataBroker.ToString())
-            return "Acknowledged By Data Broker";
+            return "Acknowledged by databroker";
         if (statusId == DropRequestStatusIds.CompletedByDataBroker.ToString())
-            return "Completed By Data Broker";
+            return "Completed by databroker";
         if (statusId == DropRequestStatusIds.WithDrawByConsumer.ToString())
-            return "Withdraw By Consumer";
-
-        // For status list (below donut chart) - use DropRequestStatuses
-        if (statusId == DropRequestStatuses.Deleted.ToString())
-            return "Deleted";
-        if (statusId == DropRequestStatuses.Optedout.ToString())
-            return "Opted Out";
-        if (statusId == DropRequestStatuses.Exempted.ToString())
-            return "Exempted";
-        if (statusId == DropRequestStatuses.Recordnotfound.ToString())
-            return "Record Not Found";
-        if (statusId == DropRequestStatuses.Pending.ToString())
-            return "Pending";
+            return "Withdraw by consumer";
 
         return "";
     }
 
-    private string GetStatusIdFromLabel(string statusLabel)
+    private void ShowStatusTooltip()
     {
-        // For main status (above donut chart) - use DropRequestStatusIds
-        if (statusLabel == "Pending For Submission")
-            return DropRequestStatusIds.PendingforSubmission.ToString();
-        if (statusLabel == "Posted By Consumer")
-            return DropRequestStatusIds.PostedByConsumer.ToString();
-        if (statusLabel == "Pulled By Data Broker")
-            return DropRequestStatusIds.PulledByDataBroker.ToString();
-        if (statusLabel == "Acknowledged By Data Broker")
-            return DropRequestStatusIds.AcknowledgedByDataBroker.ToString();
-        if (statusLabel == "Completed By Data Broker")
-            return DropRequestStatusIds.CompletedByDataBroker.ToString();
-        if (statusLabel == "Withdraw By Consumer")
-            return DropRequestStatusIds.WithDrawByConsumer.ToString();
+        IsStatusTooltipVisible = true;
+        StateHasChanged();
+    }
 
-        // For status list (below donut chart) - use DropRequestStatuses
-        if (statusLabel == "Deleted")
-            return DropRequestStatuses.Deleted.ToString();
-        if (statusLabel == "Opted Out")
-            return DropRequestStatuses.Optedout.ToString();
-        if (statusLabel == "Exempted")
-            return DropRequestStatuses.Exempted.ToString();
-        if (statusLabel == "Record Not Found")
-            return DropRequestStatuses.Recordnotfound.ToString();
-        if (statusLabel == "Pending")
-            return DropRequestStatuses.Pending.ToString();
+    private void CloseStatusTooltip()
+    {
+        IsStatusTooltipVisible = false;
+        StateHasChanged();
+    }
 
-        return "";
+    // Pagination and sorting methods
+    private List<DropRequestStatusDto> GetCurrentPageItems()
+    {
+        var currentItems = isFiltered ? filteredStatusItems : GetCurrentStatusItems();
+        if (currentItems == null || !currentItems.Any())
+            return new List<DropRequestStatusDto>();
+
+        var sortedItems = GetSortedItems(currentItems);
+        return sortedItems.Skip((currentStatusPage - 1) * statusPageSize).Take(statusPageSize).ToList();
+    }
+
+    private List<DropRequestStatusDto> GetCurrentStatusItems()
+    {
+        if (deletionStatusData?.details == null)
+            return new List<DropRequestStatusDto>();
+
+        var filteredDetails = new List<DropRequestStatusDto>();
+
+        if (IsDeletedModalVisible)
+        {
+            // Filter by DeletionCompleted status
+            filteredDetails = deletionStatusData.details
+                .Where(d => d.DeletionStatus.Equals("DeletionCompleted", StringComparison.OrdinalIgnoreCase))
+                .Select(d => new DropRequestStatusDto
+                    {
+                        DataBrokerName = d.DatabrokerName,
+                        DateUpdated = d.DateUpdated
+                    })
+                .ToList();
+        }
+        else if (IsOptedOutModalVisible)
+        {
+            // Filter by OptedOut status
+            filteredDetails = deletionStatusData.details
+                .Where(d => d.DeletionStatus.Equals("OptedOut", StringComparison.OrdinalIgnoreCase))
+                .Select(d => new DropRequestStatusDto
+                    {
+                        DataBrokerName = d.DatabrokerName,
+                        DateUpdated = d.DateUpdated
+                    })
+                .ToList();
+        }
+        else if (IsExemptedModalVisible)
+        {
+            // Filter by Exempted status
+            filteredDetails = deletionStatusData.details
+                .Where(d => d.DeletionStatus.Equals("Exempted", StringComparison.OrdinalIgnoreCase))
+                .Select(d => new DropRequestStatusDto
+                    {
+                        DataBrokerName = d.DatabrokerName,
+                        DateUpdated = d.DateUpdated
+                    })
+                .ToList();
+        }
+        else if (IsRecordNotFoundModalVisible)
+        {
+            // Filter by NotFound status
+            filteredDetails = deletionStatusData.details
+                .Where(d => d.DeletionStatus.Equals("NotFound", StringComparison.OrdinalIgnoreCase))
+                .Select(d => new DropRequestStatusDto
+                    {
+                        DataBrokerName = d.DatabrokerName,
+                        DateUpdated = d.DateUpdated
+                    })
+                .ToList();
+        }
+        else if (IsPendingModalVisible)
+        {
+            // Filter by ReadyForDeletion status (which maps to Pending)
+            filteredDetails = deletionStatusData.details
+                .Where(d => d.DeletionStatus.Equals("ReadyForDeletion", StringComparison.OrdinalIgnoreCase))
+                .Select(d => new DropRequestStatusDto
+                    {
+                        DataBrokerName = d.DatabrokerName,
+                        DateUpdated = d.DateUpdated
+                    })
+                .ToList();
+        }
+
+        return filteredDetails;
+    }
+
+    private List<DropRequestStatusDto> GetSortedItems(List<DropRequestStatusDto> items)
+    {
+        if (string.IsNullOrEmpty(statusSortColumn))
+            return items;
+
+        return statusSortColumn switch
+        {
+            "DataBrokerName" => statusSortAscending
+                ? items.OrderBy(x => x.DataBrokerName).ToList()
+                : items.OrderByDescending(x => x.DataBrokerName).ToList(),
+            "DateUpdated" => statusSortAscending
+                ? items.OrderBy(x => x.DateUpdated).ToList()
+                : items.OrderByDescending(x => x.DateUpdated).ToList(),
+            _ => items
+        };
+    }
+
+    private int GetTotalPages()
+    {
+        var currentItems = isFiltered ? filteredStatusItems : GetCurrentStatusItems();
+        if (currentItems == null || !currentItems.Any())
+            return 0;
+
+        return (int)Math.Ceiling(currentItems.Count / (double)statusPageSize);
+    }
+
+    private void ChangeStatusPage(int page)
+    {
+        if (page >= 1 && page <= GetTotalPages())
+        {
+            currentStatusPage = page;
+            StateHasChanged();
+        }
+    }
+
+    private void SortStatusTable(string columnName)
+    {
+        if (statusSortColumn == columnName)
+        {
+            statusSortAscending = !statusSortAscending;
+        }
+        else
+        {
+            statusSortColumn = columnName;
+            statusSortAscending = true;
+        }
+
+        currentStatusPage = 1; // Reset to first page when sorting
+        StateHasChanged();
+    }
+
+    private string GetSortIcon(string columnName)
+    {
+        if (statusSortColumn != columnName)
+            return "▼";
+
+        return statusSortAscending ? "▲" : "▼";
+    }
+
+    // Filter methods
+    private void ShowFilterModal(string columnName)
+    {
+        CurrentFilterColumn = columnName;
+        FilterValue = "";
+        FilterDateValue = null;
+        IsFilterModalVisible = true;
+        StateHasChanged();
+    }
+
+    private void CloseFilterModal()
+    {
+        IsFilterModalVisible = false;
+        CurrentFilterColumn = "";
+        FilterValue = "";
+        FilterDateValue = null;
+        StateHasChanged();
+    }
+
+    private void ApplyFilter()
+    {
+        if (string.IsNullOrWhiteSpace(FilterValue) && FilterDateValue == null)
+        {
+            ClearFilter();
+            return;
+        }
+
+        var originalData = GetCurrentStatusItems();
+        filteredStatusItems = CurrentFilterColumn switch
+        {
+            "DataBrokerName" => originalData.Where(x => x.DataBrokerName?.Contains(FilterValue, StringComparison.OrdinalIgnoreCase) == true).ToList(),
+            "DateUpdated" => originalData.Where(x => x.DateUpdated.ToString("yyyy-MM-dd") == FilterDateValue?.ToString("yyyy-MM-dd")).ToList(),
+            _ => originalData
+        };
+
+        isFiltered = true;
+        currentStatusPage = 1; // Reset to first page
+        CloseFilterModal();
+        StateHasChanged();
+    }
+
+    private void ClearFilter()
+    {
+        filteredStatusItems.Clear();
+        isFiltered = false;
+        FilterValue = "";
+        FilterDateValue = null;
+        currentStatusPage = 1; // Reset to first page
+        CloseFilterModal();
+        StateHasChanged();
     }
 }

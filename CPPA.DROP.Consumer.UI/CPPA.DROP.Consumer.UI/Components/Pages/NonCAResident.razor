@@ -16,7 +16,7 @@
 @rendermode InteractiveServer
 
 <PageTitle>@(Title + PageCommonMetadata.PageTitleExtension)</PageTitle>
-
+<PagetitleComponent Title="Unable to verify" />
 <HeadContent>
     <!-- HTML Meta Tags -->
     <meta name="Title" content="@Title" />
@@ -39,7 +39,7 @@
     <!-- Light Gray Main Content -->
     <div class="content">
         <div class="content-wrapper">
-            <h2 class="error-message">We couldn't verify you're a California <br/>resident.</h2>
+            <h2 class="error-message">We couldn't verify you're a California <br />resident.</h2>
 
             <div class="action-section">
                 <button class="btn btn-primary" @onclick="NavigateToHome">Try another way</button>
@@ -47,8 +47,8 @@
 
             <div class="instruction-section">
                 <p>
-                    Do you believe you're a California resident and keep receiving this message? You may<br/>
-                    <a href="/ContactUs" class="link">request a review of your eligibility</a>.
+                    Do you believe you're a California resident and keep receiving this message? You may<br />
+                    <a href="/appealform" class="link">request a review of your eligibility</a>.
                     You must submit requests within 10 calendar days.
                 </p>
             </div>
@@ -56,6 +56,7 @@
     </div>
 </div>
 
+<!-- No longer needed - using backend endpoint instead -->
 @code {
     private string Title = "Non California Resident";
     private string Description = "Non California Resident Information"; // Need to ask UI/UX about this
@@ -63,10 +64,7 @@
     private string Keywords = "California, government, NonCaResident"; // Need to ask UI/UX about this as well
     private bool showContactUs = false;
 
-    protected override void OnInitialized()
-    {
-        PageTitleService.SetPageTitle("Unable to verify");
-    }
+
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -103,8 +101,27 @@
         }
     }
 
-    private void NavigateToHome()
+    private async Task NavigateToHome()
     {
-        Navigation.NavigateTo("/");
+        try
+        {
+            // Clear localStorage
+            await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "sessionKey");
+            await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "isLogged");
+
+            // Set a flag in sessionStorage to indicate authentication reset
+            await JSRuntime.InvokeVoidAsync("sessionStorage.setItem", "authReset", "true");
+
+            // Clear authentication cookies directly in JavaScript
+            await JSRuntime.InvokeVoidAsync("clearAuthenticationCookies");
+
+            // Navigate to check-eligibility page with parameter to skip auto-redirect
+            Navigation.NavigateTo("/check-eligibility?skipAuthCheck=true", forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            // Fallback: if any error occurs, still navigate to check-eligibility
+            Navigation.NavigateTo("/check-eligibility?skipAuthCheck=true", forceLoad: true);
+        }
     }
 }

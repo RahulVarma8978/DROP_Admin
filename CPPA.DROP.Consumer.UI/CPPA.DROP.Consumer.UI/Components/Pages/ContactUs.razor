@@ -15,7 +15,7 @@
 @rendermode InteractiveServer
 
 <PageTitle>@PageTitle</PageTitle>
-
+<PagetitleComponent Title="Contact us" />
 <HeadContent>
     <!-- HTML Meta Tags -->
     <meta name="Title" content="@Title" />
@@ -37,167 +37,104 @@
 @if (!isSubmitted)
 {
     <div class="container">
-        <!-- Breadcrumbs -->
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="/">Home</a></li>
-                <li class="breadcrumb-item"><a href="/NonCAResident">Non California Resident</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Contact Us</li>
-            </ol>
-        </nav>
-
-
         <div class="text-left mb-4">
-            <h1>Contact form</h1>
-        </div>
-
-        <div class="text-left mb-4">
-            <p>Instructions and information</p>
+            <p>Have questions? Want to provide feedback? Fill out this form.</p>
+            <p>We'll only use the information you provide to resolve your matter.</p>
+            <p>We'll do our best to respond to you in approximately two weeks.</p>
         </div>
 
         <EditForm Model="complaint" OnValidSubmit="HandleValidSubmit" FormName="ComplaintRequest">
             <DataAnnotationsValidator />
+
             <div class="mb-4">
-                <h5>Your information</h5>
+                <label class="form-label fw-semibold">Let us know who you are:</label>
+                <div class="row">
+                    <div class="col-auto">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="userType" id="individual" value="individual" checked>
+                            <label class="form-check-label" for="individual">
+                                Individual
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="userType" id="databroker" value="databroker" disabled>
+                            <label class="form-check-label" for="databroker">
+                                Data broker
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <p class="small text-muted">If you're media or a general question, visit <a class="link">Contact CPPA</a></p>
+            </div>
+
+            <div class="mb-4">
                 <div class="row g-3">
-                    
-                    <div class="col-md-3">
-                        <span class="text-danger">*</span><label for="firstName" class="form-label fw-semibold">First</label>
-                        @if (existingComplaint != null)
-                        {
-                            <div class="form-control-plaintext">@existingComplaint.ContactFirstName</div>
-                        }
-                        else
-                        {
-                            <InputText id="firstName" class="form-control" @bind-Value="complaint.ContactFirstName" />
-                            <ValidationMessage For="@(() => complaint.ContactFirstName)" />
-                        }
-                    </div>
-                    <div class="col-md-3">
-                        <label for="middleName" class="form-label fw-semibold">Middle</label>
-                        @if (existingComplaint != null)
-                        {
-                            <div class="form-control-plaintext">@(string.IsNullOrEmpty(existingComplaint.ContactMiddleName) ? "N/A" : existingComplaint.ContactMiddleName)</div>
-                        }
-                        else
-                        {
-                            <InputText id="middleName" class="form-control" @bind-Value="complaint.ContactMiddleName" />
-                            <ValidationMessage For="@(() => complaint.ContactMiddleName)" />
-                        }
-                    </div>
-                    <div class="col-md-3">
-                        <span class="text-danger">*</span><label for="lastName" class="form-label fw-semibold">Last</label>
-                        @if (existingComplaint != null)
-                        {
-                            <div class="form-control-plaintext">@existingComplaint.ContactLastName</div>
-                        }
-                        else
-                        {
-                            <InputText id="lastName" class="form-control" @bind-Value="complaint.ContactLastName" />
-                            <ValidationMessage For="@(() => complaint.ContactLastName)" />
-                        }
-                    </div>
-                    <div class="col-md-1 d-flex-column align-items-end">
-                        <label for="Suffix" class="form-label fw-semibold">Suffix</label>
-                        @if (existingComplaint != null)
-                        {
-                            <div class="form-control-plaintext">@(string.IsNullOrEmpty(existingComplaint.ContactSuffix) ? "N/A" : existingComplaint.ContactSuffix)</div>
-                        }
-                        else
-                        {
-                            <InputText id="Suffix" class="form-control" style="width: 38px; height: 38px; padding: 0"
-                            @bind-Value="complaint.ContactSuffix" />
-                            <ValidationMessage For="@(() => complaint.ContactSuffix)" />
-                        }
+                    <div class="col-md-6">
+                        <span class="text-danger">* </span><label for="firstName" class="form-label fw-semibold">Name</label>
+                        <InputText id="firstName" class="form-control" @bind-Value="complaint.ContactFirstName" />
+                        <ValidationMessage For="@(() => complaint.ContactFirstName)" />
                     </div>
                 </div>
             </div>
 
             <div class="row">
-                <div class="col-md-7">
+                <div class="col-md-6">
                     <div class="mb-3">
-                        <span class="text-danger">*</span><label for="email" class="form-label fw-semibold">Email</label>
-                        @if (existingComplaint != null)
-                        {
-                            <div class="form-control-plaintext">@existingComplaint.ContactEmail</div>
-                        }
-                        else
-                        {
-                            <InputText id="email" class="form-control" @bind-Value="complaint.ContactEmail" />
-                            <ValidationMessage For="@(() => complaint.ContactEmail)" />
-                        }
+                        <span class="text-danger">* </span><label for="email" class="form-label fw-semibold">Email address</label>
+                        <InputText id="email" class="form-control" @bind-Value="complaint.ContactEmail" />
+                        <ValidationMessage For="@(() => complaint.ContactEmail)" />
                     </div>
-
+                </div>
+                <div class="row">
+                <div class="col-md-4">
                     <div class="mb-3">
-                        <span class="text-danger">*</span><label for="phoneNumber" class="form-label fw-semibold">Phone number</label>
-                        @if (existingComplaint != null)
-                        {
-                            <div class="form-control-plaintext">@existingComplaint.ContactPhoneNumber</div>
-                        }
-                        else
-                        {
-                            <InputText id="phoneNumber" class="form-control" maxlength="10" @bind-Value="complaint.ContactPhoneNumber" />
-                            <ValidationMessage For="@(() => complaint.ContactPhoneNumber)" />
-                        }
+                        <label for="phoneNumber" class="form-label fw-semibold">Phone number</label>
+                        <InputText id="phoneNumber" class="form-control" maxlength="10" placeholder="###-###-####" @bind-Value="complaint.ContactPhoneNumber" />
+                        <ValidationMessage For="@(() => complaint.ContactPhoneNumber)" />
                     </div>
+                </div>
+            </div>
+            </div>
 
+            <div class="row">
+                <div class="col-md-6">
                     <div class="mb-3">
-                        <span class="text-danger">*</span><label for="reason" class="form-label fw-semibold">Reason</label>
-                        @if (existingComplaint != null)
-                        {
-                            <div class="form-control-plaintext">@GetReasonDisplayText(existingComplaint.ContactReasonId)</div>
-                        }
-                        else
-                        {
-                            <select id="reason" class="form-select" @bind="complaint.ContactReasonId">
-                                <option value="">-- Select a reason --</option>
-                                <option value="@ComplaintReasonIds.Issueswitheligibilityverification">Issues with eligibility verification</option>
-                                <option value="@ComplaintReasonIds.Appealeligibilityverification">Appeal eligibility verification</option>
-                                <option value="@ComplaintReasonIds.IssueswithDropStatus">Issues with DROP status</option>
-                                <option value="@ComplaintReasonIds.Issueswithmydataprofile">Issues with My data profile</option>
-                                <option value="@ComplaintReasonIds.Feedbackandsuggestions">Feedback and suggestions</option>
-                                <option value="@ComplaintReasonIds.Others">Other</option>
-                            </select>
-                            <ValidationMessage For="@(() => complaint.ContactReasonId)" />
-
-                        }
+                        <span class="text-danger">*</span><label for="reason" class="form-label fw-semibold">Reason you're contacting us</label>
+                        <select id="reason" class="form-select" @bind="complaint.ContactReasonId">
+                            <option selected>Choose from these options</option>
+                            <option value="@ComplaintReasonIds.Issueswithidentityverification">Issues with identity verification</option>
+                            <option value="@ComplaintReasonIds.Requestreviewofresidencydetermination">Request review of residency determination</option>
+                            <option value="@ComplaintReasonIds.Databrokerdidnotdeletemydata">Data broker did not delete my data</option>
+                            <option value="@ComplaintReasonIds.Issueswithrequest">Issues with request</option>
+                            <option value="@ComplaintReasonIds.Issueswithmydataprofile">Issues with my data profile</option>
+                            <option value="@ComplaintReasonIds.Feedbackandsuggestions">Feedback and suggestions</option>
+                            <option value="@ComplaintReasonIds.Other">Other</option>
+                        </select>
+                        <ValidationMessage For="@(() => complaint.ContactReasonId)" />
                     </div>
                 </div>
             </div>
             <div class="row">
                 <div class="col-md-8">
                     <div class="mb-4">
-                        <label for="additionalInfo" class="form-label fw-semibold">Your Question</label>
-                        @if (existingComplaint != null)
-                        {
-                            <div class="form-control-plaintext">@existingComplaint.AdditionalInformation</div>
-                        }
-                        else
-                        {
-                            <InputTextArea id="additionalInfo" class="form-control" @bind-Value="complaint.AdditionalInformation" rows="5" />
-                            <ValidationMessage For="@(() => complaint.AdditionalInformation)" /> 
-                        }
+                        <span class="text-danger">* </span><label for="additionalInfo" class="form-label fw-semibold">How can we help?</label>
+                        <InputTextArea id="additionalInfo" class="form-control" @bind-Value="complaint.AdditionalInformation" rows="5" />
+                        <ValidationMessage For="@(() => complaint.AdditionalInformation)" />
                     </div>
                 </div>
             </div>
 
-            <div class="mb-3">
-                @if (existingComplaint != null)
-                {
-                    <button class="btn btn-primary" disabled="@true">Submit</button>
-                }
-                else
-                {
-                    <button type="submit" class="btn btn-primary" disabled="@isSubmitting">
-                        Submit
-                    </button>
-                }
+            <div class="mb-5">
+                <button type="submit" class="primary-button">
+                    Submit
+                </button>
             </div>
         </EditForm>
-
-        <div class="mt-4 small text-muted">
-            <h6>Legal disclaimers expectation</h6>
-        </div>
     </div>
 }
 else
@@ -213,30 +150,17 @@ else
     private string Keywords = "California, government, CPPA, Drop, Contact";
 
     private ComplaintDto complaint = new ComplaintDto();
-    private ComplaintDto? existingComplaint = null;
     private bool isSubmitting = false;
     private bool isSubmitted = false;
+    
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
             SpinnerService.Show();
-
-            // Get consumer GUID from authentication
-            var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
-
-            if (consumerGuid.HasValue)
-            {
-                // Check for existing complaints
-                existingComplaint = await ConsumerApiClient.GetComplaintsByConsumerGuidAsync(consumerGuid.Value);
-
-                if (existingComplaint == null)
-                {
-
-                    await PopulateFromClaimsAsync();
-                }
-            }
+            await PopulateFromClaimsAsync();
+            complaint.ContactReasonId = Guid.Empty;
         }
         catch (Exception ex)
         {
@@ -260,10 +184,9 @@ else
             var givenName = user.FindFirst("given_name")?.Value ?? user.FindFirst(ClaimTypes.GivenName)?.Value;
             var email = user.FindFirst("email")?.Value ?? user.FindFirst(ClaimTypes.Email)?.Value;
             var phoneNumber = user.FindFirst("phone_number")?.Value;
-
+            var fullName = $"{givenName} {familyName}".Trim();
             // Set values if available
-            complaint.ContactLastName = familyName ?? "";
-            complaint.ContactFirstName = givenName ?? "";
+            complaint.ContactFirstName = fullName;
             complaint.ContactEmail = email ?? "";
 
             // Process phone number - remove +1 if present
@@ -281,20 +204,6 @@ else
         }
     }
 
-    private string GetReasonDisplayText(Guid reasonId)
-    {
-        return reasonId switch
-        {
-            var id when id == ComplaintReasonIds.Issueswitheligibilityverification => "Issues with eligibility verification",
-            var id when id == ComplaintReasonIds.Appealeligibilityverification => "Appeal eligibility verification",
-            var id when id == ComplaintReasonIds.IssueswithDropStatus => "Issues with DROP status",
-            var id when id == ComplaintReasonIds.Issueswithmydataprofile => "Issues with My data profile",
-            var id when id == ComplaintReasonIds.Feedbackandsuggestions => "Feedback and suggestions",
-            var id when id == ComplaintReasonIds.Others => "Other"
-            
-        };
-    }
-
     private async Task HandleValidSubmit()
     {
         try
@@ -307,14 +216,19 @@ else
             if (consumerGuid.HasValue)
             {
                 complaint.ConsumerGuId = consumerGuid.Value;
-            
-            complaint.StatusId = ComplaintStatusIds.PendingApproval;
-            complaint.Category = "Consumer"; 
+            }
 
-            await ConsumerApiClient.CreateComplaintAsync(complaint);
+            complaint.StatusId = ComplaintStatusIds.PendingApproval;
+            complaint.Category = "Consumer";
+
+            var result = await ConsumerApiClient.CreateComplaintAsync(complaint);
+            if (consumerGuid.HasValue)
+            {
+                var createdComplaint = await ConsumerApiClient.GetComplaintsByConsumerGuidAsync(consumerGuid.Value);
+            }
+
             isSubmitted = true;
             await JSRuntime.InvokeVoidAsync("window.scrollTo", 0, 0);
-            }
         }
         catch (Exception ex)
         {

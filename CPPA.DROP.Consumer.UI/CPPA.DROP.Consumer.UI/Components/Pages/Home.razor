@@ -6,11 +6,11 @@
 @using CPPA.DROP.Consumer.UI.Services
 @inject NavigationManager Navigation
 @inject IJSRuntime JSRuntime
-@inject PageTitleService PageTitleService
+
 
 
 <PageTitle>Home</PageTitle>
-
+<PagetitleComponent Title="Delete your data" />
 <div class="container">
     <div class="welcome-section">
         <div class="welcome-text">
@@ -114,11 +114,7 @@
     private bool showError = false;
     private ElementReference termsContentRef;
 
-    protected override void OnInitialized()
-    {
-
-        PageTitleService.SetPageTitle("Delete your data");
-    }
+   
     private async Task OnTermsScroll()
     {
         try

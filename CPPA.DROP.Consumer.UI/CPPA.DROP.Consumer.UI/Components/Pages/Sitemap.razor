@@ -1,7 +1,13 @@
-﻿@page "/sitemap"
+﻿@inject IJSRuntime JSRuntime
+@rendermode InteractiveServer
+@page "/sitemap"
 
 <h3>Sitemap page is coming soon...</h3>
+<button class="btn btn-primary" style="background-color:#006bb7;" @onclick="ReturnToPreviousPage">Back</button>
 
 @code {
-
+    private async Task ReturnToPreviousPage()
+    {
+        await JSRuntime.InvokeVoidAsync("history.back");
+    }
 }

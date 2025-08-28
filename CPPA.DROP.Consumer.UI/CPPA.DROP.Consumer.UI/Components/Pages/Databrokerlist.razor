@@ -1,0 +1,692 @@
+﻿@using CPPA.SharedKernel.DTOs.DataBrokers
+@using CPPA.SharedKernel.DTOs.Consumers
+@using CPPA.DROP.Consumer.UI.Services
+@using System.Linq
+@inject ConsumerApiClient ApiService
+@inject IJSRuntime JSRuntime
+@inject SharedRequestService SharedRequestData
+@inject SpinnerService SpinnerService
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+@page "/databrokerlist"
+
+<PagetitleComponent Title="Data broker list" />
+
+<div class="databroker-page-container">
+    <div class="databroker-content">
+        <div class="databroker-description">
+            <p>Here's a list of all registered data brokers and your deletion request status for each broker. By default, all registered data brokers are on the list.</p>
+            <p>If you want specific data brokers to <strong>keep</strong> your data, you can remove them by unchecking their box in the Delete data column and selecting Update list. If you're only updating the data broker list, you'll still need to submit a request on your profile for it to take effect.</p>
+        </div>
+
+        <div class="select-all-container">
+            <div class="consent-checkbox">
+
+                <input class="consent-checkbox-input" type="checkbox" @bind="selectAll" @bind:after="OnSelectAllChanged" id="selectAllCheckbox">
+                <label class="consent-checkbox-label" for="selectAllCheckbox">
+                    <u>Select/Deselect all</u>
+                </label>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-danger py-1 my-2">@errorMessage</div>
+        }
+
+        @if (!string.IsNullOrEmpty(successMessage))
+        {
+            <div class="alert alert-success py-1 my-2">@successMessage</div>
+        }
+
+        <div class="table-container">
+            <table class="grid-table">
+                <thead>
+                    <tr>
+                        <th class="delete-data-column">Delete data</th>
+                        <th class="databroker-name-column sortable-header" @onclick='() => ShowFilterModal("DataBrokerName")'>
+                            Data broker
+                            <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                        </th>
+                        <th class="request-status-column sortable-header" @onclick='() => ShowFilterModal("Status")'>
+                            Request status
+                            <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                        </th>
+                        <th class="date-updated-column sortable-header" @onclick='() => ShowFilterModal("UpdatedAt")'>
+                            Date updated
+                            <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (isLoading)
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-3">Loading data brokers...</td>
+                        </tr>
+                    }
+                    else if (GetDisplayData() != null && GetDisplayData().Any())
+                    {
+                        @for (int i = 0; i < GetDisplayData().Skip((currentPage - 1) * pageSize).Take(pageSize).Count(); i++)
+                        {
+                            var broker = GetDisplayData().Skip((currentPage - 1) * pageSize).Take(pageSize).ElementAt(i);
+                            var rowClass = i % 2 == 0 ? "table-row-white" : "table-row-gray";
+                            <tr class="@rowClass">
+                                <td class="delete-data-cell">
+                                    <input type="checkbox" class="consent-checkbox-input"
+                                           @bind="broker.IsSelected"
+                                           @bind:after="UpdateSelectAllState">
+                                </td>
+                                <td class="py-2 data-broker-name-cell">
+                                    <span class="data-broker-link" @onclick="() => ShowDataBrokerDetails(broker)" style="cursor: pointer; text-decoration: underline;">
+                                        @broker.DatabrokerName
+                                    </span>
+                                </td>
+                                <td class="py-2">
+                                    <span class="status-indicator @(GetStatusClass(broker?.Status))"></span>
+                                    @(GetStatusLabel(broker?.Status) ?? "N/A")
+                                </td>
+                                <td class="py-2">
+                                    @(broker?.UpdatedAt?.ToString("MM/dd/yy") ?? "N/A")
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-3">@(isFiltered ? "No data brokers found matching the filter." : "No data brokers found.")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="include-future-container">
+            <div class="include-future-checkbox">
+                <input type="checkbox" id="includeFuture">
+                <label for="includeFuture">Include future data brokers</label>
+            </div>
+        </div>
+        @if (GetDisplayData() != null && GetDisplayData().Any())
+        {
+            <div class="pagination-container">
+
+                <nav>
+                    <ul class="pagination">
+                        <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                            <button class="page-link" @onclick="() => ChangePage(currentPage - 1)" disabled="@(currentPage == 1)">
+                                <span>&lt; Previous</span>
+                            </button>
+                        </li>
+
+                        @{
+                            var startPage = Math.Max(1, currentPage - 2);
+                            var endPage = Math.Min(totalPages, currentPage + 2);
+
+                            // Adjust if we're near the beginning or end
+                            if (endPage - startPage < 4)
+                            {
+                                if (startPage == 1)
+                                {
+                                    endPage = Math.Min(totalPages, startPage + 4);
+                                }
+                                else if (endPage == totalPages)
+                                {
+                                    startPage = Math.Max(1, endPage - 4);
+                                }
+                            }
+                        }
+
+                        @* Show first page if not in range *@
+                        @if (startPage > 1)
+                        {
+                            <li class="page-item @(1 == currentPage ? "active" : "")">
+                                <button class="page-link" @onclick="() => ChangePage(1)">1</button>
+                            </li>
+                            @if (startPage > 2)
+                            {
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            }
+                        }
+
+                        @* Show pages in range *@
+                        @for (int i = startPage; i <= endPage; i++)
+                        {
+                            var pageNumber = i;
+                            <li class="page-item @(pageNumber == currentPage ? "active" : "")">
+                                <button class="page-link" @onclick="() => ChangePage(pageNumber)">@pageNumber</button>
+                            </li>
+                        }
+
+                        @* Show last page if not in range *@
+                        @if (endPage < totalPages)
+                        {
+                            @if (endPage < totalPages - 1)
+                            {
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            }
+                            <li class="page-item @(totalPages == currentPage ? "active" : "")">
+                                <button class="page-link" @onclick="() => ChangePage(totalPages)">@totalPages</button>
+                            </li>
+                        }
+
+                        <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                            <button class="page-link" @onclick="() => ChangePage(currentPage + 1)" disabled="@(currentPage == totalPages)">
+                                <span>Next &gt;</span>
+                            </button>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        }
+
+        <div class="action-buttons">
+            <button type="button" class="btn btn-primary" @onclick="UpdateSelection">Update list</button>
+            <button type="button" class="btn btn-primary" @onclick="ReturnToPreviousPage">Return</button>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Modal -->
+@if (IsFilterModalVisible)
+{
+    <div class="popup-overlay" @onclick="CloseFilterModal">
+        <div class="popup-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+
+                <button type="button" class="btn-close" @onclick="CloseFilterModal"></button>
+            </div>
+            <div class="popup-body">
+                @if (CurrentFilterColumn == "DataBrokerName")
+                {
+                    <div class="mb-3">
+                        <label for="filterInput" class="form-label">Data Broker Name</label>
+                        <input type="text" id="filterInput" class="form-control" @bind="FilterValue" @bind:event="oninput" placeholder="Enter data broker name..." />
+                    </div>
+                }
+                else if (CurrentFilterColumn == "Status")
+                {
+                    <div class="mb-3">
+                        <label for="filterSelect" class="form-label">Request Status</label>
+                        <select id="filterSelect" class="form-select" @bind="FilterValue">
+                            <option value="">All Statuses</option>
+                            <option value="deleted">Deleted</option>
+                            <option value="optedout">Opted-out</option>
+                            <option value="exempted">Exempted</option>
+                            <option value="recordnotfound">Record not found</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                }
+                else if (CurrentFilterColumn == "UpdatedAt")
+                {
+                    <div class="mb-3">
+                        <label for="filterDate" class="form-label">Date Updated</label>
+                        <input type="date" id="filterDate" class="form-control" @bind="FilterDateValue" />
+                    </div>
+                }
+
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-primary" @onclick="ClearFilter">Clear Filter</button>
+                    <button type="button" class="btn btn-primary" @onclick="ApplyFilter">Apply Filter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Data Broker Details Modal -->
+@if (IsDataBrokerDetailsModalVisible)
+{
+    <div class="popup-overlay" @onclick="CloseDataBrokerDetailsModal">
+        <div class="popup-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <button type="button" class="btn-close" @onclick="CloseDataBrokerDetailsModal"></button>
+            </div>
+            <div class="popup-header">
+                <h3>@(selectedDataBroker?.DatabrokerName ?? "Data Broker")</h3>
+                
+            </div>
+            <div class="popup-body">
+                <h4><strong>Data Broker ID: @(selectedDataBroker?.DatabrokerId.ToString() ?? "N/A")</strong></h4>
+
+                
+                <p>Here is a full list of the data brokers website URLs:</p>
+                <ul>
+                    <li><p>@(selectedDataBroker?.PrimaryWebsite)</p></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<GetAllDataBrokersDto> dataBrokers;
+    private List<GetAllDataBrokersDto> originalDataBrokers = new List<GetAllDataBrokersDto>();
+    private int currentPage = 1;
+    private int pageSize = 10;
+    private int totalPages => GetDisplayData() == null ? 0 : (int)Math.Ceiling(GetDisplayData().Count / (double)pageSize);
+    private string errorMessage;
+    private string successMessage;
+
+    // We bind the select all checkbox to this variable.
+    private bool selectAll;
+    private bool isLoading = false;
+
+    // Sorting variables
+    private string sortColumn = "";
+    private bool sortAscending = true;
+
+    // Filter variables
+    private bool IsFilterModalVisible = false;
+    private string CurrentFilterColumn = "";
+    private string FilterValue = "";
+    private DateTime? FilterDateValue = null;
+    private List<GetAllDataBrokersDto> filteredDataBrokers = new();
+    private bool isFiltered = false;
+
+    // Data Broker Details Modal variables
+    private bool IsDataBrokerDetailsModalVisible = false;
+    private GetAllDataBrokersDto? selectedDataBroker = null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        SharedRequestData.OnRequestIdChanged += HandleRequestIdChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await LoadDataBrokers();
+        }
+    }
+
+    // New method to handle the 'select all' checkbox change
+    private void OnSelectAllChanged()
+    {
+        if (dataBrokers != null)
+        {
+            foreach (var broker in dataBrokers)
+            {
+                broker.IsSelected = selectAll;
+            }
+        }
+        StateHasChanged();
+    }
+
+    private void HandleRequestIdChanged(Guid requestId)
+    {
+        // Update our data brokers with the new RequestId if needed
+        if (dataBrokers != null && dataBrokers.Any())
+        {
+            foreach (var broker in dataBrokers)
+            {
+                broker.RequestId = requestId;
+            }
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadDataBrokers()
+    {
+        try
+        {
+            isLoading = true;
+            errorMessage = null;
+            successMessage = null;
+            StateHasChanged();
+
+            var requestId = SharedRequestData.CurrentRequestId;
+
+            // Use the service to get data brokers
+            var response = await ApiService.GetAllDataBrokersAsync(requestId);
+
+            if (response != null && response.Any())
+            {
+                dataBrokers = response.ToList();
+
+                // Update RequestId and set OriginalIsSelected for each item
+                foreach (var broker in dataBrokers)
+                {
+                    broker.RequestId = requestId;
+                    broker.OriginalIsSelected = broker.IsSelected;
+                }
+
+                // Save a deep copy of the original state for comparison later
+                originalDataBrokers = dataBrokers.Select(broker => new GetAllDataBrokersDto
+                    {
+                        DatabrokerId = broker.DatabrokerId,
+                        DatabrokerName = broker.DatabrokerName,
+                        Status = broker.Status,
+                        UpdatedAt = broker.UpdatedAt,
+                        IsSelected = broker.IsSelected,
+                        OriginalIsSelected = broker.OriginalIsSelected,
+                        RequestId = broker.RequestId
+                    }).ToList();
+
+                // Reset to first page when loading new data
+                currentPage = 1;
+
+                // Initial sort by name if not already sorted
+                if (string.IsNullOrEmpty(sortColumn))
+                {
+                    SortTable(nameof(GetAllDataBrokersDto.DatabrokerName));
+                }
+
+                // Set selectAll to true initially if all items are selected by default
+                selectAll = AreAllSelected();
+            }
+            else
+            {
+                errorMessage = "No data brokers found";
+
+            }
+        }
+        catch (Exception ex)
+        {
+            // General error handling
+            errorMessage = $"Error loading data brokers: {ex.Message}";
+
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private bool AreAllSelected()
+    {
+        if (dataBrokers == null || !dataBrokers.Any())
+            return false;
+
+        return dataBrokers.All(db => db.IsSelected);
+    }
+
+    private void UpdateSelectAllState()
+    {
+        selectAll = AreAllSelected();
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        // Unsubscribe from events
+        SharedRequestData.OnRequestIdChanged -= HandleRequestIdChanged;
+    }
+
+    // Updated status mappings to use new status names
+    private string GetStatusClass(string status) => status?.ToLower() switch
+    {
+        "deleted" => "status-deleted",
+        "optedout" => "status-opted-out",
+        "exempted" => "status-exempted",
+        "recordnotfound" => "status-record-not-found",
+        "pending" => "status-pending",
+        _ => ""
+    };
+
+    private string GetStatusLabel(string? status)
+    {
+        if (string.IsNullOrEmpty(status))
+            return "N/A";
+
+        return status.ToLower() switch
+        {
+            "deleted" => "Deleted",
+            "optedout" => "Opted-out",
+            "exempted" => "Exempted",
+            "recordnotfound" => "Record not found",
+            "pending" => "Pending",
+            _ => status
+        };
+    }
+
+    private void ChangePage(int page)
+    {
+        if (page >= 1 && page <= totalPages)
+        {
+            currentPage = page;
+        }
+    }
+
+    private async Task UpdateSelection()
+    {
+        try
+        {
+            SpinnerService.Show();
+            errorMessage = null;
+            successMessage = null;
+            StateHasChanged();
+
+            if (dataBrokers == null || !dataBrokers.Any())
+            {
+                return;
+            }
+
+            var currentRequestId = SharedRequestData.CurrentRequestId;
+
+            // If we have a RequestID, process the selections immediately
+            if (currentRequestId != Guid.Empty)
+            {
+                var toInsertList = new List<DropRequestExcludedEntry>();
+                var toDeleteList = new List<DropRequestExcludedEntry>();
+
+                foreach (var broker in dataBrokers)
+                {
+                    if (!broker.IsSelected && broker.OriginalIsSelected)
+                    {
+                        toInsertList.Add(new DropRequestExcludedEntry
+                            {
+                                RequestId = currentRequestId,
+                                DataBrokerId = broker.DatabrokerId
+                            });
+                    }
+                    else if (broker.IsSelected && !broker.OriginalIsSelected)
+                    {
+                        toDeleteList.Add(new DropRequestExcludedEntry
+                            {
+                                RequestId = currentRequestId,
+                                DataBrokerId = broker.DatabrokerId
+                            });
+                    }
+                }
+
+                if (toInsertList.Any() || toDeleteList.Any())
+                {
+                    var updateData = new UpdateExcludedBrokersRequestDto
+                        {
+                            ToInsert = toInsertList,
+                            ToDelete = toDeleteList
+                        };
+
+                    var result = await ApiService.UpdateExcludedBrokersAsync(updateData);
+
+                    // Update was successful
+                    successMessage = result;
+
+                    // Update the original state to match current state
+                    foreach (var broker in dataBrokers)
+                    {
+                        broker.OriginalIsSelected = broker.IsSelected;
+                    }
+                }
+                else
+                {
+                    successMessage = "No changes to update";
+                }
+            }
+            // If no RequestID yet, store selections to be processed after form submission
+            else
+            {
+                // Store selections in shared service for later processing
+                var pendingSelections = dataBrokers.Select(db => new GetAllDataBrokersDto
+                    {
+                        DatabrokerId = db.DatabrokerId,
+                        IsSelected = db.IsSelected
+                    }).ToList();
+
+                SharedRequestData.SavePendingSelections(pendingSelections);
+
+                successMessage = "Selections saved and will be applied after form submission";
+
+                // Update the original state to match current state
+                foreach (var broker in dataBrokers)
+                {
+                    broker.OriginalIsSelected = broker.IsSelected;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error updating selection: {ex.Message}";
+
+        }
+        finally
+        {
+            SpinnerService.Hide();
+            StateHasChanged();
+        }
+    }
+
+    private void SortTable(string columnName)
+    {
+        if (sortColumn == columnName)
+        {
+            // If already sorting by this column, flip direction
+            sortAscending = !sortAscending;
+        }
+        else
+        {
+            // New column, default to ascending
+            sortColumn = columnName;
+            sortAscending = true;
+        }
+
+        if (dataBrokers == null)
+            return;
+
+        // Sort the data
+        switch (columnName)
+        {
+            case nameof(GetAllDataBrokersDto.DatabrokerName):
+                dataBrokers = sortAscending
+                    ? dataBrokers.OrderBy(db => db.DatabrokerName).ToList()
+                    : dataBrokers.OrderByDescending(db => db.DatabrokerName).ToList();
+                break;
+            case nameof(GetAllDataBrokersDto.Status):
+                dataBrokers = sortAscending
+                    ? dataBrokers.OrderBy(db => db.Status).ToList()
+                    : dataBrokers.OrderByDescending(db => db.Status).ToList();
+                break;
+            case nameof(GetAllDataBrokersDto.UpdatedAt):
+                dataBrokers = sortAscending
+                    ? dataBrokers.OrderBy(db => db.UpdatedAt).ToList()
+                    : dataBrokers.OrderByDescending(db => db.UpdatedAt).ToList();
+                break;
+        }
+
+        // Force UI refresh to update sort icons
+        StateHasChanged();
+    }
+
+    private string GetSortIcon(string columnName)
+    {
+        if (sortColumn != columnName)
+            return "▼";
+
+        return sortAscending ? "▲" : "▼";
+    }
+
+    private void ReturnToPreviousPage()
+    {
+        NavigationManager.NavigateTo("/droprequest");
+    }
+
+    // Filter methods
+    private void ShowFilterModal(string columnName)
+    {
+        CurrentFilterColumn = columnName;
+        FilterValue = "";
+        IsFilterModalVisible = true;
+        StateHasChanged();
+    }
+
+    private void CloseFilterModal()
+    {
+        IsFilterModalVisible = false;
+        CurrentFilterColumn = "";
+        FilterValue = "";
+        StateHasChanged();
+    }
+
+    private string GetFilterColumnDisplayName()
+    {
+        return CurrentFilterColumn switch
+        {
+            "DataBrokerName" => "Data Broker Name",
+            "Status" => "Request Status",
+            "UpdatedAt" => "Date Updated",
+            _ => CurrentFilterColumn
+        };
+    }
+
+    private void ApplyFilter()
+    {
+        if (string.IsNullOrWhiteSpace(FilterValue))
+        {
+            ClearFilter();
+            return;
+        }
+
+        var originalData = dataBrokers ?? new List<GetAllDataBrokersDto>();
+        filteredDataBrokers = CurrentFilterColumn switch
+        {
+            "DataBrokerName" => originalData.Where(x => x.DatabrokerName?.Contains(FilterValue, StringComparison.OrdinalIgnoreCase) == true).ToList(),
+            "Status" => originalData.Where(x => x.Status?.Equals(FilterValue, StringComparison.OrdinalIgnoreCase) == true).ToList(),
+            "UpdatedAt" => originalData.Where(x => x.UpdatedAt?.ToString("yyyy-MM-dd") == FilterValue).ToList(),
+            _ => originalData
+        };
+
+        isFiltered = true;
+        currentPage = 1; // Reset to first page
+        CloseFilterModal();
+        StateHasChanged();
+    }
+
+    private void ClearFilter()
+    {
+        filteredDataBrokers.Clear();
+        isFiltered = false;
+        FilterValue = "";
+        currentPage = 1; // Reset to first page
+        CloseFilterModal();
+        StateHasChanged();
+    }
+
+    private List<GetAllDataBrokersDto> GetDisplayData()
+    {
+        return isFiltered ? filteredDataBrokers : dataBrokers;
+    }
+
+    // Data Broker Details Modal methods
+    private void ShowDataBrokerDetails(GetAllDataBrokersDto dataBroker)
+    {
+        selectedDataBroker = dataBroker;
+        IsDataBrokerDetailsModalVisible = true;
+        StateHasChanged();
+    }
+
+    private void CloseDataBrokerDetailsModal()
+    {
+        IsDataBrokerDetailsModalVisible = false;
+        selectedDataBroker = null;
+        StateHasChanged();
+    }
+}

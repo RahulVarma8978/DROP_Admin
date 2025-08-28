@@ -94,7 +94,7 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
                     while (attempt < maxAttempts && !isEstablished)
                     {
                         var callProperties = await callConnection.GetCallConnectionPropertiesAsync();
-                        
+
                         if (callProperties.Value.CallConnectionState == CallConnectionState.Connected)
                         {
                             isEstablished = true;
@@ -108,12 +108,12 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
 
                     if (!isEstablished)
                     {
-                        
+
                         await callConnection.HangUpAsync(forEveryone: true);
                         throw new InvalidOperationException("Failed to establish call within timeout period.");
                     }
 
-                    
+
 
                     code = string.Join(". ", code.ToCharArray());
 
@@ -125,32 +125,32 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
 
                     try
                     {
-                        
+
                         maxAttempts = 3;
                         attempt = 0;
                         while (attempt < maxAttempts)
                         {
                             attempt++;
                             await callConnection.GetCallMedia().PlayToAllAsync(textSource);
-                            
+
                             await Task.Delay(7000);
                         }
                     }
                     catch (Exception ex)
                     {
-                       
+
                         throw new InvalidOperationException($"Failed to play TTS message: {ex.Message}", ex);
                     }
 
                     var finalCallProperties = await callConnection.GetCallConnectionPropertiesAsync();
-                    
+
 
                     await callConnection.HangUpAsync(forEveryone: true);
-                    
+
                 }
                 catch (RequestFailedException ex)
                 {
-                    
+
                     throw new InvalidOperationException($"Failed to initiate voice verification: {ex.Message} (Status: {ex.Status}, ErrorCode: {ex.ErrorCode})", ex);
                 }
             }
@@ -175,7 +175,7 @@ namespace CPPA.Infrastructure.AzureCommunicationServices
 
             if (verificationData.Code != code || verificationData.Contact != contact)
                 throw new InvalidOperationException("Invalid verification code or contact");
-           
+
             // Log success without hashing
             string logMessage = $"VerificationCompleted|{userId}|{channel} verified|{DateTime.UtcNow}";
             //   using EventDataBatch eventBatch = await _eventHubClient.CreateBatchAsync();

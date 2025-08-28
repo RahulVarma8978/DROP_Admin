@@ -1,0 +1,15 @@
+﻿@using CPPA.DROP.Consumer.UI.Services
+@inject PageTitleService PageTitleService
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        if (!string.IsNullOrEmpty(Title))
+        {
+            PageTitleService.SetPageTitle(Title);
+        }
+    }
+}
