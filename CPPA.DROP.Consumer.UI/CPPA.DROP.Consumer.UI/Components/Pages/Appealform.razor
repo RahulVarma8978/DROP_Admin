@@ -240,10 +240,9 @@ else
             var givenName = user.FindFirst("given_name")?.Value ?? user.FindFirst(ClaimTypes.GivenName)?.Value;
             var email = user.FindFirst("email")?.Value ?? user.FindFirst(ClaimTypes.Email)?.Value;
             var phoneNumber = user.FindFirst("phone_number")?.Value;
-
+            var fullName = $"{givenName} {familyName}".Trim();
             // Set values if available
-            complaint.ContactLastName = familyName ?? "";
-            complaint.ContactFirstName = givenName ?? "";
+            complaint.ContactFirstName = fullName;
             complaint.ContactEmail = email ?? "";
 
             // Process phone number - remove +1 if present
