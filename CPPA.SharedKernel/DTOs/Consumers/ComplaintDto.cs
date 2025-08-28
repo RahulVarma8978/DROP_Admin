@@ -21,7 +21,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
 
         [StringLength(100)]
         [Required(ErrorMessage = "Name is required.")]
-        [RegularExpression("^[a-zA-Z]+$", ErrorMessage = "Name can only contain letters.")]
+        [RegularExpression("^[a-zA-Z ]+$", ErrorMessage = "Name can only contain letters.")]
         public string ContactFirstName { get; set; } = null!;
 
 
