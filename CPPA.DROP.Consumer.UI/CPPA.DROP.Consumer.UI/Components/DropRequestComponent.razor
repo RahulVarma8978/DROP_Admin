@@ -45,7 +45,7 @@
                 The more information you provide, the more likely your personal data will be deleted.
                 This information is only used to find and delete your data.
             </p>
-            <a class="deleted-link" @onclick="ShowdeleteModal">What will be deleted?</a>
+            <a class="link" @onclick="ShowdeleteModal">What will be deleted?</a>
         </div>
         <div class="dropdown-section mt-3">
             <div class="dropdown-header">
@@ -90,8 +90,9 @@
                                 <InputForms>
                                     <div class="col-sm-6">
                                         <div class="d-flex align-items-center">
-                                            <span class="text-danger">*</span><p>First name</p>
+                                            <p class="mb-0">First name<sup class="text-danger">*</sup></p>
                                         </div>
+
                                         <InputText style="width:300px" id="@firstNameField" @bind-Value="name.FirstName" @bind-Value:after="() => { CheckRequiredField(name.FirstName); CheckForDuplicateNames(); }" class="form-control" maxlength="256" required />
                                         @if (string.IsNullOrWhiteSpace(name.FirstName) && showRequiredErrors)
                                         {
@@ -105,7 +106,7 @@
                                     </div>
                                     <div class="col-sm-5">
                                         <div class="d-flex align-items-center">
-                                            <span class="text-danger">*</span><p>Last name</p>
+                                            <p class="mb-0">Last name<sup class="text-danger">*</sup></p>
                                         </div>
                                         <InputText style="width:300px" id="@lastNameField" @bind-Value="name.LastName" @bind-Value:after="() => { CheckRequiredField(name.LastName); CheckForDuplicateNames(); }" class="form-control" maxlength="256" required />
                                         @if (string.IsNullOrWhiteSpace(name.LastName) && showRequiredErrors)
@@ -130,8 +131,7 @@
 
                     <div class="col-auto">
                         <div class="d-flex align-items-center">
-                            <span class="text-danger">*</span><label for="dateOfBirth">Date of Birth:</label>
-
+                            <label for="dateOfBirth" class="mb-0">Date of Birth<sup class="text-danger">*</sup></label>
                         </div>
                         <InputDate style="width:220px" id="dateOfBirth" @bind-Value="DateOfBirthInput" @bind-Value:after="() => CheckRequiredField(DateOfBirthInput)" class="form-control" />
                         @if (DateOfBirthInput == null && showRequiredErrors)
@@ -668,7 +668,7 @@
             }
             else if (!contactMethodValid)
             {
-                customValidationMessage = "At least one of the following is required: Zip Code, Email, Phone Number, or Device ID.";
+                customValidationMessage = "At least one is required: Zip Code, Email, Phone Number, or Device ID.";
             }
             StateHasChanged();
         }
