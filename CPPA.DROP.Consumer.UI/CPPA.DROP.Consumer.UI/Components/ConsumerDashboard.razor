@@ -8,6 +8,7 @@
 @using CPPA.DROP.Consumer.UI.Components.BaseComponent
 @using Blazored.FluentValidation
 @using CPPA.DROP.Consumer.UI.Components.DropRequestComponents
+@using CPPA.Domain.Entities.CpaaAdmin
 
 @inject SpinnerService SpinnerService
 @inject NavigationManager NavigationManager
@@ -21,7 +22,7 @@
     <FluentValidationValidator />
     <div class="consumer-container">
 
-        <div class="consumer-requestcontent">
+        <div class="consumer-requestcontent mb-3">
             <p>
                 Below is the data used in your current deletion request. Your
                 data looks like this to protect you. When we collect your data,
@@ -29,6 +30,11 @@
                 the unlikely event of a breach.<br>
                 You can add more data and submit an updated request
                 anytime. Updates can only be processed every 45 days.
+            </p>
+        </div>
+        <div class="consumer-requestcontent">
+            <p>
+                You can add more data and submit an updated request anytime.Updates can only be processed every 45 days.
             </p>
         </div>
         <h2 class="data-provided">Data you provided</h2>
@@ -61,7 +67,7 @@
                                           OnSave="@(() => SaveAddName())"
                                           OnRemove="@(() => CancelAddName())">
                         <InputForms>
-                            <div style="display: flex; gap: 10px; width:65%">
+                            <div style="display: flex; gap: 10px; width:100%">
                                 <InputText @bind-Value="newName.FirstName" class="form-control" style="flex: 1;" maxlength="256" />
                                 <InputText @bind-Value="newName.LastName" class="form-control" style="flex: 1;" maxlength="256" />
                             </div>
@@ -308,13 +314,19 @@
     @if (showSubmitError)
     {
         <div class="text-danger mt-3 d-flex justify-content-between align-items-start">
-            @submitErrorMessage
+            <div>
+                @submitErrorMessage
+            </div>
+            <button type="button" class="text-danger btn-close" @onclick="() => { showSubmitError = false; submitErrorMessage = string.Empty; }" aria-label="Close"></button>
         </div>
     }
     @if (showSuccessNavigationMessage)
     {
         <div class="text-danger mt-3 d-flex justify-content-between align-items-start">
-            @successNavigationMessage
+            <div>
+                @successNavigationMessage
+            </div>
+            <button type="button" class="text-danger btn-close" @onclick="() => { showSuccessNavigationMessage = false; successNavigationMessage = string.Empty; }" aria-label="Close"></button>
         </div>
     }
     @if (showWithdrawErrorMessage)
@@ -328,25 +340,14 @@
     }
     @if (showSuccessMessage)
     {
-        <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    @successMessage
-                </div>
-                <button type="button" class="text-success btn-close" @onclick="() => { showSuccessMessage = false; successMessage = string.Empty; }" aria-label="Close"></button>
+
+        <div class="text-success mt-3 d-flex justify-content-between align-items-start">
+            <div>
+                @successMessage
             </div>
+            <button type="button" class="text-success btn-close" @onclick="() => { showSuccessMessage = false; successMessage = string.Empty; }" aria-label="Close"></button>
         </div>
-    }
-    @if (showWithdrawMessage)
-    {
-        <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    @withdrawMessage
-                </div>
-                <button type="button" class="text-success btn-close" @onclick="() => { showWithdrawMessage = false; withdrawMessage = string.Empty; }" aria-label="Close"></button>
-            </div>
-        </div>
+
     }
     @if (showCancelDialog)
     {
@@ -360,20 +361,34 @@
             </div>
         </div>
     }
-    <div class="action-buttons">
-        <a href="/droprequest" class="btn-cancel" @onclick="HandleWithdrawRequest" @onclick:preventDefault>Cancel Previous Request</a>
-    </div>
+
+    @if (showUnsavedChangesDialog)
+    {
+        <div class="popup-overlay">
+            <div class="popup-content">
+                <p>Are you sure you want to leave? Any unsaved changes will be lost.</p>
+                <div class="popup-actions">
+                    <button class="btn-save" @onclick="ConfirmNavigateToDataBrokerList">Yes</button>
+                    <button class="btn-save" @onclick="CancelNavigateToDataBrokerList">No</button>
+                </div>
+            </div>
+        </div>
+    }
+
     <div class="action-buttons">
         <button type="submit" class="btn-submit" @onclick="HandleSubmitRequest">Submit New Request</button>
         <button type="button" class="btn-save" @onclick="HandleSaveChanges">Save</button>
-
+        @if (NavigationStateService.HasRequestId && currentDropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
+        {
+            <a href="/droprequest" class="link" style="font-size:14px" @onclick="HandleWithdrawRequest" @onclick:preventDefault>Cancel Previous Request</a>
+        }
     </div>
 
     <div class="footer-disclaimer">
         All current and future data brokers who register with our Agency are included in your
         deletion request. If you would like specific data brokers to keep your data, you can remove
         them in the
-        <a href="/databrokerlist" class="text-decoration-underline text-primary">data broker list.</a>
+        <a class="link" @onclick="NavigateToDataBrokerList" @onclick:preventDefault>data broker list.</a>
     </div>
 </EditForm>
 
@@ -413,6 +428,7 @@
     private string submitErrorMessage = string.Empty;
 
     private bool showCancelDialog = false;
+    private bool showUnsavedChangesDialog = false;
 
     private bool showSuccessMessage = false;
     private string successMessage = string.Empty;
@@ -425,6 +441,9 @@
 
     private bool showSuccessNavigationMessage = false;
     private string successNavigationMessage = string.Empty;
+
+    // Add property to track current drop request status
+    private Guid? currentDropRequestStatusId = null;
 
     // Add state flags
     private bool isAddingName = false;
@@ -444,16 +463,26 @@
     {
         await base.OnInitializedAsync();
         userId = await GetUserIdAsync();
-        if (Consumer != null)
+
+        // Check if there's stored form data from navigation
+        var storedFormData = SharedRequestService.GetAndClearStoredFormData();
+        if (storedFormData != null)
+        {
+            // Restore the form data
+            formDto = storedFormData;
+        }
+        else if (Consumer != null)
         {
             formDto = CloneForm(Consumer);
         }
+
         editContext = new EditContext(formDto);
         SharedRequestService.SetConsumerGuidId(formDto.ConsumerGuid);
         var dropRequest = await GetConsumerRequestId(formDto.ConsumerGuid);
         if (dropRequest != null)
         {
             SharedRequestService.SetRequestId(dropRequest.Id);
+            currentDropRequestStatusId = dropRequest.DropRequestStatusId;
             // Notify navigation service that user has a request
             NavigationStateService.SetRequestIdStatus(true);
         }
@@ -470,21 +499,47 @@
     }
     private async Task HandleWithdrawRequest()
     {
-        // Check if there's an active request to cancel
-        if (!NavigationStateService.HasRequestId)
-        {
-            // No active request to cancel
-            withdrawErrorMessage = "No active drop request to cancel";
-            showWithdrawErrorMessage = true;
-            showCancelDialog = false;
-            StateHasChanged();
-            return;
-        }
-
-        // There is an active request, show confirmation popup
+        // Show confirmation popup since the link is only shown when there's an active request
         showCancelDialog = true;
         StateHasChanged();
     }
+
+    private void SaveFormDataForNavigation()
+    {
+        // Save the current form data to the shared service
+        SharedRequestService.SaveFormData(formDto);
+    }
+
+    private async Task NavigateToDataBrokerList()
+    {
+        // Check if there are unsaved changes
+        bool hasUnsavedChanges = HasUnsavedChanges();
+
+        if (hasUnsavedChanges)
+        {
+            showUnsavedChangesDialog = true;
+            StateHasChanged();
+            return; // Wait for user response
+        }
+
+        // No unsaved changes, navigate directly
+        SaveFormDataForNavigation();
+        NavigationManager.NavigateTo("/databrokerlist");
+    }
+
+    private void ConfirmNavigateToDataBrokerList()
+    {
+        showUnsavedChangesDialog = false;
+        SaveFormDataForNavigation();
+        NavigationManager.NavigateTo("/databrokerlist");
+    }
+
+    private void CancelNavigateToDataBrokerList()
+    {
+        showUnsavedChangesDialog = false;
+        StateHasChanged();
+    }
+
     private void CancelFalse()
     {
         showCancelDialog = false;
@@ -493,18 +548,14 @@
     {
         try
         {
-            showWithdrawMessage = false;
-            withdrawMessage = string.Empty;
+
             SpinnerService.Show();
             var requestDto = new DropRequestUpdateDto
                 {
                     Id = SharedRequestService.CurrentRequestId
                 };
             var result = await ConsumerApiClient.CancelDropRequest(requestDto);
-            showWithdrawMessage = true;
-            withdrawMessage = "Drop request is cancelled Successfully";
 
-            // Notify navigation service that user no longer has a request
             NavigationStateService.SetRequestIdStatus(true);
 
             NavigationManager.NavigateTo("/droprequest", forceLoad: true);
@@ -1280,5 +1331,19 @@
     private List<ConsumerDeviceDto> GetCombinedDevices()
     {
         return formDto.DeviceIdentifiers ?? new List<ConsumerDeviceDto>();
+    }
+
+    private bool HasUnsavedChanges()
+    {
+        // Check if user is currently adding new data
+        if (isAddingName || isAddingEmail || isAddingPhone || isAddingZip || isAddingDevice)
+        {
+            return true;
+        }
+        if (newlyAddedFieldIds.Count > 0)
+        {
+            return true;
+        }
+        return false;
     }
 }
