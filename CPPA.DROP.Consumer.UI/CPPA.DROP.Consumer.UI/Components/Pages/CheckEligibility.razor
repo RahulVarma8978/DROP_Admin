@@ -129,7 +129,7 @@
                 <button type="button" class="btn-close" @onclick="CloseConsentModal"></button>
             </div>
             <div class="modal-body">
-                <p>The personal information you enter into the California Identity Gateway will only be used to verify you are a California resident. This information will not be shared with the DROP deletion service.</p>
+                <p>The personal information you enter into the California Identity Gateway will only be used to verify you are a California resident. This information will not be shared with DROP.</p>
                 <div class="consent-checkbox">
                     <input type="checkbox" id="consentCheckbox" @bind="consentChecked" class="consent-checkbox-input" />
                     <label for="consentCheckbox" class="consent-checkbox-label">
@@ -139,7 +139,7 @@
                 <div class="text-danger small" style="display: @(showConsentError ? "block" : "none")">To continue, select the consent box</div>
                 <div class="modal-actions">
                     <button class="btn btn-primary" @onclick="ContinueToGateway">
-                        Continue to ID gateway
+                        Continue to Identity Gateway
                     </button>
                     <button class="btn btn-secondary" @onclick="CloseConsentModal">
                         Cancel

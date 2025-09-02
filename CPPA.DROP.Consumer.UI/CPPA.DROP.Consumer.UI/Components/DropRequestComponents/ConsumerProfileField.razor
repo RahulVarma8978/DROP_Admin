@@ -16,38 +16,34 @@ else
         }
 
         <div class="row form-group @noWrapClass">
+            <div class="col-auto input-form">
+                @InputForms @* This is where your actual InputText and ValidationMessage components should be *@
+            </div>
 
-            @InputForms @* This is where your actual InputText and ValidationMessage components should be *@
-
-            @if (GetIsVerifiedStatus() == VerificationStatus.UNVERIFIED)
-            {
-                @if (CanSaveField)
+            <div class="col-12 d-flex align-items-center justify-content-start mt-2">
+                @if (GetIsVerifiedStatus() == VerificationStatus.UNVERIFIED)
                 {
-                    <div class="col-auto d-flex align-items-center justify-content-center">
-                        <button type="button" class="btn btn-primary" @onclick=@(() => OnSave.InvokeAsync())> @SaveButtonText </button>
+                    @if (CanSaveField)
+                    {
+                        <button type="button" class="btn btn-primary me-2" @onclick=@(() => OnSave.InvokeAsync())> @SaveButtonText </button>
+                    }
+
+                    <button type="button" class="btn btn-secondary" @onclick=@(() => OnRemove.InvokeAsync())> Cancel </button>
+                }
+                else if (GetIsVerifiedStatus() == VerificationStatus.VERIFYING)
+                {
+                    <div class="text-muted">
+                        Processing...
                     </div>
                 }
-
-                <div class="col-auto d-flex align-items-center justify-content-center">
-                    <div class="">
-                        <button type="button" class="btn btn" @onclick=@(() => OnRemove.InvokeAsync())> Cancel </button>
+                else if (GetIsVerifiedStatus() == VerificationStatus.VERIFIED)
+                {
+                    <div class="verify-sent-message">
+                        <div class="success-icon">✓</div>
+                        <span class="verify-sent-text">Email sent</span>
                     </div>
-                </div>
-            }
-            else if (GetIsVerifiedStatus() == VerificationStatus.VERIFYING)
-            {
-                
-                <div class="col-auto d-flex align-items-center justify-content-center">
-                    Processing...
-                </div>
-            }
-            else if (GetIsVerifiedStatus() == VerificationStatus.VERIFIED)
-            {
-                <div class="verify-sent-message">
-                    <div class="success-icon">✓</div>
-                    <span class="verify-sent-text">Email sent</span>
-                </div>
-            }
+                }
+            </div>
         </div>
 
         @* REMOVED THE PROBLEMATIC LINE: <ValidationMessage For=@(() => GetValue()) /> *@
@@ -79,7 +75,7 @@ else
                     @if (ShowCrossIcon)
                     {
                         <button type="button" class="btn btn-link p-0" @onclick="@(() => OnRemove.InvokeAsync())">
-                            <i class="bi bi-x fs-3 text-danger"></i> 
+                            <i class="bi bi-x fs-3 text-danger"></i>
                         </button>
                     }
                     else

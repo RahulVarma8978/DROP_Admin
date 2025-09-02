@@ -42,7 +42,9 @@
             <p>We'll only use the information you provide to resolve your matter.</p>
             <p>We'll do our best to respond to you in approximately two weeks.</p>
         </div>
-
+        <div class="mb-4">
+            <strong><sup class="text-danger">*</sup>Required fields</strong>
+        </div>
         <EditForm Model="complaint" OnValidSubmit="HandleValidSubmit" FormName="ComplaintRequest">
             <DataAnnotationsValidator />
 
@@ -76,7 +78,9 @@
                 <h5>Your information</h5>
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <span class="text-danger">* </span><label for="firstName" class="form-label fw-semibold">Name</label>
+                        <label for="firstName" class="form-label fw-semibold">
+                            Name<sup class="text-danger">*</sup>
+                        </label>
                         @if (existingComplaint != null)
                         {
                             <div class="form-control-plaintext">@existingComplaint.ContactFirstName</div>
@@ -93,7 +97,9 @@
             <div class="row">
                 <div class="col-md-6">
                     <div class="mb-3">
-                        <span class="text-danger">* </span><label for="email" class="form-label fw-semibold">Email address</label>
+                        <label for="email" class="form-label fw-semibold">
+                            Email address<sup class="text-danger">*</sup>
+                        </label>
                         @if (existingComplaint != null)
                         {
                             <div class="form-control-plaintext">@existingComplaint.ContactEmail</div>
@@ -125,7 +131,9 @@
             <div class="row">
                 <div class="col-md-6">
                     <div class="mb-3">
-                        <span class="text-danger">*</span><label for="reason" class="form-label fw-semibold">Reason you're contacting us</label>
+                        <label for="reason" class="form-label fw-semibold">
+                            Reason you're contacting us<sup class="text-danger">*</sup>
+                        </label>
                         @if (existingComplaint != null)
                         {
                             <div class="form-control-plaintext">@GetReasonDisplayText(existingComplaint.ContactReasonId)</div>
@@ -149,7 +157,9 @@
             <div class="row">
                 <div class="col-md-8">
                     <div class="mb-4">
-                        <span class="text-danger">*</span><label for="additionalInfo" class="form-label fw-semibold">How can we help?</label>
+                        <label for="additionalInfo" class="form-label fw-semibold">
+                            How can we help?<sup class="text-danger">*</sup>
+                        </label>
                         @if (existingComplaint != null)
                         {
                             <div class="form-control-plaintext">@existingComplaint.AdditionalInformation</div>
