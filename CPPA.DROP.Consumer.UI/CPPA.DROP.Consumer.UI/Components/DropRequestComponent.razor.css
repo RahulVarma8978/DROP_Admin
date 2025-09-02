@@ -255,7 +255,10 @@ basic-title {
     padding-left: 14px;
     padding-right: 14px;
 }
-
+.tooltip-inner {
+    background-color: white !important;
+    color: black !important;
+}
 .action-buttons {
     display: flex;
     gap: 4rem;

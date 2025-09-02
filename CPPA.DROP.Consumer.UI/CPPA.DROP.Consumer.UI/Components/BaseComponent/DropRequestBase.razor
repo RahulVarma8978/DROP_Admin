@@ -175,15 +175,16 @@
                 AuthorizedAgent = formDto.AuthorizedAgent
             };
 
-        if (formDto.AuthorizedAgent && formDto.Agents != null && formDto.Agents.RelationshipToIndividualId != Guid.Empty)
+        if (formDto.AuthorizedAgent && formDto.Agents != null)
         {
             clonedForm.Agents = new ConsumerAgentDto
                 {
-                    RelationshipToIndividualId = formDto.Agents!.RelationshipToIndividualId,
+                    FirstName = formDto.Agents!.FirstName,
+                    LastName = formDto.Agents!.LastName,
+                    Email = formDto.Agents!.Email,
                     BusinessName = formDto.Agents!.BusinessName
                 };
         }
-
         return clonedForm;
     }
 

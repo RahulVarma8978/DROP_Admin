@@ -132,9 +132,9 @@
                             <div class="field-group">
                                 <div class="field-label"><h5>Mobile Advertising ID</h5></div>
                                 <div class="field-value">
-                                    @if (DeviceIdentifiers?.Any() == true)
+                                    @if (MaidDevices?.Any() == true)
                                     {
-                                        @foreach (var device in DeviceIdentifiers)
+                                        @foreach (var device in MaidDevices)
                                         {
                                             <div>@device.DeviceIdentifier</div>
                                         }
@@ -147,36 +147,89 @@
                             </div>
                         </div>
                     </div>
-                    
+
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="field-group">
+                                <div class="field-label"><h5>Connected TV ID</h5></div>
+                                <div class="field-value">
+                                    @if (TvidDevices?.Any() == true)
+                                    {
+                                        @foreach (var device in TvidDevices)
+                                        {
+                                            <div>@device.DeviceIdentifier</div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="no-data"></div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="field-group">
+                                <div class="field-label"><h5>Vehicle Identification Number</h5></div>
+                                <div class="field-value">
+                                    @if (VinDevices?.Any() == true)
+                                    {
+                                        @foreach (var device in VinDevices)
+                                        {
+                                            <div>@device.DeviceIdentifier</div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="no-data"></div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     @if (AuthorizedAgent)
                     {
                         <div class="row">
                             <div class="col-6">
                                 <div class="field-group">
-                                    <div class="field-label"><h5>Authorized Agent</h5></div>
-                                    <div class="field-value">Yes</div>
+                                    <div class="field-label"><h5>Authorized Agent Name</h5></div>
+                                    <div class="field-value">
+                                        @if (!string.IsNullOrEmpty(AgentFirstName) && !string.IsNullOrEmpty(AgentLastName))
+                                        {
+                                            <div>@AgentFirstName @AgentLastName</div>
+                                        }
+                                        else
+                                        {
+                                            <div class="no-data"></div>
+                                        }
+                                    </div>
                                 </div>
                             </div>
-
-                        @if (!string.IsNullOrEmpty(RelationshipToIndividual))
-                        {
                             <div class="col-6">
-                                    <div class="field-group">
-                                        <div class="field-label"><h5>Relationship</h5></div>
-                                        <div class="field-value">@RelationshipToIndividual</div>
+                                <div class="field-group">
+                                    <div class="field-label"><h5>Authorized Agent Email</h5></div>
+                                    <div class="field-value">
+                                        @if (!string.IsNullOrEmpty(AgentEmail))
+                                        {
+                                            <div>@AgentEmail</div>
+                                        }
+                                        else
+                                        {
+                                            <div class="no-data"></div>
+                                        }
                                     </div>
+                                </div>
                             </div>
-                        }
-                    </div>
-                        @if (!string.IsNullOrEmpty(BusinessName))
+                        </div>
+                        @if (!string.IsNullOrEmpty(AgentBusinessName))
                         {
                             <div class="row">
-                                 <div class="col-6">
-                                      <div class="field-group">
-                                            <div class="field-label"><h5>Business Name</h5></div>
-                                            <div class="field-value">@BusinessName</div>
-                                      </div>
-                                 </div>
+                                <div class="col-6">
+                                    <div class="field-group">
+                                        <div class="field-label"><h5>Trade Name</h5></div>
+                                        <div class="field-value">@AgentBusinessName</div>
+                                    </div>
+                                </div>
                             </div>
                         }
                     }
@@ -227,14 +280,25 @@
     [Parameter]
     public List<ConsumerDeviceDto>? DeviceIdentifiers { get; set; }
 
+    // Device collections by category
+    private List<ConsumerDeviceDto> MaidDevices => DeviceIdentifiers?.Where(d => d.CategoryId == DeviceCategoryIds.MAID).ToList() ?? new();
+    private List<ConsumerDeviceDto> TvidDevices => DeviceIdentifiers?.Where(d => d.CategoryId == DeviceCategoryIds.TVID).ToList() ?? new();
+    private List<ConsumerDeviceDto> VinDevices => DeviceIdentifiers?.Where(d => d.CategoryId == DeviceCategoryIds.VIN).ToList() ?? new();
+
     [Parameter]
     public bool AuthorizedAgent { get; set; }
 
     [Parameter]
-    public string? RelationshipToIndividual { get; set; }
+    public string? AgentFirstName { get; set; }
 
     [Parameter]
-    public string? BusinessName { get; set; }
+    public string? AgentLastName { get; set; }
+
+    [Parameter]
+    public string? AgentEmail { get; set; }
+
+    [Parameter]
+    public string? AgentBusinessName { get; set; }
 
     private async Task Close()
     {
@@ -249,6 +313,6 @@
     }
     private async Task ExitDrop()
     {
-      await JSRuntime.InvokeVoidAsync("logout");
+        await JSRuntime.InvokeVoidAsync("logout");
     }
 }

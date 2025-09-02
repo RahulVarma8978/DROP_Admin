@@ -55,6 +55,9 @@
     font-size: 16px;
     color: #333;
 }
+.consent-checkbox-input{
+    margin-top:12px;
+}
 .row {
     --bs-gutter-x: -0.5rem;
     --bs-gutter-y: 0;

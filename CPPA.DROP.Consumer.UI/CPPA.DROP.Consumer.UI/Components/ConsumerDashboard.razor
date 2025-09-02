@@ -9,6 +9,7 @@
 @using Blazored.FluentValidation
 @using CPPA.DROP.Consumer.UI.Components.DropRequestComponents
 @using CPPA.Domain.Entities.CpaaAdmin
+@using CPPA.Domain.Entities.Consumer
 
 @inject SpinnerService SpinnerService
 @inject NavigationManager NavigationManager
@@ -266,8 +267,8 @@
             }
             <DropRequestAddButton OnAdd=@(() => StartAddPhone()) FieldName="@("another phone number")" VisibleCondition="@(Consumer.PhoneNumbers?.Count < MAX_PHONE_FIELDS)"></DropRequestAddButton>
 
-            <h5>Device ID</h5>
-            @foreach (var device in Consumer.DeviceIdentifiers)
+            <h5>Mobile Advertising ID (MAID)</h5>
+            @foreach (var device in MaidDevices)
             {
                 <div class="data-field">
                     <div class="field-value">
@@ -283,29 +284,111 @@
                     </div>
                 </div>
             }
-            @if (isAddingDevice)
+            @if (isAddingMaid)
             {
                 <div class="data-field">
-                    <ConsumerProfileField ConsumerField="@newDevice"
-                                          FilteredValue="@newDevice.GetFilteredDeviceValue()"
+                    <ConsumerProfileField ConsumerField="@newMaidDevice"
+                                          FilteredValue="@newMaidDevice.GetFilteredDeviceValue()"
                                           NoWrap="true"
-                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newDevice.DeviceIdentifier))"
-                                          OnSave="@(() => SaveAddDevice())"
-                                          OnRemove="@(() => CancelAddDevice())">
+                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newMaidDevice.DeviceIdentifier))"
+                                          OnSave="@(() => SaveAddMaidDevice())"
+                                          OnRemove="@(() => CancelAddMaidDevice())">
                         <InputForms>
                             <div style="display: flex; width:65%">
-                                <InputText @bind-Value="newDevice.DeviceIdentifier" class="form-control" maxlength="36" />
+                                <InputText @bind-Value="newMaidDevice.DeviceIdentifier" class="form-control" maxlength="36" placeholder="XXXXXXXX-XXXX-XXXX-XXX" />
                             </div>
-                            @if (IsNewDeviceDuplicate(newDevice.DeviceIdentifier))
+                            @if (IsNewDeviceDuplicate(newMaidDevice.DeviceIdentifier, DeviceCategoryIds.MAID))
                             {
-                                <div class="text-danger small">Duplicate device is not allowed</div>
+                                <div class="text-danger small">Duplicate MAID is not allowed</div>
                             }
-                            <ValidationMessage For="@(() => newDevice.DeviceIdentifier)" />
+                            <ValidationMessage For="@(() => newMaidDevice.DeviceIdentifier)" />
                         </InputForms>
                     </ConsumerProfileField>
                 </div>
             }
-            <DropRequestAddButton OnAdd=@(() => StartAddDevice()) FieldName="@("another Device ID")" VisibleCondition="@(Consumer.DeviceIdentifiers?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
+            <DropRequestAddButton OnAdd=@(() => StartAddMaidDevice()) FieldName="@("another MAID")" VisibleCondition="@(MaidDevices?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
+
+            <h5>Connected TV ID</h5>
+            @foreach (var device in TvidDevices)
+            {
+                <div class="data-field">
+                    <div class="field-value">
+                        @(ShouldShowActualValue(device) ? device.GetValue() : device.GetFilteredDeviceValue())
+                    </div>
+                    <div class="field-actions">
+                        @if (ShouldShowCrossIcon(device))
+                        {
+                            <button type="button" class="remove-button" @onclick="() => RemoveDevice(device)">
+                                <i class="bi bi-x"></i>
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+            @if (isAddingTvid)
+            {
+                <div class="data-field">
+                    <ConsumerProfileField ConsumerField="@newTvidDevice"
+                                          FilteredValue="@newTvidDevice.GetFilteredDeviceValue()"
+                                          NoWrap="true"
+                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newTvidDevice.DeviceIdentifier))"
+                                          OnSave="@(() => SaveAddTvidDevice())"
+                                          OnRemove="@(() => CancelAddTvidDevice())">
+                        <InputForms>
+                            <div style="display: flex; width:65%">
+                                <InputText @bind-Value="newTvidDevice.DeviceIdentifier" class="form-control" maxlength="36" placeholder="#############" />
+                            </div>
+                            @if (IsNewDeviceDuplicate(newTvidDevice.DeviceIdentifier, DeviceCategoryIds.TVID))
+                            {
+                                <div class="text-danger small">Duplicate TV ID is not allowed</div>
+                            }
+                            <ValidationMessage For="@(() => newTvidDevice.DeviceIdentifier)" />
+                        </InputForms>
+                    </ConsumerProfileField>
+                </div>
+            }
+            <DropRequestAddButton OnAdd=@(() => StartAddTvidDevice()) FieldName="@("another TV ID")" VisibleCondition="@(TvidDevices?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
+
+            <h5>Vehicle Identification Number (VIN)</h5>
+            @foreach (var device in VinDevices)
+            {
+                <div class="data-field">
+                    <div class="field-value">
+                        @(ShouldShowActualValue(device) ? device.GetValue() : device.GetFilteredDeviceValue())
+                    </div>
+                    <div class="field-actions">
+                        @if (ShouldShowCrossIcon(device))
+                        {
+                            <button type="button" class="remove-button" @onclick="() => RemoveDevice(device)">
+                                <i class="bi bi-x"></i>
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+            @if (isAddingVin)
+            {
+                <div class="data-field">
+                    <ConsumerProfileField ConsumerField="@newVinDevice"
+                                          FilteredValue="@newVinDevice.GetFilteredDeviceValue()"
+                                          NoWrap="true"
+                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newVinDevice.DeviceIdentifier))"
+                                          OnSave="@(() => SaveAddVinDevice())"
+                                          OnRemove="@(() => CancelAddVinDevice())">
+                        <InputForms>
+                            <div style="display: flex; width:65%">
+                                <InputText @bind-Value="newVinDevice.DeviceIdentifier" class="form-control" maxlength="17" placeholder="#############" />
+                            </div>
+                            @if (IsNewDeviceDuplicate(newVinDevice.DeviceIdentifier, DeviceCategoryIds.VIN))
+                            {
+                                <div class="text-danger small">Duplicate VIN is not allowed</div>
+                            }
+                            <ValidationMessage For="@(() => newVinDevice.DeviceIdentifier)" />
+                        </InputForms>
+                    </ConsumerProfileField>
+                </div>
+            }
+            <DropRequestAddButton OnAdd=@(() => StartAddVinDevice()) FieldName="@("another VIN")" VisibleCondition="@(VinDevices?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
         </div>
 
     </div>
@@ -450,14 +533,23 @@
     private bool isAddingZip = false;
     private bool isAddingEmail = false;
     private bool isAddingPhone = false;
-    private bool isAddingDevice = false;
+    private bool isAddingMaid = false;
+    private bool isAddingTvid = false;
+    private bool isAddingVin = false;
 
     // New item DTOs
     private ConsumerNameDto newName = new();
     private ConsumerZipCodeDto newZip = new();
     private ConsumerEmailDto newEmail = new();
     private ConsumerPhoneDto newPhone = new();
-    private ConsumerDeviceDto newDevice = new();
+    private ConsumerDeviceDto newMaidDevice = new();
+    private ConsumerDeviceDto newTvidDevice = new();
+    private ConsumerDeviceDto newVinDevice = new();
+
+    // Device collections by category
+    private List<ConsumerDeviceDto> MaidDevices => Consumer?.DeviceIdentifiers?.Where(d => d.CategoryId == DeviceCategoryIds.MAID).ToList() ?? new();
+    private List<ConsumerDeviceDto> TvidDevices => Consumer?.DeviceIdentifiers?.Where(d => d.CategoryId == DeviceCategoryIds.TVID).ToList() ?? new();
+    private List<ConsumerDeviceDto> VinDevices => Consumer?.DeviceIdentifiers?.Where(d => d.CategoryId == DeviceCategoryIds.VIN).ToList() ?? new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -662,13 +754,17 @@
     private void StartAddZip() { isAddingZip = true; newZip = new(); }
     private void StartAddEmail() { isAddingEmail = true; newEmail = new(); }
     private void StartAddPhone() { isAddingPhone = true; newPhone = new(); newPhoneVerificationMethod = "text"; }
-    private void StartAddDevice() { isAddingDevice = true; newDevice = new(); }
+    private void StartAddMaidDevice() { isAddingMaid = true; newMaidDevice = new() { CategoryId = DeviceCategoryIds.MAID }; }
+    private void StartAddTvidDevice() { isAddingTvid = true; newTvidDevice = new() { CategoryId = DeviceCategoryIds.TVID }; }
+    private void StartAddVinDevice() { isAddingVin = true; newVinDevice = new() { CategoryId = DeviceCategoryIds.VIN }; }
 
     private void CancelAddName() { isAddingName = false; newName = new(); }
     private void CancelAddZip() { isAddingZip = false; newZip = new(); }
     private void CancelAddEmail() { isAddingEmail = false; newEmail = new(); }
     private void CancelAddPhone() { isAddingPhone = false; newPhone = new(); newPhoneVerificationMethod = "text"; }
-    private void CancelAddDevice() { isAddingDevice = false; newDevice = new(); }
+    private void CancelAddMaidDevice() { isAddingMaid = false; newMaidDevice = new(); }
+    private void CancelAddTvidDevice() { isAddingTvid = false; newTvidDevice = new(); }
+    private void CancelAddVinDevice() { isAddingVin = false; newVinDevice = new(); }
 
     private void SaveAddName()
     {
@@ -746,19 +842,51 @@
         }
     }
 
-    private void SaveAddDevice()
+    private void SaveAddMaidDevice()
     {
-        if (IsNewDeviceDuplicate(newDevice.DeviceIdentifier))
+        if (IsNewDeviceDuplicate(newMaidDevice.DeviceIdentifier, DeviceCategoryIds.MAID))
         {
             return;
         }
         var tempId = Guid.NewGuid();
-        newDevice.TempId = tempId;
+        newMaidDevice.TempId = tempId;
         newlyAddedFieldIds.Add(tempId);
-        formDto.DeviceIdentifiers.Add(newDevice);
-        Consumer?.DeviceIdentifiers.Add(newDevice);
-        isAddingDevice = false;
-        newDevice = new();
+        formDto.DeviceIdentifiers.Add(newMaidDevice);
+        Consumer?.DeviceIdentifiers.Add(newMaidDevice);
+        isAddingMaid = false;
+        newMaidDevice = new();
+        formDto.AddUnsavedCount();
+    }
+
+    private void SaveAddTvidDevice()
+    {
+        if (IsNewDeviceDuplicate(newTvidDevice.DeviceIdentifier, DeviceCategoryIds.TVID))
+        {
+            return;
+        }
+        var tempId = Guid.NewGuid();
+        newTvidDevice.TempId = tempId;
+        newlyAddedFieldIds.Add(tempId);
+        formDto.DeviceIdentifiers.Add(newTvidDevice);
+        Consumer?.DeviceIdentifiers.Add(newTvidDevice);
+        isAddingTvid = false;
+        newTvidDevice = new();
+        formDto.AddUnsavedCount();
+    }
+
+    private void SaveAddVinDevice()
+    {
+        if (IsNewDeviceDuplicate(newVinDevice.DeviceIdentifier, DeviceCategoryIds.VIN))
+        {
+            return;
+        }
+        var tempId = Guid.NewGuid();
+        newVinDevice.TempId = tempId;
+        newlyAddedFieldIds.Add(tempId);
+        formDto.DeviceIdentifiers.Add(newVinDevice);
+        Consumer?.DeviceIdentifiers.Add(newVinDevice);
+        isAddingVin = false;
+        newVinDevice = new();
         formDto.AddUnsavedCount();
     }
 
@@ -984,21 +1112,29 @@
 
         allDevices.AddRange(formDto.DeviceIdentifiers);
 
-        if (isAddingDevice && !string.IsNullOrWhiteSpace(newDevice.DeviceIdentifier))
+        if (isAddingMaid && !string.IsNullOrWhiteSpace(newMaidDevice.DeviceIdentifier))
         {
-            allDevices.Add(newDevice);
+            allDevices.Add(newMaidDevice);
+        }
+        if (isAddingTvid && !string.IsNullOrWhiteSpace(newTvidDevice.DeviceIdentifier))
+        {
+            allDevices.Add(newTvidDevice);
+        }
+        if (isAddingVin && !string.IsNullOrWhiteSpace(newVinDevice.DeviceIdentifier))
+        {
+            allDevices.Add(newVinDevice);
         }
 
-        var deviceValues = allDevices
-            .Where(d => !string.IsNullOrWhiteSpace(d.DeviceIdentifier))
-            .Select(d => d.DeviceIdentifier?.Trim())
-            .ToList();
+        // Group by category and check for duplicates within each category
+        var maidDevices = allDevices.Where(d => d.CategoryId == DeviceCategoryIds.MAID && !string.IsNullOrWhiteSpace(d.DeviceIdentifier)).ToList();
+        var tvidDevices = allDevices.Where(d => d.CategoryId == DeviceCategoryIds.TVID && !string.IsNullOrWhiteSpace(d.DeviceIdentifier)).ToList();
+        var vinDevices = allDevices.Where(d => d.CategoryId == DeviceCategoryIds.VIN && !string.IsNullOrWhiteSpace(d.DeviceIdentifier)).ToList();
 
-        var duplicates = deviceValues
-            .GroupBy(d => d)
-            .Any(g => g.Count() > 1);
+        var maidDuplicates = maidDevices.GroupBy(d => d.DeviceIdentifier?.Trim().ToLower()).Any(g => g.Count() > 1);
+        var tvidDuplicates = tvidDevices.GroupBy(d => d.DeviceIdentifier?.Trim().ToLower()).Any(g => g.Count() > 1);
+        var vinDuplicates = vinDevices.GroupBy(d => d.DeviceIdentifier?.Trim().ToLower()).Any(g => g.Count() > 1);
 
-        return !duplicates;
+        return !maidDuplicates && !tvidDuplicates && !vinDuplicates;
     }
 
     private bool IsNewNameDuplicate(string firstName, string lastName)
@@ -1176,14 +1312,15 @@
                                      e.ZipCode.Equals(zipCode, StringComparison.OrdinalIgnoreCase));
     }
 
-    private bool IsNewDeviceDuplicate(string device)
+    private bool IsNewDeviceDuplicate(string device, Guid categoryId)
     {
         if (string.IsNullOrWhiteSpace(device)) return false;
 
-        // Check against existing zipCodes in Consumer
+        // Check against existing devices in Consumer with same category
         var existingDevices = Consumer?.DeviceIdentifiers ?? new List<ConsumerDeviceDto>();
         return existingDevices.Any(e => !string.IsNullOrWhiteSpace(e.DeviceIdentifier) &&
-                                     e.DeviceIdentifier.Equals(device, StringComparison.OrdinalIgnoreCase));
+                                     e.DeviceIdentifier.Equals(device, StringComparison.OrdinalIgnoreCase) &&
+                                     e.CategoryId == categoryId);
     }
 
     private bool IsNewPhoneDuplicate(string phone)
@@ -1214,8 +1351,14 @@
             .Where(p => p.TempId.HasValue && newlyAddedFieldIds.Contains(p.TempId.Value))
             .Any(p => string.IsNullOrWhiteSpace(p.PhoneNumber));
 
-        bool hasEmptyDevices = formDto.DeviceIdentifiers
-            .Where(d => d.TempId.HasValue && newlyAddedFieldIds.Contains(d.TempId.Value))
+        bool hasEmptyMaidDevices = formDto.DeviceIdentifiers
+            .Where(d => d.TempId.HasValue && newlyAddedFieldIds.Contains(d.TempId.Value) && d.CategoryId == DeviceCategoryIds.MAID)
+            .Any(d => string.IsNullOrWhiteSpace(d.DeviceIdentifier));
+        bool hasEmptyTvidDevices = formDto.DeviceIdentifiers
+            .Where(d => d.TempId.HasValue && newlyAddedFieldIds.Contains(d.TempId.Value) && d.CategoryId == DeviceCategoryIds.TVID)
+            .Any(d => string.IsNullOrWhiteSpace(d.DeviceIdentifier));
+        bool hasEmptyVinDevices = formDto.DeviceIdentifiers
+            .Where(d => d.TempId.HasValue && newlyAddedFieldIds.Contains(d.TempId.Value) && d.CategoryId == DeviceCategoryIds.VIN)
             .Any(d => string.IsNullOrWhiteSpace(d.DeviceIdentifier));
 
         // Check for empty fields in the process of being added
@@ -1239,12 +1382,22 @@
             hasEmptyPhones = true;
         }
 
-        if (isAddingDevice && string.IsNullOrWhiteSpace(newDevice.DeviceIdentifier))
+        if (isAddingMaid && string.IsNullOrWhiteSpace(newMaidDevice.DeviceIdentifier))
         {
-            hasEmptyDevices = true;
+            hasEmptyMaidDevices = true;
         }
 
-        return !hasEmptyNames && !hasEmptyZipCodes && !hasEmptyEmails && !hasEmptyPhones && !hasEmptyDevices;
+        if (isAddingTvid && string.IsNullOrWhiteSpace(newTvidDevice.DeviceIdentifier))
+        {
+            hasEmptyTvidDevices = true;
+        }
+
+        if (isAddingVin && string.IsNullOrWhiteSpace(newVinDevice.DeviceIdentifier))
+        {
+            hasEmptyVinDevices = true;
+        }
+
+        return !hasEmptyNames && !hasEmptyZipCodes && !hasEmptyEmails && !hasEmptyPhones && !hasEmptyMaidDevices && !hasEmptyTvidDevices && !hasEmptyVinDevices;
     }
 
     private void SetNewPhoneVerificationMethod(string method)
@@ -1336,14 +1489,53 @@
     private bool HasUnsavedChanges()
     {
         // Check if user is currently adding new data
-        if (isAddingName || isAddingEmail || isAddingPhone || isAddingZip || isAddingDevice)
+        if (isAddingName || isAddingEmail || isAddingPhone || isAddingZip || isAddingMaid || isAddingTvid || isAddingVin)
         {
             return true;
         }
+
+        // Check if there are any newly added items that haven't been fully processed
         if (newlyAddedFieldIds.Count > 0)
         {
             return true;
         }
+
+        // Check if there are any new items being added with data
+        if (!string.IsNullOrWhiteSpace(newName.FirstName) || !string.IsNullOrWhiteSpace(newName.LastName))
+        {
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(newEmail.Email))
+        {
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(newPhone.PhoneNumber))
+        {
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(newZip.ZipCode))
+        {
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(newMaidDevice.DeviceIdentifier))
+        {
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(newTvidDevice.DeviceIdentifier))
+        {
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(newVinDevice.DeviceIdentifier))
+        {
+            return true;
+        }
+
         return false;
     }
 }

@@ -424,7 +424,7 @@ namespace CPPA.DROP.Consumer.UI.Services
                 }).ToList(),
                 Emails = form.EmailAddresses.Select(e => new ConsumerEmailDto { Email = e.Email }).ToList(),
                 Phones = form.PhoneNumbers.Select(p => new ConsumerPhoneDto { PhoneNumber = p.PhoneNumber }).ToList(),
-                Devices = form.DeviceIdentifiers.Select(d => new ConsumerDeviceDto { DeviceIdentifier = d.DeviceIdentifier }).ToList(),
+                Devices = form.DeviceIdentifiers.Select(d => new ConsumerDeviceDto { DeviceIdentifier = d.DeviceIdentifier, CategoryId = d.CategoryId }).ToList(),
                 ZipCodes = form.ZipCodes.Select(z => new ConsumerZipCodeDto { ZipCode = z.ZipCode }).ToList(),
                 DropRequests = new List<DropRequestCreateDto>
                 {
@@ -438,11 +438,13 @@ namespace CPPA.DROP.Consumer.UI.Services
                 }
             };
 
-            if (form.AuthorizedAgent && form.Agents != null && form.Agents.RelationshipToIndividualId != Guid.Empty)
+            if (form.AuthorizedAgent && form.Agents != null)
             {
                 dto.Agents = new ConsumerAgentDto
                 {
-                    RelationshipToIndividualId = form.Agents!.RelationshipToIndividualId,
+                    FirstName = form.Agents!.FirstName,
+                    LastName = form.Agents!.LastName,
+                    Email = form.Agents!.Email,
                     BusinessName = form.Agents!.BusinessName
                 };
             }

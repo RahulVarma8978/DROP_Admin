@@ -20,8 +20,12 @@ namespace CPPA.Persistence.Configurations.Consumers
             builder.Property(e => e.ConsumerGuid)
                    .IsRequired();
 
-            builder.Property(e => e.RelationshipToIndividualId)
+           builder.Property(e => e.FirstName)
                    .IsRequired();
+            builder.Property(e => e.LastName)
+                     .IsRequired();
+            builder.Property(e => e.Email)
+                     .IsRequired();
 
             builder.Property(e => e.BusinessName)
                    .HasMaxLength(200); 
@@ -49,11 +53,7 @@ namespace CPPA.Persistence.Configurations.Consumers
             //           .HasConstraintName("FK_ConsumerAgent_Consumer")
             //           .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(e => e.RelationshipToIndividual)
-                   .WithMany()
-                   .HasForeignKey(e => e.RelationshipToIndividualId)
-                   .HasConstraintName("FK_ConsumerAgent_ConsumerAgentCode")
-                   .OnDelete(DeleteBehavior.Restrict);
+           
         }
     }
 }

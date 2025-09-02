@@ -8,11 +8,11 @@ namespace CPPA.Domain.Entities.Consumer
     {
         public Guid Id { get; set; }
         public Guid ConsumerGuid { get; set; }
-        public Guid RelationshipToIndividualId { get; set; }  
+        public string FirstName { get; set; } = null!;
+        public string LastName { get; set; } = null!;
+        public string Email { get; set; } = null!;
         public string? BusinessName { get; set; }
         [ForeignKey("ConsumerGuid")]
         public virtual Consumer Consumer { get; set; } = null!;
-        [ForeignKey("RelationshipToIndividualId")]
-        public virtual ConsumerAgentCodes RelationshipToIndividual { get; set; } = null!;
     }
 }
