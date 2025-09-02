@@ -40,7 +40,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
         public async Task<DataBrokerUserDto> GetDataBrokerUserAsync()
         {
-            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+           // var client = _httpClientFactory.CreateClient("DataBrokerApi");
             //var accessToken = await _tokenAcquisition.GetAccessTokenForAppAsync(_configuration.GetValue<string>("Api:Scopes"));
             //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
@@ -76,7 +76,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
         public async Task<Guid> CreateDataBrokerUserAsync(DataBrokerUserCreateDto dataBrokerUserDto)
         {
-            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            //var client = _httpClientFactory.CreateClient("DataBrokerApi");
             //var accessToken = await _tokenAcquisition.GetAccessTokenForAppAsync(_configuration.GetValue<string>("Api:Scopes"));
             //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
@@ -102,7 +102,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
         public async Task<bool> UpdateDataBrokerAsync(DataBrokerUpdateDto dataBrokerDto)
         {
-            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            //var client = _httpClientFactory.CreateClient("DataBrokerApi");
             //var accessToken = await _tokenAcquisition.GetAccessTokenForAppAsync(_configuration.GetValue<string>("Api:Scopes"));
             //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
@@ -128,7 +128,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
         public async Task<DataBrokerSnapshotDto> GetDataBrokerSnapshotAsync(Guid id)
         {
-            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            //var client = _httpClientFactory.CreateClient("DataBrokerApi");
             //var accessToken = await _tokenAcquisition.GetAccessTokenForAppAsync(_configuration.GetValue<string>("Api:Scopes"));
             //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
@@ -158,7 +158,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
         public async Task<List<DataBrokerQuestionDto>> GetAnnualRegistrationQuestionsAsync()
         {
-            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            //var client = _httpClientFactory.CreateClient("DataBrokerApi");
             //var accessToken = await _tokenAcquisition.GetAccessTokenForAppAsync(_configuration.GetValue<string>("Api:Scopes"));
             //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
@@ -190,7 +190,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
         public async Task<List<DataBrokerQuestionAnswerDto>> GetAnnualRegistrationAnswersAsync(Guid id)
         {
-            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            //var client = _httpClientFactory.CreateClient("DataBrokerApi");
             //var accessToken = await _tokenAcquisition.GetAccessTokenForAppAsync(_configuration.GetValue<string>("Api:Scopes"));
             //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
@@ -220,7 +220,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
         public async Task<bool> SaveAnnualRegistrationAnswersAsync(List<DataBrokerQuestionAnswerDto> answers)
         {
-            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            //var client = _httpClientFactory.CreateClient("DataBrokerApi");
             //var accessToken = await _tokenAcquisition.GetAccessTokenForAppAsync(_configuration.GetValue<string>("Api:Scopes"));
             //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
@@ -246,7 +246,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
         public async Task<List<LookUpCodeDto>> GetDataPreferenceOptions()
         {
-            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            //var client = _httpClientFactory.CreateClient("DataBrokerApi");
             //var accessToken = await _tokenAcquisition.GetAccessTokenForAppAsync(_configuration.GetValue<string>("Api:Scopes"));
             //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
@@ -278,7 +278,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
         public async Task<DataBrokerKeyDto> GetDataBrokerKeyAsync(Guid id)
         {
-            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            //var client = _httpClientFactory.CreateClient("DataBrokerApi");
             //var accessToken = await _tokenAcquisition.GetAccessTokenForAppAsync(_configuration.GetValue<string>("Api:Scopes"));
             //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
@@ -309,7 +309,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
         public async Task<bool> CreateRequestKeyAsync(DataBrokerKeyDto brokerKey)
         {
-            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            //var client = _httpClientFactory.CreateClient("DataBrokerApi");
             //var accessToken = await _tokenAcquisition.GetAccessTokenForAppAsync(_configuration.GetValue<string>("Api:Scopes"));
             //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
@@ -335,7 +335,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
         public async Task<FinancialYearDto> GetDueAmountAsync()
         {
-            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            //var client = _httpClientFactory.CreateClient("DataBrokerApi");
             //var accessToken = await _tokenAcquisition.GetAccessTokenForAppAsync(_configuration.GetValue<string>("Api:Scopes"));
             //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
@@ -365,7 +365,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
         public async Task<bool> MakePaymentAsync(DatabrokerPaymentCreateDto payment)
         {
-            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            //var client = _httpClientFactory.CreateClient("DataBrokerApi");
             //var accessToken = await _tokenAcquisition.GetAccessTokenForAppAsync(_configuration.GetValue<string>("Api:Scopes"));
             //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
@@ -391,7 +391,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
         public async Task<List<LookUpCodeDto>> GetDropdownDataAsync(string name)
         {
-            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            //var client = _httpClientFactory.CreateClient("DataBrokerApi");
             //var accessToken = await _tokenAcquisition.GetAccessTokenForAppAsync(_configuration.GetValue<string>("Api:Scopes"));
             //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
@@ -424,7 +424,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
         public async Task<List<DatabrokerPaymentDto>> GetDatabrokerPaymentsAsync(string id)
         {
-            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            //var client = _httpClientFactory.CreateClient("DataBrokerApi");
             //var scopes = _configuration["Api:Scopes"]?.Split(" ");
             //var accessToken = await _tokenAcquisition.GetAccessTokenForUserAsync(scopes);
             //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
@@ -454,12 +454,22 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
         public async Task<ApiResult> CreateZendeskTicketAsync(ContactFormModel request)
         {
-            var client = _httpClientFactory.CreateClient("DataBrokerApi");
-            var scopes = _configuration["Api:Scopes"]?.Split(" ");
-            var accessToken = await _tokenAcquisition.GetAccessTokenForUserAsync(scopes);
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            //var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            //var scopes = _configuration["Api:Scopes"]?.Split(" ");
+            //var accessToken = await _tokenAcquisition.GetAccessTokenForUserAsync(scopes);
+            //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
-            var response = await client.PostAsJsonAsync("api/zendesk/create", request);
+            //var response = await client.PostAsJsonAsync("api/zendesk/create", request);
+
+
+            var response = await _downstreamApi.CallApiForUserAsync("DataBrokerApi", options =>
+            {
+                options.RelativePath = "api/zendesk/create";
+                options.HttpMethod = "Post";
+            }, content: JsonContent.Create(request));
+
+
+
             if (response.IsSuccessStatusCode)
             {
                 return await response.Content.ReadFromJsonAsync<ApiResult>();
@@ -471,7 +481,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
         public async Task<byte[]> GetDatabrokerPaymentInvoiceAsync(string id)
         {
-            var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            //var client = _httpClientFactory.CreateClient("DataBrokerApi");
             //var accessToken = await _tokenAcquisition.GetAccessTokenForAppAsync(_configuration.GetValue<string>("Api:Scopes"));
             //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
