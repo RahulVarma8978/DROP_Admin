@@ -18,6 +18,7 @@
     <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="9.0.6" />
     <PackageReference Include="Microsoft.Graph" Version="5.82.0" />
     <PackageReference Include="Microsoft.Identity.Web" Version="3.9.4" />
+    <PackageReference Include="Microsoft.Identity.Web.DownstreamApi" Version="3.9.3" />
     <PackageReference Include="Microsoft.Identity.Web.GraphServiceClient" Version="3.9.4" />
     <PackageReference Include="Radzen.Blazor" Version="7.1.0" />
   </ItemGroup>
