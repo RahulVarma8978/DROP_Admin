@@ -458,6 +458,16 @@
         </div>
     }
 
+    <!-- Note about previous request processing -->
+    @if (NavigationStateService.HasRequestId && currentDropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
+    {
+        <div class="note-section mb-3">
+            <p class="note-text">
+                <strong>Note:</strong> Your previous request is still being processed. Your updates will be made available to data brokers on @GetProcessDate().
+            </p>
+        </div>
+    }
+
     <div class="action-buttons">
         <button type="submit" class="btn-submit" @onclick="HandleSubmitRequest">Submit New Request</button>
         <button type="button" class="btn-save" @onclick="HandleSaveChanges">Save</button>
@@ -527,6 +537,7 @@
 
     // Add property to track current drop request status
     private Guid? currentDropRequestStatusId = null;
+    private DateTime? currentDropRequestCreatedAt = null;
 
     // Add state flags
     private bool isAddingName = false;
@@ -575,6 +586,7 @@
         {
             SharedRequestService.SetRequestId(dropRequest.Id);
             currentDropRequestStatusId = dropRequest.DropRequestStatusId;
+            currentDropRequestCreatedAt = dropRequest.CreatedAt;
             // Notify navigation service that user has a request
             NavigationStateService.SetRequestIdStatus(true);
         }
@@ -1432,6 +1444,8 @@
             if (dropRequest != null)
             {
                 SharedRequestService.SetRequestId(dropRequest.Id);
+                currentDropRequestStatusId = dropRequest.DropRequestStatusId;
+                currentDropRequestCreatedAt = dropRequest.CreatedAt;
                 SharedRequestService.NotifyRequestIdChanged();
 
                 // Notify navigation service that user has a request
@@ -1537,5 +1551,17 @@
         }
 
         return false;
+    }
+
+    private string GetProcessDate()
+    {
+        if (currentDropRequestStatusId == null || currentDropRequestStatusId == DropRequestStatusIds.WithDrawByConsumer || currentDropRequestCreatedAt == null)
+        {
+            return string.Empty;
+        }
+
+        // Get the drop request creation date and add 45 days
+        var processDate = currentDropRequestCreatedAt.Value.AddDays(45);
+        return processDate.ToString("MM/dd/yyyy");
     }
 }
