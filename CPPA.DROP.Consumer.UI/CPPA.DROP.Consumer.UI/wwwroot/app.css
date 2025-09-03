@@ -214,7 +214,18 @@ h1:focus {
     max-height: 80vh;
     overflow-y: auto;
 }
-
+.primary-button {
+    background-color: #046B99; 
+    color: white;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-weight: 500;
+}
+.action-buttons {
+    display: flex;
+    gap: 35px;
+    align-items: flex-end;
+}
 .popup-header {
     display: flex;
     justify-content: space-between;
@@ -272,7 +283,7 @@ h1:focus {
     .popup-body li {
         margin-bottom: 0.5rem;
         line-height: 1.5;
-        color: #4a5568;
+        font-size:1rem;
     }
 
 .popup-footer {

@@ -36,10 +36,10 @@ builder.Services.AddTransient<AuthorizationHeaderHttpHandler>();
 builder.Services.AddScoped<DataBrokerApiClient>();
 
 // Add HttpClient for API calls
-builder.Services.AddHttpClient("DataBrokerApi", client =>
-{
-    client.BaseAddress = new Uri(builder.Configuration["Api:BaseUrl"] ?? "https://localhost:5001/");
-});
+//builder.Services.AddHttpClient("DataBrokerApi", client =>
+//{
+//    client.BaseAddress = new Uri(builder.Configuration["Api:BaseUrl"] ?? "https://localhost:5001/");
+//});
     //.AddHttpMessageHandler<AuthorizationHeaderHttpHandler>();
 
 builder.Services.AddScoped(sp =>
@@ -145,7 +145,7 @@ builder.Services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
         };
     })
     .EnableTokenAcquisitionToCallDownstreamApi(new[] { builder.Configuration["Api:Scopes"] })
-    .AddMicrosoftGraph(builder.Configuration.GetSection("DownstreamApi"))
+    .AddDownstreamApi("DataBrokerApi", builder.Configuration.GetSection("Api"))
     .AddDistributedTokenCaches();
 
 builder.Services.AddAuthorization(options =>

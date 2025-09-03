@@ -11,7 +11,9 @@
     margin-bottom: 2rem;
     width: 100%;
 }
-
+.modal-footer{
+    padding:15px
+}
 .step {
     display: flex;
     flex-direction: column;
@@ -21,7 +23,7 @@
 }
 .col-6 {
     flex: 0 0 50%;
-    width: 52%;
+    width: auto;
 }
 .step-circle {
     width: 32px;

@@ -839,7 +839,7 @@
                 <h4>Deleted</h4>
                 <p>These data brokers have deleted your data and will no longer sell your information. Data brokers are required to delete your personal information covered by the Delete Act at your request. However, some personal information is exempt. See the "Exempted" definition for more details.</p>
 
-                <h4>Opted-out</h4>
+                <h4>Opted-out of sale</h4>
                 <p>Data brokers found multiple people linked with the information you submitted. For now, these data brokers still have your data, but can no longer sell it. If you want them to delete your data, try updating your profile with more information.</p>
 
                 <h4>Exempted</h4>
@@ -1151,17 +1151,17 @@
     {
         // For main status (above donut chart) - use DropRequestStatusIds
         if (statusId == DropRequestStatusIds.PendingforSubmission.ToString())
-            return "Pending For Submission";
+            return "Pending for submission";
         if (statusId == DropRequestStatusIds.PostedByConsumer.ToString())
-            return "Posted By Consumer";
+            return "Posted by consumer";
         if (statusId == DropRequestStatusIds.PulledByDataBroker.ToString())
-            return "Pulled By Data Broker";
+            return "Pulled by databroker";
         if (statusId == DropRequestStatusIds.AcknowledgedByDataBroker.ToString())
-            return "Acknowledged By Data Broker";
+            return "Acknowledged by databroker";
         if (statusId == DropRequestStatusIds.CompletedByDataBroker.ToString())
-            return "Completed By Data Broker";
+            return "Completed by databroker";
         if (statusId == DropRequestStatusIds.WithDrawByConsumer.ToString())
-            return "Withdraw By Consumer";
+            return "Withdraw by consumer";
 
         return "";
     }

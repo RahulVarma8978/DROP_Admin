@@ -39,13 +39,16 @@
                 <div class="step-label">Submit request</div>
             </div>
         </div>
+        <div class="mb-4">
+            <strong><sup class="text-danger">*</sup>Required fields</strong>
+        </div>
         <div class="drop-requestcontent">
             <p>
                 Start by entering some information about yourself.
                 The more information you provide, the more likely your personal data will be deleted.
                 This information is only used to find and delete your data.
             </p>
-            <a class="deleted-link" @onclick="ShowdeleteModal">What will be deleted?</a>
+            <a class="link" @onclick="ShowdeleteModal">What will be deleted?</a>
         </div>
         <div class="dropdown-section mt-3">
             <div class="dropdown-header">
@@ -81,7 +84,6 @@
                             var lastNameLabel = index > 0 ? $"Last Name {i + 1}" : $"Last Name";
                             var firstNameLabel = index > 0 ? $"First Name {i + 1}" : $"First Name";
 
-
                             <DropRequestField ConsumerField=@name
                                               NoWrap=@false
                                               CanSaveField=@false
@@ -89,10 +91,13 @@
                                               OnRemove=@(() => formDto.DeleteFieldFromCollection(names, index))>
                                 <InputForms>
                                     <div class="col-sm-6">
-                                        <div class="d-flex align-items-center">
-                                            <span class="text-danger">*</span><p>First name</p>
-                                        </div>
-                                        <InputText style="width:300px" id="@firstNameField" @bind-Value="name.FirstName" @bind-Value:after="() => { CheckRequiredField(name.FirstName); CheckForDuplicateNames(); }" class="form-control" maxlength="256" required />
+                                        <label for="@firstNameField" class="form-label fw-semibold">
+                                            First name<sup class="text-danger">*</sup>
+                                        </label>
+                                        <InputText style="width:300px" id="@firstNameField"
+                                                   @bind-Value="name.FirstName"
+                                                   @bind-Value:after="() => { CheckRequiredField(name.FirstName); CheckForDuplicateNames(); }"
+                                                   class="form-control" maxlength="256" required />
                                         @if (string.IsNullOrWhiteSpace(name.FirstName) && showRequiredErrors)
                                         {
                                             <div class="text-danger small">First Name is required.</div>
@@ -103,37 +108,41 @@
                                         }
                                         <ValidationMessage For=@(() => name.FirstName) />
                                     </div>
+
                                     <div class="col-sm-5">
-                                        <div class="d-flex align-items-center">
-                                            <span class="text-danger">*</span><p>Last name</p>
-                                        </div>
-                                        <InputText style="width:300px" id="@lastNameField" @bind-Value="name.LastName" @bind-Value:after="() => { CheckRequiredField(name.LastName); CheckForDuplicateNames(); }" class="form-control" maxlength="256" required />
+                                        <label for="@lastNameField" class="form-label fw-semibold">
+                                            Last name<sup class="text-danger">*</sup>
+                                        </label>
+                                        <InputText style="width:300px" id="@lastNameField"
+                                                   @bind-Value="name.LastName"
+                                                   @bind-Value:after="() => { CheckRequiredField(name.LastName); CheckForDuplicateNames(); }"
+                                                   class="form-control" maxlength="256" required />
                                         @if (string.IsNullOrWhiteSpace(name.LastName) && showRequiredErrors)
                                         {
                                             <div class="text-danger small">Last Name is required.</div>
                                         }
                                         <ValidationMessage For=@(() => name.LastName) />
                                     </div>
-
                                 </InputForms>
                             </DropRequestField>
                         }
                         <div class="field-description">Names must include both a first name and last name.</div>
                         <DropRequestAddButton OnAdd=@(() => formDto.AddName()) FieldName="@("another name for the same person")" VisibleCondition="@(Names?.Count < MAX_NAME_FIELDS)"></DropRequestAddButton>
                         <div class="field-description">Example: legal names, maiden name, other variations, etc.</div>
-
                     </div>
                 </div>
             </div>
+
             <div class="mb-4">
                 <div class="row flex-nowrap">
-
                     <div class="col-auto">
-                        <div class="d-flex align-items-center">
-                            <span class="text-danger">*</span><label for="dateOfBirth">Date of Birth:</label>
-
-                        </div>
-                        <InputDate style="width:220px" id="dateOfBirth" @bind-Value="DateOfBirthInput" @bind-Value:after="() => CheckRequiredField(DateOfBirthInput)" class="form-control" />
+                        <label for="dateOfBirth" class="form-label fw-semibold">
+                            Date of Birth<sup class="text-danger">*</sup>
+                        </label>
+                        <InputDate style="width:220px" id="dateOfBirth"
+                                   @bind-Value="DateOfBirthInput"
+                                   @bind-Value:after="() => CheckRequiredField(DateOfBirthInput)"
+                                   class="form-control" />
                         @if (DateOfBirthInput == null && showRequiredErrors)
                         {
                             <div class="text-danger small">Date of Birth is required.</div>
@@ -162,7 +171,7 @@
                                         <div class="d-flex align-items-center">
                                             <label for="@zipCodeLabel">Zip/postal code</label>
                                         </div>
-                                        <InputText style="width:220px" id=@zipCodeLabel @bind-Value="zipCode.ZipCode" class="form-control" maxlength="5"/>
+                                        <InputText style="width:220px" id=@zipCodeLabel @bind-Value="zipCode.ZipCode" class="form-control" maxlength="5" />
                                         @if (IsZipCodeDuplicate(zipCode.ZipCode, index))
                                         {
                                             <div class="text-danger small">Duplicate zip code is not allowed</div>
@@ -407,7 +416,7 @@
                 All current and future data brokers who register with our Agency are included in your<br />
                 deletion request. If you would like specific data brokers to keep your data, you can remove<br />
                 them in the
-                <a href="/databrokerlist" class="text-decoration-underline text-primary">data broker list.</a>
+                <a href="/databrokerlist" class="link" @onclick="NavigateToDataBrokerListAsync" @onclick:preventDefault>data broker list.</a>
             </div>
         </EditForm>
     </div>
@@ -545,6 +554,31 @@
     {
         await JSRuntime.InvokeVoidAsync("logout");
     }
+
+    private async Task SaveFormDataForNavigationAsync()
+    {
+        // Save the current form data to the shared service
+        await SharedRequestService.SaveFormDataAsync(formDto);
+    }
+
+    private async Task NavigateToDataBrokerListAsync()
+    {
+        await SaveFormDataForNavigationAsync();
+        NavigationManager.NavigateTo("/databrokerlist");
+    }
+
+    private void SaveFormDataForNavigation()
+    {
+        // Save the current form data to the shared service
+        SharedRequestService.SaveFormData(formDto);
+    }
+
+    private void NavigateToDataBrokerList()
+    {
+        SaveFormDataForNavigation();
+        NavigationManager.NavigateTo("/databrokerlist");
+    }
+
     private bool ValidateVerificationStatus()
     {
         // Check if all emails are verified
@@ -576,7 +610,7 @@
         isSubmittingDropdownExpanded = !isSubmittingDropdownExpanded;
         StateHasChanged();
     }
-    
+
     private bool AuthorizedAgent
     {
         get => formDto.AuthorizedAgent;
@@ -668,7 +702,7 @@
             }
             else if (!contactMethodValid)
             {
-                customValidationMessage = "At least one of the following is required: Zip Code, Email, Phone Number, or Device ID.";
+                customValidationMessage = "You must fill in at least one data field to submit your deletion request: Zip Code, Email, Phone Number, or Device ID.";
             }
             StateHasChanged();
         }
@@ -893,23 +927,33 @@
     {
         await base.OnInitializedAsync();
 
-        // Add initial fields using the DTO's methods
-        formDto.AddName();
-        formDto.AddZipCode();
-        formDto.AddEmailAddress();
-        AddPhoneNumber();
-        formDto.AddDeviceIdentifier();
-        userId = await GetUserIdAsync();
-
-        if (DateTime.TryParse(formDto.DateOfBirth, out var parsedDate))
+        // Check if there's stored form data from navigation
+        var storedFormData = await SharedRequestService.GetAndClearStoredFormDataAsync();
+        if (storedFormData != null)
         {
-            _dateOfBirthInput = parsedDate;
+            // Restore the form data
+            formDto = storedFormData;
+            DateOfBirthInput = DateTime.TryParse(formDto.DateOfBirth, out var tempParsedDate) ? tempParsedDate : DateTime.Today;
+
+            // Restore phone verification methods
+            phoneVerificationMethods.Clear();
+            for (int i = 0; i < PhoneNumbers.Count; i++)
+            {
+                phoneVerificationMethods.Add("text"); // Default to text
+            }
         }
         else
         {
-            _dateOfBirthInput = DateTime.Today;
-            formDto.DateOfBirth = _dateOfBirthInput.Value.ToString("MM/dd/yyyy");
+            // Add initial fields using the DTO's methods
+            formDto.AddName();
+            formDto.AddZipCode();
+            formDto.AddEmailAddress();
+            AddPhoneNumber();
+            formDto.AddDeviceIdentifier();
+            DateOfBirthInput = DateTime.Today;
         }
+
+        userId = await GetUserIdAsync();
         editContext = new EditContext(formDto);
     }
 
@@ -962,6 +1006,9 @@
                     await ProcessPendingSelections(dropRequestId.Value);
                 }
             }
+
+            // Clear any stored form data since the request was successful
+            await SharedRequestService.ClearStoredFormDataAsync();
 
             SpinnerService.Hide();
             NavigationManager.NavigateTo("/success");

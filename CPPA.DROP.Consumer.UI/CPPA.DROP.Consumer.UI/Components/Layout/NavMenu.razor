@@ -12,7 +12,7 @@
 
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <div class="logo-container">
+        <div class="logo-container" @onclick="@(() => Navigation.NavigateTo("/"))" style="cursor: pointer;">
             <img src="/Images/CPPA lock.svg" alt="Lock Icon" class="lock-icon" />
             <span class="logo-text">DROP</span>
         </div>
