@@ -3,6 +3,7 @@
 
 @using Microsoft.JSInterop
 @using CPPA.DROP.Consumer.UI.Components.Pages
+@using CPPA.DROP.Consumer.UI.Components
 @using CPPA.DROP.Consumer.UI.Services
 @inject NavigationManager Navigation
 @inject IJSRuntime JSRuntime
@@ -104,7 +105,7 @@
         <button class="btn btn-primary" @onclick="AcceptTerms">
             I accept
         </button>
-        <a href="/exitpage"  class="link">Exit DROP</a>
+        <ExitDropComponent OnExitRequested="ExitDrop" />
     </div>
 
 </div>
@@ -148,10 +149,10 @@
         }
     }
 
-    private void ExitDrop()
+    private async Task ExitDrop()
     {
-        // You can customize this to navigate to an exit page or external URL
-        Navigation.NavigateTo("/");
+        // Navigate to exit page
+        Navigation.NavigateTo("/exitpage", forceLoad: true);
     }
 
     public class ScrollInfo
