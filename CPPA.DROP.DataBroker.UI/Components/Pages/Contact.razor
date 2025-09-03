@@ -29,7 +29,7 @@
                 <div class="row g-3">
                     <div class="col-md-3">
                         <label class="form-label">@T("contact.firstName") *</label>
-                        <InputText class="form-control" @bind-Value="Model.FirstName" />
+                        <InputText class="form-control" @bind-Value="Model.FirstName" /><br />
                         <ValidationMessage For="() => Model.FirstName" />
                     </div>
                     <div class="col-md-3">
@@ -38,12 +38,12 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label">@T("contact.lastName") *</label>
-                        <InputText class="form-control" @bind-Value="Model.LastName" />
+                        <InputText class="form-control" @bind-Value="Model.LastName" /><br />
                         <ValidationMessage For="() => Model.LastName" />
                     </div>
                     <div class="col-md-2">
                         <label class="form-label">@T("contact.suffix") *</label>
-                        <InputText class="form-control" @bind-Value="Model.Suffix" />
+                        <InputText class="form-control" @bind-Value="Model.Suffix" /> <br />
                         <ValidationMessage For="() => Model.Suffix" />
                     </div>
                 </div>
@@ -52,7 +52,7 @@
 
                     <div class="col-md-6">
                         <label class="form-label">@T("contact.email") *</label>
-                        <InputText class="form-control" @bind-Value="Model.Email" />
+                        <InputText class="form-control" @bind-Value="Model.Email" /><br />
                         <ValidationMessage For="() => Model.Email" />
                     </div>
 
@@ -63,7 +63,7 @@
 
                     <div class="col-md-6">
                         <label class="form-label">@T("contact.phone") *</label>
-                        <InputText class="form-control" @bind-Value="Model.PhoneNumber" maxlength="10" />
+                        <InputText class="form-control" @bind-Value="Model.PhoneNumber" maxlength="10" /><br />
                         <ValidationMessage For="() => Model.PhoneNumber" />
                     </div>
                 </div>
@@ -87,6 +87,7 @@
                 <div class="mt-3">
                     <label class="form-label">@T("contact.reason")</label>
                     <select class="form-select" @bind="Model.Reason" disabled="@Model.FromAppealFlow">
+                        <br />
                         @foreach (var r in ReasonOptions)
                         {
                             <option value="@r">@r</option>
@@ -101,7 +102,7 @@
 
                 <div class="mt-3">
                     <label class="form-label">@T("contact.message") *</label>
-                    <InputTextArea class="form-control" @bind-Value="Model.Message" rows="6" />
+                    <InputTextArea class="form-control" @bind-Value="Model.Message" rows="6" /><br />
                     <ValidationMessage For="() => Model.Message" />
                 </div>
 

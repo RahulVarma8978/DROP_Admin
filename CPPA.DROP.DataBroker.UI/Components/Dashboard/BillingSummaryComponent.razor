@@ -22,12 +22,12 @@
 
     <div class="mt-2">
         <strong>Current balance:</strong> <span class="ms-2 @(Snapshot?.PaymentAmount == 0 ? "balance-value" : "")">
-            @($"${Snapshot?.PaymentAmount:0.00}")
+            @($"${Snapshot?.PaymentAmount:C}")
         </span>
         <span class="ms-4"><strong>Due date:</strong> @Snapshot?.PaymentDueDate?.ToString("MM/dd/yyyy")</span>
     </div>
     <div class="mt-2">
-        <strong>Last Payment Amount:</strong> @($"${Snapshot?.LastPayment:0.00}")
+        <strong>Last Payment Amount:</strong> @($"${Snapshot?.LastPayment:C}")
         <span class="ms-4"><strong>Last Payment Date:</strong> @Snapshot?.LastPaymentDate?.ToString("MM/dd/yyyy")</span>
     </div>
     <div><strong>Payment Method:</strong> @Snapshot?.LastPaymentMethod</div>
