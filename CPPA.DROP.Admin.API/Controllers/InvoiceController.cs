@@ -6,6 +6,7 @@ using CPPA.SharedKernel.Interfaces;
 using iText.Html2pdf;
 using iText.Kernel.Pdf;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using System.Linq.Expressions;
@@ -38,7 +39,7 @@ namespace CPPA.DROP.Admin.API.Controllers
         {
             try
             {
-
+                _logger.LogInformation("DataBroker Admin API - GetDropdownData - Started");
                 Expression<Func<DatabrokerPayment, object>>[] includes =
              {
                     e => e.PaymentStatus,
@@ -66,7 +67,7 @@ namespace CPPA.DROP.Admin.API.Controllers
                     addressLine = address?.Street;
                     zip = address?.ZipCode;
                 }
-
+                _logger.LogInformation("DataBroker Admin API - pdfBytes - Started");
                 var pdfBytes = GenerateInvoicePdf(new InvoiceRequestDto
                 {
                     AmountDue = Convert.ToDecimal(result.Amount),
@@ -80,7 +81,7 @@ namespace CPPA.DROP.Admin.API.Controllers
                     State = state,
                     Zip = zip
                 });
-
+                _logger.LogInformation("DataBroker Admin API - pdfBytes - End");
 
                 await _messageBusService.PublishAsync(
                     message: $"DropdownFetched|{_actor}",
@@ -101,7 +102,10 @@ namespace CPPA.DROP.Admin.API.Controllers
         private byte[] GenerateInvoicePdf(InvoiceRequestDto invoice)
         {
             // Load HTML template
-            string htmlTemplate = System.IO.File.ReadAllText("HtmlTemplate\\Invoice.html");
+            _logger.LogInformation("DataBroker Admin API - GenerateInvoicePdf - Started");
+            // string htmlTemplate = System.IO.File.ReadAllText("HtmlTemplate\\Invoice.html");
+            var templatePath = Path.Combine(AppContext.BaseDirectory, "HtmlTemplate", "Invoice.html");
+            string htmlTemplate = System.IO.File.ReadAllText(templatePath);
 
             // Replace placeholders with actual values
             string htmlContent = htmlTemplate
@@ -116,6 +120,7 @@ namespace CPPA.DROP.Admin.API.Controllers
                 .Replace("{{State}}", invoice.State)
                 .Replace("{{Zip}}", invoice.Zip);
 
+            _logger.LogInformation(htmlContent);
             // Convert to PDF in memory and return byte[]
             using (var memoryStream = new MemoryStream())
             {
@@ -127,6 +132,7 @@ namespace CPPA.DROP.Admin.API.Controllers
                 HtmlConverter.ConvertToPdf(htmlContent, pdf, properties);
 
                 document.Close();
+                _logger.LogInformation("DataBroker Admin API - GenerateInvoicePdf - End");
                 return memoryStream.ToArray();
             }
 

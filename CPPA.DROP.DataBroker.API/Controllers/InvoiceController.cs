@@ -8,6 +8,7 @@ using iText.Kernel.Pdf;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Linq.Expressions;
 
@@ -38,6 +39,8 @@ namespace CPPA.DROP.DataBroker.API.Controllers
         [HttpGet("receipt/{id:guid}")]
         public async Task<IActionResult> GetDropdownData(Guid Id, CancellationToken cancellationToken)
         {
+            _logger.LogInformation("DataBroker API - GetDropdownData - Started");
+
             try
             {
 
@@ -69,7 +72,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                     addressLine = address?.Street;
                     zip = address?.ZipCode;
                 }
-
+                _logger.LogInformation("DataBroker API - pdfBytes - Started");
                 var pdfBytes = GenerateInvoicePdf(new InvoiceRequestDto
                 {
                     AmountDue = Convert.ToDecimal(result.Amount),
@@ -83,7 +86,8 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                     State = state,
                     Zip = zip
                 });
-
+                _logger.LogInformation("DataBroker API - pdfBytes - End");
+                
                 await _messageBusService.PublishAsync(
                     message: $"DropdownFetched|{_actor}",
                     payload: new LookUpCodeDto(),
@@ -101,36 +105,42 @@ namespace CPPA.DROP.DataBroker.API.Controllers
 
         private byte[] GenerateInvoicePdf(InvoiceRequestDto invoice)
         {
-            // Load HTML template
-            string htmlTemplate = System.IO.File.ReadAllText("HtmlTemplate\\Invoice.html");
+            
+                // Load HTML template
+                _logger.LogInformation("DataBroker API - GenerateInvoicePdf - Started");
+            //string htmlTemplate = System.IO.File.ReadAllText("HtmlTemplate\\Invoice.html");
+            var templatePath = Path.Combine(AppContext.BaseDirectory, "HtmlTemplate", "Invoice.html");
+            string htmlTemplate = System.IO.File.ReadAllText(templatePath);
 
             // Replace placeholders with actual values
             string htmlContent = htmlTemplate
-                .Replace("{{BusinessName}}", invoice.BusinessName)
-                .Replace("{{BusinessAddress}}", invoice.BusinessAddress)
-                .Replace("{{BusinessWebsite}}", invoice.BusinessWebsite)
-                .Replace("{{ContactEmail}}", invoice.ContactEmail)
-                .Replace("{{InvoiceDate}}", invoice.InvoiceDate.ToString("MM/dd/yyyy"))
-                .Replace("{{DueDate}}", invoice.DueDate.ToString("MMMM dd yyyy"))
-                .Replace("{{AmountDue}}", invoice.AmountDue.ToString())
-                .Replace("{{City}}", invoice.City)
-                .Replace("{{State}}", invoice.State)
-                .Replace("{{Zip}}", invoice.Zip);
+                    .Replace("{{BusinessName}}", invoice.BusinessName)
+                    .Replace("{{BusinessAddress}}", invoice.BusinessAddress)
+                    .Replace("{{BusinessWebsite}}", invoice.BusinessWebsite)
+                    .Replace("{{ContactEmail}}", invoice.ContactEmail)
+                    .Replace("{{InvoiceDate}}", invoice.InvoiceDate.ToString("MM/dd/yyyy"))
+                    .Replace("{{DueDate}}", invoice.DueDate.ToString("MMMM dd yyyy"))
+                    .Replace("{{AmountDue}}", invoice.AmountDue.ToString())
+                    .Replace("{{City}}", invoice.City)
+                    .Replace("{{State}}", invoice.State)
+                    .Replace("{{Zip}}", invoice.Zip);
 
-            // Convert to PDF in memory and return byte[]
-            using (var memoryStream = new MemoryStream())
-            {
-                var writer = new PdfWriter(memoryStream);
-                var pdf = new PdfDocument(writer);
-                var document = new iText.Layout.Document(pdf, iText.Kernel.Geom.PageSize.LETTER);
+                // Convert to PDF in memory and return byte[]
+                // _logger.LogError($"DropdownFetched Get failed: {ex.Message}");
+                _logger.LogInformation(htmlContent);
+                using (var memoryStream = new MemoryStream())
+                {
+                    var writer = new PdfWriter(memoryStream);
+                    var pdf = new PdfDocument(writer);
+                    var document = new iText.Layout.Document(pdf, iText.Kernel.Geom.PageSize.LETTER);
 
-                var properties = new ConverterProperties();
-                HtmlConverter.ConvertToPdf(htmlContent, pdf, properties);
+                    var properties = new ConverterProperties();
+                    HtmlConverter.ConvertToPdf(htmlContent, pdf, properties);
 
-                document.Close();
+                    document.Close();
+                _logger.LogInformation("DataBroker API - GenerateInvoicePdf - End");
                 return memoryStream.ToArray();
-            }
-
+                }
         }
 
 
