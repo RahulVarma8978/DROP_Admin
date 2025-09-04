@@ -1,28 +1,15 @@
-﻿using Azure.Core;
-using CPPA.Application.Common.CQRS;
-using CPPA.Application.Common.CQRS.DataBroker;
+﻿using CPPA.Application.Common.CQRS;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.Infrastructure.Messaging;
 using CPPA.SharedKernel.DTOs.DataBrokers;
-using CPPA.SharedKernel.Filtering;
 using CPPA.SharedKernel.Interfaces;
 using iText.Html2pdf;
-using iText.IO.Image;
-using iText.Kernel.Colors;
-using iText.Kernel.Geom;
 using iText.Kernel.Pdf;
-using iText.Layout;
-using iText.Layout.Element;
-using iText.Layout.Properties;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Azure.Amqp.Framing;
 using Microsoft.Extensions.Options;
-using NetTopologySuite.Index.HPRtree;
 using System.Linq.Expressions;
-using System.Text.Json;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace CPPA.DROP.DataBroker.API.Controllers
 {
@@ -112,7 +99,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             }
         }
 
-        public byte[] GenerateInvoicePdf(InvoiceRequestDto invoice)
+        private byte[] GenerateInvoicePdf(InvoiceRequestDto invoice)
         {
             // Load HTML template
             string htmlTemplate = System.IO.File.ReadAllText("HtmlTemplate\\Invoice.html");
