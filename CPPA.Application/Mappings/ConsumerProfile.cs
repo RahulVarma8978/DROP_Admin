@@ -56,7 +56,8 @@ namespace CPPA.Application.Consumers.Mappings
             CreateMap<ComplaintDto, Complaint>();
 
             CreateMap<ConsumerStatusDto, ConsumerStatus>();
-            
+            CreateMap<ConsumerAgent, ConsumerAgentDto>();
+
             CreateMap<ConsumerName, ConsumerNameDto>();
             CreateMap<ConsumerEmail, ConsumerEmailDto>();
             

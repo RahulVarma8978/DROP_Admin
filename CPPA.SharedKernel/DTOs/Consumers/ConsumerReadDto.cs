@@ -15,6 +15,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         public List<ConsumerPhoneDto> Phones { get; set; } = new();
         public List<ConsumerDeviceDto> Devices { get; set; } = new();
         public List<ConsumerZipCodeDto> ZipCodes { get; set; } = new();
+        public ConsumerAgentDto? Agents { get; set; } = null;
         public string? CreatedBy { get; set; }
         public DateTime CreatedAt { get; set; }
 

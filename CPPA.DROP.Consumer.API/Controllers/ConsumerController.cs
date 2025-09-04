@@ -166,7 +166,8 @@ namespace CPPA.DROP.Consumer.API.Controllers
         {
             try
             {
-                var query = new GetEntityByIdQuery<Domain.Entities.Consumer.Consumer, ConsumerReadDto>(id);
+                var query = new GetEntityByIdQuery<Domain.Entities.Consumer.Consumer, ConsumerReadDto>(id
+                    );
 
                 var result = await _mediator.Send(query, cancellationToken);
                 HashConsumerData(result);
@@ -735,54 +736,72 @@ namespace CPPA.DROP.Consumer.API.Controllers
         {
             try
             {
-                if (consumerIdentityForm.ZipCodes.Count == 0 && consumerIdentityForm.PhoneNumbers.Count == 0 &&
-                    consumerIdentityForm.EmailAddresses.Count == 0 && consumerIdentityForm.DeviceIdentifiers.Count == 0 &&
-                    consumerIdentityForm.Names.Count == 0)
+                // Check if all fields are empty, but allow agent data only submissions
+                bool hasConsumerData = (consumerIdentityForm.ZipCodes?.Count ?? 0) > 0 ||
+                                      (consumerIdentityForm.PhoneNumbers?.Count ?? 0) > 0 ||
+                                      (consumerIdentityForm.EmailAddresses?.Count ?? 0) > 0 ||
+                                      (consumerIdentityForm.DeviceIdentifiers?.Count ?? 0) > 0 ||
+                                      (consumerIdentityForm.Names?.Count ?? 0) > 0;
+
+                bool hasAgentData = consumerIdentityForm.AuthorizedAgent && consumerIdentityForm.Agents != null;
+
+                if (!hasConsumerData && !hasAgentData)
                 {
                     await _messageBusService.PublishAsync(
                         message: $"UpdateDropRequestConsumerInfoBadRequest|{_actor}",
-                        payload: "Consumer profile submission failed: all fields (ZipCodes, PhoneNumbers, EmailAddresses, DeviceIdentifiers, Names) are empty.",
+                        payload: "Consumer profile submission failed: all fields (ZipCodes, PhoneNumbers, EmailAddresses, DeviceIdentifiers, Names, Agents) are empty.",
                         topicName: _azureServiceBusOptions.TopicName
                     );
-                    return BadRequest(new { message = "Consumer profile submission failed: all fields (ZipCodes, PhoneNumbers, EmailAddresses, DeviceIdentifiers, Names) are empty." });
+                    return BadRequest(new { message = "Consumer profile submission failed: all fields are empty." });
                 }
 
-                // Process only new items (without DbId) to avoid duplicates
+                // Process only new items (without DbId) to avoid duplicates, including agent data
                 await ProcessNewItemsOnly(consumerIdentityForm, cancellationToken);
+
+                // Process agent data if present
+                await ProcessAgentData(consumerIdentityForm, cancellationToken);
 
                 var payload = new Dictionary<string, object>
                 {
                     { "ConsumerGuid", consumerIdentityForm.ConsumerGuid }
                 };
 
-                var newNamesCount = consumerIdentityForm.Names.Count(n => n.DbId != null);
+                var newNamesCount = consumerIdentityForm.Names?.Count(n => n.DbId != null) ?? 0;
                 if (newNamesCount >= 1)
                 {
                     payload.Add("NewNamesCount", newNamesCount);
                 }
 
-                var newEmailsCount = consumerIdentityForm.EmailAddresses.Count(e => e.DbId != null);
+                var newEmailsCount = consumerIdentityForm.EmailAddresses?.Count(e => e.DbId != null) ?? 0;
                 if (newEmailsCount >= 1)
                 {
                     payload.Add("NewEmailsCount", newEmailsCount);
                 }
 
-                var newPhonesCount = consumerIdentityForm.PhoneNumbers.Count(p => p.DbId != null);
+                var newPhonesCount = consumerIdentityForm.PhoneNumbers?.Count(p => p.DbId != null) ?? 0;
                 if (newPhonesCount >= 1)
                 {
                     payload.Add("NewPhonesCount", newPhonesCount);
                 }
 
-                var newZipCodesCount = consumerIdentityForm.ZipCodes.Count(z => z.DbId != null);
+                var newZipCodesCount = consumerIdentityForm.ZipCodes?.Count(z => z.DbId != null) ?? 0;
                 if (newZipCodesCount >= 1)
                 {
                     payload.Add("NewZipCodesCount", newZipCodesCount);
                 }
 
-                var newDevicesCount = consumerIdentityForm.DeviceIdentifiers.Count(d => d.DbId != null);
+                var newDevicesCount = consumerIdentityForm.DeviceIdentifiers?.Count(d => d.DbId != null) ?? 0;
                 if (newDevicesCount >= 1)
                 {
                     payload.Add("NewDevicesCount", newDevicesCount);
+                }
+
+                if (consumerIdentityForm.AuthorizedAgent && consumerIdentityForm.Agents != null)
+                {
+                    payload.Add("AuthorizedAgent", true);
+                    payload.Add("AgentFirstName", consumerIdentityForm.Agents.FirstName);
+                    payload.Add("AgentLastName", consumerIdentityForm.Agents.LastName);
+                    payload.Add("AgentEmail", consumerIdentityForm.Agents.Email);
                 }
 
                 await _messageBusService.PublishAsync(
@@ -821,7 +840,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
         private async Task ProcessNewItemsOnly(ConsumerIdentityFormDto consumerIdentityForm, CancellationToken cancellationToken)
         {
             // Process only new Names (without DbId)
-            if (consumerIdentityForm.Names.Count > 0)
+            if (consumerIdentityForm.Names?.Count > 0)
             {
                 var newNames = consumerIdentityForm.Names.Where(n => n.DbId == null).ToList();
                 if (newNames != null && newNames.Count != 0)
@@ -842,7 +861,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
 
             }
 
-            if (consumerIdentityForm.EmailAddresses.Count > 0)
+            if (consumerIdentityForm.EmailAddresses?.Count > 0)
             {
                 // Process only new Emails (without DbId)
                 var newEmails = consumerIdentityForm.EmailAddresses.Where(e => e.DbId == null).ToList();
@@ -863,7 +882,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
             }
 
             // Process only new Phone Numbers (without DbId)
-            if (consumerIdentityForm.PhoneNumbers.Count > 0)
+            if (consumerIdentityForm.PhoneNumbers?.Count > 0)
             {
                 var newPhones = consumerIdentityForm.PhoneNumbers.Where(p => p.DbId == null).ToList();
                 if (newPhones != null && newPhones.Count != 0)
@@ -884,7 +903,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 }
             }
 
-            if (consumerIdentityForm.ZipCodes.Count > 0)
+            if (consumerIdentityForm.ZipCodes?.Count > 0)
             {
                 var newZipCodes = consumerIdentityForm.ZipCodes.Where(z => z.DbId == null).ToList();
                 if (newZipCodes != null && newZipCodes.Count != 0)
@@ -904,7 +923,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 }
             }
 
-            if (consumerIdentityForm.DeviceIdentifiers.Count > 0)
+            if (consumerIdentityForm.DeviceIdentifiers?.Count > 0)
             {
                 var newDevices = consumerIdentityForm.DeviceIdentifiers.Where(d => d.DbId == null).ToList();
                 if (newDevices != null && newDevices.Count != 0)
@@ -988,6 +1007,59 @@ namespace CPPA.DROP.Consumer.API.Controllers
             var query = new GenericQueryList<ConsumerDevice, ConsumerDeviceDto>(predicates, new List<Expression<Func<ConsumerDevice, object>>>());
             var result = await _mediator.Send(query, cancellationToken);
             return result != null;
+        }
+
+        private async Task ProcessAgentData(ConsumerIdentityFormDto consumerIdentityForm, CancellationToken cancellationToken)
+        {
+            if (consumerIdentityForm.AuthorizedAgent && consumerIdentityForm.Agents != null)
+            {
+                // Check if agent already exists for this consumer
+                var existingAgent = await GetExistingAgent(consumerIdentityForm.ConsumerGuid, cancellationToken);
+
+                if (existingAgent != null)
+                {
+                    // Update existing agent
+                    var updateAgentDto = new ConsumerAgentDto
+                    {
+                        Id = existingAgent.Id,
+                        ConsumerGuid = consumerIdentityForm.ConsumerGuid,
+                        FirstName = consumerIdentityForm.Agents.FirstName,
+                        LastName = consumerIdentityForm.Agents.LastName,
+                        Email = consumerIdentityForm.Agents.Email,
+                        BusinessName = consumerIdentityForm.Agents.BusinessName
+                    };
+
+                    var updateCommand = new UpdateEntityCommand<ConsumerAgent, ConsumerAgentDto>(updateAgentDto);
+                    await _mediator.Send(updateCommand, cancellationToken);
+                }
+                else
+                {
+                    // Create new agent
+                    var newAgentDto = new ConsumerAgentDto
+                    {
+                        ConsumerGuid = consumerIdentityForm.ConsumerGuid,
+                        FirstName = consumerIdentityForm.Agents.FirstName,
+                        LastName = consumerIdentityForm.Agents.LastName,
+                        Email = consumerIdentityForm.Agents.Email,
+                        BusinessName = consumerIdentityForm.Agents.BusinessName
+                    };
+
+                    var createCommand = new CreateEntityCommand<ConsumerAgent, ConsumerAgentDto, Guid>(newAgentDto);
+                    await _mediator.Send(createCommand, cancellationToken);
+                }
+            }
+        }
+
+        private async Task<ConsumerAgentDto?> GetExistingAgent(Guid consumerGuid, CancellationToken cancellationToken)
+        {
+            var predicates = new List<Expression<Func<ConsumerAgent, bool>>>
+            {
+                a => a.ConsumerGuid == consumerGuid
+            };
+
+            var query = new GenericQueryList<ConsumerAgent, ConsumerAgentDto>(predicates, new List<Expression<Func<ConsumerAgent, object>>>());
+            var result = await _mediator.Send(query, cancellationToken);
+            return result;
         }
         [HttpGet("DataBrokerStatus/{dropRequestId:guid}")]
         public async Task<IActionResult> GetDataBrokerStatus(Guid dropRequestId, CancellationToken cancellationToken)

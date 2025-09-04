@@ -26,8 +26,6 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         public List<ConsumerPhoneDto> PhoneNumbers { get; set; } = new();
 
         public List<ConsumerDeviceDto> DeviceIdentifiers { get; set; } = new();
-
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public ConsumerAgentDto? Agents { get; set; } = null;
 
         public List<DropRequestCreateDto> DropRequests { get; set; } = new();

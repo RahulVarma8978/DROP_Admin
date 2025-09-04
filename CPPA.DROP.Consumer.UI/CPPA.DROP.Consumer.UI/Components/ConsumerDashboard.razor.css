@@ -55,9 +55,7 @@
     font-size: 16px;
     color: #333;
 }
-.consent-checkbox-input{
-    margin-top:12px;
-}
+
 .row {
     --bs-gutter-x: -0.5rem;
     --bs-gutter-y: 0;
@@ -67,6 +65,7 @@
     margin-right: calc(-.5 * var(--bs-gutter-x));
     margin-left: calc(-.5 * var(--bs-gutter-x));
 }
+
 .field-actions {
     display: flex;
     align-items: center;
@@ -114,11 +113,13 @@
     align-items: center;
     justify-content: center;
     outline: none;
-    margin-right:200px;
+    margin-right: 200px;
 }
+
     .remove-button:focus {
-        outline: none; 
+        outline: none;
     }
+
 .add-link {
     color: #046B99;
     text-decoration: underline;
@@ -137,18 +138,21 @@
     gap: 15px;
     margin-top: 30px;
     margin-bottom: 20px;
-    margin-left:34px;
+    margin-left: 34px;
 }
-.popup-actions{
-    justify-content:space-between;
+
+.popup-actions {
+    justify-content: space-between;
 }
-.popup-content{
-    padding:40px;
-    max-width:500px;
+
+.popup-content {
+    padding: 40px;
 }
-    .popup-content p{
-        margin-bottom:40px;
+
+    .popup-content p {
+        margin-bottom: 40px;
     }
+
 .btn-submit {
     background-color: #046B99;
     color: white;
@@ -162,6 +166,7 @@
     .btn-submit:hover {
         background-color: #035a7f;
     }
+
 .btn-save {
     background-color: #046B99;
     color: white;
@@ -174,7 +179,7 @@
 
     .btn-save:hover {
         background-color: #035a7f;
-}
+    }
 
 .btn-cancel {
     background: none;
@@ -197,6 +202,16 @@
     margin-left: 30px;
     margin-bottom: 20px;
 }
+
+    .footer-disclaimer a {
+        color: #046B99;
+        text-decoration: underline;
+    }
+
+        .footer-disclaimer a:hover {
+            color: #035a7f;
+        }
+
 @media (max-width: 768px) {
     .consumer-container {
         padding: 15px;
@@ -211,6 +226,7 @@
         width: 100%;
     }
 }
+
 .form-control {
     border: 1px solid #ddd;
     border-radius: 4px;
@@ -240,11 +256,13 @@
         line-height: 1.5;
         margin: 0;
     }
+
 .text-danger {
     color: #dc3545;
     font-size: 12px;
     margin-top: 4px;
 }
+
 .phone-verification {
     padding: 10px;
     border-radius: 4px;
@@ -262,3 +280,56 @@
     font-size: 14px;
     color: #333;
 }
+
+/* Tooltip Styles */
+.tooltip-icon {
+    color: #046B99;
+    cursor: pointer;
+    position: relative;
+    font-size: 16px;
+}
+
+    .tooltip-icon[data-tooltip]:hover::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: 125%;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: white;
+        color: black;
+        padding: 12px 16px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        white-space: normal;
+        width: 300px;
+        text-align: left;
+        font-size: 14px;
+        font-weight: normal;
+        line-height: 1.4;
+        z-index: 1000;
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.3s, visibility 0.3s;
+    }
+
+    .tooltip-icon[data-tooltip]:hover::before {
+        content: "";
+        position: absolute;
+        bottom: 115%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-left: 8px solid transparent;
+        border-right: 8px solid transparent;
+        border-top: 8px solid white;
+        z-index: 1001;
+    }
+
+    .tooltip-icon[data-tooltip]::after,
+    .tooltip-icon[data-tooltip]::before {
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s, visibility 0.3s;
+    }

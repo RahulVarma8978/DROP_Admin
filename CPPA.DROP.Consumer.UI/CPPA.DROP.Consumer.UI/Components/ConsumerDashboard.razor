@@ -267,7 +267,10 @@
             }
             <DropRequestAddButton OnAdd=@(() => StartAddPhone()) FieldName="@("another phone number")" VisibleCondition="@(Consumer.PhoneNumbers?.Count < MAX_PHONE_FIELDS)"></DropRequestAddButton>
 
-            <h5>Mobile Advertising ID (MAID)</h5>
+            <h5>
+                Mobile Advertising ID (MAID)
+                <i class="bi bi-question-circle ms-2 tooltip-icon" data-tooltip="A MAID is a unique identifier assigned to a specific mobile device like a smartphone or tablet. It allows advertisers to track a user's activity within apps and across different platforms for targeted advertising purposes."></i>
+            </h5>
             @foreach (var device in MaidDevices)
             {
                 <div class="data-field">
@@ -308,7 +311,10 @@
             }
             <DropRequestAddButton OnAdd=@(() => StartAddMaidDevice()) FieldName="@("another MAID")" VisibleCondition="@(MaidDevices?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
 
-            <h5>Connected TV ID</h5>
+            <h5>
+                Connected TV ID
+                <i class="bi bi-question-circle ms-2 tooltip-icon" data-tooltip="A TV ID is a unique identifier assigned to a specific smart TV. It allows advertisers to track a user's activity within apps and across different platforms for targeted advertising purposes."></i>
+            </h5>
             @foreach (var device in TvidDevices)
             {
                 <div class="data-field">
@@ -349,7 +355,10 @@
             }
             <DropRequestAddButton OnAdd=@(() => StartAddTvidDevice()) FieldName="@("another TV ID")" VisibleCondition="@(TvidDevices?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
 
-            <h5>Vehicle Identification Number (VIN)</h5>
+            <h5>
+                Vehicle Identification Number (VIN)
+                <i class="bi bi-question-circle ms-2 tooltip-icon" data-tooltip="A VIN is a 17-character code, which is a unique identifying code given to a specific vehicle when it's manufactured."></i>
+            </h5>
             @foreach (var device in VinDevices)
             {
                 <div class="data-field">
@@ -389,10 +398,108 @@
                 </div>
             }
             <DropRequestAddButton OnAdd=@(() => StartAddVinDevice()) FieldName="@("another VIN")" VisibleCondition="@(VinDevices?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
+
+            <!-- Checkbox for authorized agent -->
+            
+
         </div>
 
     </div>
+    <div class="consent-checkbox mb-3">
+        <input type="checkbox" class="consent-checkbox-input" @bind="AuthorizedAgent" id="IsAuthorizedAgentDashboard" />
+        <label class="consent-checkbox-label" for="IsAuthorizedAgentDashboard">
+            Check this if you're submitting this information for someone else.
+        </label>
+    </div>
 
+    @if (AuthorizedAgent)
+    {
+        @if (Consumer?.Agents != null && !string.IsNullOrEmpty(Consumer.Agents.FirstName))
+        {
+            <!-- Display existing agent information as read-only when data exists -->
+            <div class="data-field">
+                <div class="field-value">
+                    <strong>Name:</strong> @Consumer.Agents.FirstName @Consumer.Agents.LastName
+                </div>
+            </div>
+            <div class="data-field">
+                <div class="field-value">
+                    <strong>Email:</strong> @Consumer.Agents.Email
+                </div>
+            </div>
+            @if (!string.IsNullOrEmpty(Consumer.Agents.BusinessName))
+            {
+                <div class="data-field">
+                    <div class="field-value">
+                        <strong>Trade Name:</strong> @Consumer.Agents.BusinessName
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div>
+                <h5>Name<sup class="text-danger">*</sup></h5>
+            </div>
+            <div class="data-field">
+                
+                <div class="row">
+                    <div class="col-6 pe-3">
+                        <label for="agentFirstNameDashboard" class="form-label fw-semibold">
+                            First name
+                        </label>
+                        <InputText style="width:250px" id="agentFirstNameDashboard"
+                                   @bind-Value="formDto.Agents!.FirstName"
+                                   class="form-control" maxlength="256" required />
+                        @if (string.IsNullOrWhiteSpace(formDto.Agents?.FirstName) && showRequiredErrors)
+                        {
+                            <div class="text-danger small">First Name is required.</div>
+                        }
+                    </div>
+                    <div class="col-6 ps-3">
+                        <label for="agentLastNameDashboard" class="form-label fw-semibold">
+                            Last name
+                        </label>
+                        <InputText style="width:250px" id="agentLastNameDashboard"
+                                   @bind-Value="formDto.Agents!.LastName"
+                                   class="form-control" maxlength="256" required />
+                        @if (string.IsNullOrWhiteSpace(formDto.Agents?.LastName) && showRequiredErrors)
+                        {
+                            <div class="text-danger small">Last Name is required.</div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Agent Email Field -->
+            <div class="data-field">
+                <div class="col-6">
+                    <label for="agentEmailDashboard" class="form-label fw-semibold">
+                        Email address<sup class="text-danger">*</sup>
+                    </label>
+                    <InputText style="width:300px" id="agentEmailDashboard"
+                               @bind-Value="formDto.Agents!.Email"
+                               class="form-control" maxlength="256" required />
+                    @if (string.IsNullOrWhiteSpace(formDto.Agents?.Email) && showRequiredErrors)
+                    {
+                        <div class="text-danger small">Email address is required.</div>
+                    }
+                </div>
+            </div>
+
+            <!-- Agent Business Name Field -->
+            <div class="data-field">
+                <div class="col-6">
+                    <label for="agentBusinessNameDashboard" class="form-label fw-semibold">
+                        Trade name (if you're a business)
+                    </label>
+                    <InputText style="width:300px" id="agentBusinessNameDashboard"
+                               @bind-Value="formDto.Agents!.BusinessName"
+                               class="form-control" maxlength="256" />
+                </div>
+            </div>
+        }
+    }
     <!-- Error and Success Messages -->
     @if (showSubmitError)
     {
@@ -493,7 +600,12 @@
                      ZipCodes="@GetCombinedZipCodes()"
                      EmailAddresses="@GetCombinedEmails()"
                      PhoneNumbers="@GetCombinedPhones()"
-                     DeviceIdentifiers="@GetCombinedDevices()" />
+                     DeviceIdentifiers="@GetCombinedDevices()"
+                     AuthorizedAgent="@AuthorizedAgent"
+                     AgentFirstName="@(formDto.Agents?.FirstName ?? string.Empty)"
+                     AgentLastName="@(formDto.Agents?.LastName ?? string.Empty)"
+                     AgentEmail="@(formDto.Agents?.Email ?? string.Empty)"
+                     AgentBusinessName="@(formDto.Agents?.BusinessName ?? string.Empty)" />
 
 <DropRequestBase @ref="verificationComponent"
                  Emails="@Consumer.EmailAddresses"
@@ -515,6 +627,7 @@
     // Track newly added items that should show cross icon
     private HashSet<Guid> newlyAddedFieldIds = new();
     private bool showVerificationErrors = false;
+    private bool showRequiredErrors = false;
 
     // Error handling for submit request
     private bool showSubmitError = false;
@@ -561,6 +674,36 @@
     private List<ConsumerDeviceDto> MaidDevices => Consumer?.DeviceIdentifiers?.Where(d => d.CategoryId == DeviceCategoryIds.MAID).ToList() ?? new();
     private List<ConsumerDeviceDto> TvidDevices => Consumer?.DeviceIdentifiers?.Where(d => d.CategoryId == DeviceCategoryIds.TVID).ToList() ?? new();
     private List<ConsumerDeviceDto> VinDevices => Consumer?.DeviceIdentifiers?.Where(d => d.CategoryId == DeviceCategoryIds.VIN).ToList() ?? new();
+
+    // Authorized Agent property
+    private bool AuthorizedAgent
+    {
+        get => formDto.AuthorizedAgent;
+        set
+        {
+            if (formDto.AuthorizedAgent != value)
+            {
+                formDto.AuthorizedAgent = value;
+
+                if (value)
+                {
+                    // Create Agents object when checkbox is checked
+                    formDto.Agents = new ConsumerAgentDto
+                        {
+                            FirstName = string.Empty,
+                            LastName = string.Empty,
+                            Email = string.Empty,
+                            BusinessName = string.Empty
+                        };
+                }
+                else
+                {
+                    formDto.Agents = null;
+                }
+                StateHasChanged();
+            }
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -943,6 +1086,8 @@
     {
         try
         {
+            showRequiredErrors = true;
+
             if (isAddingEmail || isAddingPhone)
             {
                 if (!ValidateVerificationStatus())
@@ -960,6 +1105,11 @@
                 return;
             }
             if (!ValidateAllDuplicates())
+            {
+                StateHasChanged();
+                return;
+            }
+            if (!ValidateAgentFields())
             {
                 StateHasChanged();
                 return;
@@ -1205,6 +1355,8 @@
     {
         try
         {
+            showRequiredErrors = true;
+
             if (isAddingEmail || isAddingPhone)
             {
                 if (!ValidateVerificationStatus())
@@ -1222,6 +1374,11 @@
                 return;
             }
             if (!ValidateAllDuplicates())
+            {
+                StateHasChanged();
+                return;
+            }
+            if (!ValidateAgentFields())
             {
                 StateHasChanged();
                 return;
@@ -1551,6 +1708,32 @@
         }
 
         return false;
+    }
+
+    private bool ValidateAgentFields()
+    {
+        if (AuthorizedAgent)
+        {
+            if (string.IsNullOrWhiteSpace(formDto.Agents?.FirstName))
+            {
+                submitErrorMessage = "Authorized Agent First Name is required.";
+                showSubmitError = true;
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(formDto.Agents?.LastName))
+            {
+                submitErrorMessage = "Authorized Agent Last Name is required.";
+                showSubmitError = true;
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(formDto.Agents?.Email))
+            {
+                submitErrorMessage = "Authorized Agent Email address is required.";
+                showSubmitError = true;
+                return false;
+            }
+        }
+        return true;
     }
 
     private string GetProcessDate()
