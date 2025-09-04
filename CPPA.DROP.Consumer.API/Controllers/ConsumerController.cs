@@ -198,6 +198,9 @@ namespace CPPA.DROP.Consumer.API.Controllers
             HashCollection(consumer.Emails, e => e.Email, (e, value) => e.Email = value);
             HashCollection(consumer.Phones, p => p.PhoneNumber, (p, value) => p.PhoneNumber = value);
             HashCollection(consumer.Devices, d => d.DeviceIdentifier, (d, value) => d.DeviceIdentifier = value);
+            HashCollection(consumer.MAIDs, d => d.MAID, (d, value) => d.MAID = value);
+            HashCollection(consumer.TVIDs, d => d.TVID, (d, value) => d.TVID = value);
+            HashCollection(consumer.VINs, d => d.VIN, (d, value) => d.VIN = value);
             HashCollection(consumer.Names, n => n.FirstName, (n, value) => n.FirstName = value);
             HashCollection(consumer.Names, n => n.LastName, (n, value) => n.LastName = value);
             HashCollection(consumer.Names, n => n.MiddleName, (n, value) => n.MiddleName = value);
@@ -741,6 +744,9 @@ namespace CPPA.DROP.Consumer.API.Controllers
                                       (consumerIdentityForm.PhoneNumbers?.Count ?? 0) > 0 ||
                                       (consumerIdentityForm.EmailAddresses?.Count ?? 0) > 0 ||
                                       (consumerIdentityForm.DeviceIdentifiers?.Count ?? 0) > 0 ||
+                                      (consumerIdentityForm.MAIDs?.Count ?? 0) > 0 ||
+                                      (consumerIdentityForm.TVIDs?.Count ?? 0) > 0 ||
+                                      (consumerIdentityForm.VINs?.Count ?? 0) > 0 ||
                                       (consumerIdentityForm.Names?.Count ?? 0) > 0;
 
                 bool hasAgentData = consumerIdentityForm.AuthorizedAgent && consumerIdentityForm.Agents != null;
@@ -794,6 +800,21 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 if (newDevicesCount >= 1)
                 {
                     payload.Add("NewDevicesCount", newDevicesCount);
+                }
+                var newMAIDsCount = consumerIdentityForm.MAIDs?.Count(m => m.DbId != null) ?? 0;
+                if (newMAIDsCount >= 1)
+                {
+                    payload.Add("NewMAIDsCount", newMAIDsCount);
+                }
+                var newTVIDsCount = consumerIdentityForm.TVIDs?.Count(t => t.DbId != null) ?? 0;
+                if (newTVIDsCount >= 1)
+                {
+                    payload.Add("NewTVIDsCount", newTVIDsCount);
+                }
+                var newVINsCount = consumerIdentityForm.VINs?.Count(v => v.DbId != null) ?? 0;
+                if (newVINsCount >= 1)
+                {
+                    payload.Add("NewVINsCount", newVINsCount);
                 }
 
                 if (consumerIdentityForm.AuthorizedAgent && consumerIdentityForm.Agents != null)
@@ -942,6 +963,61 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     }
                 }
             }
+            if (consumerIdentityForm.MAIDs?.Count > 0)
+            {
+                var newMAIDs = consumerIdentityForm.MAIDs.Where(m => m.DbId == null).ToList();
+                if (newMAIDs != null && newMAIDs.Count != 0)
+                {
+                   
+                    foreach (var maidDto in newMAIDs)
+                    {
+                        if (await IsDuplicateMAID(consumerIdentityForm.ConsumerGuid, maidDto, cancellationToken))
+                        {
+                            continue; // Skip duplicates
+                        }
+                        maidDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
+                        var createCommand = new CreateEntityCommand<ConsumerMAID, ConsumerMAIDDto, Guid>(maidDto);
+                        var newId = await _mediator.Send(createCommand, cancellationToken);
+                        maidDto.DbId = newId; // Set the DbId for the created item
+                    }
+                }
+            }
+            if(consumerIdentityForm.TVIDs?.Count > 0)
+            {
+                var newTVIDs = consumerIdentityForm.TVIDs.Where(t => t.DbId == null).ToList();
+                if (newTVIDs != null && newTVIDs.Count != 0)
+                {
+                    foreach (var tvidDto in newTVIDs)
+                    {
+                        if (await IsDuplicateTVID(consumerIdentityForm.ConsumerGuid, tvidDto, cancellationToken))
+                        {
+                            continue; // Skip duplicates
+                        }
+                        tvidDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
+                        var createCommand = new CreateEntityCommand<ConsumerTVID, ConsumerTVIDDto, Guid>(tvidDto);
+                        var newId = await _mediator.Send(createCommand, cancellationToken);
+                        tvidDto.DbId = newId; // Set the DbId for the created item
+                    }
+                }
+            }
+            if(consumerIdentityForm.VINs?.Count > 0)
+            {
+                var newVINs = consumerIdentityForm.VINs.Where(v => v.DbId == null).ToList();
+                if (newVINs != null && newVINs.Count != 0)
+                {
+                    foreach (var vinDto in newVINs)
+                    {
+                        if (await IsDuplicateVIN(consumerIdentityForm.ConsumerGuid, vinDto, cancellationToken))
+                        {
+                            continue; // Skip duplicates
+                        }
+                        vinDto.ConsumerGuid = consumerIdentityForm.ConsumerGuid;
+                        var createCommand = new CreateEntityCommand<ConsumerVIN, ConsumerVINDto, Guid>(vinDto);
+                        var newId = await _mediator.Send(createCommand, cancellationToken);
+                        vinDto.DbId = newId; // Set the DbId for the created item
+                    }
+                }
+            }
         }
 
 
@@ -1005,6 +1081,36 @@ namespace CPPA.DROP.Consumer.API.Controllers
             };
 
             var query = new GenericQueryList<ConsumerDevice, ConsumerDeviceDto>(predicates, new List<Expression<Func<ConsumerDevice, object>>>());
+            var result = await _mediator.Send(query, cancellationToken);
+            return result != null;
+        }
+        private async Task<bool> IsDuplicateMAID(Guid consumerGuid, ConsumerMAIDDto maidDto, CancellationToken cancellationToken)
+        {
+            var predicates = new List<Expression<Func<ConsumerMAID, bool>>>
+            {
+                m => m.ConsumerGuid == consumerGuid && m.MAID == maidDto.MAID
+            };
+            var query = new GenericQueryList<ConsumerMAID, ConsumerMAIDDto>(predicates, new List<Expression<Func<ConsumerMAID, object>>>());
+            var result = await _mediator.Send(query, cancellationToken);
+            return result != null;
+        }
+        private async Task<bool> IsDuplicateVIN(Guid consumerGuid, ConsumerVINDto vinDto, CancellationToken cancellationToken)
+        {
+            var predicates = new List<Expression<Func<ConsumerVIN, bool>>>
+            {
+                v => v.ConsumerGuid == consumerGuid && v.VIN == vinDto.VIN
+            };
+            var query = new GenericQueryList<ConsumerVIN, ConsumerVINDto>(predicates, new List<Expression<Func<ConsumerVIN, object>>>());
+            var result = await _mediator.Send(query, cancellationToken);
+            return result != null;
+        }
+        private async Task<bool> IsDuplicateTVID(Guid consumerGuid, ConsumerTVIDDto tvidDto, CancellationToken cancellationToken)
+        {
+            var predicates = new List<Expression<Func<ConsumerTVID, bool>>>
+            {
+                t => t.ConsumerGuid == consumerGuid && t.TVID == tvidDto.TVID
+            };
+            var query = new GenericQueryList<ConsumerTVID, ConsumerTVIDDto>(predicates, new List<Expression<Func<ConsumerTVID, object>>>());
             var result = await _mediator.Send(query, cancellationToken);
             return result != null;
         }

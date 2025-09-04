@@ -171,6 +171,15 @@
                 DeviceIdentifiers = formDto.DeviceIdentifiers
                             .Where(device => !string.IsNullOrWhiteSpace(device.DeviceIdentifier))
                             .ToList(),
+                MAIDs = formDto.MAIDs
+                                .Where(maid => !string.IsNullOrWhiteSpace(maid.MAID))
+                                .ToList(),
+                VINs = formDto.VINs
+                                    .Where(vin => !string.IsNullOrWhiteSpace(vin.VIN))
+                                    .ToList(),
+                TVIDs = formDto.TVIDs
+                                            .Where(tvid => !string.IsNullOrWhiteSpace(tvid.TVID))
+                                            .ToList(),
 
                 AuthorizedAgent = formDto.AuthorizedAgent
             };

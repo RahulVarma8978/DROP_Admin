@@ -37,6 +37,9 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerEmail, ConsumerEmailDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerEmail, ConsumerEmailDto, Guid>>();
             services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerPhone, ConsumerPhoneDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerPhone, ConsumerPhoneDto, Guid>>();
             services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerZipCode, ConsumerZipCodeDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerZipCode, ConsumerZipCodeDto, Guid>>();
+            services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerMAID, ConsumerMAIDDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerMAID, ConsumerMAIDDto, Guid>>();
+            services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerTVID, ConsumerTVIDDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerTVID, ConsumerTVIDDto, Guid>>();
+            services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerVIN, ConsumerVINDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerVIN, ConsumerVINDto, Guid>>();
             services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerDevice, ConsumerDeviceDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerDevice, ConsumerDeviceDto, Guid>>();
             services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerAgent, ConsumerAgentDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerAgent, ConsumerAgentDto, Guid>>();
             services.AddScoped<IRequestHandler<CreateEntityCommand<Complaint, ComplaintDto, Guid>, Guid>, CreateEntityCommandHandler<Complaint, ComplaintDto, Guid>>();
@@ -51,6 +54,9 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<UpdateEntityCommand<ConsumerPhone, ConsumerPhoneDto>, Unit>, UpdateEntityCommandHandler<ConsumerPhone, ConsumerPhoneDto>>();
             services.AddScoped<IRequestHandler<UpdateEntityCommand<ConsumerZipCode, ConsumerZipCodeDto>, Unit>, UpdateEntityCommandHandler<ConsumerZipCode, ConsumerZipCodeDto>>();
             services.AddScoped<IRequestHandler<UpdateEntityCommand<ConsumerDevice, ConsumerDeviceDto>, Unit>, UpdateEntityCommandHandler<ConsumerDevice, ConsumerDeviceDto>>();
+            services.AddScoped<IRequestHandler<UpdateEntityCommand<ConsumerMAID, ConsumerMAIDDto>, Unit>, UpdateEntityCommandHandler<ConsumerMAID, ConsumerMAIDDto>>();
+            services.AddScoped<IRequestHandler<UpdateEntityCommand<ConsumerTVID, ConsumerTVIDDto>, Unit>, UpdateEntityCommandHandler<ConsumerTVID, ConsumerTVIDDto>>();
+            services.AddScoped<IRequestHandler<UpdateEntityCommand<ConsumerVIN, ConsumerVINDto>, Unit>, UpdateEntityCommandHandler<ConsumerVIN, ConsumerVINDto>>();
             services.AddScoped<IRequestHandler<UpdateEntityCommand<ConsumerAgent, ConsumerAgentDto>, Unit>, UpdateEntityCommandHandler<ConsumerAgent, ConsumerAgentDto>>();
             services.AddScoped<IRequestHandler<UpdateEntityCommand<DataDownload, DataDownloadStatusDto>, Unit>, UpdateEntityCommandHandler<DataDownload, DataDownloadStatusDto>>();
             services.AddScoped<IRequestHandler<UpdateEntityCommandTracking<DataDownload, DataDownloadStatusDto>, Unit>, UpdateEntityCommandTrackingHandler<DataDownload, DataDownloadStatusDto>>();
@@ -71,6 +77,9 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<GenericQueryList<ConsumerPhone, ConsumerPhoneDto>, ConsumerPhoneDto>, GenericQueryListHandler<ConsumerPhone, ConsumerPhoneDto>>();
             services.AddScoped<IRequestHandler<GenericQueryList<ConsumerZipCode, ConsumerZipCodeDto>, ConsumerZipCodeDto>, GenericQueryListHandler<ConsumerZipCode, ConsumerZipCodeDto>>();
             services.AddScoped<IRequestHandler<GenericQueryList<ConsumerDevice, ConsumerDeviceDto>, ConsumerDeviceDto>, GenericQueryListHandler<ConsumerDevice, ConsumerDeviceDto>>();
+            services.AddScoped<IRequestHandler<GenericQueryList<ConsumerMAID, ConsumerMAIDDto>, ConsumerMAIDDto>, GenericQueryListHandler<ConsumerMAID, ConsumerMAIDDto>>();
+            services.AddScoped<IRequestHandler<GenericQueryList<ConsumerTVID, ConsumerTVIDDto>, ConsumerTVIDDto>, GenericQueryListHandler<ConsumerTVID, ConsumerTVIDDto>>();
+            services.AddScoped<IRequestHandler<GenericQueryList<ConsumerVIN, ConsumerVINDto>, ConsumerVINDto>, GenericQueryListHandler<ConsumerVIN, ConsumerVINDto>>();
             services.AddScoped<IRequestHandler<GenericQueryList<ConsumerAgent, ConsumerAgentDto>, ConsumerAgentDto>, GenericQueryListHandler<ConsumerAgent, ConsumerAgentDto>>();
             services.AddScoped<IRequestHandler<GenericQueryList<Complaint, ComplaintDto>, ComplaintDto>, GenericQueryListHandler<Complaint, ComplaintDto>>();
             services.AddScoped<IRequestHandler<GenericQueryList<Consumer, ConsumerReadDto>, ConsumerReadDto>, GenericQueryListHandler<Consumer, ConsumerReadDto>>();

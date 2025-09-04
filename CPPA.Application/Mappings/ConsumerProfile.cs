@@ -41,9 +41,16 @@ namespace CPPA.Application.Consumers.Mappings
                 .ForMember(dest => dest.CategoryId,opt => opt.MapFrom(src => src.CategoryId))
                 .ForMember(dest => dest.DeviceInfo, opt => opt.MapFrom(src => src.DeviceIdentifier));
 
+
             CreateMap<ConsumerZipCodeDto, ConsumerZipCode>()
                 .ForMember(dest => dest.DeletionStatusId, opt => opt.MapFrom(src => DeletionStatusIds.ReadyForDeletion));
-            
+            CreateMap<ConsumerMAIDDto, ConsumerMAID>()
+                .ForMember(dest => dest.DeletionStatusId, opt => opt.MapFrom(src => DeletionStatusIds.ReadyForDeletion));
+            CreateMap<ConsumerTVIDDto, ConsumerTVID>()
+                .ForMember(dest => dest.DeletionStatusId, opt => opt.MapFrom(src => DeletionStatusIds.ReadyForDeletion));
+            CreateMap<ConsumerVINDto, ConsumerVIN>()
+                .ForMember(dest => dest.DeletionStatusId, opt => opt.MapFrom(src => DeletionStatusIds.ReadyForDeletion));
+
             // Read Mappings
             CreateMap<Consumer, ConsumerReadDto>()
                  .ForMember(dest => dest.DateOfBirth, opt => opt.MapFrom(src =>src.DateOfBirth))
@@ -65,6 +72,9 @@ namespace CPPA.Application.Consumers.Mappings
             CreateMap<ConsumerDevice, ConsumerDeviceDto>()
                 .ForMember(dest => dest.DeviceIdentifier, opt => opt.MapFrom(src => src.DeviceInfo));
             CreateMap<ConsumerZipCode, ConsumerZipCodeDto>();
+            CreateMap<ConsumerMAID, ConsumerMAIDDto>();
+            CreateMap<ConsumerTVID, ConsumerTVIDDto>();
+            CreateMap<ConsumerVIN, ConsumerVINDto>();
 
             CreateMap<ConsumerReadDto,ConsumerIdentityFormDto>()
                 .ForMember(dest => dest.ConsumerGuid, opt => opt.MapFrom(src => src.Id == Guid.Empty ? Guid.NewGuid() : src.Id));

@@ -317,31 +317,31 @@
                             <i class="bi bi-question-circle ms-2" data-bs-toggle="tooltip" data-bs-placement="right"
                                title="A MAID is a unique identifier assigned to a specific mobile device like a smartphone or tablet. It allows advertisers to track a user's activity within apps and across different platforms for targeted advertising purposes."></i>
                         </div>
-                        @for (int i = 0; i < MaidDevices?.Count; i++)
+                        @for (int i = 0; i < MAIDs?.Count; i++)
                         {
-                            var maidDevices = MaidDevices;
+                            var maids = MAIDs;
                             var index = i;
-                            var maidDevice = maidDevices[index];
+                            var maid = maids[index];
                             var maidLabel = index > 0 ? $"MAID {index + 1}" : "MAID";
 
-                            <DropRequestField ConsumerField=@maidDevice
+                            <DropRequestField ConsumerField=@maid
                                               CanSaveField=@false
                                               FirstField=@(index == 0)
-                                              OnRemove=@(() => RemoveDevice(maidDevice))>
+                                              OnRemove=@(() => formDto.DeleteFieldFromCollection(maids, index))>
                                 <InputForms>
                                     <div class="col wf-400px">
-                                        <InputText style="width:400px" id=@maidLabel @bind-Value=@maidDevice.DeviceIdentifier
+                                        <InputText style="width:400px" id=@maidLabel @bind-Value=@maid.MAID
                                                    class="form-control" maxlength="36" />
-                                        @if (IsDeviceDuplicate(@maidDevice.DeviceIdentifier, index, DeviceCategoryIds.MAID))
+                                        @if (IsMAIDDuplicate(@maid.MAID, index))
                                         {
                                             <div class="text-danger small">Duplicate MAID is not allowed</div>
                                         }
-                                        <ValidationMessage For=@(() => maidDevice.DeviceIdentifier) />
+                                        <ValidationMessage For=@(() => maid.MAID) />
                                     </div>
                                 </InputForms>
                             </DropRequestField>
                         }
-                        <DropRequestAddButton OnAdd=@(() => AddMaidDevice()) FieldName="@("another MAID")" VisibleCondition="@(MaidDevices?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
+                        <DropRequestAddButton OnAdd=@(() => formDto.AddMAID()) FieldName="@("another MAID")" VisibleCondition="@(MAIDs?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
                     </div>
                 </div>
             </div>
@@ -355,31 +355,31 @@
                             <i class="bi bi-question-circle ms-2" data-bs-toggle="tooltip" data-bs-placement="right"
                                title="A TV ID is a unique identifier assigned to a specific smart TV. It allows advertisers to track a user's activity within apps and across different platforms for targeted advertising purposes."></i>
                         </div>
-                        @for (int i = 0; i < TvidDevices?.Count; i++)
+                        @for (int i = 0; i < TVIDs?.Count; i++)
                         {
-                            var tvidDevices = TvidDevices;
+                            var tvids = TVIDs;
                             var index = i;
-                            var tvidDevice = tvidDevices[index];
+                            var tvid = tvids[index];
                             var tvidLabel = index > 0 ? $"TV ID {index + 1}" : "TV ID";
 
-                            <DropRequestField ConsumerField=@tvidDevice
+                            <DropRequestField ConsumerField=@tvid
                                               CanSaveField=@false
                                               FirstField=@(index == 0)
-                                              OnRemove=@(() => RemoveDevice(tvidDevice))>
+                                              OnRemove=@(() => formDto.DeleteFieldFromCollection(tvids, index))>
                                 <InputForms>
                                     <div class="col wf-400px">
-                                        <InputText style="width:400px" id=@tvidLabel @bind-Value=@tvidDevice.DeviceIdentifier
+                                        <InputText style="width:400px" id=@tvidLabel @bind-Value=@tvid.TVID
                                                    class="form-control" maxlength="36" />
-                                        @if (IsDeviceDuplicate(@tvidDevice.DeviceIdentifier, index, DeviceCategoryIds.TVID))
+                                        @if (IsTVIDDuplicate(@tvid.TVID, index))
                                         {
                                             <div class="text-danger small">Duplicate TV ID is not allowed</div>
                                         }
-                                        <ValidationMessage For=@(() => tvidDevice.DeviceIdentifier) />
+                                        <ValidationMessage For=@(() => tvid.TVID) />
                                     </div>
                                 </InputForms>
                             </DropRequestField>
                         }
-                        <DropRequestAddButton OnAdd=@(() => AddTvidDevice()) FieldName="@("another TV ID")" VisibleCondition="@(TvidDevices?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
+                        <DropRequestAddButton OnAdd=@(() => formDto.AddTVID()) FieldName="@("another TV ID")" VisibleCondition="@(TVIDs?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
                     </div>
                 </div>
             </div>
@@ -393,31 +393,31 @@
                             <i class="bi bi-question-circle ms-2" data-bs-toggle="tooltip" data-bs-placement="right"
                                title="A VIN is a 17-character code, which is a unique identifying code given to a specific vehicle when it's manufactured."></i>
                         </div>
-                        @for (int i = 0; i < VinDevices?.Count; i++)
+                        @for (int i = 0; i < VINs?.Count; i++)
                         {
-                            var vinDevices = VinDevices;
+                            var vins = VINs;
                             var index = i;
-                            var vinDevice = vinDevices[index];
+                            var vin = vins[index];
                             var vinLabel = index > 0 ? $"VIN {index + 1}" : "VIN";
 
-                            <DropRequestField ConsumerField=@vinDevice
+                            <DropRequestField ConsumerField=@vin
                                               CanSaveField=@false
                                               FirstField=@(index == 0)
-                                              OnRemove=@(() => RemoveDevice(vinDevice))>
+                                              OnRemove=@(() => formDto.DeleteFieldFromCollection(vins, index))>
                                 <InputForms>
                                     <div class="col wf-400px">
-                                        <InputText style="width:400px" id=@vinLabel @bind-Value=@vinDevice.DeviceIdentifier
+                                        <InputText style="width:400px" id=@vinLabel @bind-Value=@vin.VIN
                                                    class="form-control" maxlength="17" />
-                                        @if (IsDeviceDuplicate(@vinDevice.DeviceIdentifier, index, DeviceCategoryIds.VIN))
+                                        @if (IsVINDuplicate(@vin.VIN, index))
                                         {
                                             <div class="text-danger small">Duplicate VIN is not allowed</div>
                                         }
-                                        <ValidationMessage For=@(() => vinDevice.DeviceIdentifier) />
+                                        <ValidationMessage For=@(() => vin.VIN) />
                                     </div>
                                 </InputForms>
                             </DropRequestField>
                         }
-                        <DropRequestAddButton OnAdd=@(() => AddVinDevice()) FieldName="@("another VIN")" VisibleCondition="@(VinDevices?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
+                        <DropRequestAddButton OnAdd=@(() => formDto.AddVIN()) FieldName="@("another VIN")" VisibleCondition="@(VINs?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
                     </div>
                 </div>
             </div>
@@ -565,7 +565,9 @@
              ZipCodes="@ZipCodes"
              EmailAddresses="@EmailAddresses"
              PhoneNumbers="@PhoneNumbers"
-             DeviceIdentifiers="@DeviceIdentifiers"
+             MAIDs="@MAIDs"
+             TVIDs="@TVIDs"
+             VINs="@VINs"
              AuthorizedAgent="@AuthorizedAgent"
              AgentFirstName="@(formDto.Agents?.FirstName ?? string.Empty)"
              AgentLastName="@(formDto.Agents?.LastName ?? string.Empty)"
@@ -599,12 +601,11 @@
     private List<ConsumerEmailDto> EmailAddresses => formDto.EmailAddresses;
     private List<ConsumerPhoneDto> PhoneNumbers => formDto.PhoneNumbers;
     private List<ConsumerDeviceDto> DeviceIdentifiers => formDto.DeviceIdentifiers;
+    private List<ConsumerMAIDDto> MAIDs => formDto.MAIDs;
+    private List<ConsumerTVIDDto> TVIDs => formDto.TVIDs;
+    private List<ConsumerVINDto> VINs => formDto.VINs;
     private ConsumerAgentDto consumerAgentDto => formDto.Agents;
 
-    // Device collections by category
-    private List<ConsumerDeviceDto> MaidDevices => DeviceIdentifiers?.Where(d => d.CategoryId == DeviceCategoryIds.MAID).ToList() ?? new();
-    private List<ConsumerDeviceDto> TvidDevices => DeviceIdentifiers?.Where(d => d.CategoryId == DeviceCategoryIds.TVID).ToList() ?? new();
-    private List<ConsumerDeviceDto> VinDevices => DeviceIdentifiers?.Where(d => d.CategoryId == DeviceCategoryIds.VIN).ToList() ?? new();
     private void CloseSocureModal()
     {
         deleteModal = false;
@@ -766,15 +767,17 @@
         bool emptyFieldsValid = ValidateEmptyAddedFields();
         bool duplicateNamesValid = ValidateDuplicateNames();
         bool verificationValid = ValidateVerificationStatus();
-        bool duplicatedevicesValid = ValidateDuplicateDeviceIdentifiers();
+        bool duplicateMAIDsValid = ValidateDuplicateMAIDs();
+        bool duplicateTVIDsValid = ValidateDuplicateTVIDs();
+        bool duplicateVINsValid = ValidateDuplicateVINs();
         bool duplicateEmaislValid = ValidateDuplicateEmailAddresses();
         bool duplicatePhonesValid = ValidateDuplicatePhoneNumbers();
         bool duplicateZipcodesValid = ValidateDuplicateZipCodes();
 
 
         if (requiredFieldsValid && contactMethodValid && emptyFieldsValid &&
-            duplicateNamesValid && verificationValid && duplicatedevicesValid &&
-            duplicateEmaislValid && duplicatePhonesValid && duplicateZipcodesValid)
+            duplicateNamesValid && verificationValid && duplicateMAIDsValid &&
+            duplicateTVIDsValid && duplicateVINsValid && duplicateEmaislValid && duplicatePhonesValid && duplicateZipcodesValid)
         {
             isReviewModalVisible = true;
             StateHasChanged();
@@ -914,11 +917,11 @@
         bool hasEmptyZipCodes = ZipCodes.Skip(1).Any(z => string.IsNullOrWhiteSpace(z.ZipCode));
         bool hasEmptyEmails = EmailAddresses.Skip(1).Any(e => string.IsNullOrWhiteSpace(e.Email));
         bool hasEmptyPhones = PhoneNumbers.Skip(1).Any(p => string.IsNullOrWhiteSpace(p.PhoneNumber));
-        bool hasEmptyMaidDevices = MaidDevices.Skip(1).Any(d => string.IsNullOrWhiteSpace(d.DeviceIdentifier));
-        bool hasEmptyTvidDevices = TvidDevices.Skip(1).Any(d => string.IsNullOrWhiteSpace(d.DeviceIdentifier));
-        bool hasEmptyVinDevices = VinDevices.Skip(1).Any(d => string.IsNullOrWhiteSpace(d.DeviceIdentifier));
+        bool hasEmptyMAIDs = MAIDs.Skip(1).Any(d => string.IsNullOrWhiteSpace(d.MAID));
+        bool hasEmptyTVIDs = TVIDs.Skip(1).Any(d => string.IsNullOrWhiteSpace(d.TVID));
+        bool hasEmptyVINs = VINs.Skip(1).Any(d => string.IsNullOrWhiteSpace(d.VIN));
 
-        return !hasEmptyNames && !hasEmptyZipCodes && !hasEmptyEmails && !hasEmptyPhones && !hasEmptyMaidDevices && !hasEmptyTvidDevices && !hasEmptyVinDevices;
+        return !hasEmptyNames && !hasEmptyZipCodes && !hasEmptyEmails && !hasEmptyPhones && !hasEmptyMAIDs && !hasEmptyTVIDs && !hasEmptyVINs;
     }
 
     private bool ValidateDuplicateNames()
@@ -979,18 +982,46 @@
         return !duplicates;
     }
 
-    private bool ValidateDuplicateDeviceIdentifiers()
+    private bool ValidateDuplicateMAIDs()
     {
-        // Group by category and check for duplicates within each category
-        var maidDevices = DeviceIdentifiers.Where(d => d.CategoryId == DeviceCategoryIds.MAID && !string.IsNullOrWhiteSpace(d.DeviceIdentifier)).ToList();
-        var tvidDevices = DeviceIdentifiers.Where(d => d.CategoryId == DeviceCategoryIds.TVID && !string.IsNullOrWhiteSpace(d.DeviceIdentifier)).ToList();
-        var vinDevices = DeviceIdentifiers.Where(d => d.CategoryId == DeviceCategoryIds.VIN && !string.IsNullOrWhiteSpace(d.DeviceIdentifier)).ToList();
+        var maidValues = MAIDs
+            .Where(m => !string.IsNullOrWhiteSpace(m.MAID))
+            .Select(m => m.MAID?.Trim().ToLower())
+            .ToList();
 
-        var maidDuplicates = maidDevices.GroupBy(d => d.DeviceIdentifier?.Trim().ToLower()).Any(g => g.Count() > 1);
-        var tvidDuplicates = tvidDevices.GroupBy(d => d.DeviceIdentifier?.Trim().ToLower()).Any(g => g.Count() > 1);
-        var vinDuplicates = vinDevices.GroupBy(d => d.DeviceIdentifier?.Trim().ToLower()).Any(g => g.Count() > 1);
+        var duplicates = maidValues
+            .GroupBy(m => m)
+            .Any(g => g.Count() > 1);
 
-        return !maidDuplicates && !tvidDuplicates && !vinDuplicates;
+        return !duplicates;
+    }
+
+    private bool ValidateDuplicateTVIDs()
+    {
+        var tvidValues = TVIDs
+            .Where(t => !string.IsNullOrWhiteSpace(t.TVID))
+            .Select(t => t.TVID?.Trim().ToLower())
+            .ToList();
+
+        var duplicates = tvidValues
+            .GroupBy(t => t)
+            .Any(g => g.Count() > 1);
+
+        return !duplicates;
+    }
+
+    private bool ValidateDuplicateVINs()
+    {
+        var vinValues = VINs
+            .Where(v => !string.IsNullOrWhiteSpace(v.VIN))
+            .Select(v => v.VIN?.Trim().ToLower())
+            .ToList();
+
+        var duplicates = vinValues
+            .GroupBy(v => v)
+            .Any(g => g.Count() > 1);
+
+        return !duplicates;
     }
 
     private bool IsNameDuplicate(string firstName, string lastName, int currentIndex)
@@ -1016,62 +1047,33 @@
             .Any(n => n.ZipCode?.Trim().ToLower() == currentZipcode.Zipcode);
     }
 
-    private bool IsDeviceDuplicate(string device, int currentIndex, Guid categoryId)
+    private bool IsMAIDDuplicate(string maid, int currentIndex)
     {
-        if (string.IsNullOrWhiteSpace(device)) return false;
+        if (string.IsNullOrWhiteSpace(maid)) return false;
 
-        var currentDevice = new { Device = device.Trim().ToLower() };
-
-        // Get devices of the same category
-        var devicesOfSameCategory = DeviceIdentifiers
-            .Where(d => d.CategoryId == categoryId)
-            .ToList();
-
-        // Check for duplicates within the same category, excluding current index
-        return devicesOfSameCategory
-            .Where((d, i) => i != currentIndex && !string.IsNullOrWhiteSpace(d.DeviceIdentifier))
-            .Any(d => d.DeviceIdentifier?.Trim().ToLower() == currentDevice.Device);
+        return MAIDs
+            .Where((m, i) => i != currentIndex && !string.IsNullOrWhiteSpace(m.MAID))
+            .Any(m => m.MAID?.Trim().ToLower() == maid.Trim().ToLower());
     }
 
-    private void AddMaidDevice()
+    private bool IsTVIDDuplicate(string tvid, int currentIndex)
     {
-        var newDevice = new ConsumerDeviceDto
-            {
-                CategoryId = DeviceCategoryIds.MAID,
-                DeletionStatusId = Guid.Empty // Set appropriate default
-            };
-        formDto.DeviceIdentifiers.Add(newDevice);
-        formDto.AddUnsavedCount();
+        if (string.IsNullOrWhiteSpace(tvid)) return false;
+
+        return TVIDs
+            .Where((t, i) => i != currentIndex && !string.IsNullOrWhiteSpace(t.TVID))
+            .Any(t => t.TVID?.Trim().ToLower() == tvid.Trim().ToLower());
     }
 
-    private void AddTvidDevice()
+    private bool IsVINDuplicate(string vin, int currentIndex)
     {
-        var newDevice = new ConsumerDeviceDto
-            {
-                CategoryId = DeviceCategoryIds.TVID,
-                DeletionStatusId = Guid.Empty // Set appropriate default
-            };
-        formDto.DeviceIdentifiers.Add(newDevice);
-        formDto.AddUnsavedCount();
+        if (string.IsNullOrWhiteSpace(vin)) return false;
+
+        return VINs
+            .Where((v, i) => i != currentIndex && !string.IsNullOrWhiteSpace(v.VIN))
+            .Any(v => v.VIN?.Trim().ToLower() == vin.Trim().ToLower());
     }
 
-    private void AddVinDevice()
-    {
-        var newDevice = new ConsumerDeviceDto
-            {
-                CategoryId = DeviceCategoryIds.VIN,
-                DeletionStatusId = Guid.Empty // Set appropriate default
-            };
-        formDto.DeviceIdentifiers.Add(newDevice);
-        formDto.AddUnsavedCount();
-    }
-
-    private void RemoveDevice(ConsumerDeviceDto device)
-    {
-        formDto.DeviceIdentifiers.Remove(device);
-        formDto.AddUnsavedCount();
-        StateHasChanged();
-    }
 
     private void CheckForDuplicateNames()
     {
@@ -1104,9 +1106,9 @@
             formDto.AddZipCode();
             formDto.AddEmailAddress();
             AddPhoneNumber();
-            AddMaidDevice();
-            AddTvidDevice();
-            AddVinDevice();
+            formDto.AddMAID();
+            formDto.AddTVID();
+            formDto.AddVIN();
             DateOfBirthInput = DateTime.Today;
         }
 
@@ -1134,11 +1136,11 @@
         bool hasValidZipCode = ZipCodes.Any(z => !string.IsNullOrWhiteSpace(z.ZipCode));
         bool hasValidEmail = EmailAddresses.Any(e => !string.IsNullOrWhiteSpace(e.Email));
         bool hasValidPhone = PhoneNumbers.Any(p => !string.IsNullOrWhiteSpace(p.PhoneNumber));
-        bool hasValidMaid = MaidDevices.Any(d => !string.IsNullOrWhiteSpace(d.DeviceIdentifier));
-        bool hasValidTvid = TvidDevices.Any(d => !string.IsNullOrWhiteSpace(d.DeviceIdentifier));
-        bool hasValidVin = VinDevices.Any(d => !string.IsNullOrWhiteSpace(d.DeviceIdentifier));
+        bool hasValidMAID = MAIDs.Any(m => !string.IsNullOrWhiteSpace(m.MAID));
+        bool hasValidTVID = TVIDs.Any(t => !string.IsNullOrWhiteSpace(t.TVID));
+        bool hasValidVIN = VINs.Any(v => !string.IsNullOrWhiteSpace(v.VIN));
 
-        return hasValidZipCode || hasValidEmail || hasValidPhone || hasValidMaid || hasValidTvid || hasValidVin;
+        return hasValidZipCode || hasValidEmail || hasValidPhone || hasValidMAID || hasValidTVID || hasValidVIN;
     }
     private async Task HandleValidSubmit()
     {

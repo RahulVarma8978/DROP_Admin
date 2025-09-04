@@ -132,11 +132,11 @@
                             <div class="field-group">
                                 <div class="field-label"><h5>Mobile Advertising ID</h5></div>
                                 <div class="field-value">
-                                    @if (MaidDevices?.Any() == true)
+                                    @if (MAIDs?.Any() == true)
                                     {
-                                        @foreach (var device in MaidDevices)
+                                        @foreach (var maid in MAIDs)
                                         {
-                                            <div>@device.DeviceIdentifier</div>
+                                            <div>@maid.MAID</div>
                                         }
                                     }
                                     else
@@ -153,11 +153,11 @@
                             <div class="field-group">
                                 <div class="field-label"><h5>Connected TV ID</h5></div>
                                 <div class="field-value">
-                                    @if (TvidDevices?.Any() == true)
+                                    @if (TVIDs?.Any() == true)
                                     {
-                                        @foreach (var device in TvidDevices)
+                                        @foreach (var tvid in TVIDs)
                                         {
-                                            <div>@device.DeviceIdentifier</div>
+                                            <div>@tvid.TVID</div>
                                         }
                                     }
                                     else
@@ -171,11 +171,11 @@
                             <div class="field-group">
                                 <div class="field-label"><h5>Vehicle Identification Number</h5></div>
                                 <div class="field-value">
-                                    @if (VinDevices?.Any() == true)
+                                    @if (VINs?.Any() == true)
                                     {
-                                        @foreach (var device in VinDevices)
+                                        @foreach (var vin in VINs)
                                         {
-                                            <div>@device.DeviceIdentifier</div>
+                                            <div>@vin.VIN</div>
                                         }
                                     }
                                     else
@@ -278,12 +278,13 @@
     public List<ConsumerPhoneDto>? PhoneNumbers { get; set; }
 
     [Parameter]
-    public List<ConsumerDeviceDto>? DeviceIdentifiers { get; set; }
+    public List<ConsumerMAIDDto>? MAIDs { get; set; }
 
-    // Device collections by category
-    private List<ConsumerDeviceDto> MaidDevices => DeviceIdentifiers?.Where(d => d.CategoryId == DeviceCategoryIds.MAID).ToList() ?? new();
-    private List<ConsumerDeviceDto> TvidDevices => DeviceIdentifiers?.Where(d => d.CategoryId == DeviceCategoryIds.TVID).ToList() ?? new();
-    private List<ConsumerDeviceDto> VinDevices => DeviceIdentifiers?.Where(d => d.CategoryId == DeviceCategoryIds.VIN).ToList() ?? new();
+    [Parameter]
+    public List<ConsumerTVIDDto>? TVIDs { get; set; }
+
+    [Parameter]
+    public List<ConsumerVINDto>? VINs { get; set; }
 
     [Parameter]
     public bool AuthorizedAgent { get; set; }

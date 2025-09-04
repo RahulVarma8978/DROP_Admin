@@ -103,9 +103,9 @@
                             <div class="field-group mb-4">
                                 <div class="field-label"><h5>Mobile Advertising ID</h5></div>
                                 <div class="field-value">
-                                    @foreach (var device in MaidDevices)
+                                    @foreach (var maid in MAIDs)
                                     {
-                                        <div>@(ShouldShowActualValue(device) ? device.GetValue() : device.GetFilteredDeviceValue())</div>
+                                        <div>@(ShouldShowActualValue(maid) ? maid.GetValue() : maid.GetFilteredMAIDValue())</div>
                                     }
                                 </div>
                             </div>
@@ -117,9 +117,9 @@
                             <div class="field-group mb-4">
                                 <div class="field-label"><h5>Connected TV ID</h5></div>
                                 <div class="field-value">
-                                    @foreach (var device in TvidDevices)
+                                    @foreach (var tvid in TVIDs)
                                     {
-                                        <div>@(ShouldShowActualValue(device) ? device.GetValue() : device.GetFilteredDeviceValue())</div>
+                                        <div>@(ShouldShowActualValue(tvid) ? tvid.GetValue() : tvid.GetFilteredTVIDValue())</div>
                                     }
                                 </div>
                             </div>
@@ -128,9 +128,9 @@
                             <div class="field-group mb-4">
                                 <div class="field-label"><h5>Vehicle Identification Number</h5></div>
                                 <div class="field-value">
-                                    @foreach (var device in VinDevices)
+                                    @foreach (var vin in VINs)
                                     {
-                                        <div>@(ShouldShowActualValue(device) ? device.GetValue() : device.GetFilteredDeviceValue())</div>
+                                        <div>@(ShouldShowActualValue(vin) ? vin.GetValue() : vin.GetFilteredVINValue())</div>
                                     }
                                 </div>
                             </div>
@@ -228,11 +228,13 @@
     public List<ConsumerPhoneDto>? PhoneNumbers { get; set; }
 
     [Parameter]
-    public List<ConsumerDeviceDto>? DeviceIdentifiers { get; set; }
+    public List<ConsumerMAIDDto>? MAIDs { get; set; }
 
-    private List<ConsumerDeviceDto> MaidDevices => DeviceIdentifiers?.Where(d => d.CategoryId == DeviceCategoryIds.MAID).ToList() ?? new();
-    private List<ConsumerDeviceDto> TvidDevices => DeviceIdentifiers?.Where(d => d.CategoryId == DeviceCategoryIds.TVID).ToList() ?? new();
-    private List<ConsumerDeviceDto> VinDevices => DeviceIdentifiers?.Where(d => d.CategoryId == DeviceCategoryIds.VIN).ToList() ?? new();
+    [Parameter]
+    public List<ConsumerTVIDDto>? TVIDs { get; set; }
+
+    [Parameter]
+    public List<ConsumerVINDto>? VINs { get; set; }
 
     [Parameter]
     public bool AuthorizedAgent { get; set; }
@@ -270,7 +272,9 @@
             ConsumerZipCodeDto zip => zip.DbId == null && zip.TempId.HasValue,
             ConsumerEmailDto email => email.DbId == null && email.TempId.HasValue,
             ConsumerPhoneDto phone => phone.DbId == null && phone.TempId.HasValue,
-            ConsumerDeviceDto device => device.DbId == null && device.TempId.HasValue,
+            ConsumerMAIDDto maid => maid.DbId == null && maid.TempId.HasValue,
+            ConsumerTVIDDto tvid => tvid.DbId == null && tvid.TempId.HasValue,
+            ConsumerVINDto vin => vin.DbId == null && vin.TempId.HasValue,
             string str => !string.IsNullOrEmpty(str), // For string parameters like agent fields
             _ => false
         };
