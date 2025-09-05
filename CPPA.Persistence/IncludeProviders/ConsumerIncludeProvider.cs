@@ -12,9 +12,11 @@ public class ConsumerIncludeProvider : IIncludeProvider<Consumer>
             c => c.Emails,
             c => c.Phones,
             c => c.Devices,
-            c => c.ZipCodes
-            
-
+            c => c.ZipCodes,
+            c=> c.Agents,
+            c => c.MAIDs,
+            c => c.TVIDs,
+            c => c.VINs,
         };
     }
 }

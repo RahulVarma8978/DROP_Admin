@@ -255,7 +255,10 @@ basic-title {
     padding-left: 14px;
     padding-right: 14px;
 }
-
+.tooltip-inner {
+    background-color: white !important;
+    color: black !important;
+}
 .action-buttons {
     display: flex;
     gap: 4rem;
@@ -315,4 +318,59 @@ basic-title {
     .dropdown-section {
         width: 100%
     }
+}
+.tooltip-box {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    padding: 16px;
+    width: 450px;
+    z-index: 1000;
+    margin-top: 8px;
+    position: absolute;
+    
+}
+
+    .tooltip-box p {
+        margin: 0;
+        font-size: 14px;
+        font-weight: normal;
+        line-height: 1.4;
+        color: #4a4a4a;
+    }
+
+.tooltip-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: none;
+    border: none;
+    font-size: 35px;
+    cursor: pointer;
+    color: #999;
+    line-height: 1;
+    padding: 0;
+}
+
+    .tooltip-close:hover {
+        color: #333;
+    }
+
+.position-relative {
+    position: relative;
+    display: inline-block;
+}
+.tooltip-maid {
+    top: -155px;
+    left: 290px;
+}
+
+.tooltip-tvid {
+    top: -160px;
+    left: 180px;
+}
+.tooltip-vin {
+    top: -100px;
+    left: 340px;
 }

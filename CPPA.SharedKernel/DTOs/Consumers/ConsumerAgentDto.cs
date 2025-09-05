@@ -10,7 +10,9 @@ namespace CPPA.SharedKernel.DTOs.Consumers
     {
         public Guid Id { get; set; }
         public Guid ConsumerGuid { get; set; }
-        public Guid RelationshipToIndividualId { get; set; }
+        public string FirstName { get; set; } = default!;
+        public string LastName { get; set; } = default!;
+        public string Email { get; set; } = default!;
         public string? BusinessName { get; set; }
     }
 }
