@@ -10,6 +10,9 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
     {
         public string BusinessName { get; set; }
         public string BusinessAddress { get; set; }
+        public string City { get; set; }
+        public string State { get; set; }
+        public string Zip { get; set; }
         public string BusinessWebsite { get; set; }
         public string ContactEmail { get; set; }
         public DateTime InvoiceDate { get; set; }
