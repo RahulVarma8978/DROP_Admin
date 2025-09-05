@@ -20,11 +20,7 @@ namespace CPPA.Persistence.Configurations.Consumers
             builder.Property(e => e.DeviceInfo)
                 .HasMaxLength(200)
                 .IsRequired();
-            builder.HasOne(c => c.DeviceCategory)
-                .WithMany()
-                .HasForeignKey(c => c.CategoryId)
-                .HasConstraintName("FK_ConsumerDevice_LookUpCode")
-                .OnDelete(DeleteBehavior.Restrict);
+            
 
             builder.Property(e => e.CreatedBy)
                 .HasMaxLength(200)

@@ -312,11 +312,22 @@
             <div class="mb-4">
                 <div class="row flex-nowrap">
                     <div class="col-auto">
-                        <div class="d-flex align-items-center">
-                            <label for="maid" class="form-label fw-semibold">Mobile Advertising ID (MAID)</label>
-                            <i class="bi bi-question-circle ms-2" data-bs-toggle="tooltip" data-bs-placement="right"
-                               title="A MAID is a unique identifier assigned to a specific mobile device like a smartphone or tablet. It allows advertisers to track a user's activity within apps and across different platforms for targeted advertising purposes."></i>
+                       <div class="position-relative">
+                            <div class="d-flex align-items-center">
+                                <label for="maid" class="form-label fw-semibold">Mobile Advertising ID (MAID)</label>
+                                <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("maid")'></i>
+                            </div>
+                            @if (activeTooltip == "maid")
+                            {
+                                    <div class="tooltip-box tooltip-maid" @onclick:stopPropagation="true">
+                                    A MAID is a unique identifier assigned to a specific mobile device like a smartphone or tablet. 
+                                    It allows advertisers to track a user's activity within apps and across different platforms 
+                                    for targeted advertising purposes.
+                                    <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
+                                </div>
+                            }
                         </div>
+
                         @for (int i = 0; i < MAIDs?.Count; i++)
                         {
                             var maids = MAIDs;
@@ -350,10 +361,20 @@
             <div class="mb-4">
                 <div class="row flex-nowrap">
                     <div class="col-auto">
-                        <div class="d-flex align-items-center">
-                            <label for="tvid" class="form-label fw-semibold">Connected TV ID</label>
-                            <i class="bi bi-question-circle ms-2" data-bs-toggle="tooltip" data-bs-placement="right"
-                               title="A TV ID is a unique identifier assigned to a specific smart TV. It allows advertisers to track a user's activity within apps and across different platforms for targeted advertising purposes."></i>
+                        <div class="position-relative">
+                            <div class="d-flex align-items-center">
+                                <label for="tvid" class="form-label fw-semibold">Connected TV ID</label>
+                                <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("tvid")'></i>
+                            </div>
+                            @if (activeTooltip == "tvid")
+                            {
+                                <div class="tooltip-box tooltip-tvid" @onclick:stopPropagation="true">
+                                    A TV ID is a unique identifier assigned to a specific smart TV. 
+                                    It allows advertisers to track a user's activity within apps and across different platforms 
+                                    for targeted advertising purposes.
+                                    <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
+                                </div>
+                            }
                         </div>
                         @for (int i = 0; i < TVIDs?.Count; i++)
                         {
@@ -388,10 +409,18 @@
             <div class="mb-4">
                 <div class="row flex-nowrap">
                     <div class="col-auto">
-                        <div class="d-flex align-items-center">
-                            <label for="vin" class="form-label fw-semibold">Vehicle Identification Number (VIN)</label>
-                            <i class="bi bi-question-circle ms-2" data-bs-toggle="tooltip" data-bs-placement="right"
-                               title="A VIN is a 17-character code, which is a unique identifying code given to a specific vehicle when it's manufactured."></i>
+                        <div class="position-relative">
+                            <div class="d-flex align-items-center">
+                                <label for="vin" class="form-label fw-semibold">Vehicle Identification Number (VIN)</label>
+                                <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("vin")'></i>
+                            </div>
+                            @if (activeTooltip == "vin")
+                            {
+                                <div class="tooltip-box tooltip-vin" @onclick:stopPropagation="true">
+                                    A VIN is a 17-character code, which is a unique identifying code given to a specific vehicle when it's manufactured.
+                                    <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
+                                </div>
+                            }
                         </div>
                         @for (int i = 0; i < VINs?.Count; i++)
                         {
@@ -521,6 +550,10 @@
         </EditForm>
     </div>
 </div>
+@if (!string.IsNullOrEmpty(activeTooltip))
+{
+    <div class="tooltip-overlay" @onclick="CloseTooltip"></div>
+}
 @if (deleteModal)
 {
     <div class="modal-overlay" @onclick="CloseSocureModal">
@@ -594,6 +627,9 @@
     protected string userId = string.Empty;
     private string customValidationMessage = string.Empty;
     private bool deleteModal = false;
+
+    // Tooltip state management
+    private string activeTooltip = string.Empty;
 
     // Expose collections for binding
     private List<ConsumerNameDto> Names => formDto.Names;
@@ -1116,18 +1152,6 @@
         editContext = new EditContext(formDto);
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            await JSRuntime.InvokeVoidAsync("eval", @"
-                var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle=""tooltip""]'))
-                var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-                    return new bootstrap.Tooltip(tooltipTriggerEl)
-                })
-            ");
-        }
-    }
 
 
     private bool ValidateAtLeastOneContactMethod()
@@ -1180,6 +1204,18 @@
             errorMessage = $"Exception posting DropRequest data (DropRequestComponent):\n{ex.Message}";
         }
 
+        StateHasChanged();
+    }
+
+    private void ToggleTooltip(string tooltipId)
+    {
+        activeTooltip = activeTooltip == tooltipId ? string.Empty : tooltipId;
+        StateHasChanged();
+    }
+
+    private void CloseTooltip()
+    {
+        activeTooltip = string.Empty;
         StateHasChanged();
     }
 }

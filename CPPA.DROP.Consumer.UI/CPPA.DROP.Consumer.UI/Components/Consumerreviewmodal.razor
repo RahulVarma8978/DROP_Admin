@@ -115,17 +115,6 @@
                     <div class="row">
                         <div class="col-6">
                             <div class="field-group mb-4">
-                                <div class="field-label"><h5>Connected TV ID</h5></div>
-                                <div class="field-value">
-                                    @foreach (var tvid in TVIDs)
-                                    {
-                                        <div>@(ShouldShowActualValue(tvid) ? tvid.GetValue() : tvid.GetFilteredTVIDValue())</div>
-                                    }
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="field-group mb-4">
                                 <div class="field-label"><h5>Vehicle Identification Number</h5></div>
                                 <div class="field-value">
                                     @foreach (var vin in VINs)
@@ -135,6 +124,18 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="col-6">
+                            <div class="field-group mb-4">
+                                <div class="field-label"><h5>Connected TV ID</h5></div>
+                                <div class="field-value">
+                                    @foreach (var tvid in TVIDs)
+                                    {
+                                        <div>@(ShouldShowActualValue(tvid) ? tvid.GetValue() : tvid.GetFilteredTVIDValue())</div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        
                     </div>
 
                     @if (AuthorizedAgent)

@@ -267,10 +267,19 @@
             }
             <DropRequestAddButton OnAdd=@(() => StartAddPhone()) FieldName="@("another phone number")" VisibleCondition="@(Consumer.PhoneNumbers?.Count < MAX_PHONE_FIELDS)"></DropRequestAddButton>
 
-            <h5>
-                Mobile Advertising ID (MAID)
-                <i class="bi bi-question-circle ms-2 tooltip-icon" data-tooltip="A MAID is a unique identifier assigned to a specific mobile device like a smartphone or tablet. It allows advertisers to track a user's activity within apps and across different platforms for targeted advertising purposes."></i>
-            </h5>
+            <div class="position-relative">
+                <h5>
+                    Mobile Advertising ID (MAID)
+                    <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("maid")'></i>
+                </h5>
+                @if (activeTooltip == "maid")
+                {
+                    <div class="tooltip-box tooltip-maid" @onclick:stopPropagation="true">
+                        A MAID is a unique identifier assigned to a specific mobile device like a smartphone or tablet. It allows advertisers to track a user's activity within apps and across different platforms for targeted advertising purposes.
+                        <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
+                    </div>
+                }
+            </div>
             @foreach (var maid in Consumer.MAIDs)
             {
                 <div class="data-field">
@@ -311,10 +320,21 @@
             }
             <DropRequestAddButton OnAdd=@(() => StartAddMAID()) FieldName="@("another MAID")" VisibleCondition="@(Consumer.MAIDs?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
 
-            <h5>
-                Connected TV ID
-                <i class="bi bi-question-circle ms-2 tooltip-icon" data-tooltip="A TV ID is a unique identifier assigned to a specific smart TV. It allows advertisers to track a user's activity within apps and across different platforms for targeted advertising purposes."></i>
-            </h5>
+            <div class="position-relative">
+                <h5>
+                    Connected TV ID
+                    <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("tvid")'></i>
+                </h5>
+                @if (activeTooltip == "tvid")
+                {
+                    <div class="tooltip-box tooltip-tvid" @onclick:stopPropagation="true">
+                        A TV ID is a unique identifier assigned to a specific smart TV.
+                        It allows advertisers to track a user's activity within apps and across different platforms
+                        for targeted advertising purposes.
+                        <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
+                    </div>
+                }
+            </div>
             @foreach (var tvid in Consumer.TVIDs)
             {
                 <div class="data-field">
@@ -355,10 +375,19 @@
             }
             <DropRequestAddButton OnAdd=@(() => StartAddTVID()) FieldName="@("another TV ID")" VisibleCondition="@(Consumer.TVIDs?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
 
-            <h5>
-                Vehicle Identification Number (VIN)
-                <i class="bi bi-question-circle ms-2 tooltip-icon" data-tooltip="A VIN is a 17-character code, which is a unique identifying code given to a specific vehicle when it's manufactured."></i>
-            </h5>
+            <div class="position-relative">
+                <h5>
+                    Vehicle Identification Number (VIN)
+                    <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("vin")'></i>
+                </h5>
+                @if (activeTooltip == "vin")
+                {
+                    <div class="tooltip-box tooltip-vin" @onclick:stopPropagation="true">
+                        A VIN is a 17-character code, which is a unique identifying code given to a specific vehicle when it's manufactured.
+                        <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
+                    </div>
+                }
+            </div>
             @foreach (var vin in Consumer.VINs)
             {
                 <div class="data-field">
@@ -403,103 +432,112 @@
 
 
         </div>
-
-    </div>
-    <div class="consent-checkbox mb-3">
-        <input type="checkbox" class="consent-checkbox-input" @bind="AuthorizedAgent" id="IsAuthorizedAgentDashboard" disabled="@HasExistingAgentData" />
-        <label class="consent-checkbox-label" for="IsAuthorizedAgentDashboard">
-            Check this if you're submitting this information for someone else.
-        </label>
-    </div>
-
-    @if (AuthorizedAgent)
-    {
-        @if (Consumer?.Agents != null && !string.IsNullOrEmpty(Consumer.Agents.FirstName))
+        <div class="consent-checkbox mb-3">
+            <input type="checkbox" class="consent-checkbox-input" @bind="AuthorizedAgent" id="IsAuthorizedAgentDashboard" disabled="@HasExistingAgentData" />
+            <label class="consent-checkbox-label" for="IsAuthorizedAgentDashboard">
+                Check this if you're submitting this information for someone else.
+            </label>
+        </div>
+        @if (AuthorizedAgent)
         {
-            <!-- Display existing agent information as read-only when data exists -->
-            <div class="data-field">
-                <div class="field-value">
-                    <strong>Name:</strong> @Consumer.Agents.FirstName @Consumer.Agents.LastName
-                </div>
-            </div>
-            <div class="data-field">
-                <div class="field-value">
-                    <strong>Email:</strong> @Consumer.Agents.Email
-                </div>
-            </div>
-            @if (!string.IsNullOrEmpty(Consumer.Agents.BusinessName))
+            @if (Consumer?.Agents != null && !string.IsNullOrEmpty(Consumer.Agents.FirstName))
             {
+                <!-- Display existing agent information as read-only when data exists -->
                 <div class="data-field">
                     <div class="field-value">
-                        <strong>Trade Name:</strong> @Consumer.Agents.BusinessName
+                        <strong>Name:</strong> @Consumer.Agents.FirstName @Consumer.Agents.LastName
+                    </div>
+                </div>
+                <div class="data-field @(!string.IsNullOrEmpty(Consumer.Agents.BusinessName) ? "" : "mb-4")">
+                    <div class="field-value">
+                        <strong>Email:</strong> @Consumer.Agents.Email
+                    </div>
+                </div>
+                @if (!string.IsNullOrEmpty(Consumer.Agents.BusinessName))
+                {
+                    <div class="data-field mb-4">
+                        <div class="field-value">
+                            <strong>Trade Name:</strong> @Consumer.Agents.BusinessName
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div>
+                    <h5>Name<sup class="text-danger">*</sup></h5>
+                </div>
+                <div class="data-field">
+
+                    <div class="row">
+                        <div class="col-6 pe-3">
+                            <label for="agentFirstNameDashboard" class="form-label fw-semibold">
+                                First name
+                            </label>
+                            <InputText style="width:250px" id="agentFirstNameDashboard"
+                                       @bind-Value="formDto.Agents!.FirstName"
+                                       class="form-control" maxlength="256" required />
+                            @if (string.IsNullOrWhiteSpace(formDto.Agents?.FirstName) && showRequiredErrors)
+                            {
+                                <div class="text-danger small">First Name is required.</div>
+                            }
+                        </div>
+                        <div class="col-6 ps-3">
+                            <label for="agentLastNameDashboard" class="form-label fw-semibold">
+                                Last name
+                            </label>
+                            <InputText style="width:250px" id="agentLastNameDashboard"
+                                       @bind-Value="formDto.Agents!.LastName"
+                                       class="form-control" maxlength="256" required />
+                            @if (string.IsNullOrWhiteSpace(formDto.Agents?.LastName) && showRequiredErrors)
+                            {
+                                <div class="text-danger small">Last Name is required.</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Agent Email Field -->
+                <div class="data-field">
+                    <div class="col-6">
+                        <label for="agentEmailDashboard" class="form-label fw-semibold">
+                            Email address<sup class="text-danger">*</sup>
+                        </label>
+                        <InputText style="width:300px" id="agentEmailDashboard"
+                                   @bind-Value="formDto.Agents!.Email"
+                                   class="form-control" maxlength="256" required />
+                        @if (string.IsNullOrWhiteSpace(formDto.Agents?.Email) && showRequiredErrors)
+                        {
+                            <div class="text-danger small">Email address is required.</div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Agent Business Name Field -->
+                <div class="data-field mb-4">
+                    <div class="col-6">
+                        <label for="agentBusinessNameDashboard" class="form-label fw-semibold">
+                            Trade name (if you're a business)
+                        </label>
+                        <InputText style="width:300px" id="agentBusinessNameDashboard"
+                                   @bind-Value="formDto.Agents!.BusinessName"
+                                   class="form-control" maxlength="256" />
                     </div>
                 </div>
             }
         }
-        else
+        @if (NavigationStateService.HasRequestId && currentDropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
         {
-            <div>
-                <h5>Name<sup class="text-danger">*</sup></h5>
-            </div>
-            <div class="data-field">
-
-                <div class="row">
-                    <div class="col-6 pe-3">
-                        <label for="agentFirstNameDashboard" class="form-label fw-semibold">
-                            First name
-                        </label>
-                        <InputText style="width:250px" id="agentFirstNameDashboard"
-                        @bind-Value="formDto.Agents!.FirstName"
-                        class="form-control" maxlength="256" required />
-                        @if (string.IsNullOrWhiteSpace(formDto.Agents?.FirstName) && showRequiredErrors)
-                        {
-                            <div class="text-danger small">First Name is required.</div>
-                        }
-                    </div>
-                    <div class="col-6 ps-3">
-                        <label for="agentLastNameDashboard" class="form-label fw-semibold">
-                            Last name
-                        </label>
-                        <InputText style="width:250px" id="agentLastNameDashboard"
-                        @bind-Value="formDto.Agents!.LastName"
-                        class="form-control" maxlength="256" required />
-                        @if (string.IsNullOrWhiteSpace(formDto.Agents?.LastName) && showRequiredErrors)
-                        {
-                            <div class="text-danger small">Last Name is required.</div>
-                        }
-                    </div>
-                </div>
-            </div>
-
-            <!-- Agent Email Field -->
-            <div class="data-field">
-                <div class="col-6">
-                    <label for="agentEmailDashboard" class="form-label fw-semibold">
-                        Email address<sup class="text-danger">*</sup>
-                    </label>
-                    <InputText style="width:300px" id="agentEmailDashboard"
-                    @bind-Value="formDto.Agents!.Email"
-                    class="form-control" maxlength="256" required />
-                    @if (string.IsNullOrWhiteSpace(formDto.Agents?.Email) && showRequiredErrors)
-                    {
-                        <div class="text-danger small">Email address is required.</div>
-                    }
-                </div>
-            </div>
-
-            <!-- Agent Business Name Field -->
-            <div class="data-field">
-                <div class="col-6">
-                    <label for="agentBusinessNameDashboard" class="form-label fw-semibold">
-                        Trade name (if you're a business)
-                    </label>
-                    <InputText style="width:300px" id="agentBusinessNameDashboard"
-                    @bind-Value="formDto.Agents!.BusinessName"
-                    class="form-control" maxlength="256" />
-                </div>
+            <div class="note-section mb-3">
+                <p class="note-text">
+                    <strong>Note:</strong> Your previous request is still being processed. Your updates will be made available to data brokers on @GetProcessDate().
+                </p>
             </div>
         }
-    }
+    </div>
+    
+
+    
     <!-- Error and Success Messages -->
     @if (showSubmitError)
     {
@@ -566,14 +604,7 @@
     }
 
     <!-- Note about previous request processing -->
-    @if (NavigationStateService.HasRequestId && currentDropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
-    {
-        <div class="note-section mb-3">
-            <p class="note-text">
-                <strong>Note:</strong> Your previous request is still being processed. Your updates will be made available to data brokers on @GetProcessDate().
-            </p>
-        </div>
-    }
+    
 
     <div class="action-buttons">
         <button type="submit" class="btn-submit" @onclick="HandleSubmitRequest">Submit New Request</button>
@@ -591,6 +622,12 @@
         <a class="link" @onclick="NavigateToDataBrokerList" @onclick:preventDefault>data broker list.</a>
     </div>
 </EditForm>
+
+@* Close tooltip when clicking outside *@
+@if (!string.IsNullOrEmpty(activeTooltip))
+{
+    <div class="tooltip-overlay" @onclick="CloseTooltip"></div>
+}
 
 <Consumerreviewmodal IsVisible="isReviewModalVisible"
 IsVisibleChanged="HandleReviewModalVisibilityChanged"
@@ -672,6 +709,8 @@ OnMarkVerified="ClearVerifyingStates" />
     private ConsumerTVIDDto newTVID = new();
     private ConsumerVINDto newVIN = new();
 
+    // Tooltip state management
+    private string activeTooltip = string.Empty;
 
     // Property to check if existing agent data exists
     private bool HasExistingAgentData => Consumer?.Agents != null && !string.IsNullOrEmpty(Consumer.Agents.FirstName);
@@ -1177,10 +1216,10 @@ OnMarkVerified="ClearVerifyingStates" />
 
                 editContext = new EditContext(formDto);
                 newlyAddedFieldIds.Clear();
-
-                successMessage = "Your deletion request data saved successfully.";
-                showSuccessMessage = true;
                 StateHasChanged();
+                
+                // Navigate to DropRequestPage after successful save
+                NavigationManager.NavigateTo("/droprequest", forceLoad: true);
             }
         }
         catch (Exception ex)
@@ -1799,5 +1838,17 @@ OnMarkVerified="ClearVerifyingStates" />
         // Get the drop request creation date and add 45 days
         var processDate = currentDropRequestCreatedAt.Value.AddDays(45);
         return processDate.ToString("MM/dd/yyyy");
+    }
+
+    private void ToggleTooltip(string tooltipId)
+    {
+        activeTooltip = activeTooltip == tooltipId ? string.Empty : tooltipId;
+        StateHasChanged();
+    }
+
+    private void CloseTooltip()
+    {
+        activeTooltip = string.Empty;
+        StateHasChanged();
     }
 }

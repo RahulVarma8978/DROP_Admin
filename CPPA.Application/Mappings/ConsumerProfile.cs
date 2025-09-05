@@ -38,7 +38,7 @@ namespace CPPA.Application.Consumers.Mappings
 
             CreateMap<ConsumerDeviceDto, ConsumerDevice>()
                 .ForMember(dest => dest.DeletionStatusId, opt => opt.MapFrom(src => DeletionStatusIds.ReadyForDeletion))
-                .ForMember(dest => dest.CategoryId,opt => opt.MapFrom(src => src.CategoryId))
+               
                 .ForMember(dest => dest.DeviceInfo, opt => opt.MapFrom(src => src.DeviceIdentifier));
 
 

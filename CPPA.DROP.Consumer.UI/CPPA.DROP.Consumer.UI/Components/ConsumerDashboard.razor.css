@@ -281,55 +281,60 @@
     color: #333;
 }
 
-/* Tooltip Styles */
-.tooltip-icon {
-    color: #046B99;
-    cursor: pointer;
-    position: relative;
-    font-size: 16px;
+
+.tooltip-box {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    padding: 16px;
+    width: 450px;
+    z-index: 1000;
+    margin-top: 8px;
+    position: absolute;
 }
 
-    .tooltip-icon[data-tooltip]:hover::after {
-        content: attr(data-tooltip);
-        position: absolute;
-        bottom: 125%;
-        left: 50%;
-        transform: translateX(-50%);
-        background-color: white;
-        color: black;
-        padding: 12px 16px;
-        border-radius: 8px;
-        border: 1px solid #ddd;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        white-space: normal;
-        width: 300px;
-        text-align: left;
+    .tooltip-box p {
+        margin: 0;
         font-size: 14px;
         font-weight: normal;
         line-height: 1.4;
-        z-index: 1000;
-        opacity: 1;
-        visibility: visible;
-        transition: opacity 0.3s, visibility 0.3s;
+        color: #4a4a4a;
     }
 
-    .tooltip-icon[data-tooltip]:hover::before {
-        content: "";
-        position: absolute;
-        bottom: 115%;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 0;
-        height: 0;
-        border-left: 8px solid transparent;
-        border-right: 8px solid transparent;
-        border-top: 8px solid white;
-        z-index: 1001;
+.tooltip-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: none;
+    border: none;
+    font-size: 35px;
+    cursor: pointer;
+    color: #999;
+    line-height: 1;
+    padding: 0;
+}
+
+    .tooltip-close:hover {
+        color: #333;
     }
 
-    .tooltip-icon[data-tooltip]::after,
-    .tooltip-icon[data-tooltip]::before {
-        opacity: 0;
-        visibility: hidden;
-        transition: opacity 0.3s, visibility 0.3s;
-    }
+.position-relative {
+    position: relative;
+    display: inline-block;
+    margin-top:15px;
+}
+.tooltip-maid {
+    top: -155px;
+    left: 290px;
+}
+
+.tooltip-tvid {
+    top: -160px;
+    left: 180px;
+}
+
+.tooltip-vin {
+    top: -100px;
+    left: 340px;
+}
