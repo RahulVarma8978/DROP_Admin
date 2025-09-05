@@ -11,6 +11,7 @@
                 <h5 class="modal-title">Review and submit</h5>
                 <button type="button" class="btn-close" @onclick="Close"></button>
             </div>
+
             <div class="stepper-wrapper">
                 <div class="step">
                     <div class="step-circle active"></div>
@@ -27,6 +28,7 @@
                     <div class="step-label active">Submit request</div>
                 </div>
             </div>
+
             <div class="modal-body">
                 <p class="mb-4">
                     You can add more personal data at any time. Keep in mind: new information may not be
@@ -34,85 +36,89 @@
                 </p>
 
                 <div class="review-data-grid">
+                    <!-- Row 1 -->
                     <div class="row">
                         <div class="col-6">
-                           
-                                <div class="field-group mb-4">
-                                    <div class="field-label"><strong>Name</strong></div>
-                                    <div class="field-value">
-                                        @foreach (var name in Names)
-                                        {
-                                            <div>@(ShouldShowActualValue(name) ? name.GetValue() : name.GetFilteredNameValue())</div>
-                                        }
-                                    </div>
+                            <div class="field-group mb-4">
+                                <div class="field-label"><h5>Name</h5></div>
+                                <div class="field-value">
+                                    @foreach (var name in Names)
+                                    {
+                                        <div>@(ShouldShowActualValue(name) ? name.GetValue() : name.GetFilteredNameValue())</div>
+                                    }
                                 </div>
-                            
-
-                            
-                                <div class="field-group mb-4">
-                                    <div class="field-label"><strong>Date of birth</strong></div>
-                                    <div class="field-value">@DateOfBirthExtensions.GetFilteredDateValue(DateOfBirth)</div>
-                                </div>
-                            
-
-                            
-                                <div class="field-group mb-4">
-                                    <div class="field-label"><strong>ZIP/postal code</strong></div>
-                                    <div class="field-value">
-                                        @foreach (var zip in ZipCodes)
-                                        {
-                                            <div>@(ShouldShowActualValue(zip) ? zip.GetValue() : zip.GetFilteredZipCodeValue())</div>
-                                        }
-                                    </div>
-                                </div>
-                            
+                            </div>
                         </div>
+
                         <div class="col-6">
-                            
-                                <div class="field-group mb-4">
-                                    <div class="field-label"><strong>Email address</strong></div>
-                                    <div class="field-value">
-                                        @foreach (var email in EmailAddresses)
-                                        {
-                                            <div>@(ShouldShowActualValue(email) ? email.GetValue() : email.GetFilteredEmailValue())</div>
-                                        }
-                                    </div>
+                            <div class="field-group mb-4">
+                                <div class="field-label"><h5>Email address</h5></div>
+                                <div class="field-value">
+                                    @foreach (var email in EmailAddresses)
+                                    {
+                                        <div>@(ShouldShowActualValue(email) ? email.GetValue() : email.GetFilteredEmailValue())</div>
+                                    }
                                 </div>
-                            
+                            </div>
+                        </div>
+                    </div>
 
-                           
-                                <div class="field-group mb-4">
-                                    <div class="field-label"><strong>Phone number</strong></div>
-                                    <div class="field-value">
-                                        @foreach (var phone in PhoneNumbers)
-                                        {
-                                            <div>@(ShouldShowActualValue(phone) ? phone.GetValue() : phone.GetFilteredPhoneValue())</div>
-                                        }
-                                    </div>
-                                </div>
-                            
+                    <!-- Row 2 -->
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="field-group mb-4">
+                                <div class="field-label"><h5>Date of birth</h5></div>
+                                <div class="field-value">@DateOfBirthExtensions.GetFilteredDateValue(DateOfBirth)</div>
+                            </div>
+                        </div>
 
-                           
-                                <div class="field-group mb-4">
-                                    <div class="field-label"><strong>Mobile Advertising ID</strong></div>
-                                    <div class="field-value">
-                                        @foreach (var device in DeviceIdentifiers)
-                                        {
-                                            <div>@(ShouldShowActualValue(device) ? device.GetValue() : device.GetFilteredDeviceValue())</div>
-                                        }
-                                    </div>
+                        <div class="col-6">
+                            <div class="field-group mb-4">
+                                <div class="field-label"><h5>Phone number</h5></div>
+                                <div class="field-value">
+                                    @foreach (var phone in PhoneNumbers)
+                                    {
+                                        <div>@(ShouldShowActualValue(phone) ? phone.GetValue() : phone.GetFilteredPhoneValue())</div>
+                                    }
                                 </div>
-                            
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 3 -->
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="field-group mb-4">
+                                <div class="field-label"><h5>ZIP/postal code</h5></div>
+                                <div class="field-value">
+                                    @foreach (var zip in ZipCodes)
+                                    {
+                                        <div>@(ShouldShowActualValue(zip) ? zip.GetValue() : zip.GetFilteredZipCodeValue())</div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="field-group mb-4">
+                                <div class="field-label"><h5>Mobile Advertising ID</h5></div>
+                                <div class="field-value">
+                                    @foreach (var device in DeviceIdentifiers)
+                                    {
+                                        <div>@(ShouldShowActualValue(device) ? device.GetValue() : device.GetFilteredDeviceValue())</div>
+                                    }
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="modal-footer">
 
-                    <button type="button" class="btn btn-primary" @onclick="SubmitRequest">Submit</button>
-                <button type="button" class="btn button-primary" @onclick="Close">Go back</button>
-                    <div class="link">
-                    <ExitDropComponent OnExitRequested="ExitDrop" />
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" @onclick="SubmitRequest">Submit</button>
+                <button type="button" class="btn btn-primary" @onclick="Close">Go back</button>
+                <div class="link">
+                    <ExitDropComponent OnExitRequested="ExitDrop"/>
                 </div>
             </div>
         </div>

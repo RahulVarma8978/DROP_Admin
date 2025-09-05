@@ -3,20 +3,13 @@ using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.Infrastructure.Messaging;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Interfaces;
-using iText.IO.Image;
-using iText.Kernel.Colors;
-using iText.Kernel.Geom;
+using iText.Html2pdf;
 using iText.Kernel.Pdf;
-using iText.Layout;
-using iText.Layout.Element;
-using iText.Layout.Properties;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using Npgsql.Internal;
 using System.Linq.Expressions;
-using System.Text.Json;
 
 namespace CPPA.DROP.Admin.API.Controllers
 {
@@ -46,7 +39,7 @@ namespace CPPA.DROP.Admin.API.Controllers
         {
             try
             {
-
+                _logger.LogInformation("DataBroker Admin API - GetDropdownData - Started");
                 Expression<Func<DatabrokerPayment, object>>[] includes =
              {
                     e => e.PaymentStatus,
@@ -62,17 +55,20 @@ namespace CPPA.DROP.Admin.API.Controllers
                 var dbQueryDataBroker = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerReadDto>(result.DatabrokerId);
                 var databrokerResult = await _mediator.Send(dbQueryDataBroker, cancellationToken);
 
-                string addressLine =string.Empty;
+                string addressLine = string.Empty;
+                string city = string.Empty;
+                string state = string.Empty;
+                string zip = string.Empty;
                 if (!string.IsNullOrWhiteSpace(databrokerResult?.Address))
                 {
-                    using JsonDocument doc = JsonDocument.Parse(databrokerResult?.Address);
-                    addressLine = string.Join(", ",
-                       doc.RootElement.EnumerateObject()
-                           .Select(prop => prop.Value.GetString())
-                   );
+                    var address = System.Text.Json.JsonSerializer.Deserialize<AddressDto>(databrokerResult.Address);
+                    city = address?.City;
+                    state = address?.State;
+                    addressLine = address?.Street;
+                    zip = address?.ZipCode;
                 }
-               
-                var pdfBytes = GenerateInvoice(new InvoiceRequestDto
+                _logger.LogInformation("DataBroker Admin API - pdfBytes - Started");
+                var pdfBytes = GenerateInvoicePdf(new InvoiceRequestDto
                 {
                     AmountDue = Convert.ToDecimal(result.Amount),
                     BusinessAddress = addressLine,
@@ -80,9 +76,12 @@ namespace CPPA.DROP.Admin.API.Controllers
                     BusinessWebsite = databrokerResult?.PrimaryWebSite,
                     ContactEmail = databrokerResult?.PointOfContactEmailAddress,
                     DueDate = result.FinancialYear.DueDate,
-                    InvoiceDate = result.PaymentDate
+                    InvoiceDate = result.PaymentDate,
+                    City = city,
+                    State = state,
+                    Zip = zip
                 });
-
+                _logger.LogInformation("DataBroker Admin API - pdfBytes - End");
 
                 await _messageBusService.PublishAsync(
                     message: $"DropdownFetched|{_actor}",
@@ -100,103 +99,45 @@ namespace CPPA.DROP.Admin.API.Controllers
         }
 
 
-        private byte[] GenerateInvoice(InvoiceRequestDto request)
+        private byte[] GenerateInvoicePdf(InvoiceRequestDto invoice)
         {
-            using var ms = new MemoryStream();
-            var writer = new PdfWriter(ms);
-            var pdf = new PdfDocument(writer);
-            var doc = new Document(pdf, PageSize.A4);
+            // Load HTML template
+            _logger.LogInformation("DataBroker Admin API - GenerateInvoicePdf - Started");
+            // string htmlTemplate = System.IO.File.ReadAllText("HtmlTemplate\\Invoice.html");
+            var templatePath = Path.Combine(AppContext.BaseDirectory, "HtmlTemplate", "Invoice.html");
+            string htmlTemplate = System.IO.File.ReadAllText(templatePath);
 
-            doc.SetMargins(30, 30, 30, 30);
+            // Replace placeholders with actual values
+            string htmlContent = htmlTemplate
+                .Replace("{{BusinessName}}", invoice.BusinessName)
+                .Replace("{{BusinessAddress}}", invoice.BusinessAddress)
+                .Replace("{{BusinessWebsite}}", invoice.BusinessWebsite)
+                .Replace("{{ContactEmail}}", invoice.ContactEmail)
+                .Replace("{{InvoiceDate}}", invoice.InvoiceDate.ToString("MM/dd/yyyy"))
+                .Replace("{{DueDate}}", invoice.DueDate.ToString("MMMM dd yyyy"))
+                .Replace("{{AmountDue}}", invoice.AmountDue.ToString())
+                .Replace("{{City}}", invoice.City)
+                .Replace("{{State}}", invoice.State)
+                .Replace("{{Zip}}", invoice.Zip);
 
-
-
-
-            string logoPath = Directory.GetCurrentDirectory() + "\\Images\\CPPAlogo.png";
-            if (System.IO.File.Exists(logoPath))
+            _logger.LogInformation(htmlContent);
+            // Convert to PDF in memory and return byte[]
+            using (var memoryStream = new MemoryStream())
             {
-                var logoData = ImageDataFactory.Create(logoPath);
-                var logo = new Image(logoData).ScaleAbsolute(200, 100).SetHorizontalAlignment(HorizontalAlignment.LEFT);
-                doc.Add(logo);
+                var writer = new PdfWriter(memoryStream);
+                var pdf = new PdfDocument(writer);
+                var document = new iText.Layout.Document(pdf, iText.Kernel.Geom.PageSize.LETTER);
+
+                var properties = new ConverterProperties();
+                HtmlConverter.ConvertToPdf(htmlContent, pdf, properties);
+
+                document.Close();
+                _logger.LogInformation("DataBroker Admin API - GenerateInvoicePdf - End");
+                return memoryStream.ToArray();
             }
 
-            // Title
-            doc.Add(new Paragraph("INVOICE")
-                .SetFontSize(22)
-                .SimulateBold()
-                .SetTextAlignment(TextAlignment.CENTER)
-                .SetMarginBottom(20));
-
-            // Header Info
-            doc.Add(new Paragraph("State of California\nCalifornia Privacy Protection Agency\nDivision of Administration")
-                .SetFontSize(12)
-                .SimulateBold()
-                .SetMarginBottom(10));
-
-            doc.Add(new Paragraph("Data Broker Registry Program\n400 R Street, Suite 350\nSacramento, CA 95811\ndatabrokers@cppa.ca.gov")
-                .SetFontSize(10)
-                .SetMarginBottom(15));
-
-            // Invoice Meta Table
-            var invoiceMetaTable = new Table(2).UseAllAvailableWidth();
-            invoiceMetaTable.AddCell(CreateCell("Invoice Date:"));
-            invoiceMetaTable.AddCell(CreateCell(request.InvoiceDate.ToString("MMMM dd, yyyy")));
-            invoiceMetaTable.AddCell(CreateCell("Due Date:"));
-            invoiceMetaTable.AddCell(CreateCell(request.DueDate.ToString("MMMM dd, yyyy")));
-            doc.Add(invoiceMetaTable.SetMarginBottom(20));
-
-            // Broker Info
-            doc.Add(new Paragraph("Broker Registration Information").SimulateBold().SetFontSize(12).SetMarginBottom(10));
-
-            var brokerTable = new Table(2).UseAllAvailableWidth();
-            brokerTable.AddCell(CreateCell("Business Name:"));
-            brokerTable.AddCell(CreateCell(request.BusinessName ?? string.Empty));
-            brokerTable.AddCell(CreateCell("Business Address:"));
-            brokerTable.AddCell(CreateCell(request.BusinessAddress ?? string.Empty));
-            brokerTable.AddCell(CreateCell("Business Website:"));
-            brokerTable.AddCell(CreateCell(request.BusinessWebsite ?? string.Empty));
-            brokerTable.AddCell(CreateCell("Contact Email:"));
-            brokerTable.AddCell(CreateCell(request.ContactEmail ?? string.Empty));
-            doc.Add(brokerTable.SetMarginBottom(20));
-
-            // Description Table
-            doc.Add(new Paragraph("Fee Details").SimulateBold().SetFontSize(12).SetMarginBottom(5));
-
-            var table = new Table(new float[] { 4, 1 }).UseAllAvailableWidth();
-            table.AddHeaderCell(CreateHeader("Description"));
-            table.AddHeaderCell(CreateHeader("Price"));
-            table.AddCell(CreateCell("2025 Data Broker Initial Registration Fee"));
-            table.AddCell(CreateCell($"${request.AmountDue:0.00}"));
-            doc.Add(table.SetMarginBottom(20));
-
-            // Total Amount
-            var totalTable = new Table(2).UseAllAvailableWidth();
-            totalTable.AddCell(CreateCell("Amount Due:", bold: true));
-            totalTable.AddCell(CreateCell($"${request.AmountDue:0.00}", bold: true));
-            doc.Add(totalTable.SetMarginBottom(20));
-
-            // Footer
-            doc.Add(new Paragraph("Registration is complete on the date the check ($6,600.00) and invoice are postmarked to the Agency, contingent on funds being successfully deposited.")
-                .SetFontSize(9)
-                .SetBackgroundColor(ColorConstants.LIGHT_GRAY)
-                .SetPadding(10));
-
-            doc.Close();
-            return ms.ToArray();
         }
 
-        private Cell CreateCell(string text, bool bold = false)
-        {
-            var cell = new Cell().Add(new Paragraph(text));
-            if (bold) cell.SimulateBold();
-            cell.SetPadding(5);
-            return cell;
-        }
-
-        private Cell CreateHeader(string text)
-        {
-            return new Cell().Add(new Paragraph(text).SimulateBold()).SetBackgroundColor(ColorConstants.LIGHT_GRAY).SetPadding(5);
-        }
 
     }
 }

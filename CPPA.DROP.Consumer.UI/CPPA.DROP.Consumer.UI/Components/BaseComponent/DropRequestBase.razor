@@ -57,6 +57,7 @@
     [Parameter] public ConsumerIdentityFormDto formDto { get; set; } = new();
     [Inject] private EmailVerificationApiService EmailVerificationApiService { get; set; } = default!;
     [Inject] private PhoneVerificationApiService PhoneVerificationApiService { get; set; } = default!;
+    [Inject] private SpinnerService SpinnerService { get; set; } = default!;
 
     [Parameter] public Func<string>? GetUserId { get; set; } = () => string.Empty;
     [Parameter] public EventCallback OnMarkVerified { get; set; }
@@ -150,26 +151,26 @@
             {
                 ConsumerGuid = formDto.ConsumerGuid,
                 Names = formDto.Names
-                        .Where(name => !string.IsNullOrWhiteSpace(name.FirstName) && !string.IsNullOrWhiteSpace(name.LastName))
-                        .ToList(),
+                            .Where(name => !string.IsNullOrWhiteSpace(name.FirstName) && !string.IsNullOrWhiteSpace(name.LastName))
+                            .ToList(),
 
                 DateOfBirth = formDto.DateOfBirth,
 
                 ZipCodes = formDto.ZipCodes
-                        .Where(zip => !string.IsNullOrWhiteSpace(zip.ZipCode))
-                        .ToList(),
+                            .Where(zip => !string.IsNullOrWhiteSpace(zip.ZipCode))
+                            .ToList(),
 
                 EmailAddresses = formDto.EmailAddresses
-                        .Where(email => !string.IsNullOrWhiteSpace(email.Email))
-                        .ToList(),
+                            .Where(email => !string.IsNullOrWhiteSpace(email.Email))
+                            .ToList(),
 
                 PhoneNumbers = formDto.PhoneNumbers
-                        .Where(phone => !string.IsNullOrWhiteSpace(phone.PhoneNumber))
-                        .ToList(),
+                            .Where(phone => !string.IsNullOrWhiteSpace(phone.PhoneNumber))
+                            .ToList(),
 
                 DeviceIdentifiers = formDto.DeviceIdentifiers
-                        .Where(device => !string.IsNullOrWhiteSpace(device.DeviceIdentifier))
-                        .ToList(),
+                            .Where(device => !string.IsNullOrWhiteSpace(device.DeviceIdentifier))
+                            .ToList(),
 
                 AuthorizedAgent = formDto.AuthorizedAgent
             };
@@ -422,6 +423,12 @@
             // Hide consent modal
             await consentModal!.HidepopupAsync();
 
+            // Show spinner for email and phone verification processes
+            if (channel == "email" || channel == "phone" || channel == "voice")
+            {
+                SpinnerService.Show();
+            }
+
             // Set up verification code modal
             await verificationCodeModal!.SetChannel(channel);
 
@@ -447,9 +454,21 @@
             {
                 await verificationCodeModal.ShowpopupAsync();
             }
+
+            // Hide spinner after OTP popup is shown
+            if (channel == "email" || channel == "phone" || channel == "voice")
+            {
+                SpinnerService.Hide();
+            }
         }
         catch (Exception ex)
         {
+            // Hide spinner on error
+            if (channel == "email" || channel == "phone" || channel == "voice")
+            {
+                SpinnerService.Hide();
+            }
+
             isInfoBeingVerified = false;
             var errorMessage = MapErrorMessage(ex.Message);
             await verificationCodeModal!.SetErrorMessage(errorMessage);

@@ -42,7 +42,9 @@
             <p>We'll only use the information you provide to resolve your matter.</p>
             <p>We'll do our best to respond to you in approximately two weeks.</p>
         </div>
-
+        <div class="mb-4">
+            <strong><sup class="text-danger">*</sup>Required fields</strong>
+        </div>
         <EditForm Model="complaint" OnValidSubmit="HandleValidSubmit" FormName="ComplaintRequest">
             <DataAnnotationsValidator />
 
@@ -75,21 +77,27 @@
             <div class="mb-4">
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <span class="text-danger">* </span><label for="firstName" class="form-label fw-semibold">Name</label>
+                        <label for="firstName" class="form-label fw-semibold">
+                            Name<sup class="text-danger">*</sup>
+                        </label>
                         <InputText id="firstName" class="form-control" @bind-Value="complaint.ContactFirstName" />
                         <ValidationMessage For="@(() => complaint.ContactFirstName)" />
                     </div>
                 </div>
             </div>
 
+
             <div class="row">
                 <div class="col-md-6">
                     <div class="mb-3">
-                        <span class="text-danger">* </span><label for="email" class="form-label fw-semibold">Email address</label>
+                        <label for="email" class="form-label fw-semibold">
+                            Email address<sup class="text-danger">*</sup>
+                        </label>
                         <InputText id="email" class="form-control" @bind-Value="complaint.ContactEmail" />
                         <ValidationMessage For="@(() => complaint.ContactEmail)" />
                     </div>
                 </div>
+
                 <div class="row">
                 <div class="col-md-4">
                     <div class="mb-3">
@@ -104,7 +112,9 @@
             <div class="row">
                 <div class="col-md-6">
                     <div class="mb-3">
-                        <span class="text-danger">*</span><label for="reason" class="form-label fw-semibold">Reason you're contacting us</label>
+                        <label for="reason" class="form-label fw-semibold">
+                            Reason you're contacting us<sup class="text-danger">*</sup>
+                        </label>
                         <select id="reason" class="form-select" @bind="complaint.ContactReasonId">
                             <option selected>Choose from these options</option>
                             <option value="@ComplaintReasonIds.Issueswithidentityverification">Issues with identity verification</option>
@@ -122,11 +132,14 @@
             <div class="row">
                 <div class="col-md-8">
                     <div class="mb-4">
-                        <span class="text-danger">* </span><label for="additionalInfo" class="form-label fw-semibold">How can we help?</label>
+                        <label for="additionalInfo" class="form-label fw-semibold">
+                            How can we help?<sup class="text-danger">*</sup>
+                        </label>
                         <InputTextArea id="additionalInfo" class="form-control" @bind-Value="complaint.AdditionalInformation" rows="5" />
                         <ValidationMessage For="@(() => complaint.AdditionalInformation)" />
                     </div>
                 </div>
+
             </div>
 
             <div class="mb-5">
@@ -184,10 +197,9 @@ else
             var givenName = user.FindFirst("given_name")?.Value ?? user.FindFirst(ClaimTypes.GivenName)?.Value;
             var email = user.FindFirst("email")?.Value ?? user.FindFirst(ClaimTypes.Email)?.Value;
             var phoneNumber = user.FindFirst("phone_number")?.Value;
-
+            var fullName = $"{givenName} {familyName}".Trim();
             // Set values if available
-            complaint.ContactLastName = familyName ?? "";
-            complaint.ContactFirstName = givenName ?? "";
+            complaint.ContactFirstName = fullName;
             complaint.ContactEmail = email ?? "";
 
             // Process phone number - remove +1 if present

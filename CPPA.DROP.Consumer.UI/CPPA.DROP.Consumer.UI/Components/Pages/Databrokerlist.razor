@@ -250,12 +250,12 @@
             </div>
             <div class="popup-header">
                 <h3>@(selectedDataBroker?.DatabrokerName ?? "Data Broker")</h3>
-                
+
             </div>
             <div class="popup-body">
                 <h4><strong>Data Broker ID: @(selectedDataBroker?.DatabrokerId.ToString() ?? "N/A")</strong></h4>
 
-                
+
                 <p>Here is a full list of the data brokers website URLs:</p>
                 <ul>
                     <li><p>@(selectedDataBroker?.PrimaryWebsite)</p></li>
@@ -606,6 +606,8 @@
 
     private void ReturnToPreviousPage()
     {
+        // Navigate back to the drop request page
+        // The form data will be restored from SharedRequestService
         NavigationManager.NavigateTo("/droprequest");
     }
 

@@ -24,6 +24,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    margin-left:-1pc;
 }
 
 .lock-icon {
@@ -65,7 +66,10 @@
     }
         .cppa-nav-item ::deep .nav-link:hover {
             background-color: #50667C;
-        }    
+        }
+        .cppa-nav-item ::deep a.active {
+            background-color: #50667C;
+        }
 
 .nav-scrollable {
     display: none;

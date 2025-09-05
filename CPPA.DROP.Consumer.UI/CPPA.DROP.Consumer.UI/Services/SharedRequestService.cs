@@ -2,9 +2,11 @@
 using System.Collections.Generic;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using System.Text.Json;
 using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.JSInterop;
 
 namespace CPPA.DROP.Consumer.UI.Services
 {
@@ -29,11 +31,13 @@ namespace CPPA.DROP.Consumer.UI.Services
 
         private readonly AuthenticationStateProvider _authStateProvider;
         private readonly ConsumerApiClient _consumerApiClient;
+        private readonly IJSRuntime _jsRuntime;
 
-        public SharedRequestService(AuthenticationStateProvider authStateProvider, ConsumerApiClient consumerApiClient)
+        public SharedRequestService(AuthenticationStateProvider authStateProvider, ConsumerApiClient consumerApiClient, IJSRuntime jsRuntime)
         {
             _authStateProvider = authStateProvider;
             _consumerApiClient = consumerApiClient;
+            _jsRuntime = jsRuntime;
         }
 
         // Method to update the RequestID
@@ -60,23 +64,93 @@ namespace CPPA.DROP.Consumer.UI.Services
         }
 
         // Save form data for navigation
-        public void SaveFormData(ConsumerIdentityFormDto formData)
+        public async Task SaveFormDataAsync(ConsumerIdentityFormDto formData)
         {
             StoredFormData = formData;
+            try
+            {
+                var jsonData = JsonSerializer.Serialize(formData, new JsonSerializerOptions
+                {
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                    WriteIndented = true
+                });
+                await _jsRuntime.InvokeVoidAsync("localStorage.setItem", "storedFormData", jsonData);
+            }
+            catch (Exception)
+            {
+                // Fallback to in-memory storage if localStorage fails
+            }
         }
 
         // Retrieve and clear stored form data
-        public ConsumerIdentityFormDto? GetAndClearStoredFormData()
+        public async Task<ConsumerIdentityFormDto?> GetAndClearStoredFormDataAsync()
         {
+            // First try to get from localStorage
+            try
+            {
+                var jsonData = await _jsRuntime.InvokeAsync<string>("localStorage.getItem", "storedFormData");
+                if (!string.IsNullOrEmpty(jsonData))
+                {
+                    var formData = JsonSerializer.Deserialize<ConsumerIdentityFormDto>(jsonData, new JsonSerializerOptions
+                    {
+                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                    });
+
+                    // Clear from localStorage
+                    await _jsRuntime.InvokeVoidAsync("localStorage.removeItem", "storedFormData");
+
+                    // Also clear from memory
+                    StoredFormData = null;
+
+                    return formData;
+                }
+            }
+            catch (Exception)
+            {
+                // Fallback to in-memory storage
+            }
+
+            // Fallback to in-memory storage
             var data = StoredFormData;
             StoredFormData = null;
             return data;
         }
 
         // Clear stored form data
+        public async Task ClearStoredFormDataAsync()
+        {
+            StoredFormData = null;
+            try
+            {
+                await _jsRuntime.InvokeVoidAsync("localStorage.removeItem", "storedFormData");
+            }
+            catch (Exception)
+            {
+                // Ignore errors when clearing
+            }
+        }
+
+        // Synchronous versions for backward compatibility
+        public void SaveFormData(ConsumerIdentityFormDto formData)
+        {
+            StoredFormData = formData;
+            // Fire and forget async call
+            _ = SaveFormDataAsync(formData);
+        }
+
+        public ConsumerIdentityFormDto? GetAndClearStoredFormData()
+        {
+            // Return from memory immediately, async call will handle localStorage
+            var data = StoredFormData;
+            StoredFormData = null;
+            return data;
+        }
+
         public void ClearStoredFormData()
         {
             StoredFormData = null;
+            // Fire and forget async call
+            _ = ClearStoredFormDataAsync();
         }
 
         // Set authentication reset flag

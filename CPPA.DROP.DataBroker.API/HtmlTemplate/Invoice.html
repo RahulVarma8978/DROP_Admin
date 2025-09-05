@@ -1,0 +1,121 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Broker Registry Invoice</title>
+</head>
+<body style="background-color: #f9f9f9; padding: 20px; font-family: Arial, sans-serif;">
+
+    <div style="background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); max-width: 800px; margin: auto;">
+
+        <!-- Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ddd; padding-bottom: 10px; margin-bottom: 20px;">
+            <div>
+                <img src="https://www.cppa.ca.gov/images/logo.png" alt="Logo" height="50">
+                <p style="margin: 0;">
+                    State of California
+
+                    Privacy Protection Agency
+
+                    Division of Administration
+                </p>
+            </div>
+            <div style="font-size: 30px; font-weight: bold; color: #2a2a2a;">INVOICE</div>
+        </div>
+
+        <p style="text-align: center; font-weight: bold;">
+            Fill out this form and submit with a check or money order payable to
+            <u>2025 California Privacy Protection Agency-SB362</u>. Please make a copy of this form for your records.
+        </p>
+
+        <h3 style="color: #003366; margin: 10px 0;">Data Broker Registry Program</h3>
+
+        <!-- Contact Info Row -->
+        <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+            <div style="width: 48%;">
+                <p>
+                    400 R Street, Suite 350
+
+                    Sacramento, CA 95811
+
+                    Email: databrokers@cppa.ca.gov
+
+                    ATTN: Data Broker Registry Coordinator
+                </p>
+            </div>
+            <div style="width: 48%;">
+                <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                    <label style="min-width:150px; font-weight:500;">Invoice Date:</label>
+                    <input type="text" value="{{InvoiceDate}}" style="flex:1; border:2px solid red; padding:5px; border-radius:5px;">
+                </div>
+                <div style="display: flex; align-items: center;">
+                    <label style="min-width:150px; font-weight:500;">Due Date:</label>
+                    <span>{{DueDate}}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Broker Info -->
+        <h3 style="color: #003366; margin: 10px 0;">Broker Registration Information</h3>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+            <div style="display: flex; align-items: center; width: 48%;">
+                <label style="min-width:150px; font-weight:500;">Business Name:</label>
+                <input type="text" value="{{BusinessName}}" style="flex:1; border:2px solid red; padding:5px; border-radius:5px;">
+            </div>
+            <div style="display: flex; align-items: center; width: 48%;">
+                <label style="min-width:150px; font-weight:500;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Business Address:</label>
+                <input type="text" value="{{BusinessAddress}}" style="flex:1; border:2px solid red; padding:5px; border-radius:5px;">
+            </div>
+            <div style="display: flex; align-items: center; width: 48%;">
+                <label style="min-width:150px; font-weight:500;">Business Website:</label>
+                <input type="text" value="{{BusinessWebsite}}" style="flex:1; border:2px solid red; padding:5px; border-radius:5px;">
+            </div>
+            <div style="display: flex; align-items: center; width: 48%;">
+                <label style="min-width:150px; font-weight:500;"></label>
+                <input type="text" style="flex:1; border:2px solid red; padding:5px; border-radius:5px;">
+            </div>
+            <div style="display: flex; align-items: center; width: 48%;">
+                <label style="min-width:150px; font-weight:500;">Contact Email:</label>
+                <input type="text" value="{{ContactEmail}}" style="flex:1; border:2px solid red; padding:5px; border-radius:5px;">
+            </div>
+            <div style="display: flex; align-items: center; width: 48%;">
+                <label style="min-width:150px; font-weight:500;"></label>
+                <input type="text" value="{{City}}" style="flex:1; border:2px solid red; padding:5px; border-radius:5px;width: 52px;">
+                <input type="text" value="{{State}}" style="flex:1; border:2px solid red; padding:5px; border-radius:5px; margin-left:5px;width: 20px;">
+                <input type="text" value="{{Zip}}" style="flex:1; border:2px solid red; padding:5px; border-radius:5px; margin-left:5px;width: 52px;">
+            </div>
+        </div>
+
+        <p><em>*Use the same business name and email you used to register.</em></p>
+
+        <!-- Table -->
+        <table style="width:100%; border-collapse: collapse; margin-top: 20px;">
+            <thead>
+                <tr>
+                    <th colspan="2" style="background:#003366; color:white; border:1px solid #ddd; text-align:left; padding:8px;">Description</th>
+                    <th style="background:#003366; color:white; border:1px solid #ddd; text-align:right; padding:8px;">Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td colspan="2" style="border:1px solid #ddd; padding:8px;">2025 Data Broker Initial Registration Fee</td>
+                    <td style="border:1px solid #ddd; padding:8px; text-align:right;">${{AmountDue}}</td>
+                </tr>
+                <tr>
+                    <td style="width:400px;"></td>
+                    <td style="background: #003366; text-align: right; color: white; border: 1px solid #ddd; padding: 8px; ">Amount Due:</td>
+                    <td style="background: #003366; text-align: right; color: white; border: 1px solid #ddd; padding: 8px; text-align: right; ">${{AmountDue}}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Note Section -->
+        <div style="background:#003366; color:white; padding:10px; font-size:14px; margin-top:20px; border-radius:5px;">
+            Registration is complete on the date the check (${{AmountDue}}) and invoice are postmarked to the Agency, contingent on funds being successfully deposited.
+        </div>
+    </div>
+
+</body>
+</html>

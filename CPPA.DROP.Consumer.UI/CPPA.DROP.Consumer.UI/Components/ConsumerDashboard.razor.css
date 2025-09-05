@@ -141,6 +141,7 @@
 }
 .popup-content{
     padding:40px;
+    max-width:500px;
 }
     .popup-content p{
         margin-bottom:40px;
@@ -158,7 +159,6 @@
     .btn-submit:hover {
         background-color: #035a7f;
     }
-
 .btn-save {
     background-color: #046B99;
     color: white;
@@ -194,15 +194,6 @@
     margin-left: 30px;
     margin-bottom: 20px;
 }
-
-    .footer-disclaimer a {
-        color: #046B99;
-        text-decoration: underline;
-    }
-
-        .footer-disclaimer a:hover {
-            color: #035a7f;
-        }
 @media (max-width: 768px) {
     .consumer-container {
         padding: 15px;
