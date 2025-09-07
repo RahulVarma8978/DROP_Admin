@@ -60,17 +60,21 @@ namespace CPPA.DROP.Consumer.API.Controllers
 
                 if (existingDropRequest != null)
                 {
-                    if (existingDropRequest.DropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
+                    if (existingDropRequest != null)
                     {
-                        var addedDate = existingDropRequest.CreatedAt.ToString("MM/dd/yyyy");
+                        if (existingDropRequest.DropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
+                        {
+                            var addedDate = existingDropRequest.CreatedAt.ToString("MM/dd/yyyy");
+                            var processDate = existingDropRequest.CreatedAt.AddDays(45).ToString("MM/dd/yyyy");
 
-                        await _messageBusService.PublishAsync(
-                            message: $"DropRequestSubmitRejectedActiveExists|{_actor}",
-                            payload: new { ConsumerGuid = dto.Id, ExistingRequestDate = addedDate },
-                            topicName: _azureServiceBusOptions.TopicName
-                        );
+                            await _messageBusService.PublishAsync(
+                                message: $"DropRequestSubmitRejectedActiveExists|{_actor}",
+                                payload: new { ConsumerGuid = dto.Id, ExistingRequestDate = addedDate, ProcessDate = processDate },
+                                topicName: _azureServiceBusOptions.TopicName
+                            );
 
-                        return BadRequest($"Only one request can be processed for every 45 days . Your last request has been submitted will be processed:{addedDate}.");
+                            return BadRequest($"Only one request can be processed every 45 days. Your updated request has been submitted and will be processed after: {processDate}");
+                        }
                     }
                 }
 

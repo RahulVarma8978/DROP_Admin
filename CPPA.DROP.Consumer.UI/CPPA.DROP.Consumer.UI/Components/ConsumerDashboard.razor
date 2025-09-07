@@ -1728,8 +1728,11 @@
         }
         catch (HttpRequestException ex)
         {
-            submitErrorMessage = ex.Message;
-            showSubmitError = true;
+            if (!showSuccessNavigationMessage)
+            {
+                submitErrorMessage = ex.Message;
+                showSubmitError = true;
+            }
         }
         catch (Exception ex)
         {
