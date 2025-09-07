@@ -47,10 +47,15 @@ namespace CPPA.Application.Common.CQRS.Consumer
                         a => a.ConsumerGuid == request.ConsumerGuid,
                         agent =>
                         {
-                            agent.FirstName = request.AgentData.FirstName;
-                            agent.LastName = request.AgentData.LastName;
-                            agent.Email = request.AgentData.Email;
-                            agent.BusinessName = request.AgentData.BusinessName;
+                            if (request.IsActive)
+                            {
+                                // Only update agent data if IsActive is true
+                                agent.FirstName = request.AgentData.FirstName;
+                                agent.LastName = request.AgentData.LastName;
+                                agent.Email = request.AgentData.Email;
+                                agent.BusinessName = request.AgentData.BusinessName;
+                            }
+                            // Always update IsActive and UpdatedAt
                             agent.IsActive = request.IsActive;
                             agent.UpdatedAt = DateTime.UtcNow;
                         },
@@ -58,15 +63,15 @@ namespace CPPA.Application.Common.CQRS.Consumer
 
                     if (updateSuccess)
                     {
-                        // Return updated data
+                        // Return updated data - use existing data if deactivating
                         var updatedAgentDto = new ConsumerAgentDto
                         {
                             Id = existingAgent.Id,
                             ConsumerGuid = request.ConsumerGuid,
-                            FirstName = request.AgentData.FirstName,
-                            LastName = request.AgentData.LastName,
-                            Email = request.AgentData.Email,
-                            BusinessName = request.AgentData.BusinessName,
+                            FirstName = request.IsActive ? request.AgentData.FirstName : existingAgent.FirstName,
+                            LastName = request.IsActive ? request.AgentData.LastName : existingAgent.LastName,
+                            Email = request.IsActive ? request.AgentData.Email : existingAgent.Email,
+                            BusinessName = request.IsActive ? request.AgentData.BusinessName : existingAgent.BusinessName,
                             IsActive = request.IsActive
                         };
                         return updatedAgentDto;

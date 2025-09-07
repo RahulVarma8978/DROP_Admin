@@ -1184,6 +1184,8 @@
         try
         {
             showRequiredErrors = true;
+            showSubmitError = false;
+            submitErrorMessage = string.Empty;
 
             if (isAddingEmail || isAddingPhone)
             {
@@ -1837,21 +1839,28 @@
             {
                 return true;
             }
+            if (formDto.Agents == null)
+            {
+                EnsureAgentObjectExists();
+            }
+            bool hasValidationErrors = false;
+
             if (string.IsNullOrWhiteSpace(formDto.Agents?.FirstName))
             {
-                submitErrorMessage = "Authorized Agent First Name is required.";
-                showSubmitError = true;
-                return false;
+                hasValidationErrors = true;
             }
             if (string.IsNullOrWhiteSpace(formDto.Agents?.LastName))
             {
-                submitErrorMessage = "Authorized Agent Last Name is required.";
-                showSubmitError = true;
-                return false;
+                hasValidationErrors = true;
             }
             if (string.IsNullOrWhiteSpace(formDto.Agents?.Email))
             {
-                submitErrorMessage = "Authorized Agent Email address is required.";
+                hasValidationErrors = true;
+            }
+
+            if (hasValidationErrors)
+            {
+                submitErrorMessage = "Please fill in all required Authorized Agent fields.";
                 showSubmitError = true;
                 return false;
             }
