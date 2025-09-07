@@ -29,7 +29,8 @@ namespace CPPA.Persistence.Configurations.Consumers
 
             builder.Property(e => e.BusinessName)
                    .HasMaxLength(200); 
-
+            builder.Property(e => e.IsActive)
+                   .IsRequired();
             builder.Property(e => e.CreatedBy)
                    .HasMaxLength(200)
                    .IsRequired();

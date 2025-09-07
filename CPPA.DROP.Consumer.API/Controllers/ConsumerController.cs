@@ -751,7 +751,9 @@ namespace CPPA.DROP.Consumer.API.Controllers
 
                 bool hasAgentData = consumerIdentityForm.AuthorizedAgent && consumerIdentityForm.Agents != null;
 
-                if (!hasConsumerData && !hasAgentData)
+                bool hasExistingAgentToDeactivate = !consumerIdentityForm.AuthorizedAgent && consumerIdentityForm.Agents != null;
+
+                if (!hasConsumerData && !hasAgentData && !hasExistingAgentToDeactivate)
                 {
                     await _messageBusService.PublishAsync(
                         message: $"UpdateDropRequestConsumerInfoBadRequest|{_actor}",
@@ -968,7 +970,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 var newMAIDs = consumerIdentityForm.MAIDs.Where(m => m.DbId == null).ToList();
                 if (newMAIDs != null && newMAIDs.Count != 0)
                 {
-                   
+
                     foreach (var maidDto in newMAIDs)
                     {
                         if (await IsDuplicateMAID(consumerIdentityForm.ConsumerGuid, maidDto, cancellationToken))
@@ -982,7 +984,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     }
                 }
             }
-            if(consumerIdentityForm.TVIDs?.Count > 0)
+            if (consumerIdentityForm.TVIDs?.Count > 0)
             {
                 var newTVIDs = consumerIdentityForm.TVIDs.Where(t => t.DbId == null).ToList();
                 if (newTVIDs != null && newTVIDs.Count != 0)
@@ -1000,7 +1002,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     }
                 }
             }
-            if(consumerIdentityForm.VINs?.Count > 0)
+            if (consumerIdentityForm.VINs?.Count > 0)
             {
                 var newVINs = consumerIdentityForm.VINs.Where(v => v.DbId == null).ToList();
                 if (newVINs != null && newVINs.Count != 0)
@@ -1119,40 +1121,25 @@ namespace CPPA.DROP.Consumer.API.Controllers
         {
             if (consumerIdentityForm.AuthorizedAgent && consumerIdentityForm.Agents != null)
             {
-                // Check if agent already exists for this consumer
-                var existingAgent = await GetExistingAgent(consumerIdentityForm.ConsumerGuid, cancellationToken);
+                // Create or update agent with IsActive = true
+                var updateAgentCommand = new UpdateConsumerAgentCommand(
+                    consumerIdentityForm.ConsumerGuid,
+                    consumerIdentityForm.Agents,
+                    true
+                );
 
-                if (existingAgent != null)
-                {
-                    // Update existing agent
-                    var updateAgentDto = new ConsumerAgentDto
-                    {
-                        Id = existingAgent.Id,
-                        ConsumerGuid = consumerIdentityForm.ConsumerGuid,
-                        FirstName = consumerIdentityForm.Agents.FirstName,
-                        LastName = consumerIdentityForm.Agents.LastName,
-                        Email = consumerIdentityForm.Agents.Email,
-                        BusinessName = consumerIdentityForm.Agents.BusinessName
-                    };
+                await _mediator.Send(updateAgentCommand, cancellationToken);
+            }
+            else
+            {
+                // Deactivate agent (set IsActive = false) if checkbox is unchecked
+                var deactivateAgentCommand = new UpdateConsumerAgentCommand(
+                    consumerIdentityForm.ConsumerGuid,
+                    consumerIdentityForm.Agents ?? new ConsumerAgentDto(), // Empty DTO for deactivation
+                    false
+                );
 
-                    var updateCommand = new UpdateEntityCommand<ConsumerAgent, ConsumerAgentDto>(updateAgentDto);
-                    await _mediator.Send(updateCommand, cancellationToken);
-                }
-                else
-                {
-                    // Create new agent
-                    var newAgentDto = new ConsumerAgentDto
-                    {
-                        ConsumerGuid = consumerIdentityForm.ConsumerGuid,
-                        FirstName = consumerIdentityForm.Agents.FirstName,
-                        LastName = consumerIdentityForm.Agents.LastName,
-                        Email = consumerIdentityForm.Agents.Email,
-                        BusinessName = consumerIdentityForm.Agents.BusinessName
-                    };
-
-                    var createCommand = new CreateEntityCommand<ConsumerAgent, ConsumerAgentDto, Guid>(newAgentDto);
-                    await _mediator.Send(createCommand, cancellationToken);
-                }
+                await _mediator.Send(deactivateAgentCommand, cancellationToken);
             }
         }
 
@@ -1161,6 +1148,18 @@ namespace CPPA.DROP.Consumer.API.Controllers
             var predicates = new List<Expression<Func<ConsumerAgent, bool>>>
             {
                 a => a.ConsumerGuid == consumerGuid
+            };
+
+            var query = new GenericQueryList<ConsumerAgent, ConsumerAgentDto>(predicates, new List<Expression<Func<ConsumerAgent, object>>>());
+            var result = await _mediator.Send(query, cancellationToken);
+            return result;
+        }
+
+        private async Task<ConsumerAgentDto?> GetActiveAgent(Guid consumerGuid, CancellationToken cancellationToken)
+        {
+            var predicates = new List<Expression<Func<ConsumerAgent, bool>>>
+            {
+                a => a.ConsumerGuid == consumerGuid && a.IsActive == true
             };
 
             var query = new GenericQueryList<ConsumerAgent, ConsumerAgentDto>(predicates, new List<Expression<Func<ConsumerAgent, object>>>());

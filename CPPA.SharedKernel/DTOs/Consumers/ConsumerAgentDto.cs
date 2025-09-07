@@ -14,5 +14,6 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         public string LastName { get; set; } = default!;
         public string Email { get; set; } = default!;
         public string? BusinessName { get; set; }
+        public bool IsActive { get; set; } = true;
     }
 }

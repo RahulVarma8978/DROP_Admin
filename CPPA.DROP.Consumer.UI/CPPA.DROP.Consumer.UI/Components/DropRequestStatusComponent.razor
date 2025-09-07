@@ -938,11 +938,14 @@
         { "Pending", "status-pending" },
     };
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        await LoadDropRequestSummary();
+        if (firstRender)
+        {
+            await LoadDropRequestSummary();
+            StateHasChanged();
+        }
     }
-
     private async Task LoadDropRequestSummary()
     {
         try
