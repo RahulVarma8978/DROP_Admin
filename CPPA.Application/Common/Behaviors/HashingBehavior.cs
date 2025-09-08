@@ -56,11 +56,25 @@ namespace CPPA.Application.Common.Behaviors
                             consumerPhoneDto.PhoneNumber = PartialHashService.ComputePartialHash(consumerPhoneDto.PhoneNumber);
                         dtoProperty?.SetValue(request, dto);
                     }
-                    else if (dto is ConsumerDeviceDto consumerDeviceDto)
+                    else if (dto is ConsumerMAIDDto consumerMaidDto)
                     {
                         // Hash individual ConsumerDeviceDto
-                        if (!string.IsNullOrWhiteSpace(consumerDeviceDto.DeviceIdentifier))
-                            consumerDeviceDto.DeviceIdentifier = PartialHashService.ComputePartialHash(consumerDeviceDto.DeviceIdentifier);
+                        if (!string.IsNullOrWhiteSpace(consumerMaidDto.MAID))
+                            consumerMaidDto.MAID = PartialHashService.ComputePartialHash(consumerMaidDto.MAID);
+                        dtoProperty?.SetValue(request, dto);
+                    }
+                    else if (dto is ConsumerVINDto consumerVinDto)
+                    {
+                        // Hash individual ConsumerDeviceDto
+                        if (!string.IsNullOrWhiteSpace(consumerVinDto.VIN))
+                            consumerVinDto.VIN = PartialHashService.ComputePartialHash(consumerVinDto.VIN);
+                        dtoProperty?.SetValue(request, dto);
+                    }
+                    else if (dto is ConsumerTVIDDto consumerTvidDto)
+                    {
+                        // Hash individual ConsumerDeviceDto
+                        if (!string.IsNullOrWhiteSpace(consumerTvidDto.TVID))
+                            consumerTvidDto.TVID = PartialHashService.ComputePartialHash(consumerTvidDto.TVID);
                         dtoProperty?.SetValue(request, dto);
                     }
                     else if (dto is ConsumerZipCodeDto consumerZipCodeDto)
