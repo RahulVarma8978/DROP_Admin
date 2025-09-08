@@ -312,22 +312,21 @@
             <div class="mb-4">
                 <div class="row flex-nowrap">
                     <div class="col-auto">
-                       <div class="position-relative">
+                        <div class="position-relative">
                             <div class="d-flex align-items-center">
                                 <label for="maid" class="form-label fw-semibold">Mobile Advertising ID (MAID)</label>
                                 <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("maid")'></i>
                             </div>
                             @if (activeTooltip == "maid")
                             {
-                                    <div class="tooltip-box tooltip-maid" @onclick:stopPropagation="true">
-                                    A MAID is a unique identifier assigned to a specific mobile device like a smartphone or tablet. 
-                                    It allows advertisers to track a user's activity within apps and across different platforms 
+                                <div class="tooltip-box tooltip-maid" @onclick:stopPropagation="true">
+                                    A MAID is a unique identifier assigned to a specific mobile device like a smartphone or tablet.
+                                    It allows advertisers to track a user's activity within apps and across different platforms
                                     for targeted advertising purposes.
                                     <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
                                 </div>
                             }
                         </div>
-
                         @for (int i = 0; i < MAIDs?.Count; i++)
                         {
                             var maids = MAIDs;
@@ -369,9 +368,7 @@
                             @if (activeTooltip == "tvid")
                             {
                                 <div class="tooltip-box tooltip-tvid" @onclick:stopPropagation="true">
-                                    A TV ID is a unique identifier assigned to a specific smart TV. 
-                                    It allows advertisers to track a user's activity within apps and across different platforms 
-                                    for targeted advertising purposes.
+                                    <p>A TV ID is a unique identifier assigned to a specific smart TV. It allows advertisers to track a user's activity within apps and across different platforms for targeted advertising purposes.</p>
                                     <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
                                 </div>
                             }
@@ -417,7 +414,7 @@
                             @if (activeTooltip == "vin")
                             {
                                 <div class="tooltip-box tooltip-vin" @onclick:stopPropagation="true">
-                                    A VIN is a 17-character code, which is a unique identifying code given to a specific vehicle when it's manufactured.
+                                    <p>A VIN is a 17-character code, which is a unique identifying code given to a specific vehicle when it's manufactured.</p>
                                     <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
                                 </div>
                             }
@@ -475,7 +472,7 @@
                                            class="form-control" maxlength="256" required />
                                 @if (string.IsNullOrWhiteSpace(formDto.Agents?.FirstName) && showRequiredErrors)
                                 {
-                                    <div class="text-danger small">First Name is required.</div>
+                                    <div class="text-danger small" style="width:300px">First Name is required.</div>
                                 }
                             </div>
                         </div>
@@ -490,7 +487,7 @@
                                            class="form-control" maxlength="256" required />
                                 @if (string.IsNullOrWhiteSpace(formDto.Agents?.LastName) && showRequiredErrors)
                                 {
-                                    <div class="text-danger small">Last Name is required.</div>
+                                    <div class="text-danger small" style="width:300px">Last Name is required.</div>
                                 }
                             </div>
                         </div>
@@ -545,11 +542,13 @@
                 All current and future data brokers who register with our Agency are included in your<br />
                 deletion request. If you would like specific data brokers to keep your data, you can remove<br />
                 them in the
-                <a href="/databrokerlist" class="text-decoration-underline text-primary" @onclick="NavigateToDataBrokerListAsync" @onclick:preventDefault>data broker list.</a>
+                <a href="/databrokerlist" class="link" @onclick="NavigateToDataBrokerListAsync" @onclick:preventDefault>data broker list.</a>
             </div>
         </EditForm>
     </div>
 </div>
+
+@* Close tooltip when clicking outside *@
 @if (!string.IsNullOrEmpty(activeTooltip))
 {
     <div class="tooltip-overlay" @onclick="CloseTooltip"></div>
@@ -762,17 +761,19 @@
 
                 if (value)
                 {
-                    // Create Agents object when checkbox is checked
+                    // Create Agents object when checkbox is checked (for new requests)
                     formDto.Agents = new ConsumerAgentDto
                         {
                             FirstName = string.Empty,
                             LastName = string.Empty,
                             Email = string.Empty,
-                            BusinessName = string.Empty
+                            BusinessName = string.Empty,
+                            IsActive = true
                         };
                 }
                 else
                 {
+                    // Clear agent data when checkbox is unchecked
                     formDto.Agents = null;
                 }
             }
@@ -1119,39 +1120,47 @@
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
-
-        // Check if there's stored form data from navigation
-        var storedFormData = await SharedRequestService.GetAndClearStoredFormDataAsync();
-        if (storedFormData != null)
-        {
-            // Restore the form data
-            formDto = storedFormData;
-            DateOfBirthInput = DateTime.TryParse(formDto.DateOfBirth, out var tempParsedDate) ? tempParsedDate : DateTime.Today;
-
-            // Restore phone verification methods
-            phoneVerificationMethods.Clear();
-            for (int i = 0; i < PhoneNumbers.Count; i++)
-            {
-                phoneVerificationMethods.Add("text"); // Default to text
-            }
-        }
-        else
-        {
-            // Add initial fields using the DTO's methods
-            formDto.AddName();
-            formDto.AddZipCode();
-            formDto.AddEmailAddress();
-            AddPhoneNumber();
-            formDto.AddMAID();
-            formDto.AddTVID();
-            formDto.AddVIN();
-            DateOfBirthInput = DateTime.Today;
-        }
-
-        userId = await GetUserIdAsync();
+        // Basic initialization only
         editContext = new EditContext(formDto);
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Check if there's stored form data from navigation
+            var storedFormData = await SharedRequestService.GetAndClearStoredFormDataAsync();
+            if (storedFormData != null)
+            {
+                // Restore the form data
+                formDto = storedFormData;
+                DateOfBirthInput = DateTime.TryParse(formDto.DateOfBirth, out var tempParsedDate) ? tempParsedDate : DateTime.Today;
+
+                // Restore phone verification methods
+                phoneVerificationMethods.Clear();
+                for (int i = 0; i < PhoneNumbers.Count; i++)
+                {
+                    phoneVerificationMethods.Add("text"); // Default to text
+                }
+            }
+            else
+            {
+                // Add initial fields using the DTO's methods
+                formDto.AddName();
+                formDto.AddZipCode();
+                formDto.AddEmailAddress();
+                AddPhoneNumber();
+                formDto.AddMAID();
+                formDto.AddTVID();
+                formDto.AddVIN();
+                DateOfBirthInput = DateTime.Today;
+            }
+
+            userId = await GetUserIdAsync();
+            editContext = new EditContext(formDto);
+            StateHasChanged();
+        }
+    }
 
 
     private bool ValidateAtLeastOneContactMethod()

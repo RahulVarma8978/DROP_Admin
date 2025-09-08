@@ -62,11 +62,11 @@
             {
                 <div class="data-field">
                     <ConsumerProfileField ConsumerField="@newName"
-                    FilteredValue="@newName.GetFilteredNameValue()"
-                    NoWrap="true"
-                    CanSaveField="@(!string.IsNullOrEmpty(newName.FirstName) && !string.IsNullOrEmpty(newName.LastName) && !IsNewNameDuplicate(newName.FirstName, newName.LastName))"
-                    OnSave="@(() => SaveAddName())"
-                    OnRemove="@(() => CancelAddName())">
+                                          FilteredValue="@newName.GetFilteredNameValue()"
+                                          NoWrap="true"
+                                          CanSaveField="@(!string.IsNullOrEmpty(newName.FirstName) && !string.IsNullOrEmpty(newName.LastName) && !IsNewNameDuplicate(newName.FirstName, newName.LastName))"
+                                          OnSave="@(() => SaveAddName())"
+                                          OnRemove="@(() => CancelAddName())">
                         <InputForms>
                             <div style="display: flex; gap: 10px; width:100%">
                                 <InputText @bind-Value="newName.FirstName" class="form-control" style="flex: 1;" maxlength="256" />
@@ -115,11 +115,11 @@
             {
                 <div class="data-field">
                     <ConsumerProfileField ConsumerField="@newZip"
-                    FilteredValue="@newZip.GetFilteredZipCodeValue()"
-                    NoWrap="true"
-                    CanSaveField="@(!string.IsNullOrWhiteSpace(newZip.ZipCode))"
-                    OnSave="@(() => SaveAddZip())"
-                    OnRemove="@(() => CancelAddZip())">
+                                          FilteredValue="@newZip.GetFilteredZipCodeValue()"
+                                          NoWrap="true"
+                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newZip.ZipCode))"
+                                          OnSave="@(() => SaveAddZip())"
+                                          OnRemove="@(() => CancelAddZip())">
                         <InputForms>
                             <div style="display: flex; width:65%">
                                 <InputText @bind-Value="newZip.ZipCode" class="form-control" maxlength="5" />
@@ -165,19 +165,19 @@
             {
                 <div class="data-field">
                     <ConsumerProfileField ConsumerField="@newEmail"
-                    FilteredValue="@newEmail.GetFilteredEmailValue()"
-                    NoWrap="true"
-                    SaveButtonText="Verify"
-                    CanSaveField="@(!string.IsNullOrWhiteSpace(newEmail.Email) && !IsNewEmailDuplicate(newEmail.Email))"
-                    OnSave="@(() => SaveAddEmail())"
-                    OnRemove="@(() => CancelAddEmail())">
+                                          FilteredValue="@newEmail.GetFilteredEmailValue()"
+                                          NoWrap="true"
+                                          SaveButtonText="Verify"
+                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newEmail.Email) && !IsNewEmailDuplicate(newEmail.Email))"
+                                          OnSave="@(() => SaveAddEmail())"
+                                          OnRemove="@(() => CancelAddEmail())">
                         <InputForms>
                             <div style="display: flex; width:65%">
                                 <InputText disabled="@(newEmail.IsVerifiedStatus == VerificationStatus.VERIFIED)"
-                                id="email1" aria-label="Email 1"
-                                @bind-Value="newEmail.Email"
-                                @bind-Value:after="CheckForDuplicateEmails"
-                                class="form-control" />
+                                           id="email1" aria-label="Email 1"
+                                           @bind-Value="newEmail.Email"
+                                           @bind-Value:after="CheckForDuplicateEmails"
+                                           class="form-control" />
                             </div>
 
                             @if (IsNewEmailDuplicate(newEmail.Email))
@@ -221,19 +221,19 @@
             {
                 <div class="data-field">
                     <ConsumerProfileField ConsumerField="@newPhone"
-                    FilteredValue="@newPhone.GetFilteredPhoneValue()"
-                    NoWrap="true"
-                    SaveButtonText="Verify"
-                    CanSaveField="@(!string.IsNullOrWhiteSpace(newPhone.PhoneNumber) && !IsNewPhoneDuplicate(newPhone.PhoneNumber))"
-                    OnSave="@(() => SaveAddPhone())"
-                    OnRemove="@(() => CancelAddPhone())">
+                                          FilteredValue="@newPhone.GetFilteredPhoneValue()"
+                                          NoWrap="true"
+                                          SaveButtonText="Verify"
+                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newPhone.PhoneNumber) && !IsNewPhoneDuplicate(newPhone.PhoneNumber))"
+                                          OnSave="@(() => SaveAddPhone())"
+                                          OnRemove="@(() => CancelAddPhone())">
                         <InputForms>
                             <div style="display: flex; width:65%">
                                 <InputText disabled="@(newPhone.IsVerifiedStatus == VerificationStatus.VERIFIED)"
-                                id="phone1" aria-label="Phone 1"
-                                @bind-Value="newPhone.PhoneNumber"
-                                @bind-Value:after="CheckForDuplicatePhoneNumbers"
-                                class="form-control" />
+                                           id="phone1" aria-label="Phone 1"
+                                           @bind-Value="newPhone.PhoneNumber"
+                                           @bind-Value:after="CheckForDuplicatePhoneNumbers"
+                                           class="form-control" />
                             </div>
 
                             @if (IsNewPhoneDuplicate(newPhone.PhoneNumber))
@@ -249,16 +249,16 @@
                 <div class="phone-verification">
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="radio" name="newPhoneMethod" id="textMeNew"
-                        value="text" @onchange="@((e) => SetNewPhoneVerificationMethod("text"))"
-                        checked="@(newPhoneVerificationMethod == "text")" />
+                               value="text" @onchange="@((e) => SetNewPhoneVerificationMethod("text"))"
+                               checked="@(newPhoneVerificationMethod == "text")" />
                         <label class="form-check-label" for="textMeNew">
                             Text me
                         </label>
                     </div>
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="radio" name="newPhoneMethod" id="callMeNew"
-                        value="call" @onchange="@((e) => SetNewPhoneVerificationMethod("call"))"
-                        checked="@(newPhoneVerificationMethod == "call")" />
+                               value="call" @onchange="@((e) => SetNewPhoneVerificationMethod("call"))"
+                               checked="@(newPhoneVerificationMethod == "call")" />
                         <label class="form-check-label" for="callMeNew">
                             Call me
                         </label>
@@ -300,14 +300,14 @@
             {
                 <div class="data-field">
                     <ConsumerProfileField ConsumerField="@newMAID"
-                    FilteredValue="@newMAID.GetFilteredMAIDValue()"
-                    NoWrap="true"
-                    CanSaveField="@(!string.IsNullOrWhiteSpace(newMAID.MAID))"
-                    OnSave="@(() => SaveAddMAID())"
-                    OnRemove="@(() => CancelAddMAID())">
+                                          FilteredValue="@newMAID.GetFilteredMAIDValue()"
+                                          NoWrap="true"
+                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newMAID.MAID))"
+                                          OnSave="@(() => SaveAddMAID())"
+                                          OnRemove="@(() => CancelAddMAID())">
                         <InputForms>
                             <div style="display: flex; width:65%">
-                                <InputText @bind-Value="newMAID.MAID" class="form-control" maxlength="36"  />
+                                <InputText @bind-Value="newMAID.MAID" class="form-control" maxlength="36" />
                             </div>
                             @if (IsNewMAIDDuplicate(newMAID.MAID))
                             {
@@ -355,14 +355,14 @@
             {
                 <div class="data-field">
                     <ConsumerProfileField ConsumerField="@newTVID"
-                    FilteredValue="@newTVID.GetFilteredTVIDValue()"
-                    NoWrap="true"
-                    CanSaveField="@(!string.IsNullOrWhiteSpace(newTVID.TVID))"
-                    OnSave="@(() => SaveAddTVID())"
-                    OnRemove="@(() => CancelAddTVID())">
+                                          FilteredValue="@newTVID.GetFilteredTVIDValue()"
+                                          NoWrap="true"
+                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newTVID.TVID))"
+                                          OnSave="@(() => SaveAddTVID())"
+                                          OnRemove="@(() => CancelAddTVID())">
                         <InputForms>
                             <div style="display: flex; width:65%">
-                                <InputText @bind-Value="newTVID.TVID" class="form-control" maxlength="36"  />
+                                <InputText @bind-Value="newTVID.TVID" class="form-control" maxlength="36" />
                             </div>
                             @if (IsNewTVIDDuplicate(newTVID.TVID))
                             {
@@ -408,11 +408,11 @@
             {
                 <div class="data-field">
                     <ConsumerProfileField ConsumerField="@newVIN"
-                    FilteredValue="@newVIN.GetFilteredVINValue()"
-                    NoWrap="true"
-                    CanSaveField="@(!string.IsNullOrWhiteSpace(newVIN.VIN))"
-                    OnSave="@(() => SaveAddVIN())"
-                    OnRemove="@(() => CancelAddVIN())">
+                                          FilteredValue="@newVIN.GetFilteredVINValue()"
+                                          NoWrap="true"
+                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newVIN.VIN))"
+                                          OnSave="@(() => SaveAddVIN())"
+                                          OnRemove="@(() => CancelAddVIN())">
                         <InputForms>
                             <div style="display: flex; width:65%">
                                 <InputText @bind-Value="newVIN.VIN" class="form-control" maxlength="17" />
@@ -433,98 +433,72 @@
 
         </div>
         <div class="consent-checkbox mb-3">
-            <input type="checkbox" class="consent-checkbox-input" @bind="AuthorizedAgent" id="IsAuthorizedAgentDashboard" disabled="@HasExistingAgentData" />
+            <input type="checkbox" class="consent-checkbox-input" @bind="AuthorizedAgent" id="IsAuthorizedAgentDashboard" />
             <label class="consent-checkbox-label" for="IsAuthorizedAgentDashboard">
                 Check this if you're submitting this information for someone else.
             </label>
         </div>
-        @if (AuthorizedAgent)
+        @if (AuthorizedAgent && formDto.Agents != null)
         {
-            @if (Consumer?.Agents != null && !string.IsNullOrEmpty(Consumer.Agents.FirstName))
-            {
-                <!-- Display existing agent information as read-only when data exists -->
-                <div class="data-field">
-                    <div class="field-value">
-                        <strong>Name:</strong> @Consumer.Agents.FirstName @Consumer.Agents.LastName
-                    </div>
-                </div>
-                <div class="data-field @(!string.IsNullOrEmpty(Consumer.Agents.BusinessName) ? "" : "mb-4")">
-                    <div class="field-value">
-                        <strong>Email:</strong> @Consumer.Agents.Email
-                    </div>
-                </div>
-                @if (!string.IsNullOrEmpty(Consumer.Agents.BusinessName))
-                {
-                    <div class="data-field mb-4">
-                        <div class="field-value">
-                            <strong>Trade Name:</strong> @Consumer.Agents.BusinessName
-                        </div>
-                    </div>
-                }
-            }
-            else
-            {
-                <div>
-                    <h5>Name<sup class="text-danger">*</sup></h5>
-                </div>
-                <div class="data-field">
-
-                    <div class="row">
-                        <div class="col-6 pe-3">
-                            <label for="agentFirstNameDashboard" class="form-label fw-semibold">
-                                First name
-                            </label>
-                            <InputText style="width:250px" id="agentFirstNameDashboard"
-                                       @bind-Value="formDto.Agents!.FirstName"
-                                       class="form-control" maxlength="256" required />
-                            @if (string.IsNullOrWhiteSpace(formDto.Agents?.FirstName) && showRequiredErrors)
-                            {
-                                <div class="text-danger small">First Name is required.</div>
-                            }
-                        </div>
-                        <div class="col-6 ps-3">
-                            <label for="agentLastNameDashboard" class="form-label fw-semibold">
-                                Last name
-                            </label>
-                            <InputText style="width:250px" id="agentLastNameDashboard"
-                                       @bind-Value="formDto.Agents!.LastName"
-                                       class="form-control" maxlength="256" required />
-                            @if (string.IsNullOrWhiteSpace(formDto.Agents?.LastName) && showRequiredErrors)
-                            {
-                                <div class="text-danger small">Last Name is required.</div>
-                            }
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Agent Email Field -->
-                <div class="data-field">
-                    <div class="col-6">
-                        <label for="agentEmailDashboard" class="form-label fw-semibold">
-                            Email address<sup class="text-danger">*</sup>
+            <div>
+                <h5>Name<sup class="text-danger">*</sup></h5>
+            </div>
+            <div class="data-field">
+                <div class="row">
+                    <div class="col-6 pe-3">
+                        <label for="agentFirstNameDashboard" class="form-label fw-semibold">
+                            First name
                         </label>
-                        <InputText style="width:300px" id="agentEmailDashboard"
-                                   @bind-Value="formDto.Agents!.Email"
+                        <InputText style="width:250px" id="agentFirstNameDashboard"
+                                   @bind-Value="formDto.Agents.FirstName"
                                    class="form-control" maxlength="256" required />
-                        @if (string.IsNullOrWhiteSpace(formDto.Agents?.Email) && showRequiredErrors)
+                        @if (string.IsNullOrWhiteSpace(formDto.Agents?.FirstName) && showRequiredErrors)
                         {
-                            <div class="text-danger small">Email address is required.</div>
+                            <div class="text-danger small">First Name is required.</div>
+                        }
+                    </div>
+                    <div class="col-6 ps-3">
+                        <label for="agentLastNameDashboard" class="form-label fw-semibold">
+                            Last name
+                        </label>
+                        <InputText style="width:250px" id="agentLastNameDashboard"
+                                   @bind-Value="formDto.Agents.LastName"
+                                   class="form-control" maxlength="256" required />
+                        @if (string.IsNullOrWhiteSpace(formDto.Agents?.LastName) && showRequiredErrors)
+                        {
+                            <div class="text-danger small">Last Name is required.</div>
                         }
                     </div>
                 </div>
+            </div>
 
-                <!-- Agent Business Name Field -->
-                <div class="data-field mb-4">
-                    <div class="col-6">
-                        <label for="agentBusinessNameDashboard" class="form-label fw-semibold">
-                            Trade name (if you're a business)
-                        </label>
-                        <InputText style="width:300px" id="agentBusinessNameDashboard"
-                                   @bind-Value="formDto.Agents!.BusinessName"
-                                   class="form-control" maxlength="256" />
-                    </div>
+            <!-- Agent Email Field -->
+            <div class="data-field">
+                <div class="col-6">
+                    <label for="agentEmailDashboard" class="form-label fw-semibold">
+                        Email address<sup class="text-danger">*</sup>
+                    </label>
+                    <InputText style="width:300px" id="agentEmailDashboard"
+                               @bind-Value="formDto.Agents.Email"
+                               class="form-control" maxlength="256" required />
+                    @if (string.IsNullOrWhiteSpace(formDto.Agents?.Email) && showRequiredErrors)
+                    {
+                        <div class="text-danger small">Email address is required.</div>
+                    }
                 </div>
-            }
+            </div>
+
+            <!-- Agent Business Name Field -->
+            <div class="data-field mb-4">
+                <div class="col-6">
+                    <label for="agentBusinessNameDashboard" class="form-label fw-semibold">
+                        Trade name (if you're a business)
+                    </label>
+                    <InputText style="width:300px" id="agentBusinessNameDashboard"
+                               @bind-Value="formDto.Agents.BusinessName"
+                               class="form-control" maxlength="256" />
+                </div>
+            </div>
         }
         @if (NavigationStateService.HasRequestId && currentDropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
         {
@@ -535,9 +509,9 @@
             </div>
         }
     </div>
-    
 
-    
+
+
     <!-- Error and Success Messages -->
     @if (showSubmitError)
     {
@@ -604,7 +578,7 @@
     }
 
     <!-- Note about previous request processing -->
-    
+
 
     <div class="action-buttons">
         <button type="submit" class="btn-submit" @onclick="HandleSubmitRequest">Submit New Request</button>
@@ -630,27 +604,27 @@
 }
 
 <Consumerreviewmodal IsVisible="isReviewModalVisible"
-IsVisibleChanged="HandleReviewModalVisibilityChanged"
-OnSubmit="HandleReviewModalSubmit"
-Names="@GetCombinedNames()"
-DateOfBirth="@formDto.DateOfBirth"
-ZipCodes="@GetCombinedZipCodes()"
-EmailAddresses="@GetCombinedEmails()"
-PhoneNumbers="@GetCombinedPhones()"
-MAIDs="@GetCombinedMAIDs()"
-TVIDs="@GetCombinedTVIDs()"
-VINs="@GetCombinedVINs()"
-AuthorizedAgent="@AuthorizedAgent"
-AgentFirstName="@(formDto.Agents?.FirstName ?? string.Empty)"
-AgentLastName="@(formDto.Agents?.LastName ?? string.Empty)"
-AgentEmail="@(formDto.Agents?.Email ?? string.Empty)"
-AgentBusinessName="@(formDto.Agents?.BusinessName ?? string.Empty)" />
+                     IsVisibleChanged="HandleReviewModalVisibilityChanged"
+                     OnSubmit="HandleReviewModalSubmit"
+                     Names="@GetCombinedNames()"
+                     DateOfBirth="@formDto.DateOfBirth"
+                     ZipCodes="@GetCombinedZipCodes()"
+                     EmailAddresses="@GetCombinedEmails()"
+                     PhoneNumbers="@GetCombinedPhones()"
+                     MAIDs="@GetCombinedMAIDs()"
+                     TVIDs="@GetCombinedTVIDs()"
+                     VINs="@GetCombinedVINs()"
+                     AuthorizedAgent="@AuthorizedAgent"
+                     AgentFirstName="@(formDto.Agents?.FirstName ?? string.Empty)"
+                     AgentLastName="@(formDto.Agents?.LastName ?? string.Empty)"
+                     AgentEmail="@(formDto.Agents?.Email ?? string.Empty)"
+                     AgentBusinessName="@(formDto.Agents?.BusinessName ?? string.Empty)" />
 
 <DropRequestBase @ref="verificationComponent"
-Emails="@Consumer.EmailAddresses"
-Phones="@Consumer.PhoneNumbers"
-GetUserId="@(() => userId)"
-OnMarkVerified="ClearVerifyingStates" />
+                 Emails="@Consumer.EmailAddresses"
+                 Phones="@Consumer.PhoneNumbers"
+                 GetUserId="@(() => userId)"
+                 OnMarkVerified="ClearVerifyingStates" />
 
 @code {
     [CascadingParameter]
@@ -718,27 +692,28 @@ OnMarkVerified="ClearVerifyingStates" />
     // Authorized Agent property
     private bool AuthorizedAgent
     {
-        get => formDto.AuthorizedAgent || HasExistingAgentData;
+        get => formDto.AuthorizedAgent;
         set
         {
-            if (!HasExistingAgentData && formDto.AuthorizedAgent != value)
+            if (formDto.AuthorizedAgent != value)
             {
                 formDto.AuthorizedAgent = value;
 
                 if (value)
                 {
-                    // Create Agents object when checkbox is checked
-                    formDto.Agents = new ConsumerAgentDto
-                        {
-                            FirstName = string.Empty,
-                            LastName = string.Empty,
-                            Email = string.Empty,
-                            BusinessName = string.Empty
-                        };
+                    // Ensure Agents object exists when checkbox is checked
+                    EnsureAgentObjectExists();
+
+                    // Reactivate existing agent
+                    formDto.Agents.IsActive = true;
                 }
                 else
                 {
-                    formDto.Agents = null;
+                    // Deactivate agent but keep the data
+                    if (formDto.Agents != null)
+                    {
+                        formDto.Agents.IsActive = false;
+                    }
                 }
                 StateHasChanged();
             }
@@ -748,42 +723,98 @@ OnMarkVerified="ClearVerifyingStates" />
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
-        userId = await GetUserIdAsync();
-
-        // Check if there's stored form data from navigation
-        var storedFormData = SharedRequestService.GetAndClearStoredFormData();
-        if (storedFormData != null)
-        {
-            // Restore the form data
-            formDto = storedFormData;
-        }
-        else if (Consumer != null)
-        {
-            formDto = CloneForm(Consumer);
-        }
-
+        // Basic initialization only
         editContext = new EditContext(formDto);
-        SharedRequestService.SetConsumerGuidId(formDto.ConsumerGuid);
-        var dropRequest = await GetConsumerRequestId(formDto.ConsumerGuid);
-        if (dropRequest != null)
-        {
-            SharedRequestService.SetRequestId(dropRequest.Id);
-            currentDropRequestStatusId = dropRequest.DropRequestStatusId;
-            currentDropRequestCreatedAt = dropRequest.CreatedAt;
-            // Notify navigation service that user has a request
-            NavigationStateService.SetRequestIdStatus(true);
-        }
+    }
 
-        // Check if user came from Success page
-        if (NavigationStateService.CameFromSuccessPage)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
         {
-            showSuccessNavigationMessage = true;
-            successNavigationMessage = $"Only one request can be processed every 45 days.{Environment.NewLine}Your updated request has been submitted and will be processed after: {NavigationStateService.DropRequestProcessDate}";
+            userId = await GetUserIdAsync();
 
-            // Clear the flag so it doesn't show again on refresh
-            NavigationStateService.ClearSuccessPageNavigation();
+            // Check if there's stored form data from navigation
+            var storedFormData = SharedRequestService.GetAndClearStoredFormData();
+            if (storedFormData != null)
+            {
+                // Restore the form data
+                formDto = storedFormData;
+            }
+            else if (Consumer != null)
+            {
+                formDto = CloneForm(Consumer);
+            }
+
+            // Load existing active agent data if available
+            await LoadExistingAgentData();
+
+            editContext = new EditContext(formDto);
+            SharedRequestService.SetConsumerGuidId(formDto.ConsumerGuid);
+            var dropRequest = await GetConsumerRequestId(formDto.ConsumerGuid);
+            if (dropRequest != null)
+            {
+                SharedRequestService.SetRequestId(dropRequest.Id);
+                currentDropRequestStatusId = dropRequest.DropRequestStatusId;
+                currentDropRequestCreatedAt = dropRequest.CreatedAt;
+                // Notify navigation service that user has a request
+                NavigationStateService.SetRequestIdStatus(true);
+            }
+
+            // Check if user came from Success page
+            if (NavigationStateService.CameFromSuccessPage)
+            {
+                showSuccessNavigationMessage = true;
+                successNavigationMessage = $"Only one request can be processed every 45 days.{Environment.NewLine}Your updated request has been submitted and will be processed after: {NavigationStateService.DropRequestProcessDate}";
+
+                // Clear the flag so it doesn't show again on refresh
+                NavigationStateService.ClearSuccessPageNavigation();
+            }
+
+            StateHasChanged();
         }
     }
+    private async Task LoadExistingAgentData()
+    {
+        try
+        {
+            if (formDto.ConsumerGuid != Guid.Empty)
+            {
+                // Get consumer data which should include agent information
+                var consumerData = await ConsumerApiClient.GetConsumerByIdAsync(formDto.ConsumerGuid);
+
+                if (consumerData?.Agents != null && consumerData.Agents.IsActive)
+                {
+                    // Load active agent data
+                    formDto.Agents = new ConsumerAgentDto
+                        {
+                            Id = consumerData.Agents.Id,
+                            ConsumerGuid = consumerData.Agents.ConsumerGuid,
+                            FirstName = consumerData.Agents.FirstName,
+                            LastName = consumerData.Agents.LastName,
+                            Email = consumerData.Agents.Email,
+                            BusinessName = consumerData.Agents.BusinessName,
+                            IsActive = consumerData.Agents.IsActive
+                        };
+
+                    // Set checkbox as checked since we have active agent data
+                    formDto.AuthorizedAgent = true;
+                }
+                else
+                {
+                    // No active agent data
+                    formDto.AuthorizedAgent = false;
+                    formDto.Agents = null;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+
+            formDto.AuthorizedAgent = false;
+            formDto.Agents = null;
+        }
+    }
+
     private async Task HandleWithdrawRequest()
     {
         // Show confirmation popup since the link is only shown when there's an active request
@@ -1153,6 +1184,8 @@ OnMarkVerified="ClearVerifyingStates" />
         try
         {
             showRequiredErrors = true;
+            showSubmitError = false;
+            submitErrorMessage = string.Empty;
 
             if (isAddingEmail || isAddingPhone)
             {
@@ -1217,7 +1250,7 @@ OnMarkVerified="ClearVerifyingStates" />
                 editContext = new EditContext(formDto);
                 newlyAddedFieldIds.Clear();
                 StateHasChanged();
-                
+
                 // Navigate to DropRequestPage after successful save
                 NavigationManager.NavigateTo("/droprequest", forceLoad: true);
             }
@@ -1695,8 +1728,11 @@ OnMarkVerified="ClearVerifyingStates" />
         }
         catch (HttpRequestException ex)
         {
-            submitErrorMessage = ex.Message;
-            showSubmitError = true;
+            if (!showSuccessNavigationMessage)
+            {
+                submitErrorMessage = ex.Message;
+                showSubmitError = true;
+            }
         }
         catch (Exception ex)
         {
@@ -1802,32 +1838,52 @@ OnMarkVerified="ClearVerifyingStates" />
 
         if (AuthorizedAgent)
         {
-            if(HasExistingAgentData)
+            if (HasExistingAgentData)
             {
                 return true;
             }
+            if (formDto.Agents == null)
+            {
+                EnsureAgentObjectExists();
+            }
+            bool hasValidationErrors = false;
+
             if (string.IsNullOrWhiteSpace(formDto.Agents?.FirstName))
             {
-                submitErrorMessage = "Authorized Agent First Name is required.";
-                showSubmitError = true;
-                return false;
+                hasValidationErrors = true;
             }
             if (string.IsNullOrWhiteSpace(formDto.Agents?.LastName))
             {
-                submitErrorMessage = "Authorized Agent Last Name is required.";
-                showSubmitError = true;
-                return false;
+                hasValidationErrors = true;
             }
             if (string.IsNullOrWhiteSpace(formDto.Agents?.Email))
             {
-                submitErrorMessage = "Authorized Agent Email address is required.";
+                hasValidationErrors = true;
+            }
+
+            if (hasValidationErrors)
+            {
+                submitErrorMessage = "Please fill in all required Authorized Agent fields.";
                 showSubmitError = true;
                 return false;
             }
         }
         return true;
     }
-
+    private void EnsureAgentObjectExists()
+    {
+        if (formDto.Agents == null)
+        {
+            formDto.Agents = new ConsumerAgentDto
+                {
+                    FirstName = string.Empty,
+                    LastName = string.Empty,
+                    Email = string.Empty,
+                    BusinessName = string.Empty,
+                    IsActive = true
+                };
+        }
+    }
     private string GetProcessDate()
     {
         if (currentDropRequestStatusId == null || currentDropRequestStatusId == DropRequestStatusIds.WithDrawByConsumer || currentDropRequestCreatedAt == null)

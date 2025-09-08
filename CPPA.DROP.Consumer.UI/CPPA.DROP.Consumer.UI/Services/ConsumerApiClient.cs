@@ -448,7 +448,8 @@ namespace CPPA.DROP.Consumer.UI.Services
                     FirstName = form.Agents!.FirstName,
                     LastName = form.Agents!.LastName,
                     Email = form.Agents!.Email,
-                    BusinessName = form.Agents!.BusinessName
+                    BusinessName = form.Agents!.BusinessName,
+                    IsActive = true
                 };
             }
 
