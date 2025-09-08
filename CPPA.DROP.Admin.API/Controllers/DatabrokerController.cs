@@ -488,7 +488,28 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
         }
 
 
+        [HttpGet("dueAmount")]
+        public async Task<IActionResult> getDueAmountAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                var yearQuery = new GenericQueryList<FinancialYear, FinancialYearDto>(
+                 predicates: new List<Expression<Func<FinancialYear, bool>>>
+                 {
+                    u => u.Year == DateTime.Now.Year
+                 }
+             );
 
+                var finYearDto = await _mediator.Send(yearQuery, cancellationToken);
+
+                return Ok(finYearDto);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Payment Get Due Amount failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
 
     }
 }
