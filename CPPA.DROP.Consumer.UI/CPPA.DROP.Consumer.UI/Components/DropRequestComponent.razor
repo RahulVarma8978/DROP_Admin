@@ -322,7 +322,7 @@
                                 <div class="tooltip-box tooltip-maid" @onclick:stopPropagation="true">
                                     A MAID is a unique identifier assigned to a specific mobile device like a smartphone or tablet.
                                     It allows advertisers to track a user's activity within apps and across different platforms
-                                    for targeted advertising purposes.
+                                    for targeted advertising purposes.It contains up to 36 characters, including 4 hyphens.
                                     <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
                                 </div>
                             }
@@ -368,7 +368,7 @@
                             @if (activeTooltip == "tvid")
                             {
                                 <div class="tooltip-box tooltip-tvid" @onclick:stopPropagation="true">
-                                    <p>A TV ID is a unique identifier assigned to a specific smart TV. It allows advertisers to track a user's activity within apps and across different platforms for targeted advertising purposes.</p>
+                                    <p>A TV ID is a unique identifier assigned to a specific smart TV. It allows advertisers to track a user's activity within apps and across different platforms for targeted advertising purposes.It contains up to 36 characters.</p>
                                     <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
                                 </div>
                             }
