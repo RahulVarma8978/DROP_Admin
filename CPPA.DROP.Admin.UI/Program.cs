@@ -43,20 +43,47 @@ builder.Services.AddScoped<DropAdminApiCaller>(sp =>
 
 // Register typed HTTP client with access token injection
 builder.Services.AddHttpClient(); // If you use HttpClient
-if (!builder.Environment.IsDevelopment())
+
+// This is a service that makes calls to the web API project.
+// Inject this into the UI component that needs to make API calls
+builder.Services.AddTransient<AuthorizationHeaderHttpHandler>();
+
+builder.Services.AddScoped<DropAdminApiCaller>();
+
+builder.Services.AddScoped(sp =>
+    sp.GetRequiredService<IHttpClientFactory>().CreateClient("DropAdminApi"));
+
+//if (!builder.Environment.IsDevelopment())
+//{
+//    builder.Services.AddDistributedMemoryCache();  //This won't be sufficient in LB situations
+
+//    builder.Services.AddSignalR().AddAzureSignalR(options =>
+//    {
+//        options.ConnectionString = builder.Configuration.GetValue<string>("AzureSignalrConnectionString");
+//    });
+
+//    builder.Services.AddStackExchangeRedisCache(options =>
+//    {
+//        options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
+//        options.InstanceName = "AdminCache_";
+//    });
+//}
+
+builder.Services.AddStackExchangeRedisCache(options =>
 {
-    builder.Services.AddDistributedMemoryCache();  //This won't be sufficient in LB situations
+    options.Configuration = builder.Configuration["RedisCacheConnectionString"];
+    options.InstanceName = "AdminCache_";
+});
+
+var production = builder.Configuration["Production"];
+if (production == "Y")
+{
 
     builder.Services.AddSignalR().AddAzureSignalR(options =>
     {
         options.ConnectionString = builder.Configuration.GetValue<string>("AzureSignalrConnectionString");
     });
 
-    builder.Services.AddStackExchangeRedisCache(options =>
-    {
-        options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
-        options.InstanceName = "AdminCache_";
-    });
 }
 builder.Services.AddCors(options =>
 {
@@ -67,6 +94,7 @@ builder.Services.AddCors(options =>
               .AllowAnyHeader();
     });
 });
+
 builder.Services.AddHttpClient("CppaDropAdminApiClient", client =>
 {
     //client.BaseAddress = new Uri("https://localhost:5001/");
@@ -119,8 +147,10 @@ builder.Services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
         };
     })
     .EnableTokenAcquisitionToCallDownstreamApi(new[] { builder.Configuration["Api:Scopes"] })
-    .AddMicrosoftGraph(builder.Configuration.GetSection("DownstreamApi"))
+    .AddDownstreamApi("DropAdminApi", builder.Configuration.GetSection("Api"))
     .AddDistributedTokenCaches();
+    //.AddMicrosoftGraph(builder.Configuration.GetSection("DownstreamApi"))
+    //.AddDistributedTokenCaches();
 
 
 var adminGroup = builder.Configuration.GetValue<string>("DropAdminGroupClaim");
