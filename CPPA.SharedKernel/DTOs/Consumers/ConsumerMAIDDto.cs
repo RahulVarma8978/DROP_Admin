@@ -8,6 +8,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
 {
     public class ConsumerMAIDDto
     {
+        public Guid Id { get; set; }
         public string MAID { get; set; } = default!;
         public Guid ConsumerGuid { get; set; }
         public Guid DeletionStatusId { get; set; }

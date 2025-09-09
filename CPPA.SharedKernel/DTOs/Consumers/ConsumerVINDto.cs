@@ -8,6 +8,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
 {
     public class ConsumerVINDto
     {
+        public Guid Id { get; set; }
         public string VIN { get; set; } = default!;
         public Guid ConsumerGuid { get; set; }
         public Guid DeletionStatusId { get; set; }

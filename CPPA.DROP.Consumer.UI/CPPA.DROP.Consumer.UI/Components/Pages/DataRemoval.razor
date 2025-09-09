@@ -1,0 +1,167 @@
+﻿@page "/dataremoval"
+@attribute [Authorize]
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@using CPPA.SharedKernel.DTOs.Consumers
+@using CPPA.DROP.Consumer.UI.Services
+
+@inject ConsumerApiClient ConsumerApiClient
+@inject SpinnerService SpinnerService
+
+<PagetitleComponent Title="My data profile" />
+
+@if (hasError)
+{
+    <div class="alert alert-danger">
+        @errorMessage
+    </div>
+}
+else if (hasConsumerForm && requestMade)
+{
+    <CascadingValue Value="consumer">
+        <DataRemovalComponent />
+    </CascadingValue>
+}
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    [CascadingParameter]
+    public ConsumerIdentityFormDto? consumer { get; set; }
+
+    private bool hasError = false;
+    private bool requestMade = false;
+    private bool hasConsumerForm = false;
+    private string errorMessage = string.Empty;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+
+        if (AuthState == null)
+        {
+            errorMessage = "Authstate could not be retrieved.";
+            return;
+        }
+
+        var authState = await AuthState;
+        string? guidStr = authState.User.Claims.FirstOrDefault(c => c.Type == "sub")?.Value;
+
+        if (firstRender)
+        {
+            try
+            {
+                SpinnerService.Show();
+
+                if (string.IsNullOrEmpty(guidStr))
+                {
+                    errorMessage = "User authentication failed. Please sign in again.";
+                    hasError = true;
+                    return;
+                }
+
+                var guid = Guid.Parse(guidStr);
+
+                var consumerData = await ConsumerApiClient.GetConsumerByIdAsync(guid);
+                if (consumerData != null)
+                {
+                    consumer = MapConsumerReadDtoToIdentityForm(consumerData);
+                }
+
+                if (consumer != null)
+                {
+                    hasConsumerForm = true;
+                    requestMade = true;
+                }
+                else
+                {
+                    hasConsumerForm = false;
+                    requestMade = true;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                errorMessage = $"Error loading Consumer: {ex.Message}";
+                hasError = true;
+            }
+            finally
+            {
+                SpinnerService.Hide();
+                StateHasChanged();
+            }
+        }
+    }
+
+    private ConsumerIdentityFormDto MapConsumerReadDtoToIdentityForm(ConsumerReadDto consumerReadDto)
+    {
+        return new ConsumerIdentityFormDto
+            {
+                ConsumerGuid = consumerReadDto.Id,
+                DateOfBirth = consumerReadDto.DateOfBirth,
+                Names = consumerReadDto.Names?.Select(n => new ConsumerNameDto
+                {
+                    FirstName = n.FirstName,
+                    LastName = n.LastName,
+                    MiddleName = n.MiddleName,
+                    Suffix = n.Suffix,
+                    ConsumerGuid = n.ConsumerGuid,
+                    DeletionStatusId = n.DeletionStatusId,
+                    DeletionStatus = n.DeletionStatus,
+                    DbId = n.DbId
+                }).ToList() ?? new List<ConsumerNameDto>(),
+                EmailAddresses = consumerReadDto.Emails?.Select(e => new ConsumerEmailDto
+                {
+                    Email = e.Email,
+                    ConsumerGuid = e.ConsumerGuid,
+                    DeletionStatusId = e.DeletionStatusId,
+                    DeletionStatus = e.DeletionStatus,
+                    DbId = e.DbId
+                }).ToList() ?? new List<ConsumerEmailDto>(),
+                PhoneNumbers = consumerReadDto.Phones?.Select(p => new ConsumerPhoneDto
+                {
+                    PhoneNumber = p.PhoneNumber,
+                    ConsumerGuid = p.ConsumerGuid,
+                    DeletionStatusId = p.DeletionStatusId,
+                    DeletionStatus = p.DeletionStatus,
+                    DbId = p.DbId
+                }).ToList() ?? new List<ConsumerPhoneDto>(),
+                ZipCodes = consumerReadDto.ZipCodes?.Select(z => new ConsumerZipCodeDto
+                {
+                    ZipCode = z.ZipCode,
+                    ConsumerGuid = z.ConsumerGuid,
+                    DeletionStatusId = z.DeletionStatusId,
+                    DeletionStatus = z.DeletionStatus,
+                    DbId = z.DbId
+                }).ToList() ?? new List<ConsumerZipCodeDto>(),
+                MAIDs = consumerReadDto.MAIDs?.Select(m => new ConsumerMAIDDto
+                {
+                    MAID = m.MAID,
+                    ConsumerGuid = m.ConsumerGuid,
+                    DeletionStatusId = m.DeletionStatusId,
+                    DeletionStatus = m.DeletionStatus,
+                    DbId = m.DbId
+                }).ToList() ?? new List<ConsumerMAIDDto>(),
+                TVIDs = consumerReadDto.TVIDs?.Select(t => new ConsumerTVIDDto
+                {
+                    TVID = t.TVID,
+                    ConsumerGuid = t.ConsumerGuid,
+                    DeletionStatusId = t.DeletionStatusId,
+                    DeletionStatus = t.DeletionStatus,
+                    DbId = t.DbId
+                }).ToList() ?? new List<ConsumerTVIDDto>(),
+                VINs = consumerReadDto.VINs?.Select(v => new ConsumerVINDto
+                {
+                    VIN = v.VIN,
+                    ConsumerGuid = v.ConsumerGuid,
+                    DeletionStatusId = v.DeletionStatusId,
+                    DeletionStatus = v.DeletionStatus,
+                    DbId = v.DbId
+                }).ToList() ?? new List<ConsumerVINDto>()
+            };
+    }
+}

@@ -1,0 +1,502 @@
+﻿@using CPPA.SharedKernel.DTOs.Consumers
+@using CPPA.Domain.Entities.Consumer
+@using CPPA.DROP.Consumer.UI.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using CPPA.DROP.Consumer.UI.Components.BaseComponent
+
+
+@inject SpinnerService SpinnerService
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+@inherits DropRequestBase
+
+
+<div class="consumer-container">
+    <div class="consumer-requestcontent mb-3">
+        <h2>Data removal</h2>
+        <p>
+            To remove information from your profile, select <span style="color: #dc3545; text-decoration: underline; cursor: pointer;">Remove</span> next to the item.
+        </p>
+    </div>
+
+    <div class="profile-data">
+        <h5>Name</h5>
+        @foreach (var name in Consumer.Names)
+        {
+            <div class="data-field">
+                <div class="field-value">
+                    @if (IsItemRemoved(name))
+                    {
+                        <span class="removed-tag">🔴 Removed</span>
+                        <span>@name.GetFilteredNameValue()</span>
+                    }
+                    else
+                    {
+                        <span>@name.GetFilteredNameValue()</span>
+                    }
+                </div>
+                <div class="field-actions">
+                    @if (!IsItemRemoved(name))
+                    {
+                        <a class="remove-link" style="cursor:pointer" @onclick="() => ShowRemoveConfirmation(name)" @onclick:preventDefault>Remove</a>
+                    }
+                </div>
+            </div>
+        }
+
+        <h5>Date of birth</h5>
+        <div class="data-field">
+            <div class="field-value">
+                <span>@DateOfBirthExtensions.GetFilteredDateValue(Consumer.DateOfBirth)</span>
+            </div>
+            <div class="field-actions">
+                <a class="remove-link" style="cursor:pointer" @onclick="() => ShowRemoveConfirmation(Consumer.DateOfBirth)" @onclick:preventDefault>Remove</a>
+            </div>
+        </div>
+
+        <h5>ZIP/postal code</h5>
+        @foreach (var zip in Consumer.ZipCodes)
+        {
+            <div class="data-field">
+                <div class="field-value">
+                    @if (IsItemRemoved(zip))
+                    {
+                        <span class="removed-tag">🔴 Removed</span>
+                        <span>@zip.GetFilteredZipCodeValue()</span>
+                    }
+                    else
+                    {
+                        <span>@zip.GetFilteredZipCodeValue()</span>
+                    }
+                </div>
+                <div class="field-actions">
+                    @if (!IsItemRemoved(zip))
+                    {
+                        <a class="remove-link" style="cursor:pointer" @onclick="() => ShowRemoveConfirmation(zip)" @onclick:preventDefault>Remove</a>
+                    }
+                </div>
+            </div>
+        }
+
+        <h5>Email address</h5>
+        @foreach (var email in Consumer.EmailAddresses)
+        {
+            <div class="data-field">
+                <div class="field-value">
+                    @if (IsItemRemoved(email))
+                    {
+                        <span class="removed-tag">🔴 Removed</span>
+                        <span>@email.GetFilteredEmailValue()</span>
+                    }
+                    else
+                    {
+                        <span>@email.GetFilteredEmailValue()</span>
+                    }
+                </div>
+                <div class="field-actions">
+                    @if (!IsItemRemoved(email))
+                    {
+                        <a class="remove-link" style="cursor:pointer" @onclick="() => ShowRemoveConfirmation(email)" @onclick:preventDefault>Remove</a>
+                    }
+                </div>
+            </div>
+        }
+
+        <h5>Phone number</h5>
+        @foreach (var phone in Consumer.PhoneNumbers)
+        {
+            <div class="data-field">
+                <div class="field-value">
+                    @if (IsItemRemoved(phone))
+                    {
+                        <span class="removed-tag">🔴 Removed</span>
+                        <span>@phone.GetFilteredPhoneValue()</span>
+                    }
+                    else
+                    {
+                        <span>@phone.GetFilteredPhoneValue()</span>
+                    }
+                </div>
+                <div class="field-actions">
+                    @if (!IsItemRemoved(phone))
+                    {
+                        <a class="remove-link" style="cursor:pointer" @onclick="() => ShowRemoveConfirmation(phone)" @onclick:preventDefault>Remove</a>
+                    }
+                </div>
+            </div>
+        }
+
+        <h5>Mobile Advertising ID (MAID)</h5>
+        @foreach (var maid in Consumer.MAIDs)
+        {
+            <div class="data-field">
+                <div class="field-value">
+                    @if (IsItemRemoved(maid))
+                    {
+                        <span class="removed-tag">🔴 Removed</span>
+                        <span>@maid.GetFilteredMAIDValue()</span>
+                    }
+                    else
+                    {
+                        <span>@maid.GetFilteredMAIDValue()</span>
+                    }
+                </div>
+                <div class="field-actions">
+                    @if (!IsItemRemoved(maid))
+                    {
+                        <a class="remove-link" style="cursor:pointer" @onclick="() => ShowRemoveConfirmation(maid)" @onclick:preventDefault>Remove</a>
+                    }
+                </div>
+            </div>
+        }
+
+        <h5>Connected TV ID</h5>
+        @foreach (var tvid in Consumer.TVIDs)
+        {
+            <div class="data-field">
+                <div class="field-value">
+                    @if (IsItemRemoved(tvid))
+                    {
+                        <span class="removed-tag">🔴 Removed</span>
+                        <span>@tvid.GetFilteredTVIDValue()</span>
+                    }
+                    else
+                    {
+                        <span>@tvid.GetFilteredTVIDValue()</span>
+                    }
+                </div>
+                <div class="field-actions">
+                    @if (!IsItemRemoved(tvid))
+                    {
+                        <a class="remove-link" style="cursor:pointer" @onclick="() => ShowRemoveConfirmation(tvid)" @onclick:preventDefault>Remove</a>
+                    }
+                </div>
+            </div>
+        }
+
+        <h5>Vehicle Identification Number (VIN)</h5>
+        @foreach (var vin in Consumer.VINs)
+        {
+            <div class="data-field">
+                <div class="field-value">
+                    @if (IsItemRemoved(vin))
+                    {
+                        <span class="removed-tag">🔴 Removed</span>
+                        <span>@vin.GetFilteredVINValue()</span>
+                    }
+                    else
+                    {
+                        <span>@vin.GetFilteredVINValue()</span>
+                    }
+                </div>
+                <div class="field-actions">
+                    @if (!IsItemRemoved(vin))
+                    {
+                        <a class="remove-link" style="cursor:pointer" @onclick="() => ShowRemoveConfirmation(vin)" @onclick:preventDefault>Remove</a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="action-buttons">
+        <button type="button" class="btn btn-primary" @onclick="NavigateBackToProfile">Back to my data profile</button>
+        <a class="link" style="font-size:14px;cursor:pointer" @onclick="ShowRemoveAllConfirmation" @onclick:preventDefault>Remove all data</a>
+    </div>
+</div>
+
+<!-- Individual Remove Confirmation Popup -->
+@if (showIndividualRemoveDialog)
+{
+    <div class="popup-overlay">
+        <div class="popup-content">
+            <p>Are you sure you want to remove this data?</p>
+            <p style="font-size: 14px; color: #666; margin-top: 10px;">
+                Removing a piece of personal data reduces the chance that data brokers will find and delete your data. Data brokers may begin collecting and selling your personal data again.
+            </p>
+            <div class="popup-actions">
+                <button class="btn-save" @onclick="ConfirmIndividualRemove">Remove</button>
+                <button class="btn-save" @onclick="CancelRemove" style="background-color: #6c757d;">Cancel</button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Remove All Confirmation Popup -->
+@if (showRemoveAllDialog)
+{
+    <div class="popup-overlay">
+        <div class="popup-content">
+            <p>Are you sure you want to remove <span style="background-color: #e91e63; color: white; padding: 2px 6px; border-radius: 3px;">all</span> of your profile data?</p>
+            <p style="font-size: 14px; color: #666; margin-top: 10px;">
+                By removing all of your profile data, you are rescinding your deletion request from all registered data brokers.
+            </p>
+            <p style="font-size: 14px; color: #666; margin-top: 10px;">
+                This means data brokers will be allowed to start collecting and selling your personal data again. If you choose to proceed, you can still submit new deletion requests through DROP in the future.
+            </p>
+            <div class="popup-actions">
+                <button class="btn-save" @onclick="ConfirmRemoveAll">Remove all</button>
+                <button class="btn-save" @onclick="CancelRemove" style="background-color: #6c757d;">Cancel</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [CascadingParameter]
+    public ConsumerIdentityFormDto? Consumer { get; set; }
+
+    private bool showIndividualRemoveDialog = false;
+    private bool showRemoveAllDialog = false;
+    private object? currentItemToRemove = null;
+    protected string userId = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        userId = await GetUserIdAsync();
+
+        if (Consumer != null)
+        {
+            // Load consumer data with current deletion statuses
+            await LoadConsumerData();
+        }
+    }
+
+    private async Task LoadConsumerData()
+    {
+        try
+        {
+            if (Consumer?.ConsumerGuid != null)
+            {
+                var consumerData = await ConsumerApiClient.GetConsumerByIdAsync(Consumer.ConsumerGuid);
+                if (consumerData != null)
+                {
+                    Consumer = MapConsumerReadDtoToIdentityForm(consumerData);
+                    StateHasChanged();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading consumer data: {ex.Message}");
+        }
+    }
+
+    private ConsumerIdentityFormDto MapConsumerReadDtoToIdentityForm(ConsumerReadDto consumerReadDto)
+    {
+        return new ConsumerIdentityFormDto
+            {
+                ConsumerGuid = consumerReadDto.Id,
+                DateOfBirth = consumerReadDto.DateOfBirth,
+                Names = consumerReadDto.Names?.Select(n => new ConsumerNameDto
+                {
+                    Id = n.Id,
+                    FirstName = n.FirstName,
+                    LastName = n.LastName,
+                    MiddleName = n.MiddleName,
+                    Suffix = n.Suffix,
+                    ConsumerGuid = n.ConsumerGuid,
+                    DeletionStatusId = n.DeletionStatusId,
+                    DeletionStatus = n.DeletionStatus,
+                    DbId = n.DbId
+                }).ToList() ?? new List<ConsumerNameDto>(),
+                EmailAddresses = consumerReadDto.Emails?.Select(e => new ConsumerEmailDto
+                {
+                    Id = e.Id,
+                    Email = e.Email,
+                    ConsumerGuid = e.ConsumerGuid,
+                    DeletionStatusId = e.DeletionStatusId,
+                    DeletionStatus = e.DeletionStatus,
+                    DbId = e.DbId
+                }).ToList() ?? new List<ConsumerEmailDto>(),
+                PhoneNumbers = consumerReadDto.Phones?.Select(p => new ConsumerPhoneDto
+                {
+                    Id = p.Id,
+                    PhoneNumber = p.PhoneNumber,
+                    ConsumerGuid = p.ConsumerGuid,
+                    DeletionStatusId = p.DeletionStatusId,
+                    DeletionStatus = p.DeletionStatus,
+                    DbId = p.DbId
+                }).ToList() ?? new List<ConsumerPhoneDto>(),
+                ZipCodes = consumerReadDto.ZipCodes?.Select(z => new ConsumerZipCodeDto
+                {
+                    Id = z.Id,
+                    ZipCode = z.ZipCode,
+                    ConsumerGuid = z.ConsumerGuid,
+                    DeletionStatusId = z.DeletionStatusId,
+                    DeletionStatus = z.DeletionStatus,
+                    DbId = z.DbId
+                }).ToList() ?? new List<ConsumerZipCodeDto>(),
+                MAIDs = consumerReadDto.MAIDs?.Select(m => new ConsumerMAIDDto
+                {
+                    Id = m.Id,
+                    MAID = m.MAID,
+                    ConsumerGuid = m.ConsumerGuid,
+                    DeletionStatusId = m.DeletionStatusId,
+                    DeletionStatus = m.DeletionStatus,
+                    DbId = m.DbId
+                }).ToList() ?? new List<ConsumerMAIDDto>(),
+                TVIDs = consumerReadDto.TVIDs?.Select(t => new ConsumerTVIDDto
+                {
+                    Id = t.Id,
+                    TVID = t.TVID,
+                    ConsumerGuid = t.ConsumerGuid,
+                    DeletionStatusId = t.DeletionStatusId,
+                    DeletionStatus = t.DeletionStatus,
+                    DbId = t.DbId
+                }).ToList() ?? new List<ConsumerTVIDDto>(),
+                VINs = consumerReadDto.VINs?.Select(v => new ConsumerVINDto
+                {
+                    Id = v.Id,
+                    VIN = v.VIN,
+                    ConsumerGuid = v.ConsumerGuid,
+                    DeletionStatusId = v.DeletionStatusId,
+                    DeletionStatus = v.DeletionStatus,
+                    DbId = v.DbId
+                }).ToList() ?? new List<ConsumerVINDto>()
+            };
+    }
+
+    private bool IsItemRemoved(object item)
+    {
+        return item switch
+        {
+            ConsumerNameDto name => name.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerEmailDto email => email.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerPhoneDto phone => phone.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerZipCodeDto zip => zip.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerMAIDDto maid => maid.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerTVIDDto tvid => tvid.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerVINDto vin => vin.DeletionStatusId == DeletionStatusIds.Removed,
+            _ => false
+        };
+    }
+
+    private void ShowRemoveConfirmation(object item)
+    {
+        currentItemToRemove = item;
+        showIndividualRemoveDialog = true;
+        StateHasChanged();
+    }
+
+    private void ShowRemoveAllConfirmation()
+    {
+        showRemoveAllDialog = true;
+        StateHasChanged();
+    }
+
+    private void CancelRemove()
+    {
+        showIndividualRemoveDialog = false;
+        showRemoveAllDialog = false;
+        currentItemToRemove = null;
+        StateHasChanged();
+    }
+
+    private async Task ConfirmIndividualRemove()
+    {
+        if (currentItemToRemove != null)
+        {
+            try
+            {
+                SpinnerService.Show();
+                await UpdateItemDeletionStatus(currentItemToRemove, DeletionStatusIds.Removed);
+                await LoadConsumerData(); // Reload to show updated status
+                CancelRemove();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error removing item: {ex.Message}");
+            }
+            finally
+            {
+                SpinnerService.Hide();
+            }
+        }
+    }
+
+    private async Task ConfirmRemoveAll()
+    {
+        try
+        {
+            SpinnerService.Show();
+            await UpdateAllItemsDeletionStatus(DeletionStatusIds.Removed);
+            await LoadConsumerData(); // Reload to show updated status
+            CancelRemove();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error removing all items: {ex.Message}");
+        }
+        finally
+        {
+            SpinnerService.Hide();
+        }
+    }
+
+    private async Task UpdateItemDeletionStatus(object item, Guid deletionStatusId)
+    {
+
+        switch (item)
+        {
+            case ConsumerNameDto name when name.Id != Guid.Empty:
+                await ConsumerApiClient.UpdateConsumerNameDeletionStatus(name.Id, deletionStatusId);
+                break;
+            case ConsumerEmailDto email when email.Id != Guid.Empty:
+                await ConsumerApiClient.UpdateConsumerEmailDeletionStatus(email.Id, deletionStatusId);
+                break;
+            case ConsumerPhoneDto phone when phone.Id != Guid.Empty:
+                await ConsumerApiClient.UpdateConsumerPhoneDeletionStatus(phone.Id, deletionStatusId);
+                break;
+            case ConsumerZipCodeDto zip when zip.Id != Guid.Empty:
+                await ConsumerApiClient.UpdateConsumerZipCodeDeletionStatus(zip.Id, deletionStatusId);
+                break;
+            case ConsumerMAIDDto maid when maid.Id != Guid.Empty:
+                await ConsumerApiClient.UpdateConsumerMAIDDeletionStatus(maid.Id, deletionStatusId);
+                break;
+            case ConsumerTVIDDto tvid when tvid.Id != Guid.Empty:
+                await ConsumerApiClient.UpdateConsumerTVIDDeletionStatus(tvid.Id, deletionStatusId);
+                break;
+            case ConsumerVINDto vin when vin.Id != Guid.Empty:
+                await ConsumerApiClient.UpdateConsumerVINDeletionStatus(vin.Id, deletionStatusId);
+                break;
+        }
+    }
+
+    private async Task UpdateAllItemsDeletionStatus(Guid deletionStatusId)
+    {
+        var tasks = new List<Task>();
+
+        // Update all items with valid Ids
+        foreach (var name in Consumer.Names.Where(n => n.Id != Guid.Empty))
+            tasks.Add(ConsumerApiClient.UpdateConsumerNameDeletionStatus(name.Id, deletionStatusId));
+
+        foreach (var email in Consumer.EmailAddresses.Where(e => e.Id != Guid.Empty))
+            tasks.Add(ConsumerApiClient.UpdateConsumerEmailDeletionStatus(email.Id, deletionStatusId));
+
+        foreach (var phone in Consumer.PhoneNumbers.Where(p => p.Id != Guid.Empty))
+            tasks.Add(ConsumerApiClient.UpdateConsumerPhoneDeletionStatus(phone.Id, deletionStatusId));
+
+        foreach (var zip in Consumer.ZipCodes.Where(z => z.Id != Guid.Empty))
+            tasks.Add(ConsumerApiClient.UpdateConsumerZipCodeDeletionStatus(zip.Id, deletionStatusId));
+
+        foreach (var maid in Consumer.MAIDs.Where(m => m.Id != Guid.Empty))
+            tasks.Add(ConsumerApiClient.UpdateConsumerMAIDDeletionStatus(maid.Id, deletionStatusId));
+
+        foreach (var tvid in Consumer.TVIDs.Where(t => t.Id != Guid.Empty))
+            tasks.Add(ConsumerApiClient.UpdateConsumerTVIDDeletionStatus(tvid.Id, deletionStatusId));
+
+        foreach (var vin in Consumer.VINs.Where(v => v.Id != Guid.Empty))
+            tasks.Add(ConsumerApiClient.UpdateConsumerVINDeletionStatus(vin.Id, deletionStatusId));
+
+        await Task.WhenAll(tasks);
+    }
+
+    private void NavigateBackToProfile()
+    {
+        NavigationManager.NavigateTo("/droprequest");
+    }
+}

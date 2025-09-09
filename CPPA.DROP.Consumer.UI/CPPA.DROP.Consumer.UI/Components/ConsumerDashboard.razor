@@ -45,6 +45,10 @@
             {
                 <div class="data-field">
                     <div class="field-value">
+                        @if (IsItemRemoved(name))
+                        {
+                            <span class="removed-tag">🔴 Removed</span>
+                        }
                         @(ShouldShowActualValue(name) ? name.GetValue() : name.GetFilteredNameValue())
                     </div>
                     <div class="field-actions">
@@ -99,6 +103,10 @@
             {
                 <div class="data-field">
                     <div class="field-value">
+                        @if (IsItemRemoved(zip))
+                        {
+                            <span class="removed-tag">🔴 Removed</span>
+                        }
                         @(ShouldShowActualValue(zip) ? zip.GetValue() : zip.GetFilteredZipCodeValue())
                     </div>
                     <div class="field-actions">
@@ -142,6 +150,10 @@
             {
                 <div class="data-field">
                     <div class="field-value">
+                        @if (IsItemRemoved(email))
+                        {
+                            <span class="removed-tag">🔴 Removed</span>
+                        }
                         @(ShouldShowActualValue(email) ? email.GetValue() : email.GetFilteredEmailValue())
                     </div>
                     <div class="field-actions">
@@ -198,6 +210,10 @@
             {
                 <div class="data-field">
                     <div class="field-value">
+                        @if (IsItemRemoved(phone))
+                        {
+                            <span class="removed-tag">🔴 Removed</span>
+                        }
                         @(ShouldShowActualValue(phone) ? phone.GetValue() : phone.GetFilteredPhoneValue())
                     </div>
                     <div class="field-actions">
@@ -284,6 +300,10 @@
             {
                 <div class="data-field">
                     <div class="field-value">
+                        @if (IsItemRemoved(maid))
+                        {
+                            <span class="removed-tag">🔴 Removed</span>
+                        }
                         @(ShouldShowActualValue(maid) ? maid.GetValue() : maid.GetFilteredMAIDValue())
                     </div>
                     <div class="field-actions">
@@ -339,6 +359,10 @@
             {
                 <div class="data-field">
                     <div class="field-value">
+                        @if (IsItemRemoved(tvid))
+                        {
+                            <span class="removed-tag">🔴 Removed</span>
+                        }
                         @(ShouldShowActualValue(tvid) ? tvid.GetValue() : tvid.GetFilteredTVIDValue())
                     </div>
                     <div class="field-actions">
@@ -392,6 +416,10 @@
             {
                 <div class="data-field">
                     <div class="field-value">
+                        @if (IsItemRemoved(vin))
+                        {
+                            <span class="removed-tag">🔴 Removed</span>
+                        }
                         @(ShouldShowActualValue(vin) ? vin.GetValue() : vin.GetFilteredVINValue())
                     </div>
                     <div class="field-actions">
@@ -578,15 +606,16 @@
     }
 
     <!-- Note about previous request processing -->
-
-
+    @if (NavigationStateService.HasRequestId && currentDropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
+    {
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+            <a href="/droprequest" class="link" style="font-size:14px" @onclick="HandleWithdrawRequest" @onclick:preventDefault>Cancel Previous Request</a>
+        </div>
+    }
     <div class="action-buttons">
         <button type="submit" class="btn-submit" @onclick="HandleSubmitRequest">Submit New Request</button>
         <button type="button" class="btn-save" @onclick="HandleSaveChanges">Save</button>
-        @if (NavigationStateService.HasRequestId && currentDropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
-        {
-            <a href="/droprequest" class="link" style="font-size:14px" @onclick="HandleWithdrawRequest" @onclick:preventDefault>Cancel Previous Request</a>
-        }
+        <a href="/dataremoval" class="link" style="font-size:14px">Amend Request</a>
     </div>
 
     <div class="footer-disclaimer">
@@ -720,6 +749,21 @@
         }
     }
 
+    private void EnsureAgentObjectExists()
+    {
+        if (formDto.Agents == null)
+        {
+            formDto.Agents = new ConsumerAgentDto
+                {
+                    FirstName = string.Empty,
+                    LastName = string.Empty,
+                    Email = string.Empty,
+                    BusinessName = string.Empty,
+                    IsActive = true
+                };
+        }
+    }
+
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
@@ -773,6 +817,7 @@
             StateHasChanged();
         }
     }
+
     private async Task LoadExistingAgentData()
     {
         try
@@ -798,6 +843,9 @@
 
                     // Set checkbox as checked since we have active agent data
                     formDto.AuthorizedAgent = true;
+
+                    // Ensure the UI updates properly
+                    StateHasChanged();
                 }
                 else
                 {
@@ -1184,6 +1232,7 @@
         try
         {
             showRequiredErrors = true;
+            // Clear previous error state
             showSubmitError = false;
             submitErrorMessage = string.Empty;
 
@@ -1215,9 +1264,8 @@
             }
             SpinnerService.Show();
             showSuccessMessage = false;
-            submitErrorMessage = string.Empty;
 
-            // Create a clean DTO with only newly added items
+            // Create a clean DTO with only newly added items and agent data (if modified)
             var newItemsDto = new ConsumerIdentityFormDto
                 {
                     ConsumerGuid = formDto.ConsumerGuid,
@@ -1231,6 +1279,7 @@
                     MAIDs = formDto.MAIDs.Where(m => m.TempId.HasValue && newlyAddedFieldIds.Contains(m.TempId.Value)).ToList(),
                     TVIDs = formDto.TVIDs.Where(t => t.TempId.HasValue && newlyAddedFieldIds.Contains(t.TempId.Value)).ToList(),
                     VINs = formDto.VINs.Where(v => v.TempId.HasValue && newlyAddedFieldIds.Contains(v.TempId.Value)).ToList(),
+                // Always include agent data if it exists (for create/update/deactivate scenarios)
                     Agents = formDto.Agents
                 };
 
@@ -1404,7 +1453,7 @@
         var existingNames = Consumer?.Names ?? new List<ConsumerNameDto>();
         return existingNames.Any(n => !string.IsNullOrWhiteSpace(n.FirstName) && !string.IsNullOrWhiteSpace(n.LastName) &&
                                     n.FirstName?.Trim().ToLower() == currentName.FirstName &&
-                                    n.LastName?.Trim().ToLower() == currentName.LastName);
+                     n.LastName?.Trim().ToLower() == currentName.LastName);
     }
 
     private void CheckForDuplicateNames()
@@ -1451,6 +1500,9 @@
         try
         {
             showRequiredErrors = true;
+            // Clear previous error state
+            showSubmitError = false;
+            submitErrorMessage = string.Empty;
 
             if (isAddingEmail || isAddingPhone)
             {
@@ -1728,6 +1780,7 @@
         }
         catch (HttpRequestException ex)
         {
+            // Don't show the bad request error if success navigation message is already displayed
             if (!showSuccessNavigationMessage)
             {
                 submitErrorMessage = ex.Message;
@@ -1835,17 +1888,21 @@
 
     private bool ValidateAgentFields()
     {
-
         if (AuthorizedAgent)
         {
+            // If there's existing agent data with valid information, validation passes
             if (HasExistingAgentData)
             {
                 return true;
             }
+
+            // Ensure agent object exists
             if (formDto.Agents == null)
             {
                 EnsureAgentObjectExists();
             }
+
+            // Check if any required agent fields are empty
             bool hasValidationErrors = false;
 
             if (string.IsNullOrWhiteSpace(formDto.Agents?.FirstName))
@@ -1870,20 +1927,7 @@
         }
         return true;
     }
-    private void EnsureAgentObjectExists()
-    {
-        if (formDto.Agents == null)
-        {
-            formDto.Agents = new ConsumerAgentDto
-                {
-                    FirstName = string.Empty,
-                    LastName = string.Empty,
-                    Email = string.Empty,
-                    BusinessName = string.Empty,
-                    IsActive = true
-                };
-        }
-    }
+
     private string GetProcessDate()
     {
         if (currentDropRequestStatusId == null || currentDropRequestStatusId == DropRequestStatusIds.WithDrawByConsumer || currentDropRequestCreatedAt == null)
@@ -1906,5 +1950,20 @@
     {
         activeTooltip = string.Empty;
         StateHasChanged();
+    }
+
+    private bool IsItemRemoved(object item)
+    {
+        return item switch
+        {
+            ConsumerNameDto name => name.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerEmailDto email => email.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerPhoneDto phone => phone.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerZipCodeDto zip => zip.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerMAIDDto maid => maid.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerTVIDDto tvid => tvid.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerVINDto vin => vin.DeletionStatusId == DeletionStatusIds.Removed,
+            _ => false
+        };
     }
 }
