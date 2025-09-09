@@ -30,9 +30,7 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         public byte[] RowVersion { get; set; } = null!;
 
         public virtual ICollection<CommunicationTemplate> CommunicationTemplates { get; set; } = new List<CommunicationTemplate>();
-
-       
-
+     
         //public virtual ICollection<ConsumerDevice> ConsumerDevices { get; set; } = new List<ConsumerDevice>();
 
         //public virtual ICollection<ConsumerName> ConsumerNames { get; set; } = new List<ConsumerName>();

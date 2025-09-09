@@ -20,6 +20,7 @@ namespace CPPA.Persistence.Configurations.Consumers
             builder.Property(e => e.DeviceInfo)
                 .HasMaxLength(200)
                 .IsRequired();
+            
 
             builder.Property(e => e.CreatedBy)
                 .HasMaxLength(200)

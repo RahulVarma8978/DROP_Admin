@@ -171,19 +171,30 @@
                 DeviceIdentifiers = formDto.DeviceIdentifiers
                             .Where(device => !string.IsNullOrWhiteSpace(device.DeviceIdentifier))
                             .ToList(),
+                MAIDs = formDto.MAIDs
+                                .Where(maid => !string.IsNullOrWhiteSpace(maid.MAID))
+                                .ToList(),
+                VINs = formDto.VINs
+                                    .Where(vin => !string.IsNullOrWhiteSpace(vin.VIN))
+                                    .ToList(),
+                TVIDs = formDto.TVIDs
+                                            .Where(tvid => !string.IsNullOrWhiteSpace(tvid.TVID))
+                                            .ToList(),
 
                 AuthorizedAgent = formDto.AuthorizedAgent
             };
 
-        if (formDto.AuthorizedAgent && formDto.Agents != null && formDto.Agents.RelationshipToIndividualId != Guid.Empty)
+        if (formDto.AuthorizedAgent && formDto.Agents != null)
         {
             clonedForm.Agents = new ConsumerAgentDto
                 {
-                    RelationshipToIndividualId = formDto.Agents!.RelationshipToIndividualId,
-                    BusinessName = formDto.Agents!.BusinessName
+                    FirstName = formDto.Agents!.FirstName,
+                    LastName = formDto.Agents!.LastName,
+                    Email = formDto.Agents!.Email,
+                    BusinessName = formDto.Agents!.BusinessName,
+                    IsActive = formDto.Agents!.IsActive
                 };
         }
-
         return clonedForm;
     }
 

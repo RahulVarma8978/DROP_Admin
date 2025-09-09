@@ -40,11 +40,27 @@ namespace CPPA.SharedKernel.Security
             }
         }
 
-        public static void HashDevices(ConsumerCreateDto consumerCreateDto, HashFunction hashFunction)
+        public static void HashMAIDs(ConsumerCreateDto consumerCreateDto, HashFunction hashFunction)
         {
-            foreach (var device in consumerCreateDto.Devices)
+            foreach (var maid in consumerCreateDto.MAIDs)
             {
-                device.DeviceIdentifier = hashFunction(device.DeviceIdentifier);
+                maid.MAID = hashFunction(maid.MAID);
+            }
+        }
+
+        public static void HashVINs(ConsumerCreateDto consumerCreateDto, HashFunction hashFunction)
+        {
+            foreach (var vin in consumerCreateDto.VINs)
+            {
+                vin.VIN = hashFunction(vin.VIN);
+            }
+        }
+
+        public static void HashTVIDs(ConsumerCreateDto consumerCreateDto, HashFunction hashFunction)
+        {
+            foreach (var tvid in consumerCreateDto.TVIDs)
+            {
+                tvid.TVID = hashFunction(tvid.TVID);
             }
         }
 
@@ -55,7 +71,9 @@ namespace CPPA.SharedKernel.Security
             HashZipCodes(consumerCreateDto, hashFunction);
             HashEmails(consumerCreateDto, hashFunction);
             HashPhones(consumerCreateDto, hashFunction);
-            HashDevices(consumerCreateDto, hashFunction);
+            HashMAIDs(consumerCreateDto, hashFunction);
+            HashVINs(consumerCreateDto, hashFunction);
+            HashTVIDs(consumerCreateDto, hashFunction);
         }
         public static void HashNames(ConsumerReadDto consumerReadDto, HashFunction hashFunction)
         {
@@ -99,12 +117,30 @@ namespace CPPA.SharedKernel.Security
             }
         }
 
-        public static void HashDevices(ConsumerReadDto consumerReadDto, HashFunction hashFunction)
+        public static void HashMAIDs(ConsumerReadDto consumerReadDto, HashFunction hashFunction)
         {
-            foreach (var device in consumerReadDto.Devices)
+            foreach (var maid in consumerReadDto.MAIDs)
             {
-                if (!string.IsNullOrWhiteSpace(device.DeviceIdentifier))
-                    device.DeviceIdentifier = hashFunction(device.DeviceIdentifier);
+                if (!string.IsNullOrWhiteSpace(maid.MAID))
+                    maid.MAID = hashFunction(maid.MAID);
+            }
+        }
+
+        public static void HashVINs(ConsumerReadDto consumerReadDto, HashFunction hashFunction)
+        {
+            foreach (var vin in consumerReadDto.VINs)
+            {
+                if (!string.IsNullOrWhiteSpace(vin.VIN))
+                    vin.VIN = hashFunction(vin.VIN);
+            }
+        }
+
+        public static void HashTVIDs(ConsumerReadDto consumerReadDto, HashFunction hashFunction)
+        {
+            foreach (var tvid in consumerReadDto.TVIDs)
+            {
+                if (!string.IsNullOrWhiteSpace(tvid.TVID))
+                    tvid.TVID = hashFunction(tvid.TVID);
             }
         }
 
@@ -114,7 +150,9 @@ namespace CPPA.SharedKernel.Security
             HashZipCodes(consumerReadDto, hashFunction);
             HashEmails(consumerReadDto, hashFunction);
             HashPhones(consumerReadDto, hashFunction);
-            HashDevices(consumerReadDto, hashFunction);
+            HashMAIDs(consumerReadDto, hashFunction);
+            HashVINs(consumerReadDto, hashFunction);
+            HashTVIDs(consumerReadDto, hashFunction);
         }
     }
 }
