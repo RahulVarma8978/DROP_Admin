@@ -43,17 +43,14 @@
 .data-field {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+   
 }
-
-    .data-field:last-child {
-        border-bottom: none;
-    }
-
 .field-value {
     flex: 1;
     font-size: 16px;
     color: #333;
+    display:flex;
+    gap:10px;
 }
 
 .row {
@@ -280,8 +277,6 @@
     font-size: 14px;
     color: #333;
 }
-
-
 .tooltip-box {
     background-color: white;
     border: 1px solid #ddd;
@@ -322,8 +317,9 @@
 .position-relative {
     position: relative;
     display: inline-block;
-    margin-top:15px;
+    margin-top: 15px;
 }
+
 .tooltip-maid {
     top: -155px;
     left: 290px;

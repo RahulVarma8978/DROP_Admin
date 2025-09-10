@@ -105,6 +105,7 @@ else if (hasConsumerForm && requestMade)
                 DateOfBirth = consumerReadDto.DateOfBirth,
                 Names = consumerReadDto.Names?.Select(n => new ConsumerNameDto
                 {
+                    Id = n.Id,
                     FirstName = n.FirstName,
                     LastName = n.LastName,
                     MiddleName = n.MiddleName,
@@ -116,6 +117,7 @@ else if (hasConsumerForm && requestMade)
                 }).ToList() ?? new List<ConsumerNameDto>(),
                 EmailAddresses = consumerReadDto.Emails?.Select(e => new ConsumerEmailDto
                 {
+                    Id = e.Id,
                     Email = e.Email,
                     ConsumerGuid = e.ConsumerGuid,
                     DeletionStatusId = e.DeletionStatusId,
@@ -124,6 +126,7 @@ else if (hasConsumerForm && requestMade)
                 }).ToList() ?? new List<ConsumerEmailDto>(),
                 PhoneNumbers = consumerReadDto.Phones?.Select(p => new ConsumerPhoneDto
                 {
+                    Id = p.Id,
                     PhoneNumber = p.PhoneNumber,
                     ConsumerGuid = p.ConsumerGuid,
                     DeletionStatusId = p.DeletionStatusId,
@@ -132,6 +135,7 @@ else if (hasConsumerForm && requestMade)
                 }).ToList() ?? new List<ConsumerPhoneDto>(),
                 ZipCodes = consumerReadDto.ZipCodes?.Select(z => new ConsumerZipCodeDto
                 {
+                    Id = z.Id,
                     ZipCode = z.ZipCode,
                     ConsumerGuid = z.ConsumerGuid,
                     DeletionStatusId = z.DeletionStatusId,
@@ -140,6 +144,7 @@ else if (hasConsumerForm && requestMade)
                 }).ToList() ?? new List<ConsumerZipCodeDto>(),
                 MAIDs = consumerReadDto.MAIDs?.Select(m => new ConsumerMAIDDto
                 {
+                    Id = m.Id,
                     MAID = m.MAID,
                     ConsumerGuid = m.ConsumerGuid,
                     DeletionStatusId = m.DeletionStatusId,
@@ -148,6 +153,7 @@ else if (hasConsumerForm && requestMade)
                 }).ToList() ?? new List<ConsumerMAIDDto>(),
                 TVIDs = consumerReadDto.TVIDs?.Select(t => new ConsumerTVIDDto
                 {
+                    Id = t.Id,
                     TVID = t.TVID,
                     ConsumerGuid = t.ConsumerGuid,
                     DeletionStatusId = t.DeletionStatusId,
@@ -156,6 +162,7 @@ else if (hasConsumerForm && requestMade)
                 }).ToList() ?? new List<ConsumerTVIDDto>(),
                 VINs = consumerReadDto.VINs?.Select(v => new ConsumerVINDto
                 {
+                    Id = v.Id,
                     VIN = v.VIN,
                     ConsumerGuid = v.ConsumerGuid,
                     DeletionStatusId = v.DeletionStatusId,

@@ -14,14 +14,13 @@
 
 
 <div class="consumer-container">
-    <div class="consumer-requestcontent mb-3">
-        <h2>Data removal</h2>
-        <p>
-            To remove information from your profile, select <span style="color: #dc3545; text-decoration: underline; cursor: pointer;">Remove</span> next to the item.
-        </p>
-    </div>
-
     <div class="profile-data">
+        <h3 style="margin-top:0px">Data removal</h3>
+        <div class="consumer-requestcontent mb-3">
+            <p>
+                To remove information from your profile, select <span style="color: #dc3545; text-decoration: underline; cursor: pointer;">Remove</span> next to the item.
+            </p>
+        </div>
         <h5>Name</h5>
         @foreach (var name in Consumer.Names)
         {
@@ -29,18 +28,22 @@
                 <div class="field-value">
                     @if (IsItemRemoved(name))
                     {
-                        <span class="removed-tag">🔴 Removed</span>
                         <span>@name.GetFilteredNameValue()</span>
+                        <span class="removed-status">
+                            <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                            Removed
+                        </span>
                     }
                     else
                     {
                         <span>@name.GetFilteredNameValue()</span>
-                    }
-                </div>
-                <div class="field-actions">
-                    @if (!IsItemRemoved(name))
-                    {
-                        <a class="remove-link" style="cursor:pointer" @onclick="() => ShowRemoveConfirmation(name)" @onclick:preventDefault>Remove</a>
+                        @if (!IsItemRemoved(name))
+                        {
+                            <a class="remove-link" @onclick="() => ShowRemoveConfirmation(name)" @onclick:preventDefault>
+                                <img src="Images/remove_icon.svg" alt="Remove" class="remove-icon" />
+                                Remove
+                            </a>
+                        }
                     }
                 </div>
             </div>
@@ -51,9 +54,6 @@
             <div class="field-value">
                 <span>@DateOfBirthExtensions.GetFilteredDateValue(Consumer.DateOfBirth)</span>
             </div>
-            <div class="field-actions">
-                <a class="remove-link" style="cursor:pointer" @onclick="() => ShowRemoveConfirmation(Consumer.DateOfBirth)" @onclick:preventDefault>Remove</a>
-            </div>
         </div>
 
         <h5>ZIP/postal code</h5>
@@ -63,18 +63,22 @@
                 <div class="field-value">
                     @if (IsItemRemoved(zip))
                     {
-                        <span class="removed-tag">🔴 Removed</span>
                         <span>@zip.GetFilteredZipCodeValue()</span>
+                        <span class="removed-status">
+                            <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                            Removed
+                        </span>
                     }
                     else
                     {
                         <span>@zip.GetFilteredZipCodeValue()</span>
-                    }
-                </div>
-                <div class="field-actions">
-                    @if (!IsItemRemoved(zip))
-                    {
-                        <a class="remove-link" style="cursor:pointer" @onclick="() => ShowRemoveConfirmation(zip)" @onclick:preventDefault>Remove</a>
+                        @if (!IsItemRemoved(zip))
+                        {
+                            <a class="remove-link" @onclick="() => ShowRemoveConfirmation(zip)" @onclick:preventDefault>
+                                <img src="Images/remove_icon.svg" alt="Remove" class="remove-icon" />
+                                Remove
+                            </a>
+                        }
                     }
                 </div>
             </div>
@@ -87,20 +91,25 @@
                 <div class="field-value">
                     @if (IsItemRemoved(email))
                     {
-                        <span class="removed-tag">🔴 Removed</span>
                         <span>@email.GetFilteredEmailValue()</span>
+                        <span class="removed-status">
+                            <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                            Removed
+                        </span>
                     }
                     else
                     {
                         <span>@email.GetFilteredEmailValue()</span>
+                        @if (!IsItemRemoved(email))
+                        {
+                            <a class="remove-link" @onclick="() => ShowRemoveConfirmation(email)" @onclick:preventDefault>
+                                <img src="Images/remove_icon.svg" alt="Remove" class="remove-icon" />
+                                Remove
+                            </a>
+                        }
                     }
                 </div>
-                <div class="field-actions">
-                    @if (!IsItemRemoved(email))
-                    {
-                        <a class="remove-link" style="cursor:pointer" @onclick="() => ShowRemoveConfirmation(email)" @onclick:preventDefault>Remove</a>
-                    }
-                </div>
+
             </div>
         }
 
@@ -111,99 +120,156 @@
                 <div class="field-value">
                     @if (IsItemRemoved(phone))
                     {
-                        <span class="removed-tag">🔴 Removed</span>
                         <span>@phone.GetFilteredPhoneValue()</span>
+                        <span class="removed-status">
+                            <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                            Removed
+                        </span>
                     }
                     else
                     {
                         <span>@phone.GetFilteredPhoneValue()</span>
+                        @if (!IsItemRemoved(phone))
+                        {
+                            <a class="remove-link" @onclick="() => ShowRemoveConfirmation(phone)" @onclick:preventDefault>
+                                <img src="Images/remove_icon.svg" alt="Remove" class="remove-icon" />
+                                Remove
+                            </a>
+                        }
                     }
                 </div>
-                <div class="field-actions">
-                    @if (!IsItemRemoved(phone))
-                    {
-                        <a class="remove-link" style="cursor:pointer" @onclick="() => ShowRemoveConfirmation(phone)" @onclick:preventDefault>Remove</a>
-                    }
-                </div>
+
             </div>
         }
 
-        <h5>Mobile Advertising ID (MAID)</h5>
+        <div>
+            <h5>
+                Mobile Advertising ID (MAID)
+                <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("maid")'></i>
+            </h5>
+            @if (activeTooltip == "maid")
+            {
+                <div class="tooltip-box tooltip-maid" @onclick:stopPropagation="true">
+                    A MAID is a unique identifier assigned to a specific mobile device like a smartphone or tablet. It allows advertisers to track a user's activity within apps and across different platforms for targeted advertising purposes.It contains up to 36 characters, including 4 hyphens.
+                    <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
+                </div>
+            }
+        </div>
         @foreach (var maid in Consumer.MAIDs)
         {
             <div class="data-field">
                 <div class="field-value">
                     @if (IsItemRemoved(maid))
                     {
-                        <span class="removed-tag">🔴 Removed</span>
                         <span>@maid.GetFilteredMAIDValue()</span>
+                        <span class="removed-status">
+                            <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                            Removed
+                        </span>
                     }
                     else
                     {
                         <span>@maid.GetFilteredMAIDValue()</span>
+                        @if (!IsItemRemoved(maid))
+                        {
+                            <a class="remove-link" @onclick="() => ShowRemoveConfirmation(maid)" @onclick:preventDefault>
+                                <img src="Images/remove_icon.svg" alt="Remove" class="remove-icon" />
+                                Remove
+                            </a>
+                        }
                     }
                 </div>
-                <div class="field-actions">
-                    @if (!IsItemRemoved(maid))
-                    {
-                        <a class="remove-link" style="cursor:pointer" @onclick="() => ShowRemoveConfirmation(maid)" @onclick:preventDefault>Remove</a>
-                    }
-                </div>
+
             </div>
         }
-
-        <h5>Connected TV ID</h5>
+        <div >
+            <h5>
+                Connected TV ID
+                <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("tvid")'></i>
+            </h5>
+            @if (activeTooltip == "tvid")
+            {
+                <div class="tooltip-box tooltip-tvid" @onclick:stopPropagation="true">
+                    A TV ID is a unique identifier assigned to a specific smart TV.
+                    It allows advertisers to track a user's activity within apps and across different platforms
+                    for targeted advertising purposes.It contains up to 36 characters.
+                    <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
+                </div>
+            }
+        </div>
         @foreach (var tvid in Consumer.TVIDs)
         {
             <div class="data-field">
                 <div class="field-value">
                     @if (IsItemRemoved(tvid))
                     {
-                        <span class="removed-tag">🔴 Removed</span>
                         <span>@tvid.GetFilteredTVIDValue()</span>
+                        <span class="removed-status">
+                            <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                            Removed
+                        </span>
                     }
                     else
                     {
                         <span>@tvid.GetFilteredTVIDValue()</span>
+                        @if (!IsItemRemoved(tvid))
+                        {
+                            <a class="remove-link" @onclick="() => ShowRemoveConfirmation(tvid)" @onclick:preventDefault>
+                                <img src="Images/remove_icon.svg" alt="Remove" class="remove-icon" />
+                                Remove
+                            </a>
+                        }
                     }
                 </div>
-                <div class="field-actions">
-                    @if (!IsItemRemoved(tvid))
-                    {
-                        <a class="remove-link" style="cursor:pointer" @onclick="() => ShowRemoveConfirmation(tvid)" @onclick:preventDefault>Remove</a>
-                    }
-                </div>
+
             </div>
         }
 
-        <h5>Vehicle Identification Number (VIN)</h5>
+        <div >
+            <h5>
+                Vehicle Identification Number (VIN)
+                <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("vin")'></i>
+            </h5>
+            @if (activeTooltip == "vin")
+            {
+                <div class="tooltip-box tooltip-vin" @onclick:stopPropagation="true">
+                    A VIN is a 17-character code, which is a unique identifying code given to a specific vehicle when it's manufactured.
+                    <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
+                </div>
+            }
+        </div>
         @foreach (var vin in Consumer.VINs)
         {
             <div class="data-field">
                 <div class="field-value">
                     @if (IsItemRemoved(vin))
                     {
-                        <span class="removed-tag">🔴 Removed</span>
                         <span>@vin.GetFilteredVINValue()</span>
+                        <span class="removed-status">
+                            <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                            Removed
+                        </span>
                     }
                     else
                     {
                         <span>@vin.GetFilteredVINValue()</span>
+                        @if (!IsItemRemoved(vin))
+                        {
+                            <a class="remove-link" @onclick="() => ShowRemoveConfirmation(vin)" @onclick:preventDefault>
+                                <img src="Images/remove_icon.svg" alt="Remove" class="remove-icon" />
+                                Remove
+                            </a>
+                        }
                     }
                 </div>
-                <div class="field-actions">
-                    @if (!IsItemRemoved(vin))
-                    {
-                        <a class="remove-link" style="cursor:pointer" @onclick="() => ShowRemoveConfirmation(vin)" @onclick:preventDefault>Remove</a>
-                    }
-                </div>
+
             </div>
         }
-    </div>
 
-    <div class="action-buttons">
-        <button type="button" class="btn btn-primary" @onclick="NavigateBackToProfile">Back to my data profile</button>
-        <a class="link" style="font-size:14px;cursor:pointer" @onclick="ShowRemoveAllConfirmation" @onclick:preventDefault>Remove all data</a>
+        <div class="action-buttons">
+            <button type="button" class="btn btn-primary" @onclick="NavigateBackToProfile">Back to my data profile</button>
+            <a class="link" style="font-size:14px;cursor:pointer" @onclick="ShowRemoveAllConfirmation" @onclick:preventDefault>Remove all data</a>
+        </div>
     </div>
 </div>
 
@@ -212,13 +278,18 @@
 {
     <div class="popup-overlay">
         <div class="popup-content">
-            <p>Are you sure you want to remove this data?</p>
-            <p style="font-size: 14px; color: #666; margin-top: 10px;">
-                Removing a piece of personal data reduces the chance that data brokers will find and delete your data. Data brokers may begin collecting and selling your personal data again.
-            </p>
+            <div class="popup-header">
+                <h3>Are you sure you want to remove this data?</h3>
+            </div>
+            
+            <div class="popup-body">
+                <p>
+                    Removing a piece of personal data reduces the chance that data brokers will find and delete your data. Data brokers may begin collecting and selling your personal data again.
+                </p>
+            </div>
             <div class="popup-actions">
-                <button class="btn-save" @onclick="ConfirmIndividualRemove">Remove</button>
-                <button class="btn-save" @onclick="CancelRemove" style="background-color: #6c757d;">Cancel</button>
+                <button class="btn btn-primary" @onclick="ConfirmIndividualRemove">Remove</button>
+                <button class="btn btn-secondary" @onclick="CancelRemove">Cancel</button>
             </div>
         </div>
     </div>
@@ -229,16 +300,20 @@
 {
     <div class="popup-overlay">
         <div class="popup-content">
-            <p>Are you sure you want to remove <span style="background-color: #e91e63; color: white; padding: 2px 6px; border-radius: 3px;">all</span> of your profile data?</p>
-            <p style="font-size: 14px; color: #666; margin-top: 10px;">
-                By removing all of your profile data, you are rescinding your deletion request from all registered data brokers.
-            </p>
-            <p style="font-size: 14px; color: #666; margin-top: 10px;">
-                This means data brokers will be allowed to start collecting and selling your personal data again. If you choose to proceed, you can still submit new deletion requests through DROP in the future.
-            </p>
+            <div class="popup-header">
+                <h3>Are you sure you want to remove all of your profile data?</h3>
+            </div>
+            <div class="popup-body">
+                <p >
+                    By removing all of your profile data, you're rescinding your deletion request from all registered data brokers.
+                </p>
+                <p >
+                    This means data brokers will be allowed to start collecting and selling your personal data again. If you choose to proceed, you can still submit new deletion requests through DROP in the future.
+                </p>
+            </div>
             <div class="popup-actions">
-                <button class="btn-save" @onclick="ConfirmRemoveAll">Remove all</button>
-                <button class="btn-save" @onclick="CancelRemove" style="background-color: #6c757d;">Cancel</button>
+                <button class="btn btn-primary" @onclick="ConfirmRemoveAll">Remove all</button>
+                <button class="btn btn-secondary" @onclick="CancelRemove">Cancel</button>
             </div>
         </div>
     </div>
@@ -252,17 +327,12 @@
     private bool showRemoveAllDialog = false;
     private object? currentItemToRemove = null;
     protected string userId = string.Empty;
+    private string activeTooltip = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
         userId = await GetUserIdAsync();
-
-        if (Consumer != null)
-        {
-            // Load consumer data with current deletion statuses
-            await LoadConsumerData();
-        }
     }
 
     private async Task LoadConsumerData()
@@ -494,7 +564,17 @@
 
         await Task.WhenAll(tasks);
     }
+    private void ToggleTooltip(string tooltipId)
+    {
+        activeTooltip = activeTooltip == tooltipId ? string.Empty : tooltipId;
+        StateHasChanged();
+    }
 
+    private void CloseTooltip()
+    {
+        activeTooltip = string.Empty;
+        StateHasChanged();
+    }
     private void NavigateBackToProfile()
     {
         NavigationManager.NavigateTo("/droprequest");

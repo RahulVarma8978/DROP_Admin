@@ -45,11 +45,15 @@
             {
                 <div class="data-field">
                     <div class="field-value">
+                        <span>@(ShouldShowActualValue(name) ? name.GetValue() : name.GetFilteredNameValue())</span>
                         @if (IsItemRemoved(name))
                         {
-                            <span class="removed-tag">🔴 Removed</span>
+                            <span class="removed-status">
+                                <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                Removed
+                            </span>
                         }
-                        @(ShouldShowActualValue(name) ? name.GetValue() : name.GetFilteredNameValue())
+                        
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowCrossIcon(name))
@@ -103,11 +107,14 @@
             {
                 <div class="data-field">
                     <div class="field-value">
+                        @(ShouldShowActualValue(zip) ? zip.GetValue() : zip.GetFilteredZipCodeValue())
                         @if (IsItemRemoved(zip))
                         {
-                            <span class="removed-tag">🔴 Removed</span>
+                            <span class="removed-status">
+                                <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                Removed
+                            </span>
                         }
-                        @(ShouldShowActualValue(zip) ? zip.GetValue() : zip.GetFilteredZipCodeValue())
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowCrossIcon(zip))
@@ -150,11 +157,15 @@
             {
                 <div class="data-field">
                     <div class="field-value">
+                        @(ShouldShowActualValue(email) ? email.GetValue() : email.GetFilteredEmailValue())
                         @if (IsItemRemoved(email))
                         {
-                            <span class="removed-tag">🔴 Removed</span>
+                            <span class="removed-status">
+                                <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                Removed
+                            </span>
                         }
-                        @(ShouldShowActualValue(email) ? email.GetValue() : email.GetFilteredEmailValue())
+                        
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowVerificationBadge(email))
@@ -210,11 +221,15 @@
             {
                 <div class="data-field">
                     <div class="field-value">
+                        @(ShouldShowActualValue(phone) ? phone.GetValue() : phone.GetFilteredPhoneValue())
                         @if (IsItemRemoved(phone))
                         {
-                            <span class="removed-tag">🔴 Removed</span>
+                            <span class="removed-status">
+                                <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                Removed
+                            </span>
                         }
-                        @(ShouldShowActualValue(phone) ? phone.GetValue() : phone.GetFilteredPhoneValue())
+                        
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowVerificationBadge(phone))
@@ -300,11 +315,15 @@
             {
                 <div class="data-field">
                     <div class="field-value">
+                        @(ShouldShowActualValue(maid) ? maid.GetValue() : maid.GetFilteredMAIDValue())
                         @if (IsItemRemoved(maid))
                         {
-                            <span class="removed-tag">🔴 Removed</span>
+                            <span class="removed-status">
+                                <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                Removed
+                            </span>
                         }
-                        @(ShouldShowActualValue(maid) ? maid.GetValue() : maid.GetFilteredMAIDValue())
+                        
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowCrossIcon(maid))
@@ -359,11 +378,15 @@
             {
                 <div class="data-field">
                     <div class="field-value">
+                        @(ShouldShowActualValue(tvid) ? tvid.GetValue() : tvid.GetFilteredTVIDValue())
                         @if (IsItemRemoved(tvid))
                         {
-                            <span class="removed-tag">🔴 Removed</span>
+                            <span class="removed-status">
+                                <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                Removed
+                            </span>
                         }
-                        @(ShouldShowActualValue(tvid) ? tvid.GetValue() : tvid.GetFilteredTVIDValue())
+                        
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowCrossIcon(tvid))
@@ -416,11 +439,15 @@
             {
                 <div class="data-field">
                     <div class="field-value">
+                        @(ShouldShowActualValue(vin) ? vin.GetValue() : vin.GetFilteredVINValue())
                         @if (IsItemRemoved(vin))
                         {
-                            <span class="removed-tag">🔴 Removed</span>
+                            <span class="removed-status">
+                                <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                Removed
+                            </span>
                         }
-                        @(ShouldShowActualValue(vin) ? vin.GetValue() : vin.GetFilteredVINValue())
+                       
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowCrossIcon(vin))
@@ -608,7 +635,7 @@
     <!-- Note about previous request processing -->
     @if (NavigationStateService.HasRequestId && currentDropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
     {
-        <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;margin-right:60px">
             <a href="/droprequest" class="link" style="font-size:14px" @onclick="HandleWithdrawRequest" @onclick:preventDefault>Cancel Previous Request</a>
         </div>
     }
@@ -987,48 +1014,76 @@
                 AuthorizedAgent = original.AuthorizedAgent,
                 Names = original.Names.Select(n => new ConsumerNameDto
                 {
+                    Id = n.Id,
                     FirstName = n.FirstName,
                     LastName = n.LastName,
                     MiddleName = n.MiddleName,
                     Suffix = n.Suffix,
+                    ConsumerGuid = n.ConsumerGuid,
+                    DeletionStatusId = n.DeletionStatusId,
+                    DeletionStatus = n.DeletionStatus,
                     ToDelete = n.ToDelete,
                     DbId = n.DbId
                 }).ToList(),
                 EmailAddresses = original.EmailAddresses.Select(e => new ConsumerEmailDto
                 {
+                    Id = e.Id,
                     Email = e.Email,
+                    ConsumerGuid = e.ConsumerGuid,
+                    DeletionStatusId = e.DeletionStatusId,
+                    DeletionStatus = e.DeletionStatus,
                     ToDelete = e.ToDelete,
                     IsVerifiedStatus = e.IsVerifiedStatus,
                     DbId = e.DbId
                 }).ToList(),
                 PhoneNumbers = original.PhoneNumbers.Select(p => new ConsumerPhoneDto
                 {
+                    Id = p.Id,
                     PhoneNumber = p.PhoneNumber,
+                    ConsumerGuid = p.ConsumerGuid,
+                    DeletionStatusId = p.DeletionStatusId,
+                    DeletionStatus = p.DeletionStatus,
                     ToDelete = p.ToDelete,
                     IsVerifiedStatus = p.IsVerifiedStatus,
                     DbId = p.DbId
                 }).ToList(),
                 ZipCodes = original.ZipCodes.Select(z => new ConsumerZipCodeDto
                 {
+                    Id = z.Id,
                     ZipCode = z.ZipCode,
+                    ConsumerGuid = z.ConsumerGuid,
+                    DeletionStatusId = z.DeletionStatusId,
+                    DeletionStatus = z.DeletionStatus,
                     ToDelete = z.ToDelete,
                     DbId = z.DbId
                 }).ToList(),
                 MAIDs = original.MAIDs.Select(m => new ConsumerMAIDDto
                 {
+                    Id = m.Id,
                     MAID = m.MAID,
+                    ConsumerGuid = m.ConsumerGuid,
+                    DeletionStatusId = m.DeletionStatusId,
+                    DeletionStatus = m.DeletionStatus,
                     ToDelete = m.ToDelete,
                     DbId = m.DbId
                 }).ToList(),
                 TVIDs = original.TVIDs.Select(t => new ConsumerTVIDDto
                 {
+                    Id = t.Id,
                     TVID = t.TVID,
+                    ConsumerGuid = t.ConsumerGuid,
+                    DeletionStatusId = t.DeletionStatusId,
+                    DeletionStatus = t.DeletionStatus,
                     ToDelete = t.ToDelete,
                     DbId = t.DbId
                 }).ToList(),
                 VINs = original.VINs.Select(v => new ConsumerVINDto
                 {
+                    Id = v.Id,
                     VIN = v.VIN,
+                    ConsumerGuid = v.ConsumerGuid,
+                    DeletionStatusId = v.DeletionStatusId,
+                    DeletionStatus = v.DeletionStatus,
                     ToDelete = v.ToDelete,
                     DbId = v.DbId
                 }).ToList()
