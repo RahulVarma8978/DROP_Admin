@@ -12,6 +12,7 @@
 @inject ConsumerApiClient ConsumerApiClient
 @inject SpinnerService SpinnerService
 @inject PageTitleService PageTitleService
+@inject SharedRequestService SharedRequestService
 
 <PagetitleComponent @key="hasConsumerForm" Title="@(hasConsumerForm ? "My data profile" : "Protect your privacy")" />
 
@@ -95,9 +96,13 @@ else if (!hasConsumerForm && requestMade)
                             EmailAddresses = consumerData.Emails,
                             PhoneNumbers = consumerData.Phones,
                             ZipCodes = consumerData.ZipCodes,
-                            DeviceIdentifiers = consumerData.Devices
+                            DeviceIdentifiers = consumerData.Devices,
+                            MAIDs = consumerData.MAIDs,
+                            VINs = consumerData.VINs,
+                            TVIDs = consumerData.TVIDs,
+                            Agents = consumerData.Agents
                         };
-
+                    SharedRequestService.SetConsumerGuidId(consumerData.Id);
                 }
                 if (consumer != null)
                 {

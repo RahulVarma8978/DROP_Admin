@@ -1,4 +1,5 @@
 ﻿using CPPA.Domain.Entities.Base;
+using CPPA.Domain.Entities.CpaaAdmin;
 using System;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -14,5 +15,6 @@ namespace CPPA.Domain.Entities.Consumer
         public virtual Consumer Consumer { get; set; } = null!;
         [ForeignKey("DeletionStatusId")]
         public virtual DeletionStatus DeletionStatus { get; set; } = null!;
+        
     }
 }

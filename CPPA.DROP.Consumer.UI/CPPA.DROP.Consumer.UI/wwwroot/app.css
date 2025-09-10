@@ -106,6 +106,30 @@ h1:focus {
 .required-label .control-label:after {
     content: "*" !important;
 }
+#google_translate_element,
+.goog-te-gadget,
+.goog-te-gadget-simple,
+.goog-te-combo {
+    display: inline-block !important;
+}
+
+#goog-gt-voting,
+.goog-gt-voting,
+#goog-gt-tt,
+.goog-te-banner-frame,
+.goog-te-balloon-frame {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+
+#goog-gt-votingInputSrcLang,
+#goog-gt-votingInputTrgLang,
+#goog-gt-votingInputSrcText,
+#goog-gt-votingInputTrgText,
+#goog-gt-votingInputVote {
+    display: none !important;
+}
 
 /* Fixed width of 250px, using on bootstrap columns */
 .wf-250px {
@@ -320,7 +344,6 @@ h1:focus {
 }
 
     .grid-table thead th {
-        padding: 12px 15px;
         font-weight: 600;
         vertical-align: middle;
         font-size: 16px;

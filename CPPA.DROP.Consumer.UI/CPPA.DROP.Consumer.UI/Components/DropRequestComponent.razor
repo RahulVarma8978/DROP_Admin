@@ -21,6 +21,7 @@
 
 <PageTitle>Drop Request</PageTitle>
 
+
 <div class="container">
     <div class="eligibility-container">
         <div class="stepper-wrapper">
@@ -39,8 +40,8 @@
                 <div class="step-label">Submit request</div>
             </div>
         </div>
-        <div class="mb-4">
-            <strong><sup class="text-danger">*</sup>Required fields</strong>
+        <div>
+            <strong><sup class="text-danger mb-4">*</sup>Required fields</strong>
         </div>
         <div class="drop-requestcontent">
             <p>
@@ -302,46 +303,147 @@
             </div>
             <h5>Unique identifiers</h5>
             <p>
-                A unique identifier is assigned to a specific device or item, like a smartphone, smart TV, or car.
+                A unique identifier(ID) is assigned to a specific device or item like a smartphone, smart TV, or car.
                 Data brokers use these IDs to track your habits and sell or share your data.
                 Providing unique identifiers is optional.
             </p>
-            <!-- Device Identifiers -->
+
+            <!-- Mobile Advertising ID (MAID) -->
             <div class="mb-4">
                 <div class="row flex-nowrap">
-
                     <div class="col-auto">
-                        @for (int i = 0; i < DeviceIdentifiers?.Count; i++)
+                        <div class="position-relative">
+                            <div class="d-flex align-items-center">
+                                <label for="maid" class="form-label fw-semibold">Mobile Advertising ID (MAID)</label>
+                                <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("maid")'></i>
+                            </div>
+                            @if (activeTooltip == "maid")
+                            {
+                                <div class="tooltip-box tooltip-maid" @onclick:stopPropagation="true">
+                                    A MAID is a unique identifier assigned to a specific mobile device like a smartphone or tablet.
+                                    It allows advertisers to track a user's activity within apps and across different platforms
+                                    for targeted advertising purposes.It contains up to 36 characters, including 4 hyphens.
+                                    <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
+                                </div>
+                            }
+                        </div>
+                        @for (int i = 0; i < MAIDs?.Count; i++)
                         {
-                            var deviceIdentifiers = DeviceIdentifiers;
+                            var maids = MAIDs;
                             var index = i;
-                            var deviceId = deviceIdentifiers[index];
-                            var deviceIdLabel = index > 0 ? $"Device Identifier {index + 1}" : "Device Identifier";
+                            var maid = maids[index];
+                            var maidLabel = index > 0 ? $"MAID {index + 1}" : "MAID";
 
-                            <DropRequestField ConsumerField=@deviceId
+                            <DropRequestField ConsumerField=@maid
                                               CanSaveField=@false
                                               FirstField=@(index == 0)
-                                              OnRemove=@(() => formDto.DeleteFieldFromCollection(deviceIdentifiers, index))>
+                                              OnRemove=@(() => formDto.DeleteFieldFromCollection(maids, index))>
                                 <InputForms>
-                                    <div class="col wf-250px">
-                                        <div class="d-flex align-items-center">
-                                            <label for=@deviceIdLabel>@(deviceIdLabel):</label>
-
-                                        </div>
-                                        <InputText style="width:300px" id=@deviceIdLabel @bind-Value=@deviceId.DeviceIdentifier class="form-control" maxlength="36" />
-                                        @if (IsDeviceDuplicate(@deviceId.DeviceIdentifier, index))
+                                    <div class="col wf-400px">
+                                        <InputText style="width:400px" id=@maidLabel @bind-Value=@maid.MAID
+                                                   class="form-control" maxlength="36" />
+                                        @if (IsMAIDDuplicate(@maid.MAID, index))
                                         {
-                                            <div class="text-danger small">Duplicate device is not allowed</div>
+                                            <div class="text-danger small">Duplicate MAID is not allowed</div>
                                         }
-
-                                        <ValidationMessage For=@(() => deviceId.DeviceIdentifier) />
+                                        <ValidationMessage For=@(() => maid.MAID) />
                                     </div>
                                 </InputForms>
                             </DropRequestField>
                         }
+                        <DropRequestAddButton OnAdd=@(() => formDto.AddMAID()) FieldName="@("another MAID")" VisibleCondition="@(MAIDs?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
+                    </div>
+                </div>
+            </div>
 
-                        <DropRequestAddButton OnAdd=@(() => formDto.AddDeviceIdentifier()) FieldName="@("another deviceid")" VisibleCondition="@(DeviceIdentifiers?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
+            <!-- Connected TV ID -->
+            <div class="mb-4">
+                <div class="row flex-nowrap">
+                    <div class="col-auto">
+                        <div class="position-relative">
+                            <div class="d-flex align-items-center">
+                                <label for="tvid" class="form-label fw-semibold">Connected TV ID</label>
+                                <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("tvid")'></i>
+                            </div>
+                            @if (activeTooltip == "tvid")
+                            {
+                                <div class="tooltip-box tooltip-tvid" @onclick:stopPropagation="true">
+                                    <p>A TV ID is a unique identifier assigned to a specific smart TV. It allows advertisers to track a user's activity within apps and across different platforms for targeted advertising purposes.It contains up to 36 characters.</p>
+                                    <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
+                                </div>
+                            }
+                        </div>
+                        @for (int i = 0; i < TVIDs?.Count; i++)
+                        {
+                            var tvids = TVIDs;
+                            var index = i;
+                            var tvid = tvids[index];
+                            var tvidLabel = index > 0 ? $"TV ID {index + 1}" : "TV ID";
 
+                            <DropRequestField ConsumerField=@tvid
+                                              CanSaveField=@false
+                                              FirstField=@(index == 0)
+                                              OnRemove=@(() => formDto.DeleteFieldFromCollection(tvids, index))>
+                                <InputForms>
+                                    <div class="col wf-400px">
+                                        <InputText style="width:400px" id=@tvidLabel @bind-Value=@tvid.TVID
+                                                   class="form-control" maxlength="36" />
+                                        @if (IsTVIDDuplicate(@tvid.TVID, index))
+                                        {
+                                            <div class="text-danger small">Duplicate TV ID is not allowed</div>
+                                        }
+                                        <ValidationMessage For=@(() => tvid.TVID) />
+                                    </div>
+                                </InputForms>
+                            </DropRequestField>
+                        }
+                        <DropRequestAddButton OnAdd=@(() => formDto.AddTVID()) FieldName="@("another TV ID")" VisibleCondition="@(TVIDs?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vehicle Identification Number (VIN) -->
+            <div class="mb-4">
+                <div class="row flex-nowrap">
+                    <div class="col-auto">
+                        <div class="position-relative">
+                            <div class="d-flex align-items-center">
+                                <label for="vin" class="form-label fw-semibold">Vehicle Identification Number (VIN)</label>
+                                <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("vin")'></i>
+                            </div>
+                            @if (activeTooltip == "vin")
+                            {
+                                <div class="tooltip-box tooltip-vin" @onclick:stopPropagation="true">
+                                    <p>A VIN is a 17-character code, which is a unique identifying code given to a specific vehicle when it's manufactured.</p>
+                                    <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
+                                </div>
+                            }
+                        </div>
+                        @for (int i = 0; i < VINs?.Count; i++)
+                        {
+                            var vins = VINs;
+                            var index = i;
+                            var vin = vins[index];
+                            var vinLabel = index > 0 ? $"VIN {index + 1}" : "VIN";
+
+                            <DropRequestField ConsumerField=@vin
+                                              CanSaveField=@false
+                                              FirstField=@(index == 0)
+                                              OnRemove=@(() => formDto.DeleteFieldFromCollection(vins, index))>
+                                <InputForms>
+                                    <div class="col wf-400px">
+                                        <InputText style="width:400px" id=@vinLabel @bind-Value=@vin.VIN
+                                                   class="form-control" maxlength="17" />
+                                        @if (IsVINDuplicate(@vin.VIN, index))
+                                        {
+                                            <div class="text-danger small">Duplicate VIN is not allowed</div>
+                                        }
+                                        <ValidationMessage For=@(() => vin.VIN) />
+                                    </div>
+                                </InputForms>
+                            </DropRequestField>
+                        }
+                        <DropRequestAddButton OnAdd=@(() => formDto.AddVIN()) FieldName="@("another VIN")" VisibleCondition="@(VINs?.Count < MAX_DEVICE_FIELDS)"></DropRequestAddButton>
                     </div>
                 </div>
             </div>
@@ -353,53 +455,77 @@
                 </label>
             </div>
 
-
             @if (AuthorizedAgent)
             {
-                <div class="mb-3">
+
+                <!-- First Name and Last Name -->
+                <div class="mb-4">
                     <div class="row flex-nowrap">
                         <div class="col-auto">
-                            <div class="col wf-250px">
-                                <div class="d-flex align-items-center">
-                                    <span class="text-danger">*</span><label for="relationshipToIndividual">Relationship to the individual:</label>
-                                </div>
-                                <select id="relationshipToIndividual" class="form-select"
-                                        @bind="formDto.Agents!.RelationshipToIndividualId"
-                                        @bind:after="() => CheckRequiredField(formDto.Agents!.RelationshipToIndividualId)">
-
-                                    <option value="@Guid.Empty">-- Select Relationship --</option>
-                                    @foreach (var option in RelationshipOptions)
-                                    {
-                                        <option value="@option.Id">@option.Description</option>
-                                    }
-                                </select>
-                                @if ((formDto.Agents?.RelationshipToIndividualId == Guid.Empty || formDto.Agents?.RelationshipToIndividualId == null) && showRequiredErrors && AuthorizedAgent)
+                            <div class="col-sm-6">
+                                <label for="agentFirstName" class="form-label fw-semibold">
+                                    First name<sup class="text-danger">*</sup>
+                                </label>
+                                <InputText style="width:300px" id="agentFirstName"
+                                           @bind-Value="formDto.Agents!.FirstName"
+                                           @bind-Value:after="() => CheckRequiredField(formDto.Agents!.FirstName)"
+                                           class="form-control" maxlength="256" required />
+                                @if (string.IsNullOrWhiteSpace(formDto.Agents?.FirstName) && showRequiredErrors)
                                 {
-                                    <div class="text-danger small">Relationship to the individual is required when submitting as an authorized agent.</div>
+                                    <div class="text-danger small" style="width:300px">First Name is required.</div>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <div class="col-sm-5">
+                                <label for="agentLastName" class="form-label fw-semibold">
+                                    Last name<sup class="text-danger">*</sup>
+                                </label>
+                                <InputText style="width:300px" id="agentLastName"
+                                           @bind-Value="formDto.Agents!.LastName"
+                                           @bind-Value:after="() => CheckRequiredField(formDto.Agents!.LastName)"
+                                           class="form-control" maxlength="256" required />
+                                @if (string.IsNullOrWhiteSpace(formDto.Agents?.LastName) && showRequiredErrors)
+                                {
+                                    <div class="text-danger small" style="width:300px">Last Name is required.</div>
                                 }
                             </div>
                         </div>
                     </div>
                 </div>
 
-                @if (formDto.Agents?.RelationshipToIndividualId == ConsumerAgentCodesIds.Business)
-
-                {
-                    <div class="mb-4">
-                        <div class="row flex-nowrap">
-                            <div class="col-auto">
-                                <div class="col wf-250px">
-                                    <span class="text-danger">*</span><label for="businessName">Business Name</label>
-                                    <InputText id="businessName" class="form-control" style="width:300px" @bind-Value="formDto.Agents!.BusinessName" @bind-Value:after="() => CheckRequiredField(formDto.Agents!.BusinessName)" />
-                                    @if (string.IsNullOrWhiteSpace(formDto.Agents?.BusinessName) && showRequiredErrors)
-                                    {
-                                        <div class="text-danger small">Business Name is required when Business relationship is selected.</div>
-                                    }
-                                </div>
-                            </div>
+                <!-- Email Address -->
+                <div class="mb-4">
+                    <div class="row flex-nowrap">
+                        <div class="col-auto">
+                            <label for="agentEmail" class="form-label fw-semibold">
+                                Email address<sup class="text-danger">*</sup>
+                            </label>
+                            <InputText style="width:300px" id="agentEmail"
+                                       @bind-Value="formDto.Agents!.Email"
+                                       @bind-Value:after="() => CheckRequiredField(formDto.Agents!.Email)"
+                                       class="form-control" maxlength="256" required />
+                            @if (string.IsNullOrWhiteSpace(formDto.Agents?.Email) && showRequiredErrors)
+                            {
+                                <div class="text-danger small">Email address is required.</div>
+                            }
                         </div>
                     </div>
-                }
+                </div>
+
+                <!-- Trade Name (if you're a business) -->
+                <div class="mb-4">
+                    <div class="row flex-nowrap">
+                        <div class="col-auto">
+                            <label for="agentBusinessName" class="form-label fw-semibold">
+                                Trade name (if you're a business)
+                            </label>
+                            <InputText style="width:300px" id="agentBusinessName"
+                                       @bind-Value="formDto.Agents!.BusinessName"
+                                       class="form-control" maxlength="256" />
+                        </div>
+                    </div>
+                </div>
             }
             <div class="action-buttons mt-2 mb-3">
                 <button type="submit" class="btn btn-primary" @onclick="async () => await ShowReviewModal()">Confirm Request</button>
@@ -421,6 +547,12 @@
         </EditForm>
     </div>
 </div>
+
+@* Close tooltip when clicking outside *@
+@if (!string.IsNullOrEmpty(activeTooltip))
+{
+    <div class="tooltip-overlay" @onclick="CloseTooltip"></div>
+}
 @if (deleteModal)
 {
     <div class="modal-overlay" @onclick="CloseSocureModal">
@@ -465,10 +597,14 @@
              ZipCodes="@ZipCodes"
              EmailAddresses="@EmailAddresses"
              PhoneNumbers="@PhoneNumbers"
-             DeviceIdentifiers="@DeviceIdentifiers"
+             MAIDs="@MAIDs"
+             TVIDs="@TVIDs"
+             VINs="@VINs"
              AuthorizedAgent="@AuthorizedAgent"
-             RelationshipToIndividual="@GetRelationshipDescription()"
-             BusinessName="@(formDto.Agents?.BusinessName ?? string.Empty)" />
+             AgentFirstName="@(formDto.Agents?.FirstName ?? string.Empty)"
+             AgentLastName="@(formDto.Agents?.LastName ?? string.Empty)"
+             AgentEmail="@(formDto.Agents?.Email ?? string.Empty)"
+             AgentBusinessName="@(formDto.Agents?.BusinessName ?? string.Empty)" />
 
 <p class="text-danger" style="white-space:pre-line;"> @errorMessage </p>
 
@@ -491,13 +627,20 @@
     private string customValidationMessage = string.Empty;
     private bool deleteModal = false;
 
+    // Tooltip state management
+    private string activeTooltip = string.Empty;
+
     // Expose collections for binding
     private List<ConsumerNameDto> Names => formDto.Names;
     private List<ConsumerZipCodeDto> ZipCodes => formDto.ZipCodes;
     private List<ConsumerEmailDto> EmailAddresses => formDto.EmailAddresses;
     private List<ConsumerPhoneDto> PhoneNumbers => formDto.PhoneNumbers;
     private List<ConsumerDeviceDto> DeviceIdentifiers => formDto.DeviceIdentifiers;
+    private List<ConsumerMAIDDto> MAIDs => formDto.MAIDs;
+    private List<ConsumerTVIDDto> TVIDs => formDto.TVIDs;
+    private List<ConsumerVINDto> VINs => formDto.VINs;
     private ConsumerAgentDto consumerAgentDto => formDto.Agents;
+
     private void CloseSocureModal()
     {
         deleteModal = false;
@@ -508,11 +651,7 @@
         deleteModal = true;
         StateHasChanged();
     }
-    private List<(Guid Id, string Description)> RelationshipOptions => new()
-        {
-            (ConsumerAgentCodesIds.ParentorGuardian, "Parent Or Guardian"),
-            (ConsumerAgentCodesIds.Business, "Business")
-        };
+
     private String DateOfBirth
     {
         get => formDto.DateOfBirth;
@@ -622,16 +761,19 @@
 
                 if (value)
                 {
-                    // Create Agents object when checkbox is checked
+                    // Create Agents object when checkbox is checked (for new requests)
                     formDto.Agents = new ConsumerAgentDto
                         {
-                            RelationshipToIndividualId = Guid.Empty,
-                            BusinessName = string.Empty
+                            FirstName = string.Empty,
+                            LastName = string.Empty,
+                            Email = string.Empty,
+                            BusinessName = string.Empty,
+                            IsActive = true
                         };
                 }
                 else
                 {
-
+                    // Clear agent data when checkbox is unchecked
                     formDto.Agents = null;
                 }
             }
@@ -662,15 +804,17 @@
         bool emptyFieldsValid = ValidateEmptyAddedFields();
         bool duplicateNamesValid = ValidateDuplicateNames();
         bool verificationValid = ValidateVerificationStatus();
-        bool duplicatedevicesValid = ValidateDuplicateDeviceIdentifiers();
+        bool duplicateMAIDsValid = ValidateDuplicateMAIDs();
+        bool duplicateTVIDsValid = ValidateDuplicateTVIDs();
+        bool duplicateVINsValid = ValidateDuplicateVINs();
         bool duplicateEmaislValid = ValidateDuplicateEmailAddresses();
         bool duplicatePhonesValid = ValidateDuplicatePhoneNumbers();
         bool duplicateZipcodesValid = ValidateDuplicateZipCodes();
 
 
         if (requiredFieldsValid && contactMethodValid && emptyFieldsValid &&
-            duplicateNamesValid && verificationValid && duplicatedevicesValid &&
-            duplicateEmaislValid && duplicatePhonesValid && duplicateZipcodesValid)
+            duplicateNamesValid && verificationValid && duplicateMAIDsValid &&
+            duplicateTVIDsValid && duplicateVINsValid && duplicateEmaislValid && duplicatePhonesValid && duplicateZipcodesValid)
         {
             isReviewModalVisible = true;
             StateHasChanged();
@@ -679,13 +823,24 @@
         {
             if (!requiredFieldsValid)
             {
-                if (AuthorizedAgent && (formDto.Agents?.RelationshipToIndividualId == Guid.Empty || formDto.Agents?.RelationshipToIndividualId == null))
+                if (AuthorizedAgent)
                 {
-                    customValidationMessage = "Please select a relationship to the individual when submitting as an authorized agent.";
-                }
-                else if (AuthorizedAgent && formDto.Agents?.RelationshipToIndividualId == ConsumerAgentCodesIds.Business && string.IsNullOrWhiteSpace(formDto.Agents?.BusinessName))
-                {
-                    customValidationMessage = "Business Name is required when Business relationship is selected.";
+                    if (string.IsNullOrWhiteSpace(formDto.Agents?.FirstName))
+                    {
+                        customValidationMessage = "Authorized Agent First Name is required.";
+                    }
+                    else if (string.IsNullOrWhiteSpace(formDto.Agents?.LastName))
+                    {
+                        customValidationMessage = "Authorized Agent Last Name is required.";
+                    }
+                    else if (string.IsNullOrWhiteSpace(formDto.Agents?.Email))
+                    {
+                        customValidationMessage = "Authorized Agent Email address is required.";
+                    }
+                    else
+                    {
+                        customValidationMessage = "Please fill in all required fields.";
+                    }
                 }
                 else
                 {
@@ -702,7 +857,7 @@
             }
             else if (!contactMethodValid)
             {
-                customValidationMessage = "You must fill in at least one data field to submit your deletion request: Zip Code, Email, Phone Number, or Device ID.";
+                customValidationMessage = "At least one is required: Zip Code, Email, Phone Number, or Device ID.";
             }
             StateHasChanged();
         }
@@ -722,34 +877,26 @@
             return false;
         }
 
-        // Check if Authorized Agent is selected but no relationship is chosen
-        if (AuthorizedAgent && (formDto.Agents?.RelationshipToIndividualId == Guid.Empty || formDto.Agents?.RelationshipToIndividualId == null))
+        // Check if Authorized Agent is selected but required fields are missing
+        if (AuthorizedAgent)
         {
-            return false;
-        }
-
-        // Check if Business relationship is selected but no business name is provided
-        if (AuthorizedAgent && formDto.Agents?.RelationshipToIndividualId == ConsumerAgentCodesIds.Business &&
-           string.IsNullOrWhiteSpace(formDto.Agents?.BusinessName))
-        {
-            return false;
+            if (string.IsNullOrWhiteSpace(formDto.Agents?.FirstName))
+            {
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(formDto.Agents?.LastName))
+            {
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(formDto.Agents?.Email))
+            {
+                return false;
+            }
         }
 
         return true;
     }
-    private string GetRelationshipDescription()
-    {
-        if (!AuthorizedAgent || formDto.Agents == null || formDto.Agents.RelationshipToIndividualId == Guid.Empty)
-            return string.Empty;
 
-        if (formDto.Agents!.RelationshipToIndividualId == ConsumerAgentCodesIds.ParentorGuardian)
-            return "Parent Or Guardian";
-
-        if (formDto.Agents!.RelationshipToIndividualId == ConsumerAgentCodesIds.Business)
-            return "Business";
-
-        return string.Empty;
-    }
 
     private void ClearVerifyingStates()
     {
@@ -807,9 +954,11 @@
         bool hasEmptyZipCodes = ZipCodes.Skip(1).Any(z => string.IsNullOrWhiteSpace(z.ZipCode));
         bool hasEmptyEmails = EmailAddresses.Skip(1).Any(e => string.IsNullOrWhiteSpace(e.Email));
         bool hasEmptyPhones = PhoneNumbers.Skip(1).Any(p => string.IsNullOrWhiteSpace(p.PhoneNumber));
-        bool hasEmptyDevices = DeviceIdentifiers.Skip(1).Any(d => string.IsNullOrWhiteSpace(d.DeviceIdentifier));
+        bool hasEmptyMAIDs = MAIDs.Skip(1).Any(d => string.IsNullOrWhiteSpace(d.MAID));
+        bool hasEmptyTVIDs = TVIDs.Skip(1).Any(d => string.IsNullOrWhiteSpace(d.TVID));
+        bool hasEmptyVINs = VINs.Skip(1).Any(d => string.IsNullOrWhiteSpace(d.VIN));
 
-        return !hasEmptyNames && !hasEmptyZipCodes && !hasEmptyEmails && !hasEmptyPhones && !hasEmptyDevices;
+        return !hasEmptyNames && !hasEmptyZipCodes && !hasEmptyEmails && !hasEmptyPhones && !hasEmptyMAIDs && !hasEmptyTVIDs && !hasEmptyVINs;
     }
 
     private bool ValidateDuplicateNames()
@@ -870,15 +1019,43 @@
         return !duplicates;
     }
 
-    private bool ValidateDuplicateDeviceIdentifiers()
+    private bool ValidateDuplicateMAIDs()
     {
-        var deviceIds = DeviceIdentifiers
-            .Where(d => !string.IsNullOrWhiteSpace(d.DeviceIdentifier))
-            .Select(d => d.DeviceIdentifier?.Trim())
+        var maidValues = MAIDs
+            .Where(m => !string.IsNullOrWhiteSpace(m.MAID))
+            .Select(m => m.MAID?.Trim().ToLower())
             .ToList();
 
-        var duplicates = deviceIds
-            .GroupBy(d => d)
+        var duplicates = maidValues
+            .GroupBy(m => m)
+            .Any(g => g.Count() > 1);
+
+        return !duplicates;
+    }
+
+    private bool ValidateDuplicateTVIDs()
+    {
+        var tvidValues = TVIDs
+            .Where(t => !string.IsNullOrWhiteSpace(t.TVID))
+            .Select(t => t.TVID?.Trim().ToLower())
+            .ToList();
+
+        var duplicates = tvidValues
+            .GroupBy(t => t)
+            .Any(g => g.Count() > 1);
+
+        return !duplicates;
+    }
+
+    private bool ValidateDuplicateVINs()
+    {
+        var vinValues = VINs
+            .Where(v => !string.IsNullOrWhiteSpace(v.VIN))
+            .Select(v => v.VIN?.Trim().ToLower())
+            .ToList();
+
+        var duplicates = vinValues
+            .GroupBy(v => v)
             .Any(g => g.Count() > 1);
 
         return !duplicates;
@@ -907,16 +1084,33 @@
             .Any(n => n.ZipCode?.Trim().ToLower() == currentZipcode.Zipcode);
     }
 
-    private bool IsDeviceDuplicate(string device, int currentIndex)
+    private bool IsMAIDDuplicate(string maid, int currentIndex)
     {
-        if (string.IsNullOrWhiteSpace(device)) return false;
+        if (string.IsNullOrWhiteSpace(maid)) return false;
 
-        var currentDevice = new { Device = device.Trim().ToLower() };
-
-        return DeviceIdentifiers
-            .Where((n, i) => i != currentIndex && !string.IsNullOrWhiteSpace(n.DeviceIdentifier))
-            .Any(n => n.DeviceIdentifier?.Trim().ToLower() == currentDevice.Device);
+        return MAIDs
+            .Where((m, i) => i != currentIndex && !string.IsNullOrWhiteSpace(m.MAID))
+            .Any(m => m.MAID?.Trim().ToLower() == maid.Trim().ToLower());
     }
+
+    private bool IsTVIDDuplicate(string tvid, int currentIndex)
+    {
+        if (string.IsNullOrWhiteSpace(tvid)) return false;
+
+        return TVIDs
+            .Where((t, i) => i != currentIndex && !string.IsNullOrWhiteSpace(t.TVID))
+            .Any(t => t.TVID?.Trim().ToLower() == tvid.Trim().ToLower());
+    }
+
+    private bool IsVINDuplicate(string vin, int currentIndex)
+    {
+        if (string.IsNullOrWhiteSpace(vin)) return false;
+
+        return VINs
+            .Where((v, i) => i != currentIndex && !string.IsNullOrWhiteSpace(v.VIN))
+            .Any(v => v.VIN?.Trim().ToLower() == vin.Trim().ToLower());
+    }
+
 
     private void CheckForDuplicateNames()
     {
@@ -926,34 +1120,7 @@
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
-
-        // Check if there's stored form data from navigation
-        var storedFormData = await SharedRequestService.GetAndClearStoredFormDataAsync();
-        if (storedFormData != null)
-        {
-            // Restore the form data
-            formDto = storedFormData;
-            DateOfBirthInput = DateTime.TryParse(formDto.DateOfBirth, out var tempParsedDate) ? tempParsedDate : DateTime.Today;
-
-            // Restore phone verification methods
-            phoneVerificationMethods.Clear();
-            for (int i = 0; i < PhoneNumbers.Count; i++)
-            {
-                phoneVerificationMethods.Add("text"); // Default to text
-            }
-        }
-        else
-        {
-            // Add initial fields using the DTO's methods
-            formDto.AddName();
-            formDto.AddZipCode();
-            formDto.AddEmailAddress();
-            AddPhoneNumber();
-            formDto.AddDeviceIdentifier();
-            DateOfBirthInput = DateTime.Today;
-        }
-
-        userId = await GetUserIdAsync();
+        // Basic initialization only
         editContext = new EditContext(formDto);
     }
 
@@ -961,12 +1128,37 @@
     {
         if (firstRender)
         {
-            await JSRuntime.InvokeVoidAsync("eval", @"
-                var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle=""tooltip""]'))
-                var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-                    return new bootstrap.Tooltip(tooltipTriggerEl)
-                })
-            ");
+            // Check if there's stored form data from navigation
+            var storedFormData = await SharedRequestService.GetAndClearStoredFormDataAsync();
+            if (storedFormData != null)
+            {
+                // Restore the form data
+                formDto = storedFormData;
+                DateOfBirthInput = DateTime.TryParse(formDto.DateOfBirth, out var tempParsedDate) ? tempParsedDate : DateTime.Today;
+
+                // Restore phone verification methods
+                phoneVerificationMethods.Clear();
+                for (int i = 0; i < PhoneNumbers.Count; i++)
+                {
+                    phoneVerificationMethods.Add("text"); // Default to text
+                }
+            }
+            else
+            {
+                // Add initial fields using the DTO's methods
+                formDto.AddName();
+                formDto.AddZipCode();
+                formDto.AddEmailAddress();
+                AddPhoneNumber();
+                formDto.AddMAID();
+                formDto.AddTVID();
+                formDto.AddVIN();
+                DateOfBirthInput = DateTime.Today;
+            }
+
+            userId = await GetUserIdAsync();
+            editContext = new EditContext(formDto);
+            StateHasChanged();
         }
     }
 
@@ -977,9 +1169,11 @@
         bool hasValidZipCode = ZipCodes.Any(z => !string.IsNullOrWhiteSpace(z.ZipCode));
         bool hasValidEmail = EmailAddresses.Any(e => !string.IsNullOrWhiteSpace(e.Email));
         bool hasValidPhone = PhoneNumbers.Any(p => !string.IsNullOrWhiteSpace(p.PhoneNumber));
-        bool hasValidDevice = DeviceIdentifiers.Any(d => !string.IsNullOrWhiteSpace(d.DeviceIdentifier));
+        bool hasValidMAID = MAIDs.Any(m => !string.IsNullOrWhiteSpace(m.MAID));
+        bool hasValidTVID = TVIDs.Any(t => !string.IsNullOrWhiteSpace(t.TVID));
+        bool hasValidVIN = VINs.Any(v => !string.IsNullOrWhiteSpace(v.VIN));
 
-        return hasValidZipCode || hasValidEmail || hasValidPhone || hasValidDevice;
+        return hasValidZipCode || hasValidEmail || hasValidPhone || hasValidMAID || hasValidTVID || hasValidVIN;
     }
     private async Task HandleValidSubmit()
     {
@@ -1019,6 +1213,18 @@
             errorMessage = $"Exception posting DropRequest data (DropRequestComponent):\n{ex.Message}";
         }
 
+        StateHasChanged();
+    }
+
+    private void ToggleTooltip(string tooltipId)
+    {
+        activeTooltip = activeTooltip == tooltipId ? string.Empty : tooltipId;
+        StateHasChanged();
+    }
+
+    private void CloseTooltip()
+    {
+        activeTooltip = string.Empty;
         StateHasChanged();
     }
 }
