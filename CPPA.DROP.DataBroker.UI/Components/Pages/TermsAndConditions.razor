@@ -2,98 +2,317 @@
 @attribute [AllowAnonymous]
 
 @rendermode InteractiveServer
+@using Microsoft.JSInterop
 
-@inject NavigationManager NavigationManager
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
 
-<PageTitle>@PageTitle</PageTitle>
+<PageTitle>Terms & Condition</PageTitle>
 
 <HeadContent>
 
     <!-- HTML Meta Tags -->
-    <meta name="Title" content="@Title" />
-    <meta name="Description" content="@Description" />
-    <link href="@PageUrl" rel="canonical">
-    <meta name="Keywords" content="@Keywords">
-
-    <!-- Facebook Meta Tags -->
-    <meta property="og:title" content="@Title">
-    <meta property="og:url" content="@PageUrl">
-    <meta property="og:description" content="@Description">
-
-    <!-- Twitter Meta Tags -->
-    <meta name="twitter:title" content="@Title">
-    <meta property="twitter:url" content="@PageUrl">
-    <meta name="twitter:description" content="@Description">
-
-
+    <meta name="Title" content="Terms & Condition" />
+    
 </HeadContent>
 
 <div class="container">
-    <div class="text-left">
-        <h1>DROP access terms and conditions</h1>
+    <div class="welcome-section">
+         <div class="welcome-text">
+            <p class="lead-text">
+                You have the right to request the deletion of your personal information from data brokers. DROP (Delete Request and Opt-out Platform) lets you do this in a simple, streamlined process.
+                Our system securely manages your requests and complies with California privacy laws.
+            </p>
+            <p class="base-text">
+                Get started by agreeing to the Terms of use.
+            </p>
+        </div> 
+    </div>
+    <div class="terms-container">
+        <div class="terms-header">
+            <h2 class="terms-title">Terms of use</h2>
+        </div>
+
+        <div class="terms-content" @ref="termsContentRef" @onscroll="OnTermsScroll">
+            <div class="terms-text">
+
+                <p>
+                    By using the Delete Request and Opt-out Platform (DROP) website (Site), you agree to the following terms of use (Terms).
+                </p>
+                <h3>Use of the site</h3>
+                <p>
+                    By submitting a deletion request through the DROP Site, you consent to disclosure of your personal information to data brokers for purposes of processing your deletion request pursuant to Civil Code sections 1798 and 1798.99.80 et seq. unless or until you cancel your deletion request.
+                </p>
+                <p>
+                    Before submitting a deletion request, you will be required to verify you are a California “resident,” as defined in Section 17014 of Title 18 of the California Code of Regulations as that section read on September 1, 2017. Verification is confirmed through a state contracted third-party vendor, currently Socure or Login.gov.
+                </p>
+                <p>
+                    If you are unable to confirm your California residency through these verification service providers, you may request review of your residency classification pursuant to Section 7622 of Title 11 of the California Code of Regulations.
+                </p>
+                <p>
+                    In addition, you will be prompted to provide personal information, such as name, date of birth, and email address, which is voluntary. You must only provide true and accurate information through the DROP Site. Information received will be used and disclosed to facilitate your request to delete and opt-out of the sale/sharing of your personal information maintained by data brokers registered with the Agency. The more personal information you provide, the greater the likelihood of registered data brokers finding the personal information they maintain about you and deleting that information.
+                </p>
+                <p>
+                    Data brokers are required to process deletion requests at least once every 45 days beginning August 1, 2026.  Your submission of personal information through DROP is governed by the Agency’s <a class="link">Privacy Policy</a> which is incorporated into these terms by reference.
+                </p>
+                <p>
+                    While using the Site, you agree you will not:
+
+                    (a) use the Site for any fraudulent or unlawful purpose;
+
+                    (b) impersonate any person or entity or falsely state or otherwise misrepresent your affiliation with any person or entity;
+
+                    (c) interfere with or disrupt the operation of the Site, or the servers or networks used to make the site available, including disrupting or threatening the integrity or security of the Site;
+
+                    (d) restrict, disrupt, interfere, or inhibit any other person from using the Site; or
+
+                    (e) reproduce, duplicate, copy, sell, resell or otherwise exploit for any commercial purposes, any portion of, use of, or access to the Site.
+                </p>
+
+                <h3>Authorized agents</h3>
+                <p>
+                    If you are an “Authorized Agent,” as that term is defined in Civil Code section 1798.99.80, you may aid in a consumer’s deletion request only after the consumer has their residency verified as described in the Use of the Site section above. When aiding a consumer with their request, you or the consumer must disclose your full name, email address, and trade name if you are a business through the DROP Site when prompted.
+                </p>
+
+                <h3>Links</h3>
+                <p>
+                    The Site may contain links to other websites and access to content and services of third parties, including verification services provided by our contracted vendors (Third Party Content). We exercise no control over such Third-Party Content and the Third-Party Content is governed by the respective third party’s website terms and conditions. We do not control any Third-Party Content and are not responsible for its accuracy, completeness or legality. By using this Site, you acknowledge and agree that your use of any Third-Party Content is at your own risk.We shall not be liable for any damages arising from your reliance on or use of such Third-Party Content.
+                </p>
+                <h3>Disclaimer</h3>
+                <p>
+                    EXCEPT WHERE EXPRESSLY PROVIDED OTHERWISE AND TO THE EXTENT ALLOWED BY LAW, THE SITE, AND ALL CONTENT PROVIDED ON OR THROUGH THE SITE, ARE PROVIDED ON AN "AS IS" AND "AS AVAILABLE" BASIS. WE EXPRESSLY DISCLAIM ALL WARRANTIES OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. We do not warrant that use of THE SITE will be uninterrupted, error free or secure, or that all defects will be corrected.
+                </p>
+                <h3>Limitation of Liability</h3>
+                <p>
+
+                    IN NO EVENT SHALL THE AGENCY BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, PUTATIVE, EXEMPLARY OR CONSEQUENTIAL DAMAGES, OR DAMAGES FOR LOSS OF PROFITS, REVENUE, DATA OR DATA USE, INCURRED BY YOU OR ANY THIRD PARTY, WHETHER IN AN ACTION IN CONTRACT OR TORT, ARISING FROM YOUR ACCESS TO, OR USE OF, THE SITE OR ANY CONTENT PROVIDED ON OR THROUGH THE SITE.
+                </p>
+                <h3>
+                    Entire Agreement; Waiver and Severability; GOVERNING LAW
+                </h3>
+                <p>
+                    These Terms, which incorporate the <a class="link">Privacy Policy</a> and the <a class="link">Notice on Collection</a>, contain the entire agreement between you and the State governing your use and access of the Site. The failure of the State to exercise or enforce any rights or provisions in these Terms shall not constitute a waiver of such right or provision. If any part or provision of these Terms is found to be unenforceable, such part or provision may be modified to make the Terms as modified legal and enforceable. The balance of the Terms shall not be affected. The laws of the State of California, United States, shall apply to any disputes arising out of these Terms or the Site.
+                </p>
+                <h3>Revision of Terms</h3>
+                <p>
+
+                    The Agency may revise the Terms and the Privacy Policy at any time without prior notice. The revised Terms and Privacy Policy will be effective upon posting and we will update the “Last Updated” date at the top of the page. We encourage you to review the Terms and our Privacy Policy at regular intervals to keep up to date.
+                    Your continued use of this Site after the Last Updated date means that you accept the Terms, the Privacy Policy, and any updates.
+                </p>
+            </div>
+        </div>
+
+
+    </div>
+    <div class="text-danger small" style="display: @(showError ? "block" : "none")">To continue you must read end of the terms</div>
+    <div>       
+        <div class="form-check mt-4 row">
+            <input class="form-check-input" type="checkbox" id="agreeCheck" @bind="isAgreed" />
+            <label class="form-check-label" for="agreeCheck">
+                I agree to these terms and conditions.
+            </label>
+        </div>
+        <button class="btn btn-primary mt-3 row"
+                @onclick="AcceptTerms"
+                disabled="@(isAgreed == false)">
+            Log into DROP
+        </button>
     </div>
 
-    <div>
-        <p>
-            By accessing and using the Data Broker Delete Request and Opt-Out Platform (DROP), you agree to the following terms and conditions, in accordance with California Senate Bill 362 (Delete Act) and applicable state regulations:
-            Authorized Use
-        </p>
-        <p>
-            <strong>1. Authorized Use:</strong> Access is restricted to registered data brokers, their authorized representatives, and relevant CPPA staff. You may only use this platform to process and respond to consumer deletion requests and maintain your broker registration.
-        </p>
-        <p>
-            <strong>2. Data Privacy and Handling:</strong> You will not receive raw consumer personal information. All data provided through DROP is hashed and must be used solely to match and fulfill deletion requests. Attempting to reverse-engineer, dehash, or misuse this information is strictly prohibited.
-        </p>
-        <p>
-            <strong>3. Timely Compliance:</strong> You are required to respond to each data element in a deletion request within 45 days. Acceptable statuses include: Deleted, Not Found, Exempt, or Opt-Out. Failure to meet deadlines may result in enforcement actions.
-        </p>
-        <p>
-            <strong>4. Registration and Fees:</strong> Annual registration and fee payments must be completed through the platform. Non-compliance with payment deadlines may result in removal from the public registry.
-        </p>
-        <p>
-            <strong>5. System Monitoring:</strong> All actions taken on this platform are logged. The CPPA may review, audit, or investigate broker activities to ensure compliance.
-        </p>
-        <p>
-            <strong>6. Security Obligations:</strong> You are responsible for securing your login credentials. Unauthorized access or use of another entity’s account is a violation of these terms.
-        </p>
-        <p>
-            <strong>7. Modifications:</strong> The CPPA reserves the right to update these terms at any time. Continued use of the platform constitutes acceptance of any changes.
-        </p>
-        <p>
-            <strong>8. Governing Law:</strong> These terms are governed by the laws of the State of California. Disputes arising from the use of this platform are subject to the jurisdiction of California courts.
-        </p>
-    </div>
-    <div class="form-check mb-3 mt-3">
-        <input type="checkbox"
-               @bind="isTermsAccepted"
-               id="termsCheckbox"
-               class="form-check-input mt-1" />
-        <label for="termsCheckbox" class="form-check-label ms-2">
-            I accept the terms and conditions
-        </label>
-    </div>
-    <div class="row text-left mt-3">
-        <div class="text-left">
-            <button class="btn btn-primary" disabled="@(isTermsAccepted == false)" @onclick="Registration">Continue</button>
-        </div>
-    </div>
 </div>
+<style>
+    .welcome-section {
+        margin-bottom: 2rem;
+        padding: 0 1rem;
+    }
+
+    .welcome-text {
+        max-width: 800px;
+    }
+
+    .lead-text {
+        font-size: 19px;
+        line-height: 32px;
+        font-weight: 400;
+        color: #2d3748;
+        margin-bottom: 1.5rem;
+    }
+
+    .base-text {
+        font-size: 19px;
+        line-height: 32px;
+        font-weight: 400;
+        color: #2d3748;
+        margin-bottom: 0;
+    }
+
+    .terms-container {
+        background-color: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        max-width: 800px;
+        margin-bottom: 2rem;
+    }
+
+    .terms-header {
+        padding: 8px;
+    }
+
+    .terms-title {
+        font-size: 31px;
+        line-height: 30px;
+        font-weight: 600;
+        color: #2d3748;
+        margin: 0;
+    }
+
+    .terms-content {
+        max-height: 400px;
+        overflow-y: auto;
+        padding: 10px;
+        background-color: white;
+    }
+
+    .terms-text {
+        color: #2d3748;
+        line-height: 1.6;
+    }
+
+        .terms-text p {
+            margin-bottom: 1rem;
+            font-size: 18px;
+            line-height: 32px;
+            font-weight: 400;
+        }
+
+        .terms-text h3 {
+            color: #2d3748;
+            font-size: 29px;
+            line-height: 43.5px;
+            font-weight: 600;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+        }
+
+            .terms-text h3:first-child {
+                margin-top: 0;
+            }
+
+        .terms-text ul {
+            margin: 1rem 0;
+            padding-left: 1.5rem;
+        }
+
+        .terms-text li {
+            margin-bottom: 0.5rem;
+            line-height: 1.5;
+            font-size: 18px;
+            line-height: 32px;
+            font-weight: 400;
+        }
+
+    .terms-actions {
+        display: flex;
+        align-items: flex-end;
+        gap: 36px;
+        padding: 20px;
+        margin-bottom: 3rem;
+    }
+
+    .btn-primary {
+        background-color: #046B99;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 4px;
+        font-weight: 500;
+    }
+
+
+        .btn-primary:disabled {
+            background-color: #888790;
+            border-color: #888790;
+            cursor: not-allowed;
+        }
+
+
+    .terms-content::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .terms-content::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+
+    .terms-content::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 4px;
+    }
+
+        .terms-content::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+</style>
 
 @code {
-    private string PageTitle = "Terms And Conditions | California Privacy Protection Agency Drop Application";
-    private string Title = "Terms And Conditions";
-    private string Description = "Learn about California’s Privacy Protection Drop Application.";
-    private string PageUrl = "";
-    private string Keywords = "California, government, CPPA, Drop, Terms";
+    private bool canAcceptTerms = false;
+    private bool showError = false;
+    private ElementReference termsContentRef;
 
-    private bool isTermsAccepted = false;
+    private bool isAgreed = false;
 
-    private async Task Registration()
+    private void LoginToDrop()
     {
-        if (isTermsAccepted)
+
+
+    }
+    private async Task OnTermsScroll()
+    {
+        try
         {
-            NavigationManager.NavigateTo("/Dashboard");
+            var scrollInfo = await JSRuntime.InvokeAsync<ScrollInfo>("getScrollInfo", termsContentRef);
+
+            if (scrollInfo.IsAtBottom)
+            {
+                canAcceptTerms = true;
+                showError = false;
+                StateHasChanged();
+            }
+        }
+        catch (Exception ex)
+        {
+            // Handle any JavaScript errors
+            Console.WriteLine($"Scroll detection error: {ex.Message}");
         }
     }
 
+    private void AcceptTerms()
+    {
+        if (canAcceptTerms)
+        {
+            Navigation.NavigateTo("/Dashboard");
+        }
+        else
+        {
+            showError = true;
+            StateHasChanged();
+        }
+    }
+
+    private void ExitDrop()
+    {
+        // You can customize this to navigate to an exit page or external URL
+        Navigation.NavigateTo("/");
+    }
+
+    public class ScrollInfo
+    {
+        public bool IsAtBottom { get; set; }
+        public double ScrollTop { get; set; }
+        public double ScrollHeight { get; set; }
+        public double ClientHeight { get; set; }
+    }
 }
