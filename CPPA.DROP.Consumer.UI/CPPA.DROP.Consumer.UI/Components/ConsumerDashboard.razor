@@ -633,16 +633,19 @@
     }
 
     <!-- Note about previous request processing -->
-    @if (NavigationStateService.HasRequestId && currentDropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
-    {
+   
         <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;margin-right:60px">
-            <a href="/droprequest" class="link" style="font-size:14px" @onclick="HandleWithdrawRequest" @onclick:preventDefault>Cancel Previous Request</a>
+            <a href="/dataremoval" class="link" style="font-size:14px">Amend Request</a>
+           
         </div>
-    }
+   
     <div class="action-buttons">
         <button type="submit" class="btn-submit" @onclick="HandleSubmitRequest">Submit New Request</button>
         <button type="button" class="btn-save" @onclick="HandleSaveChanges">Save</button>
-        <a href="/dataremoval" class="link" style="font-size:14px">Amend Request</a>
+         @if (NavigationStateService.HasRequestId && currentDropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
+        {
+        <a href="/droprequest" class="link" style="font-size:14px" @onclick="HandleWithdrawRequest" @onclick:preventDefault>Cancel Previous Request</a>
+        }
     </div>
 
     <div class="footer-disclaimer">
