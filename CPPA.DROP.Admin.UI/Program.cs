@@ -100,7 +100,7 @@ builder.Services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
     .AddMicrosoftIdentityWebApp(options =>
     {
         builder.Configuration.GetSection("AzureAd").Bind(options);
-        options.Authority = $"{builder.Configuration["AzureAd:Instance"]}{builder.Configuration["AzureAd:Domain"]}/{builder.Configuration["AzureAd:SignUpSignInPolicyId"]}/v2.0";
+       // options.Authority = $"{builder.Configuration["AzureAd:Instance"]}{builder.Configuration["AzureAd:Domain"]}/{builder.Configuration["AzureAd:SignUpSignInPolicyId"]}/v2.0";
         options.Events = new OpenIdConnectEvents
         {
             OnTokenValidated = context =>
