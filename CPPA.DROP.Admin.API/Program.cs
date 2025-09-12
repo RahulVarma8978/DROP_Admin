@@ -114,13 +114,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"));
 
 builder.Services.AddAuthorization(options =>
-    {
-        options.Authority = builder.Configuration["AuthenticationSettings:Authority"];
-        options.ClientId = builder.Configuration["AuthenticationSettings:ApiName"];
-        options.ClientSecret = builder.Configuration["AuthenticationSettings:ApiSecret"];
-    });
+{
+    //By default, all incoming requests will be authorized according to the default policy
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
 
-builder.Services.AddAuthorization();
+});
+
 
 // 🔄 CORS from config
 var corsList = builder.Configuration.GetSection("AuthenticationSettings:CorsList").Get<string[]>();
