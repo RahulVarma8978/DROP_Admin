@@ -55,6 +55,7 @@
     font-size: 16px;
     color: #333;
 }
+
 .row {
     --bs-gutter-x: -0.5rem;
     --bs-gutter-y: 0;
@@ -64,6 +65,7 @@
     margin-right: calc(-.5 * var(--bs-gutter-x));
     margin-left: calc(-.5 * var(--bs-gutter-x));
 }
+
 .field-actions {
     display: flex;
     align-items: center;
@@ -111,11 +113,13 @@
     align-items: center;
     justify-content: center;
     outline: none;
-    margin-right:200px;
+    margin-right: 200px;
 }
+
     .remove-button:focus {
-        outline: none; 
+        outline: none;
     }
+
 .add-link {
     color: #046B99;
     text-decoration: underline;
@@ -134,18 +138,21 @@
     gap: 15px;
     margin-top: 30px;
     margin-bottom: 20px;
-    margin-left:34px;
+    margin-left: 34px;
 }
-.popup-actions{
-    justify-content:space-between;
+
+.popup-actions {
+    justify-content: space-between;
 }
-.popup-content{
-    padding:40px;
-    max-width:500px;
+
+.popup-content {
+    padding: 40px;
 }
-    .popup-content p{
-        margin-bottom:40px;
+
+    .popup-content p {
+        margin-bottom: 40px;
     }
+
 .btn-submit {
     background-color: #046B99;
     color: white;
@@ -159,6 +166,7 @@
     .btn-submit:hover {
         background-color: #035a7f;
     }
+
 .btn-save {
     background-color: #046B99;
     color: white;
@@ -171,7 +179,7 @@
 
     .btn-save:hover {
         background-color: #035a7f;
-}
+    }
 
 .btn-cancel {
     background: none;
@@ -194,6 +202,16 @@
     margin-left: 30px;
     margin-bottom: 20px;
 }
+
+    .footer-disclaimer a {
+        color: #046B99;
+        text-decoration: underline;
+    }
+
+        .footer-disclaimer a:hover {
+            color: #035a7f;
+        }
+
 @media (max-width: 768px) {
     .consumer-container {
         padding: 15px;
@@ -208,6 +226,7 @@
         width: 100%;
     }
 }
+
 .form-control {
     border: 1px solid #ddd;
     border-radius: 4px;
@@ -237,11 +256,13 @@
         line-height: 1.5;
         margin: 0;
     }
+
 .text-danger {
     color: #dc3545;
     font-size: 12px;
     margin-top: 4px;
 }
+
 .phone-verification {
     padding: 10px;
     border-radius: 4px;
@@ -258,4 +279,62 @@
 .form-check-label {
     font-size: 14px;
     color: #333;
+}
+
+
+.tooltip-box {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    padding: 16px;
+    width: 450px;
+    z-index: 1000;
+    margin-top: 8px;
+    position: absolute;
+}
+
+    .tooltip-box p {
+        margin: 0;
+        font-size: 14px;
+        font-weight: normal;
+        line-height: 1.4;
+        color: #4a4a4a;
+    }
+
+.tooltip-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: none;
+    border: none;
+    font-size: 35px;
+    cursor: pointer;
+    color: #999;
+    line-height: 1;
+    padding: 0;
+}
+
+    .tooltip-close:hover {
+        color: #333;
+    }
+
+.position-relative {
+    position: relative;
+    display: inline-block;
+    margin-top:15px;
+}
+.tooltip-maid {
+    top: -155px;
+    left: 290px;
+}
+
+.tooltip-tvid {
+    top: -160px;
+    left: 180px;
+}
+
+.tooltip-vin {
+    top: -100px;
+    left: 340px;
 }

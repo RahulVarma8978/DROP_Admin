@@ -69,6 +69,68 @@
             document.getElementById('logoutForm').submit();
         };
     </script>
+    <script>
+        (function () {
+          // Only touch these exact elements; never remove the widget itself.
+          const HIDE_IDS = [
+            'goog-gt-votingInputSrcLang',
+            'goog-gt-votingInputTrgLang',
+            'goog-gt-votingInputSrcText',
+            'goog-gt-votingInputTrgText',
+            'goog-gt-votingInputVote'
+          ];
+          const HIDE_QUERY = '#goog-gt-voting, #goog-gt-tt, .goog-te-banner-frame, .goog-te-balloon-frame';
+
+          function apply() {
+            // Hide the feedback/voting containers (don’t remove—just hide)
+            document.querySelectorAll(HIDE_QUERY).forEach(el => {
+              el.setAttribute('hidden', '');
+              el.style.display = 'none';
+              el.style.visibility = 'hidden';
+            });
+
+            // Convert the 5 inputs to hidden so audits stop complaining
+            HIDE_IDS.forEach(id => {
+              const el = document.getElementById(id);
+              if (!el) return;
+              if (el.tagName === 'INPUT' && el.type !== 'hidden') el.type = 'hidden';
+              el.setAttribute('aria-hidden', 'true');
+              el.setAttribute('tabindex', '-1');
+              el.style.display = 'none';
+            });
+          }
+
+          // Run now and whenever Google injects more nodes
+          apply();
+          if ('MutationObserver' in window) {
+            new MutationObserver(() => apply())
+              .observe(document.body, { childList: true, subtree: true });
+          }
+        })();
+    </script>
+    <script>
+        (function () {
+          function hideRecaptchaTextareas() {
+            document
+              .querySelectorAll('textarea[name="g-recaptcha-response"]')
+              .forEach(function (el) {
+                el.setAttribute('aria-hidden', 'true');
+                el.setAttribute('tabindex', '-1');
+                el.setAttribute('aria-label', 'reCAPTCHA response token (auto-generated)');
+              });
+          }
+          // Run on load (covers prerender + interactive)
+          window.addEventListener('DOMContentLoaded', hideRecaptchaTextareas);
+          window.addEventListener('load', hideRecaptchaTextareas);
+          // Re-run if Google injects later
+          if ('MutationObserver' in window) {
+            new MutationObserver(hideRecaptchaTextareas).observe(document.body, {
+              childList: true,
+              subtree: true
+            });
+          }
+        })();
+    </script>
 
 </body>
 

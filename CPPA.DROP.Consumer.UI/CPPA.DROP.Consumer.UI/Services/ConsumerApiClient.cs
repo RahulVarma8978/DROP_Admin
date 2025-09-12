@@ -425,6 +425,9 @@ namespace CPPA.DROP.Consumer.UI.Services
                 Emails = form.EmailAddresses.Select(e => new ConsumerEmailDto { Email = e.Email }).ToList(),
                 Phones = form.PhoneNumbers.Select(p => new ConsumerPhoneDto { PhoneNumber = p.PhoneNumber }).ToList(),
                 Devices = form.DeviceIdentifiers.Select(d => new ConsumerDeviceDto { DeviceIdentifier = d.DeviceIdentifier }).ToList(),
+                MAIDs = form.MAIDs.Select(m => new ConsumerMAIDDto { MAID = m.MAID }).ToList(),
+                TVIDs = form.TVIDs.Select(t => new ConsumerTVIDDto { TVID = t.TVID }).ToList(),
+                VINs = form.VINs.Select(v => new ConsumerVINDto { VIN = v.VIN }).ToList(),
                 ZipCodes = form.ZipCodes.Select(z => new ConsumerZipCodeDto { ZipCode = z.ZipCode }).ToList(),
                 DropRequests = new List<DropRequestCreateDto>
                 {
@@ -438,19 +441,23 @@ namespace CPPA.DROP.Consumer.UI.Services
                 }
             };
 
-            if (form.AuthorizedAgent && form.Agents != null && form.Agents.RelationshipToIndividualId != Guid.Empty)
+            if (form.AuthorizedAgent && form.Agents != null)
             {
                 dto.Agents = new ConsumerAgentDto
                 {
-                    RelationshipToIndividualId = form.Agents!.RelationshipToIndividualId,
-                    BusinessName = form.Agents!.BusinessName
+                    FirstName = form.Agents!.FirstName,
+                    LastName = form.Agents!.LastName,
+                    Email = form.Agents!.Email,
+                    BusinessName = form.Agents!.BusinessName,
+                    IsActive = true
                 };
             }
 
             // Add new items that need to be saved to child tables
             var newItems = GetNewItemsOnly(form);
             if (newItems != null && (newItems.Names.Any() || newItems.EmailAddresses.Any() ||
-                                   newItems.PhoneNumbers.Any() || newItems.ZipCodes.Any() ||
+                                   newItems.PhoneNumbers.Any() || newItems.ZipCodes.Any() || newItems.MAIDs.Any() ||
+                                   newItems.TVIDs.Any() || newItems.VINs.Any() ||
                                    newItems.DeviceIdentifiers.Any()))
             {
                 dto.NewItems = newItems;
@@ -470,12 +477,16 @@ namespace CPPA.DROP.Consumer.UI.Services
                 PhoneNumbers = form.PhoneNumbers.Where(p => p.DbId == null && p.TempId.HasValue).ToList(),
                 ZipCodes = form.ZipCodes.Where(z => z.DbId == null && z.TempId.HasValue).ToList(),
                 DeviceIdentifiers = form.DeviceIdentifiers.Where(d => d.DbId == null && d.TempId.HasValue).ToList(),
+                MAIDs = form.MAIDs.Where(m => m.DbId == null && m.TempId.HasValue).ToList(),
+                TVIDs = form.TVIDs.Where(t => t.DbId == null && t.TempId.HasValue).ToList(),
+                VINs = form.VINs.Where(v => v.DbId == null && v.TempId.HasValue).ToList(),
                 Agents = form.Agents
             };
 
             // Return null if no new items
             if (!newItems.Names.Any() && !newItems.EmailAddresses.Any() &&
-                !newItems.PhoneNumbers.Any() && !newItems.ZipCodes.Any() &&
+                !newItems.PhoneNumbers.Any() && !newItems.ZipCodes.Any() && !newItems.MAIDs.Any() &&
+                !newItems.TVIDs.Any() && !newItems.VINs.Any() &&
                 !newItems.DeviceIdentifiers.Any())
             {
                 return null;

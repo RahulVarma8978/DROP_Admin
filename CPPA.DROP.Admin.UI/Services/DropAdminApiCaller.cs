@@ -2,6 +2,7 @@
 using CPPA.SharedKernel.DTOs.CppaUsers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Identity.Abstractions;
 using Newtonsoft.Json;
 using System.Net.Http;
 
@@ -135,5 +136,35 @@ namespace CPPA.DROP.Admin.UI.Services
         {
             return await sendDownloadRequestAsync(HttpMethod.Get, $"api/invoice/receipt/{id}");
         }
+
+        //public async Task<Databroker.Models.FinancialYearDto> GetDueAmountAsync()
+        //{
+        //    //var client = _httpClientFactory.CreateClient("DataBrokerApi");
+        //    //var accessToken = await _tokenAcquisition.GetAccessTokenForAppAsync(_configuration.GetValue<string>("Api:Scopes"));
+        //    //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+        //    //var scopes = _configuration["Api:Scopes"]?.Split(" ");
+        //    //var accessToken = await _tokenAcquisition.GetAccessTokenForUserAsync(scopes);
+        //    //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        //    //var response = await client.GetAsync($"api/payment/dueAmount");
+
+        //    var response = await _downstreamApi.CallApiForUserAsync("DataBrokerApi", options => options.RelativePath = $"api/payment/dueAmount");
+
+
+        //    if (response.IsSuccessStatusCode)
+        //    {
+        //        var result = await response.Content.ReadAsStringAsync();
+
+        //        if (string.IsNullOrEmpty(result))
+        //        {
+        //            return null;
+        //        }
+        //        else
+        //        {
+        //            return await response?.Content?.ReadFromJsonAsync<FinancialYearDto>();
+        //        }
+        //    }
+        //    throw new HttpRequestException($"Error fetching due amount");
+        //}
     }
 }
