@@ -21,7 +21,7 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         public bool? SubmittedByAgent { get; set; }
         public bool? IsNotify { get; set; }
         public bool? IsSubscribe { get; set; }
-        public int? Rating { get; set; }
+        public byte? Rating { get; set; }
         public string? Feedback { get; set; }
         public bool? IncludeFutureDB { get; set; }
         [ForeignKey("ConsumerGuid")]
