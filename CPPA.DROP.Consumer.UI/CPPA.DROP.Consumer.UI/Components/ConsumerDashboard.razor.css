@@ -191,7 +191,13 @@
     .btn-cancel:hover {
         color: #035a7f;
     }
-
+.ammend-request {
+   display: flex;
+   justify-content: flex-end; 
+   margin-bottom: 20px;
+   margin-right:10px;
+   margin-top:-10px;
+}
 .footer-disclaimer {
     font-size: 16px;
     line-height: 1.5;
