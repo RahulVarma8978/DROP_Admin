@@ -28,6 +28,8 @@ using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
 using Azure.Extensions.AspNetCore.DataProtection.Keys;
 using Microsoft.Azure.SignalR;
+using Microsoft.Identity.Web;
+using Microsoft.AspNetCore.Authorization;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -92,16 +94,26 @@ builder.Services.AddControllers().AddJsonOptions(options =>
     options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
 });
 // 🔐 Authentication (JWT + OAuth2 Introspection)
+//builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+//    .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+//    {
+//        options.RequireHttpsMetadata = false;
+//        options.Authority = builder.Configuration["AuthenticationSettings:Authority"];
+//        options.Audience = builder.Configuration["AuthenticationSettings:ApiName"];
+//        options.TokenValidationParameters.ValidTypes = ["at+jwt"];
+//        options.ForwardDefaultSelector = TokenManagementSelector.ForwardReferenceToken("introspection");
+//    })
+//    .AddOAuth2Introspection("introspection", options =>
+//    {
+//        options.Authority = builder.Configuration["AuthenticationSettings:Authority"];
+//        options.ClientId = builder.Configuration["AuthenticationSettings:ApiName"];
+//        options.ClientSecret = builder.Configuration["AuthenticationSettings:ApiSecret"];
+//    });
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
-    {
-        options.RequireHttpsMetadata = false;
-        options.Authority = builder.Configuration["AuthenticationSettings:Authority"];
-        options.Audience = builder.Configuration["AuthenticationSettings:ApiName"];
-        options.TokenValidationParameters.ValidTypes = ["at+jwt"];
-        options.ForwardDefaultSelector = TokenManagementSelector.ForwardReferenceToken("introspection");
-    })
-    .AddOAuth2Introspection("introspection", options =>
+    .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"));
+
+builder.Services.AddAuthorization(options =>
     {
         options.Authority = builder.Configuration["AuthenticationSettings:Authority"];
         options.ClientId = builder.Configuration["AuthenticationSettings:ApiName"];
