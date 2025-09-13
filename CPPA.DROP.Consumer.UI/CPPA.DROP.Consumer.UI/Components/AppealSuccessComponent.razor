@@ -1,0 +1,63 @@
+﻿@using CPPA.SharedKernel.DTOs.Consumers
+@using CPPA.DROP.Consumer.UI.Services
+@using Microsoft.JSInterop
+
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+<PageTitle>@PageTitle</PageTitle>
+
+<div class="eligibility-container">
+    
+    <div class="success-content mb-4">
+        <p>You've successfully submitted a request for review of your residency.</p>
+
+        @if (!string.IsNullOrEmpty(TicketNumber))
+        {
+            <p>Your help ticket number is <strong>@TicketNumber</strong>.</p>
+        }
+
+        <p>We've also sent this information to your email.</p>
+
+        <p>Our agency will do our best to reach out to you by email within two weeks.</p>
+    </div>
+
+    <div class="action-buttons mb-4">
+        <button type="button" class="btn btn-primary" @onclick="NavigateToHome">
+            DROP home
+        </button>
+        <ExitDropComponent OnExitRequested="ExitDrop" />
+    </div>
+</div>
+
+@code {
+    [Parameter] public string? TicketNumber { get; set; }
+    [Parameter] public ComplaintDto? Complaint { get; set; }
+
+    private string PageTitle = "Contact | California Privacy Protection Agency Drop Application";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JSRuntime.InvokeVoidAsync("window.scrollTo", 0, 0);
+
+            // If we have a complaint object, use its ZendeskTicketID
+            if (Complaint != null && !string.IsNullOrEmpty(Complaint.ZendeskTicketID))
+            {
+                TicketNumber = Complaint.ZendeskTicketID;
+                StateHasChanged();
+            }
+        }
+    }
+
+    private void NavigateToHome()
+    {
+        NavigationManager.NavigateTo("/");
+    }
+
+    private async Task ExitDrop()
+    {
+        await JSRuntime.InvokeVoidAsync("logout");
+    }
+}

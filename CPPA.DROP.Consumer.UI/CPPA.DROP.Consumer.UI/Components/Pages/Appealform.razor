@@ -190,7 +190,7 @@
 }
 else
 {
-    <ContactSuccessComponent  />
+    <AppealSuccessComponent Complaint="@existingComplaint" />
 }
 
 @code {
@@ -306,7 +306,7 @@ else
             // Get the created complaint to retrieve ZendeskTicketID
             if (consumerGuid.HasValue)
             {
-                var createdComplaint = await ConsumerApiClient.GetComplaintsByConsumerGuidAsync(consumerGuid.Value);
+                existingComplaint = await ConsumerApiClient.GetComplaintsByConsumerGuidAsync(consumerGuid.Value);
             }
 
             isSubmitted = true;
