@@ -45,7 +45,15 @@
             {
                 <div class="data-field">
                     <div class="field-value">
-                        @(ShouldShowActualValue(name) ? name.GetValue() : name.GetFilteredNameValue())
+                        <span>@(ShouldShowActualValue(name) ? name.GetValue() : name.GetFilteredNameValue())</span>
+                        @if (IsItemRemoved(name))
+                        {
+                            <span class="removed-status">
+                                <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                Removed
+                            </span>
+                        }
+
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowCrossIcon(name))
@@ -100,6 +108,13 @@
                 <div class="data-field">
                     <div class="field-value">
                         @(ShouldShowActualValue(zip) ? zip.GetValue() : zip.GetFilteredZipCodeValue())
+                        @if (IsItemRemoved(zip))
+                        {
+                            <span class="removed-status">
+                                <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                Removed
+                            </span>
+                        }
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowCrossIcon(zip))
@@ -143,6 +158,14 @@
                 <div class="data-field">
                     <div class="field-value">
                         @(ShouldShowActualValue(email) ? email.GetValue() : email.GetFilteredEmailValue())
+                        @if (IsItemRemoved(email))
+                        {
+                            <span class="removed-status">
+                                <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                Removed
+                            </span>
+                        }
+
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowVerificationBadge(email))
@@ -199,6 +222,14 @@
                 <div class="data-field">
                     <div class="field-value">
                         @(ShouldShowActualValue(phone) ? phone.GetValue() : phone.GetFilteredPhoneValue())
+                        @if (IsItemRemoved(phone))
+                        {
+                            <span class="removed-status">
+                                <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                Removed
+                            </span>
+                        }
+
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowVerificationBadge(phone))
@@ -285,6 +316,14 @@
                 <div class="data-field">
                     <div class="field-value">
                         @(ShouldShowActualValue(maid) ? maid.GetValue() : maid.GetFilteredMAIDValue())
+                        @if (IsItemRemoved(maid))
+                        {
+                            <span class="removed-status">
+                                <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                Removed
+                            </span>
+                        }
+
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowCrossIcon(maid))
@@ -340,6 +379,14 @@
                 <div class="data-field">
                     <div class="field-value">
                         @(ShouldShowActualValue(tvid) ? tvid.GetValue() : tvid.GetFilteredTVIDValue())
+                        @if (IsItemRemoved(tvid))
+                        {
+                            <span class="removed-status">
+                                <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                Removed
+                            </span>
+                        }
+
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowCrossIcon(tvid))
@@ -393,6 +440,14 @@
                 <div class="data-field">
                     <div class="field-value">
                         @(ShouldShowActualValue(vin) ? vin.GetValue() : vin.GetFilteredVINValue())
+                        @if (IsItemRemoved(vin))
+                        {
+                            <span class="removed-status">
+                                <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                Removed
+                            </span>
+                        }
+
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowCrossIcon(vin))
@@ -431,6 +486,9 @@
             <!-- Checkbox for authorized agent -->
 
 
+        </div>
+        <div class="ammend-request">
+            <a href="/dataremoval" class="link" style="font-size:14px">Amend Request</a>
         </div>
         <div class="consent-checkbox mb-3">
             <input type="checkbox" class="consent-checkbox-input" @bind="AuthorizedAgent" id="IsAuthorizedAgentDashboard" />
@@ -554,8 +612,8 @@
     @if (showCancelDialog)
     {
         <div class="popup-overlay">
-            <div class="popup-content">
-                <p>Are you sure to cancel the drop request</p>
+            <div class="popup-content" style="padding:20px;max-width:500px">
+                <p><strong>Are you sure to cancel the drop request?</strong></p>
                 <div class="popup-actions">
                     <button class="btn-save" @onclick="CancelTrue">Yes</button>
                     <button class="btn-save" @onclick="CancelFalse">No</button>
@@ -578,6 +636,7 @@
     }
 
     <!-- Note about previous request processing -->
+
 
 
     <div class="action-buttons">
@@ -720,6 +779,21 @@
         }
     }
 
+    private void EnsureAgentObjectExists()
+    {
+        if (formDto.Agents == null)
+        {
+            formDto.Agents = new ConsumerAgentDto
+                {
+                    FirstName = string.Empty,
+                    LastName = string.Empty,
+                    Email = string.Empty,
+                    BusinessName = string.Empty,
+                    IsActive = true
+                };
+        }
+    }
+
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
@@ -773,6 +847,7 @@
             StateHasChanged();
         }
     }
+
     private async Task LoadExistingAgentData()
     {
         try
@@ -798,6 +873,9 @@
 
                     // Set checkbox as checked since we have active agent data
                     formDto.AuthorizedAgent = true;
+
+                    // Ensure the UI updates properly
+                    StateHasChanged();
                 }
                 else
                 {
@@ -939,48 +1017,76 @@
                 AuthorizedAgent = original.AuthorizedAgent,
                 Names = original.Names.Select(n => new ConsumerNameDto
                 {
+                    Id = n.Id,
                     FirstName = n.FirstName,
                     LastName = n.LastName,
                     MiddleName = n.MiddleName,
                     Suffix = n.Suffix,
+                    ConsumerGuid = n.ConsumerGuid,
+                    DeletionStatusId = n.DeletionStatusId,
+                    DeletionStatus = n.DeletionStatus,
                     ToDelete = n.ToDelete,
                     DbId = n.DbId
                 }).ToList(),
                 EmailAddresses = original.EmailAddresses.Select(e => new ConsumerEmailDto
                 {
+                    Id = e.Id,
                     Email = e.Email,
+                    ConsumerGuid = e.ConsumerGuid,
+                    DeletionStatusId = e.DeletionStatusId,
+                    DeletionStatus = e.DeletionStatus,
                     ToDelete = e.ToDelete,
                     IsVerifiedStatus = e.IsVerifiedStatus,
                     DbId = e.DbId
                 }).ToList(),
                 PhoneNumbers = original.PhoneNumbers.Select(p => new ConsumerPhoneDto
                 {
+                    Id = p.Id,
                     PhoneNumber = p.PhoneNumber,
+                    ConsumerGuid = p.ConsumerGuid,
+                    DeletionStatusId = p.DeletionStatusId,
+                    DeletionStatus = p.DeletionStatus,
                     ToDelete = p.ToDelete,
                     IsVerifiedStatus = p.IsVerifiedStatus,
                     DbId = p.DbId
                 }).ToList(),
                 ZipCodes = original.ZipCodes.Select(z => new ConsumerZipCodeDto
                 {
+                    Id = z.Id,
                     ZipCode = z.ZipCode,
+                    ConsumerGuid = z.ConsumerGuid,
+                    DeletionStatusId = z.DeletionStatusId,
+                    DeletionStatus = z.DeletionStatus,
                     ToDelete = z.ToDelete,
                     DbId = z.DbId
                 }).ToList(),
                 MAIDs = original.MAIDs.Select(m => new ConsumerMAIDDto
                 {
+                    Id = m.Id,
                     MAID = m.MAID,
+                    ConsumerGuid = m.ConsumerGuid,
+                    DeletionStatusId = m.DeletionStatusId,
+                    DeletionStatus = m.DeletionStatus,
                     ToDelete = m.ToDelete,
                     DbId = m.DbId
                 }).ToList(),
                 TVIDs = original.TVIDs.Select(t => new ConsumerTVIDDto
                 {
+                    Id = t.Id,
                     TVID = t.TVID,
+                    ConsumerGuid = t.ConsumerGuid,
+                    DeletionStatusId = t.DeletionStatusId,
+                    DeletionStatus = t.DeletionStatus,
                     ToDelete = t.ToDelete,
                     DbId = t.DbId
                 }).ToList(),
                 VINs = original.VINs.Select(v => new ConsumerVINDto
                 {
+                    Id = v.Id,
                     VIN = v.VIN,
+                    ConsumerGuid = v.ConsumerGuid,
+                    DeletionStatusId = v.DeletionStatusId,
+                    DeletionStatus = v.DeletionStatus,
                     ToDelete = v.ToDelete,
                     DbId = v.DbId
                 }).ToList()
@@ -1184,6 +1290,7 @@
         try
         {
             showRequiredErrors = true;
+            // Clear previous error state
             showSubmitError = false;
             submitErrorMessage = string.Empty;
 
@@ -1215,9 +1322,8 @@
             }
             SpinnerService.Show();
             showSuccessMessage = false;
-            submitErrorMessage = string.Empty;
 
-            // Create a clean DTO with only newly added items
+            // Create a clean DTO with only newly added items and agent data (if modified)
             var newItemsDto = new ConsumerIdentityFormDto
                 {
                     ConsumerGuid = formDto.ConsumerGuid,
@@ -1231,6 +1337,7 @@
                     MAIDs = formDto.MAIDs.Where(m => m.TempId.HasValue && newlyAddedFieldIds.Contains(m.TempId.Value)).ToList(),
                     TVIDs = formDto.TVIDs.Where(t => t.TempId.HasValue && newlyAddedFieldIds.Contains(t.TempId.Value)).ToList(),
                     VINs = formDto.VINs.Where(v => v.TempId.HasValue && newlyAddedFieldIds.Contains(v.TempId.Value)).ToList(),
+                // Always include agent data if it exists (for create/update/deactivate scenarios)
                     Agents = formDto.Agents
                 };
 
@@ -1277,121 +1384,139 @@
 
     private bool ValidateDuplicateNames()
     {
-        var allNames = new List<ConsumerNameDto>();
-
-        // Add existing names
-        allNames.AddRange(formDto.Names);
-
-        // Add new name if being added
-        if (isAddingName && !string.IsNullOrWhiteSpace(newName.FirstName) && !string.IsNullOrWhiteSpace(newName.LastName))
+        // Only check new entered data, not existing/old data
+        if (!isAddingName || string.IsNullOrWhiteSpace(newName.FirstName) || string.IsNullOrWhiteSpace(newName.LastName))
         {
-            allNames.Add(newName);
+            return true; // No new name being added, so no duplicates to check
         }
 
-        var nameCombinations = allNames
+        // Check if the new name duplicates any existing names
+        var newNameCombination = new { FirstName = newName.FirstName?.Trim().ToLower(), LastName = newName.LastName?.Trim().ToLower() };
+
+        var existingNames = formDto.Names
             .Where(n => !string.IsNullOrWhiteSpace(n.FirstName) && !string.IsNullOrWhiteSpace(n.LastName))
             .Select(n => new { FirstName = n.FirstName?.Trim().ToLower(), LastName = n.LastName?.Trim().ToLower() })
             .ToList();
 
-        // Check for duplicates
-        var duplicates = nameCombinations
-            .GroupBy(n => new { n.FirstName, n.LastName })
-            .Where(g => g.Count() > 1)
-            .Any();
+        var isDuplicate = existingNames.Any(existing =>
+            existing.FirstName == newNameCombination.FirstName &&
+            existing.LastName == newNameCombination.LastName);
 
-        return !duplicates;
+        return !isDuplicate;
     }
 
     private bool ValidateDuplicateZipCodes()
     {
-        var allZipCodes = new List<ConsumerZipCodeDto>();
-
-        // Add existing zip codes
-        allZipCodes.AddRange(formDto.ZipCodes);
-
-        // Add new zip if being added
-        if (isAddingZip && !string.IsNullOrWhiteSpace(newZip.ZipCode))
+        // Only check new entered data, not existing/old data
+        if (!isAddingZip || string.IsNullOrWhiteSpace(newZip.ZipCode))
         {
-            allZipCodes.Add(newZip);
+            return true; // No new zip code being added, so no duplicates to check
         }
 
-        var zipCodeValues = allZipCodes
+        // Check if the new zip code duplicates any existing zip codes
+        var newZipValue = newZip.ZipCode?.Trim();
+
+        var existingZipCodes = formDto.ZipCodes
             .Where(z => !string.IsNullOrWhiteSpace(z.ZipCode))
             .Select(z => z.ZipCode?.Trim())
             .ToList();
 
-        var duplicates = zipCodeValues
-            .GroupBy(z => z)
-            .Any(g => g.Count() > 1);
+        var isDuplicate = existingZipCodes.Any(existing =>
+            string.Equals(existing, newZipValue, StringComparison.OrdinalIgnoreCase));
 
-        return !duplicates;
+        return !isDuplicate;
     }
 
     private bool ValidateDuplicateEmailAddresses()
     {
-        var allEmails = new List<ConsumerEmailDto>();
-
-        allEmails.AddRange(formDto.EmailAddresses);
-
-        if (isAddingEmail && !string.IsNullOrWhiteSpace(newEmail.Email))
+        // Only check new entered data, not existing/old data
+        if (!isAddingEmail || string.IsNullOrWhiteSpace(newEmail.Email))
         {
-            allEmails.Add(newEmail);
+            return true; // No new email being added, so no duplicates to check
         }
 
-        var emailValues = allEmails
+        // Check if the new email duplicates any existing emails
+        var newEmailValue = newEmail.Email?.Trim().ToLower();
+
+        var existingEmails = formDto.EmailAddresses
             .Where(e => !string.IsNullOrWhiteSpace(e.Email))
-            .Select(e => e.Email?.Trim().ToLower()) // normalize casing
+            .Select(e => e.Email?.Trim().ToLower())
             .ToList();
 
-        var duplicates = emailValues
-            .GroupBy(e => e)
-            .Any(g => g.Count() > 1);
+        var isDuplicate = existingEmails.Any(existing =>
+            string.Equals(existing, newEmailValue, StringComparison.OrdinalIgnoreCase));
 
-        return !duplicates;
+        return !isDuplicate;
     }
 
     private bool ValidateDuplicatePhoneNumbers()
     {
-        var allPhones = new List<ConsumerPhoneDto>();
-
-        allPhones.AddRange(formDto.PhoneNumbers);
-
-        if (isAddingPhone && !string.IsNullOrWhiteSpace(newPhone.PhoneNumber))
+        // Only check new entered data, not existing/old data
+        if (!isAddingPhone || string.IsNullOrWhiteSpace(newPhone.PhoneNumber))
         {
-            allPhones.Add(newPhone);
+            return true; // No new phone number being added, so no duplicates to check
         }
 
-        var phoneValues = allPhones
+        // Check if the new phone number duplicates any existing phone numbers
+        var newPhoneValue = newPhone.PhoneNumber?.Trim();
+
+        var existingPhones = formDto.PhoneNumbers
             .Where(p => !string.IsNullOrWhiteSpace(p.PhoneNumber))
             .Select(p => p.PhoneNumber?.Trim())
             .ToList();
 
-        var duplicates = phoneValues
-            .GroupBy(p => p)
-            .Any(g => g.Count() > 1);
+        var isDuplicate = existingPhones.Any(existing =>
+            string.Equals(existing, newPhoneValue, StringComparison.OrdinalIgnoreCase));
 
-        return !duplicates;
+        return !isDuplicate;
     }
 
     private bool ValidateDuplicateDeviceIdentifiers()
     {
-        var allMAIDs = new List<ConsumerMAIDDto>();
-        var maidDuplicates = allMAIDs
-            .Where(m => !string.IsNullOrWhiteSpace(m.MAID))
-            .GroupBy(m => m.MAID?.Trim().ToLower())
-            .Any(g => g.Count() > 1);
-        var allTVIDs = new List<ConsumerTVIDDto>();
-        var tvidDuplicates = allTVIDs
-            .Where(t => !string.IsNullOrWhiteSpace(t.TVID))
-            .GroupBy(t => t.TVID?.Trim().ToLower())
-            .Any(g => g.Count() > 1);
-        var allVINs = new List<ConsumerVINDto>();
-        var vinDuplicates = allVINs
-            .Where(v => !string.IsNullOrWhiteSpace(v.VIN))
-            .GroupBy(v => v.VIN?.Trim().ToLower())
-            .Any(g => g.Count() > 1);
+        bool maidValid = true;
+        bool tvidValid = true;
+        bool vinValid = true;
 
-        return !maidDuplicates && !tvidDuplicates && !vinDuplicates;
+        // Check MAID duplicates - only check new entered data
+        if (isAddingMaid && !string.IsNullOrWhiteSpace(newMAID.MAID))
+        {
+            var newMAIDValue = newMAID.MAID?.Trim().ToLower();
+            var existingMAIDs = formDto.MAIDs
+                .Where(m => !string.IsNullOrWhiteSpace(m.MAID))
+                .Select(m => m.MAID?.Trim().ToLower())
+                .ToList();
+
+            maidValid = !existingMAIDs.Any(existing =>
+                string.Equals(existing, newMAIDValue, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Check TVID duplicates - only check new entered data
+        if (isAddingTvid && !string.IsNullOrWhiteSpace(newTVID.TVID))
+        {
+            var newTVIDValue = newTVID.TVID?.Trim().ToLower();
+            var existingTVIDs = formDto.TVIDs
+                .Where(t => !string.IsNullOrWhiteSpace(t.TVID))
+                .Select(t => t.TVID?.Trim().ToLower())
+                .ToList();
+
+            tvidValid = !existingTVIDs.Any(existing =>
+                string.Equals(existing, newTVIDValue, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Check VIN duplicates - only check new entered data
+        if (isAddingVin && !string.IsNullOrWhiteSpace(newVIN.VIN))
+        {
+            var newVINValue = newVIN.VIN?.Trim().ToLower();
+            var existingVINs = formDto.VINs
+                .Where(v => !string.IsNullOrWhiteSpace(v.VIN))
+                .Select(v => v.VIN?.Trim().ToLower())
+                .ToList();
+
+            vinValid = !existingVINs.Any(existing =>
+                string.Equals(existing, newVINValue, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return maidValid && tvidValid && vinValid;
     }
 
     private bool IsNewNameDuplicate(string firstName, string lastName)
@@ -1404,7 +1529,7 @@
         var existingNames = Consumer?.Names ?? new List<ConsumerNameDto>();
         return existingNames.Any(n => !string.IsNullOrWhiteSpace(n.FirstName) && !string.IsNullOrWhiteSpace(n.LastName) &&
                                     n.FirstName?.Trim().ToLower() == currentName.FirstName &&
-                                    n.LastName?.Trim().ToLower() == currentName.LastName);
+                     n.LastName?.Trim().ToLower() == currentName.LastName);
     }
 
     private void CheckForDuplicateNames()
@@ -1451,6 +1576,9 @@
         try
         {
             showRequiredErrors = true;
+            // Clear previous error state
+            showSubmitError = false;
+            submitErrorMessage = string.Empty;
 
             if (isAddingEmail || isAddingPhone)
             {
@@ -1728,6 +1856,7 @@
         }
         catch (HttpRequestException ex)
         {
+            // Don't show the bad request error if success navigation message is already displayed
             if (!showSuccessNavigationMessage)
             {
                 submitErrorMessage = ex.Message;
@@ -1835,17 +1964,21 @@
 
     private bool ValidateAgentFields()
     {
-
         if (AuthorizedAgent)
         {
+            // If there's existing agent data with valid information, validation passes
             if (HasExistingAgentData)
             {
                 return true;
             }
+
+            // Ensure agent object exists
             if (formDto.Agents == null)
             {
                 EnsureAgentObjectExists();
             }
+
+            // Check if any required agent fields are empty
             bool hasValidationErrors = false;
 
             if (string.IsNullOrWhiteSpace(formDto.Agents?.FirstName))
@@ -1870,20 +2003,7 @@
         }
         return true;
     }
-    private void EnsureAgentObjectExists()
-    {
-        if (formDto.Agents == null)
-        {
-            formDto.Agents = new ConsumerAgentDto
-                {
-                    FirstName = string.Empty,
-                    LastName = string.Empty,
-                    Email = string.Empty,
-                    BusinessName = string.Empty,
-                    IsActive = true
-                };
-        }
-    }
+
     private string GetProcessDate()
     {
         if (currentDropRequestStatusId == null || currentDropRequestStatusId == DropRequestStatusIds.WithDrawByConsumer || currentDropRequestCreatedAt == null)
@@ -1906,5 +2026,20 @@
     {
         activeTooltip = string.Empty;
         StateHasChanged();
+    }
+
+    private bool IsItemRemoved(object item)
+    {
+        return item switch
+        {
+            ConsumerNameDto name => name.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerEmailDto email => email.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerPhoneDto phone => phone.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerZipCodeDto zip => zip.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerMAIDDto maid => maid.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerTVIDDto tvid => tvid.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerVINDto vin => vin.DeletionStatusId == DeletionStatusIds.Removed,
+            _ => false
+        };
     }
 }

@@ -4,6 +4,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
 {
     public class ConsumerDeviceDto
     {
+        public Guid Id { get; set; }
         public string DeviceIdentifier { get; set; } = default!;
 
         public Guid ConsumerGuid { get; set; }
