@@ -58,6 +58,8 @@
     [Inject] private EmailVerificationApiService EmailVerificationApiService { get; set; } = default!;
     [Inject] private PhoneVerificationApiService PhoneVerificationApiService { get; set; } = default!;
     [Inject] private SpinnerService SpinnerService { get; set; } = default!;
+    [Inject]
+    public required ILogger<DropRequestBase> logger { get; set; }
 
     [Parameter] public Func<string>? GetUserId { get; set; } = () => string.Empty;
     [Parameter] public EventCallback OnMarkVerified { get; set; }
@@ -225,8 +227,28 @@
                 await ConsumerApiClient.UpdateExcludedBrokersAsync(updateData);
             }
 
-            // Clear pending selections after processing
+            // Process pending IncludeFutureDB setting if it exists
+            if (SharedRequestService.PendingIncludeFutureDB.HasValue)
+            {
+                try
+                {
+                    var feedbackUpdate = new DropRequestFeedbackUpdateDto
+                        {
+                            Id = requestId,
+                            IncludeFutureDB = SharedRequestService.PendingIncludeFutureDB.Value
+                        };
+
+                    await ConsumerApiClient.UpdateDropRequestFeedbackAsync(feedbackUpdate);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "Error updating IncludeFutureDB during pending processing");
+                }
+            }
+
+            // Clear pending selections and settings after processing
             SharedRequestService.ClearPendingSelections();
+            SharedRequestService.ClearPendingIncludeFutureDB();
         }
         catch (Exception ex)
         {
