@@ -53,7 +53,7 @@
                                 Removed
                             </span>
                         }
-                        
+
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowCrossIcon(name))
@@ -165,7 +165,7 @@
                                 Removed
                             </span>
                         }
-                        
+
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowVerificationBadge(email))
@@ -229,7 +229,7 @@
                                 Removed
                             </span>
                         }
-                        
+
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowVerificationBadge(phone))
@@ -323,7 +323,7 @@
                                 Removed
                             </span>
                         }
-                        
+
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowCrossIcon(maid))
@@ -386,7 +386,7 @@
                                 Removed
                             </span>
                         }
-                        
+
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowCrossIcon(tvid))
@@ -447,7 +447,7 @@
                                 Removed
                             </span>
                         }
-                       
+
                     </div>
                     <div class="field-actions">
                         @if (ShouldShowCrossIcon(vin))
@@ -636,15 +636,15 @@
     }
 
     <!-- Note about previous request processing -->
-   
-        
-   
+
+
+
     <div class="action-buttons">
         <button type="submit" class="btn-submit" @onclick="HandleSubmitRequest">Submit New Request</button>
         <button type="button" class="btn-save" @onclick="HandleSaveChanges">Save</button>
-         @if (NavigationStateService.HasRequestId && currentDropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
+        @if (NavigationStateService.HasRequestId && currentDropRequestStatusId != DropRequestStatusIds.WithDrawByConsumer)
         {
-        <a href="/droprequest" class="link" style="font-size:14px" @onclick="HandleWithdrawRequest" @onclick:preventDefault>Cancel Previous Request</a>
+            <a href="/droprequest" class="link" style="font-size:14px" @onclick="HandleWithdrawRequest" @onclick:preventDefault>Cancel Previous Request</a>
         }
     </div>
 
@@ -1384,121 +1384,139 @@
 
     private bool ValidateDuplicateNames()
     {
-        var allNames = new List<ConsumerNameDto>();
-
-        // Add existing names
-        allNames.AddRange(formDto.Names);
-
-        // Add new name if being added
-        if (isAddingName && !string.IsNullOrWhiteSpace(newName.FirstName) && !string.IsNullOrWhiteSpace(newName.LastName))
+        // Only check new entered data, not existing/old data
+        if (!isAddingName || string.IsNullOrWhiteSpace(newName.FirstName) || string.IsNullOrWhiteSpace(newName.LastName))
         {
-            allNames.Add(newName);
+            return true; // No new name being added, so no duplicates to check
         }
 
-        var nameCombinations = allNames
+        // Check if the new name duplicates any existing names
+        var newNameCombination = new { FirstName = newName.FirstName?.Trim().ToLower(), LastName = newName.LastName?.Trim().ToLower() };
+
+        var existingNames = formDto.Names
             .Where(n => !string.IsNullOrWhiteSpace(n.FirstName) && !string.IsNullOrWhiteSpace(n.LastName))
             .Select(n => new { FirstName = n.FirstName?.Trim().ToLower(), LastName = n.LastName?.Trim().ToLower() })
             .ToList();
 
-        // Check for duplicates
-        var duplicates = nameCombinations
-            .GroupBy(n => new { n.FirstName, n.LastName })
-            .Where(g => g.Count() > 1)
-            .Any();
+        var isDuplicate = existingNames.Any(existing =>
+            existing.FirstName == newNameCombination.FirstName &&
+            existing.LastName == newNameCombination.LastName);
 
-        return !duplicates;
+        return !isDuplicate;
     }
 
     private bool ValidateDuplicateZipCodes()
     {
-        var allZipCodes = new List<ConsumerZipCodeDto>();
-
-        // Add existing zip codes
-        allZipCodes.AddRange(formDto.ZipCodes);
-
-        // Add new zip if being added
-        if (isAddingZip && !string.IsNullOrWhiteSpace(newZip.ZipCode))
+        // Only check new entered data, not existing/old data
+        if (!isAddingZip || string.IsNullOrWhiteSpace(newZip.ZipCode))
         {
-            allZipCodes.Add(newZip);
+            return true; // No new zip code being added, so no duplicates to check
         }
 
-        var zipCodeValues = allZipCodes
+        // Check if the new zip code duplicates any existing zip codes
+        var newZipValue = newZip.ZipCode?.Trim();
+
+        var existingZipCodes = formDto.ZipCodes
             .Where(z => !string.IsNullOrWhiteSpace(z.ZipCode))
             .Select(z => z.ZipCode?.Trim())
             .ToList();
 
-        var duplicates = zipCodeValues
-            .GroupBy(z => z)
-            .Any(g => g.Count() > 1);
+        var isDuplicate = existingZipCodes.Any(existing =>
+            string.Equals(existing, newZipValue, StringComparison.OrdinalIgnoreCase));
 
-        return !duplicates;
+        return !isDuplicate;
     }
 
     private bool ValidateDuplicateEmailAddresses()
     {
-        var allEmails = new List<ConsumerEmailDto>();
-
-        allEmails.AddRange(formDto.EmailAddresses);
-
-        if (isAddingEmail && !string.IsNullOrWhiteSpace(newEmail.Email))
+        // Only check new entered data, not existing/old data
+        if (!isAddingEmail || string.IsNullOrWhiteSpace(newEmail.Email))
         {
-            allEmails.Add(newEmail);
+            return true; // No new email being added, so no duplicates to check
         }
 
-        var emailValues = allEmails
+        // Check if the new email duplicates any existing emails
+        var newEmailValue = newEmail.Email?.Trim().ToLower();
+
+        var existingEmails = formDto.EmailAddresses
             .Where(e => !string.IsNullOrWhiteSpace(e.Email))
-            .Select(e => e.Email?.Trim().ToLower()) // normalize casing
+            .Select(e => e.Email?.Trim().ToLower())
             .ToList();
 
-        var duplicates = emailValues
-            .GroupBy(e => e)
-            .Any(g => g.Count() > 1);
+        var isDuplicate = existingEmails.Any(existing =>
+            string.Equals(existing, newEmailValue, StringComparison.OrdinalIgnoreCase));
 
-        return !duplicates;
+        return !isDuplicate;
     }
 
     private bool ValidateDuplicatePhoneNumbers()
     {
-        var allPhones = new List<ConsumerPhoneDto>();
-
-        allPhones.AddRange(formDto.PhoneNumbers);
-
-        if (isAddingPhone && !string.IsNullOrWhiteSpace(newPhone.PhoneNumber))
+        // Only check new entered data, not existing/old data
+        if (!isAddingPhone || string.IsNullOrWhiteSpace(newPhone.PhoneNumber))
         {
-            allPhones.Add(newPhone);
+            return true; // No new phone number being added, so no duplicates to check
         }
 
-        var phoneValues = allPhones
+        // Check if the new phone number duplicates any existing phone numbers
+        var newPhoneValue = newPhone.PhoneNumber?.Trim();
+
+        var existingPhones = formDto.PhoneNumbers
             .Where(p => !string.IsNullOrWhiteSpace(p.PhoneNumber))
             .Select(p => p.PhoneNumber?.Trim())
             .ToList();
 
-        var duplicates = phoneValues
-            .GroupBy(p => p)
-            .Any(g => g.Count() > 1);
+        var isDuplicate = existingPhones.Any(existing =>
+            string.Equals(existing, newPhoneValue, StringComparison.OrdinalIgnoreCase));
 
-        return !duplicates;
+        return !isDuplicate;
     }
 
     private bool ValidateDuplicateDeviceIdentifiers()
     {
-        var allMAIDs = new List<ConsumerMAIDDto>();
-        var maidDuplicates = allMAIDs
-            .Where(m => !string.IsNullOrWhiteSpace(m.MAID))
-            .GroupBy(m => m.MAID?.Trim().ToLower())
-            .Any(g => g.Count() > 1);
-        var allTVIDs = new List<ConsumerTVIDDto>();
-        var tvidDuplicates = allTVIDs
-            .Where(t => !string.IsNullOrWhiteSpace(t.TVID))
-            .GroupBy(t => t.TVID?.Trim().ToLower())
-            .Any(g => g.Count() > 1);
-        var allVINs = new List<ConsumerVINDto>();
-        var vinDuplicates = allVINs
-            .Where(v => !string.IsNullOrWhiteSpace(v.VIN))
-            .GroupBy(v => v.VIN?.Trim().ToLower())
-            .Any(g => g.Count() > 1);
+        bool maidValid = true;
+        bool tvidValid = true;
+        bool vinValid = true;
 
-        return !maidDuplicates && !tvidDuplicates && !vinDuplicates;
+        // Check MAID duplicates - only check new entered data
+        if (isAddingMaid && !string.IsNullOrWhiteSpace(newMAID.MAID))
+        {
+            var newMAIDValue = newMAID.MAID?.Trim().ToLower();
+            var existingMAIDs = formDto.MAIDs
+                .Where(m => !string.IsNullOrWhiteSpace(m.MAID))
+                .Select(m => m.MAID?.Trim().ToLower())
+                .ToList();
+
+            maidValid = !existingMAIDs.Any(existing =>
+                string.Equals(existing, newMAIDValue, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Check TVID duplicates - only check new entered data
+        if (isAddingTvid && !string.IsNullOrWhiteSpace(newTVID.TVID))
+        {
+            var newTVIDValue = newTVID.TVID?.Trim().ToLower();
+            var existingTVIDs = formDto.TVIDs
+                .Where(t => !string.IsNullOrWhiteSpace(t.TVID))
+                .Select(t => t.TVID?.Trim().ToLower())
+                .ToList();
+
+            tvidValid = !existingTVIDs.Any(existing =>
+                string.Equals(existing, newTVIDValue, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Check VIN duplicates - only check new entered data
+        if (isAddingVin && !string.IsNullOrWhiteSpace(newVIN.VIN))
+        {
+            var newVINValue = newVIN.VIN?.Trim().ToLower();
+            var existingVINs = formDto.VINs
+                .Where(v => !string.IsNullOrWhiteSpace(v.VIN))
+                .Select(v => v.VIN?.Trim().ToLower())
+                .ToList();
+
+            vinValid = !existingVINs.Any(existing =>
+                string.Equals(existing, newVINValue, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return maidValid && tvidValid && vinValid;
     }
 
     private bool IsNewNameDuplicate(string firstName, string lastName)
