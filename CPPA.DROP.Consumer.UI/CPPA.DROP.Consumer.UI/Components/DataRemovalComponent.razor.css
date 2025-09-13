@@ -115,6 +115,14 @@
     border-radius: 4px;
     font-weight: 500;
 }
+.btn-profile {
+    padding: 12px 28px;
+    min-width: 100px;
+    background-color: #046B99;
+    color: white;
+    border-radius: 4px;
+    font-weight: 500;
+}
 .tooltip-box {
     background-color: white;
     border: 1px solid #ddd;
@@ -174,7 +182,7 @@
 }
 
 
-@media (max-width: 768px) {
+@media (max-width: 640.80px) {
     .consumer-container {
         padding: 15px;
         margin-left: 0;
@@ -183,9 +191,18 @@
     .action-buttons {
         flex-direction: column;
         margin-left: 0;
+        align-items:flex-start;
+    }
+    .popup-actions{
+        flex-direction:row;
+    }
+    .btn-profile{
+        max-width:270px;
+        min-width:0px;
+    }
+    .btn-primary{
+        max-width:20px;
+        min-width:0px;
     }
 
-    .btn {
-        width: 100%;
-    }
 }

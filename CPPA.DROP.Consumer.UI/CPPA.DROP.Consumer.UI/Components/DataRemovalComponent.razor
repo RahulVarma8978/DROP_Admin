@@ -18,7 +18,7 @@
         <h3 style="margin-top:0px">Data removal</h3>
         <div class="consumer-requestcontent mb-3">
             <p>
-                To remove information from your profile, select <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" /> <span style="color: #dc3545; text-decoration: underline">Remove</span> next to the item.
+                To remove information from your profile, select <img src="Images/remove_icon.svg" alt="Warning" class="remove-icon" /> <span style="color: #dc3545; text-decoration: underline">Remove</span> next to the item.
             </p>
         </div>
         <h5>Name</h5>
@@ -267,7 +267,7 @@
         }
 
         <div class="action-buttons">
-            <button type="button" class="btn btn-primary" @onclick="NavigateBackToProfile">Back to my data profile</button>
+            <button type="button" class="btn btn-profile" @onclick="NavigateBackToProfile">Back to my data profile</button>
             <a class="link" style="font-size:14px;cursor:pointer" @onclick="ShowRemoveAllConfirmation" @onclick:preventDefault>Remove all data</a>
         </div>
     </div>
