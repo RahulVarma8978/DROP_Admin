@@ -1364,6 +1364,38 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return StatusCode(500, new { message = "An error occurred", error = ex.Message });
             }
         }
+        [HttpPut("UpdateDeletionStatus")]
+        public async Task<IActionResult> UpdateDeletionStatus([FromBody] UpdateDeletionStatusRequest request, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var command = new UpdateDeletionStatusCommand(request.ItemId, request.DeletionStatusId, request.EntityType);
+                var result = await _mediator.Send(command, cancellationToken);
+
+                if (result)
+                {
+                    await _messageBusService.PublishAsync(
+                        message: $"DeletionStatusUpdated|{_actor}",
+                        payload: new { ItemId = request.ItemId, EntityType = request.EntityType, DeletionStatusId = request.DeletionStatusId },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+
+                    return Ok(new { message = "Deletion status updated successfully" });
+                }
+
+                return BadRequest(new { message = "Failed to update deletion status" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"UpdateDeletionStatus failed: {ex.Message}");
+                await _messageBusService.PublishAsync(
+                    message: $"UpdateDeletionStatusError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while updating deletion status", error = ex.Message });
+            }
+        }
 
     }
 }

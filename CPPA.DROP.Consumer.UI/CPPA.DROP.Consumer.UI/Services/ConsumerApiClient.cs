@@ -407,7 +407,61 @@ namespace CPPA.DROP.Consumer.UI.Services
 
             throw new HttpRequestException($"Error fetching data broker deletion statuses: {response.ReasonPhrase}");
         }
+        public async Task<bool> UpdateConsumerNameDeletionStatus(Guid nameId, Guid deletionStatusId)
+        {
+            return await UpdateDeletionStatus(nameId, deletionStatusId, "NAME");
+        }
 
+        public async Task<bool> UpdateConsumerEmailDeletionStatus(Guid emailId, Guid deletionStatusId)
+        {
+            return await UpdateDeletionStatus(emailId, deletionStatusId, "EMAIL");
+        }
+
+        public async Task<bool> UpdateConsumerPhoneDeletionStatus(Guid phoneId, Guid deletionStatusId)
+        {
+            return await UpdateDeletionStatus(phoneId, deletionStatusId, "PHONE");
+        }
+
+        public async Task<bool> UpdateConsumerZipCodeDeletionStatus(Guid zipCodeId, Guid deletionStatusId)
+        {
+            return await UpdateDeletionStatus(zipCodeId, deletionStatusId, "ZIPCODE");
+        }
+
+        public async Task<bool> UpdateConsumerMAIDDeletionStatus(Guid maidId, Guid deletionStatusId)
+        {
+            return await UpdateDeletionStatus(maidId, deletionStatusId, "MAID");
+        }
+
+        public async Task<bool> UpdateConsumerTVIDDeletionStatus(Guid tvidId, Guid deletionStatusId)
+        {
+            return await UpdateDeletionStatus(tvidId, deletionStatusId, "TVID");
+        }
+
+        public async Task<bool> UpdateConsumerVINDeletionStatus(Guid vinId, Guid deletionStatusId)
+        {
+            return await UpdateDeletionStatus(vinId, deletionStatusId, "VIN");
+        }
+
+        private async Task<bool> UpdateDeletionStatus(Guid itemId, Guid deletionStatusId, string entityType)
+        {
+            try
+            {
+                var client = _httpClientFactory.CreateClient("ConsumerApi");
+                var request = new UpdateDeletionStatusRequest
+                {
+                    ItemId = itemId,
+                    DeletionStatusId = deletionStatusId,
+                    EntityType = entityType
+                };
+
+                var response = await client.PutAsJsonAsync("Consumer/UpdateDeletionStatus", request);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex)
+            {
+                throw new HttpRequestException($"Error updating deletion status: {ex.Message}");
+            }
+        }
         private ConsumerCreateDto MapConsumerFormToCreateDto(ConsumerIdentityFormDto form)
         {
             var dto = new ConsumerCreateDto

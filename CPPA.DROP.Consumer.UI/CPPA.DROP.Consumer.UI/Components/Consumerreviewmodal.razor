@@ -44,7 +44,13 @@
                                 <div class="field-value">
                                     @foreach (var name in Names)
                                     {
-                                        <div>@(ShouldShowActualValue(name) ? name.GetValue() : name.GetFilteredNameValue())</div>
+                                        <div>
+                                            @if (IsItemRemoved(name))
+                                            {
+                                                <span style="color: #dc3545">Removed - </span>
+                                            }
+                                            @(ShouldShowActualValue(name) ? name.GetValue() : name.GetFilteredNameValue())
+                                        </div>
                                     }
                                 </div>
                             </div>
@@ -56,7 +62,13 @@
                                 <div class="field-value">
                                     @foreach (var email in EmailAddresses)
                                     {
-                                        <div>@(ShouldShowActualValue(email) ? email.GetValue() : email.GetFilteredEmailValue())</div>
+                                        <div>
+                                            @if (IsItemRemoved(email))
+                                            {
+                                                <span style="color: #dc3545">Removed - </span>
+                                            }
+                                            @(ShouldShowActualValue(email) ? email.GetValue() : email.GetFilteredEmailValue())
+                                        </div>
                                     }
                                 </div>
                             </div>
@@ -78,7 +90,13 @@
                                 <div class="field-value">
                                     @foreach (var phone in PhoneNumbers)
                                     {
-                                        <div>@(ShouldShowActualValue(phone) ? phone.GetValue() : phone.GetFilteredPhoneValue())</div>
+                                        <div>
+                                            @if (IsItemRemoved(phone))
+                                            {
+                                                <span style="color: #dc3545">Removed - </span>
+                                            }
+                                            @(ShouldShowActualValue(phone) ? phone.GetValue() : phone.GetFilteredPhoneValue())
+                                        </div>
                                     }
                                 </div>
                             </div>
@@ -93,7 +111,13 @@
                                 <div class="field-value">
                                     @foreach (var zip in ZipCodes)
                                     {
-                                        <div>@(ShouldShowActualValue(zip) ? zip.GetValue() : zip.GetFilteredZipCodeValue())</div>
+                                        <div>
+                                            @if (IsItemRemoved(zip))
+                                            {
+                                                <span style="color: #dc3545">Removed - </span>
+                                            }
+                                            @(ShouldShowActualValue(zip) ? zip.GetValue() : zip.GetFilteredZipCodeValue())
+                                        </div>
                                     }
                                 </div>
                             </div>
@@ -105,7 +129,13 @@
                                 <div class="field-value">
                                     @foreach (var maid in MAIDs)
                                     {
-                                        <div>@(ShouldShowActualValue(maid) ? maid.GetValue() : maid.GetFilteredMAIDValue())</div>
+                                        <div>
+                                            @if (IsItemRemoved(maid))
+                                            {
+                                                <span style="color: #dc3545">Removed - </span>
+                                            }
+                                            @(ShouldShowActualValue(maid) ? maid.GetValue() : maid.GetFilteredMAIDValue())
+                                        </div>
                                     }
                                 </div>
                             </div>
@@ -119,7 +149,13 @@
                                 <div class="field-value">
                                     @foreach (var vin in VINs)
                                     {
-                                        <div>@(ShouldShowActualValue(vin) ? vin.GetValue() : vin.GetFilteredVINValue())</div>
+                                        <div>
+                                            @if (IsItemRemoved(vin))
+                                            {
+                                                <span style="color: #dc3545">Removed - </span>
+                                            }
+                                            @(ShouldShowActualValue(vin) ? vin.GetValue() : vin.GetFilteredVINValue())
+                                        </div>
                                     }
                                 </div>
                             </div>
@@ -130,12 +166,18 @@
                                 <div class="field-value">
                                     @foreach (var tvid in TVIDs)
                                     {
-                                        <div>@(ShouldShowActualValue(tvid) ? tvid.GetValue() : tvid.GetFilteredTVIDValue())</div>
+                                        <div>
+                                            @if (IsItemRemoved(tvid))
+                                            {
+                                                <span style="color: #dc3545">Removed - </span>
+                                            }
+                                            @(ShouldShowActualValue(tvid) ? tvid.GetValue() : tvid.GetFilteredTVIDValue())
+                                        </div>
                                     }
                                 </div>
                             </div>
                         </div>
-                        
+
                     </div>
 
                     @if (AuthorizedAgent)
@@ -283,5 +325,20 @@
     private async Task ExitDrop()
     {
         await JSRuntime.InvokeVoidAsync("logout");
+    }
+
+    private bool IsItemRemoved(object item)
+    {
+        return item switch
+        {
+            ConsumerNameDto name => name.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerEmailDto email => email.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerPhoneDto phone => phone.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerZipCodeDto zip => zip.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerMAIDDto maid => maid.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerTVIDDto tvid => tvid.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerVINDto vin => vin.DeletionStatusId == DeletionStatusIds.Removed,
+            _ => false
+        };
     }
 }
