@@ -19,6 +19,84 @@
 
 @page "/success"
 <PagetitleComponent Title="Deletion request submitted" />
+<style>
+    /* Print only the Terms area */
+    @@media print {
+        /* Hide everything by default */
+        body * {
+            visibility: hidden !important;
+        }
+        /* Show only the terms section */
+        #printContent, #printContent * {
+            visibility: visible !important;
+        }
+        /* Make terms fill the page when printing 
+
+
+        */
+        #printContent {
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            max-height: none !important;
+            overflow: visible !important;
+            box-shadow: none !important;
+            background: white !important;
+            padding: 1rem !important;
+        }
+    }
+</style>
+<div id="printContent" style="display: none;">
+    <div style="padding: 40px; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4;">
+        <!-- Header -->
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="font-size: 24px; font-weight: bold; margin-bottom: 20px;">Deletion request submitted</h1>
+            <p style="font-size: 12px; margin-bottom: 30px;">Date: @DateTime.Now.ToString("MMMM dd, yyyy")</p>
+        </div>
+
+        <!-- Confirmation Message -->
+        <div style="text-align: center; margin-bottom: 30px;">
+            <p style="font-size: 16px; font-weight: bold;">You successfully submitted a request to delete your data.</p>
+        </div>
+
+        <!-- DROP ID Section -->
+        @if (requestId != Guid.Empty)
+        {
+            <div style="margin-bottom: 30px;">
+                <p style="font-size: 14px; font-weight: bold; margin-bottom: 10px;">Your DROP ID is @requestId.ToString("N").ToUpperInvariant()</p>
+                <p style="font-size: 12px; margin-bottom: 0;">You can use this ID to check your DROP status. Be sure to keep this number.</p>
+            </div>
+        }
+
+        <!-- What's Next Section -->
+        <div style="margin-bottom: 30px;">
+            <h3 style="font-size: 18px; font-weight: bold; margin-bottom: 15px;">What's next?</h3>
+            <p style="font-size: 12px; margin-bottom: 15px;">After you submit your request, here's what happens:</p>
+            <ul style="margin: 15px 0; padding-left: 20px;">
+                <li style="margin-bottom: 8px;">Data brokers process your deletion request within 45 days, beginning August 1, 2026.</li>
+                <li style="margin-bottom: 8px;">You can check your DROP status to see if your data was deleted.</li>
+                <li style="margin-bottom: 8px;">You can add more information about yourself anytime. New data can take up to 90 days to process.</li>
+                <li style="margin-bottom: 8px;">You can review the DROP website for resources.</li>
+            </ul>
+        </div>
+
+        <!-- Footer -->
+        <div style="margin-bottom: 20px;">
+            <h4 style="font-size: 14px; font-weight: bold; margin-bottom: 10px;">Important Information:</h4>
+            <ul style="margin: 0; padding-left: 20px;">
+                <li style="margin-bottom: 5px;">Keep this confirmation for your records.</li>
+                <li style="margin-bottom: 5px;">You can add more information about yourself anytime.</li>
+                <li style="margin-bottom: 5px;">New data can take up to 90 days to process.</li>
+            </ul>
+        </div>
+
+        <!-- Contact Information -->
+        <div style="text-align: center; margin-top: 20px;">
+            <p style="font-size: 10px; font-style: italic;">For questions or assistance, please visit the DROP website or contact the California Privacy Protection Agency.</p>
+        </div>
+    </div>
+</div>
 <div class="eligibility-container">
     <div class="whats-next-section">
         <h2>You successfully submitted a request to delete your data.</h2>
@@ -34,7 +112,7 @@
     }
 
     <div class="action-buttons">
-        <button class="print-btn" @onclick="HandlePrint">
+        <button class="print-btn" onclick="window.print()" title="Print">
             Print
         </button>
     </div>
@@ -290,29 +368,13 @@
     {
         try
         {
-            SpinnerService.Show();
-
-            if (consumerIdentity != null)
-            {
-                var pdfBytes = await PdfGenerationService.GenerateDropRequestPdfAsync(consumerIdentity, requestId);
-                var fileName = $"DROP_Request_{requestId.ToString("N").ToUpperInvariant()}_{DateTime.Now:yyyyMMdd}.pdf";
-
-                await JSRuntime.InvokeVoidAsync("downloadPdf", Convert.ToBase64String(pdfBytes), fileName);
-            }
-            else
-            {
-                showErrorMessage = true;
-                errorMessage = "Unable to generate PDF: Consumer data not available.";
-            }
+            // Use JavaScript to trigger print dialog - CSS will handle showing only print content
+            await JSRuntime.InvokeVoidAsync("printSpecificContent","printcontent");
         }
         catch (Exception ex)
         {
             showErrorMessage = true;
-            errorMessage = $"Failed to generate PDF: {ex.Message}";
-        }
-        finally
-        {
-            SpinnerService.Hide();
+            errorMessage = $"Failed to open print dialog: {ex.Message}";
             StateHasChanged();
         }
     }
