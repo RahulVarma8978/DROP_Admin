@@ -6,6 +6,12 @@ using System.Text.Json;
 
 namespace CPPA.DROP.Consumer.UI.Services
 {
+
+
+    // IMPORTANT: All ApiService derived classes must only be injected within razor components/pages
+    // and must be registered as scoped services. This is to ensure that the AuthenticationStateProvider
+    // is correctly scoped to the user session, and used within the component/page lifecycle.
+
     public abstract class ApiService
     {
 
