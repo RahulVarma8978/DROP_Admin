@@ -49,5 +49,55 @@ namespace CPPA.DROP.Consumer.UI.Services
 
             return errorMessage;
         }
+
+
+        protected async Task<HttpResponseMessage> SendRequestAsync<TRequest>(
+            HttpMethod method,
+            string url,
+            TRequest? data = default)
+        {
+            var client = _httpClientFactory.CreateClient("ConsumerApi");
+
+            // Retrieve the access token from TokenHolder service here
+;
+            var accessToken = await GetSubFromClaims();
+
+            if (!string.IsNullOrEmpty(accessToken))
+            {
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            }
+            else
+            {
+                _logger.LogError("Access token is null or empty.");
+            }
+
+            var requestMessage = new HttpRequestMessage(method, url)
+            {
+                Content = data != null
+                    ? new StringContent(JsonSerializer.Serialize(data), Encoding.UTF8, "application/json")
+                    : null
+            };
+
+            var response = await client.SendAsync(requestMessage);
+
+            return response;
+        }
+
+        private async Task<string> GetSubFromClaims()
+        {
+
+            var authState = await _authenticationStateProvider.GetAuthenticationStateAsync();
+
+            if (authState == null)
+            {
+                _logger.LogError("Authentication state is null.");
+                return "";
+            }
+
+            string? guidStr = authState.User.Claims.FirstOrDefault(c => c.Type == "sub")?.Value;
+
+            return guidStr!;
+        }
+
     }
 }
