@@ -1,15 +1,15 @@
 ﻿@inject IJSRuntime JSRuntime
 @rendermode InteractiveServer
 @page "/accessibility"
-
+@inject NavigationManager navigation
 
 
 <h3>Accessibility page is coming soon...</h3>
-<button class="btn btn-primary" style="background-color:#006bb7;" @onclick="ReturnToPreviousPage">DROP Home</button>
+<button class="btn btn-primary" style="background-color:#006bb7;" @onclick="ReturnToHomePage">DROP Home</button>
 
 @code {
-    private async Task ReturnToPreviousPage()
+    private async Task ReturnToHomePage()
     {
-        await JSRuntime.InvokeVoidAsync("history.back");
+        navigation.NavigateTo("/");
     }
 }
