@@ -87,7 +87,7 @@ namespace CPPA.Persistence.Contexts
             }
             try
             {
-                return await this.SaveChangesAsync(cancellationToken);
+                return await base.SaveChangesAsync(cancellationToken);
             }
             catch (Exception ex)
             {

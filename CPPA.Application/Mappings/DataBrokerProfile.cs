@@ -176,15 +176,6 @@ namespace CPPA.ApplicationMetadata.Mappings
 
             // Update DataBrokerUserCreateDto to DataBrokerUser mapping
             CreateMap<DataBrokerUserCreateDto, DataBrokerUser>()
-                .ForMember(dest => dest.Id, opt => opt.Ignore())
-                .ForMember(dest => dest.LoginEmail, opt => opt.MapFrom(src => src.LoginEmail))
-                .ForMember(dest => dest.OrganizationEinTin, opt => opt.MapFrom(src => src.OrganizationEinTin))
-                .ForMember(dest => dest.DatabrokerId, opt => opt.MapFrom(src => src.DatabrokerId))
-                .ForMember(dest => dest.Databroker, opt => opt.MapFrom(src => src.Databroker)) // Map nested DataBrokerCreateDto to DataBroker
-                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(_ => DateTime.UtcNow))
-                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(_ => DateTime.UtcNow));
-
-            CreateMap<DataBrokerUserCreateDto, DataBrokerUser>()
                .ForMember(dest => dest.Id, opt => opt.Ignore())
                .ForMember(dest => dest.LoginEmail, opt => opt.MapFrom(src => src.LoginEmail))
                .ForMember(dest => dest.OrganizationEinTin, opt => opt.MapFrom(src => src.OrganizationEinTin))

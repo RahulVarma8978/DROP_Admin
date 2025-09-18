@@ -227,7 +227,7 @@
                     <InputText class="form-control" placeholder="### ###-####" @bind-Value="businessModel.SecondaryPhone" />
                 </div>
                 <div class="form-check mt-1">
-                    <InputCheckbox class="form-check-input" @bind-Value="businessModel.SecondaryPhoneSameAsBusiness" />
+                    <InputCheckbox class="form-check-input" @onchange="CopyPhoneNumber" @bind-Value="businessModel.SecondaryPhoneSameAsBusiness" />
                     <label class="form-check-label">Same as business phone number</label>
                 </div>
             </div>
@@ -294,7 +294,7 @@
         });
 
 
-        var dbas = "JsonSerializer.Serialize(businessModel.DbaNames)";
+        var dbas = JsonSerializer.Serialize(businessModel.DbaNames);
         var urls = JsonSerializer.Serialize(businessModel.WebsiteUrls);
         var createModel = new DataBrokerCreateDto
         {
@@ -329,21 +329,23 @@
         try
         {
             var response = await DataBorkerApiClient.CreateDataBrokerUserAsync(userCreateDto);
+
+            if (response == Guid.Empty)
+            {
+                // Navigate to the success page
+                NavigationManager.NavigateTo("/error");
+            }
+            else
+            {
+                NavigationManager.NavigateTo("/RegistrationSuccess");
+            }
         }
         catch
         {
             return;
         }
 
-        // if (response == Guid.Empty)
-        // {
-        //     // Navigate to the success page
-        //     NavigationManager.NavigateTo("/error");
-        // }
-        // else
-        // {
-        //     NavigationManager.NavigateTo("/RegistrationSuccess");
-        // }
+
     }
 
     private void ResetForm()
@@ -392,5 +394,12 @@
         public string SecondaryPhone { get; set; }
         public string SecondaryPhoneCode { get; set; } = "+1";
         public bool SecondaryPhoneSameAsBusiness { get; set; }
+    }
+    private void CopyPhoneNumber(ChangeEventArgs args)
+    {
+        if (businessModel.SecondaryPhoneSameAsBusiness)
+        {
+            businessModel.SecondaryPhone = businessModel.BusinessPhone;
+        }
     }
 }
