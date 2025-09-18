@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Components.Server;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Options;
 using Microsoft.Graph;
+using Microsoft.Identity.Abstractions;
 using Microsoft.Identity.Web;
 using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
@@ -32,17 +33,22 @@ if (!builder.Environment.IsDevelopment())
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-builder.Services.AddScoped<DropAdminApiCaller>(sp =>
-{
-    var httpClientFactory = sp.GetRequiredService<IHttpClientFactory>();
-    var config = sp.GetRequiredService<IConfiguration>();
-    var navigation = sp.GetRequiredService<NavigationManager>();
 
-    return new DropAdminApiCaller(httpClientFactory, config, navigation);
-});
+// I'm just using the declaration below for DropAdminApiCaller
 
-// Register typed HTTP client with access token injection
-builder.Services.AddHttpClient(); // If you use HttpClient
+//builder.Services.AddScoped<DropAdminApiCaller>(sp =>
+//{
+//    var httpClientFactory = sp.GetRequiredService<IHttpClientFactory>();
+//    var downstreamApi = sp.GetRequiredService<IDownstreamApi>();
+//    var config = sp.GetRequiredService<IConfiguration>();
+//    var navigation = sp.GetRequiredService<NavigationManager>();
+
+//    return new DropAdminApiCaller(httpClientFactory, downstreamApi, config, navigation);
+//});
+
+// Register typed HTTP client with access token injection, currently using DownstreamApi instead
+
+//builder.Services.AddHttpClient(); // If you use HttpClient
 
 // This is a service that makes calls to the web API project.
 // Inject this into the UI component that needs to make API calls
@@ -53,21 +59,6 @@ builder.Services.AddScoped<DropAdminApiCaller>();
 builder.Services.AddScoped(sp =>
     sp.GetRequiredService<IHttpClientFactory>().CreateClient("DropAdminApi"));
 
-//if (!builder.Environment.IsDevelopment())
-//{
-//    builder.Services.AddDistributedMemoryCache();  //This won't be sufficient in LB situations
-
-//    builder.Services.AddSignalR().AddAzureSignalR(options =>
-//    {
-//        options.ConnectionString = builder.Configuration.GetValue<string>("AzureSignalrConnectionString");
-//    });
-
-//    builder.Services.AddStackExchangeRedisCache(options =>
-//    {
-//        options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
-//        options.InstanceName = "AdminCache_";
-//    });
-//}
 
 builder.Services.AddStackExchangeRedisCache(options =>
 {
@@ -95,17 +86,21 @@ builder.Services.AddCors(options =>
     });
 });
 
-builder.Services.AddHttpClient("CppaDropAdminApiClient", client =>
-{
-    //client.BaseAddress = new Uri("https://localhost:5001/");
-    client.BaseAddress = new Uri(builder.Configuration["Api:BaseUrl"] ?? "https://localhost:5001/");
-});
+
+
+// Using downstreamApi instead
+
+//builder.Services.AddHttpClient("DropAdminApi", client =>
+//{
+//    //client.BaseAddress = new Uri("https://localhost:5001/");
+//    client.BaseAddress = new Uri(builder.Configuration["Api:BaseUrl"] ?? "https://localhost:5001/");
+//});
 
 builder.Services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
     .AddMicrosoftIdentityWebApp(options =>
     {
         builder.Configuration.GetSection("AzureAd").Bind(options);
-        options.Authority = $"{builder.Configuration["AzureAd:Instance"]}{builder.Configuration["AzureAd:Domain"]}/{builder.Configuration["AzureAd:SignUpSignInPolicyId"]}/v2.0";
+       // options.Authority = $"{builder.Configuration["AzureAd:Instance"]}{builder.Configuration["AzureAd:Domain"]}/{builder.Configuration["AzureAd:SignUpSignInPolicyId"]}/v2.0";
         options.Events = new OpenIdConnectEvents
         {
             OnTokenValidated = context =>
