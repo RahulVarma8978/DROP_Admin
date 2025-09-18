@@ -1,19 +1,19 @@
-﻿using System.Collections.Concurrent;
+﻿using CPPA.Infrastructure.Caching;
 
 namespace CPPA.Infrastructure.Identity;
 
-public class TokenHolder
+public class TokenHolder(RedisCacheService redisCacheService)
 {
-    private readonly ConcurrentDictionary<string, string> AccessTokens = new();
+    private readonly RedisCacheService _accessTokenCache = redisCacheService;
 
-    public void SetAccessToken(string userId, string accessToken)
+    public async Task SetAccessToken(string userId, string accessToken, TimeSpan expirationDuration)
     {
-        AccessTokens[userId] = accessToken;
+        await _accessTokenCache.SetAsync(userId + "_at", accessToken, expirationDuration);
     }
 
-    public string? GetAccessToken(string userId)
+    public async Task<string?> GetAccessToken(string userId)
     {
-        AccessTokens.TryGetValue(userId, out var accessToken);
+        var accessToken = await _accessTokenCache.GetAsync<string>(userId + "_at");
         return accessToken;
     }
 }
