@@ -107,6 +107,6 @@ public sealed class CookieOidcRefresher(
 
 
         await context.HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, context.Principal!, context.Properties);
-        tokenHolder.SetAccessToken(sub, message.AccessToken);
+        await tokenHolder.SetAccessToken(sub, message.AccessToken, TimeSpan.FromSeconds(expiresIn));
     }
 }
