@@ -47,7 +47,7 @@
             <li>You can check your DROP status to see if your data was deleted.</li>
             <li>It may take up to 90 days before you notice updates to your data.</li>
             <li>You can add more information about yourself anytime. New data can take up to 90 days to process.</li>
-            <li>You can review the <a  class="link">DROP website</a> for resources.</li>
+            <li>You can review the <a class="link">DROP website</a> for resources.</li>
         </ul>
     </div>
     <div class="reminder-section">
@@ -195,14 +195,14 @@
                         };
                 }
 
-                var (dropRequest,_) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumer.Id);
+                var (dropRequest, _) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumer.Id);
                 if (dropRequest != null)
                 {
                     requestId = dropRequest.Id;
                     // Notify navigation service that user has a request
                     NavigationStateService.SetRequestIdStatus(true);
 
-                   
+
                     try
                     {
                         var (_, dropRequestCount) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumer.Id);
