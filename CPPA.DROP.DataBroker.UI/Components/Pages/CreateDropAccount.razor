@@ -6,6 +6,7 @@
 @using System.ComponentModel.DataAnnotations
 @using System.Security.Claims
 @using System.Text.Json
+@using System.Text.Json.Serialization
 
 @rendermode InteractiveServer
 @attribute [Authorize()]
@@ -59,6 +60,7 @@
                 {
                     <InputText class="form-control mb-2" @bind-Value="dba.Name" maxlength="256" />
                 }
+
                 @if (businessModel.DbaNames.Count < 18)
                 {
                     <button type="button" class="btn btn-link p-0" @onclick="AddDba">+ Add additional DBA</button>
@@ -81,10 +83,10 @@
             <div class="row">
                 <div class="">
                     <label class="color-red">*</label> <label class="form-label">Business email address</label>
-                    <InputText class="form-control" placeholder="Ex. email@example.com" @bind-Value="businessModel.BusinessEmail" />
+                    <InputText class="form-control" placeholder="Ex. email@example.com" @bind-Value="businessModel.BusinessEmail" maxlength="256" />
                     <ValidationMessage For="() => businessModel.BusinessEmail" />
                     <div class="form-check mt-1">
-                        <InputCheckbox class="form-check-input" @bind-Value="businessModel.BusinessEmailSameAsSignIn" />
+                        <InputCheckbox class="form-check-input" @bind-Value="businessModel.BusinessEmailSameAsSignIn" maxlength="256" />
                         <ValidationMessage For="() => businessModel.BusinessEmailSameAsSignIn" />
                         <label class="form-check-label">Same as sign-in email</label>
                     </div>
@@ -106,22 +108,22 @@
 
             <div class="mb-3">
                 <label class="color-red">*</label><label class="form-label">Business street address</label>
-                <InputText class="form-control" @bind-Value="businessModel.StreetAddress" />
+                <InputText class="form-control" @bind-Value="businessModel.StreetAddress" maxlength="256" />
                 <ValidationMessage For="() => businessModel.StreetAddress" />
             </div>
 
             <div class="row mb-3">
                 <div class="col-md-4">
                     <label class="color-red">*</label><label class="form-label">City</label>
-                    <InputText class="form-control" @bind-Value="businessModel.City" />
+                    <InputText class="form-control" @bind-Value="businessModel.City" maxlength="256" />
                 </div>
                 <div class="col-md-4">
                     <label class="color-red">*</label><label class="form-label">State/Province</label>
-                    <InputText class="form-control" placeholder="State, province, territory, etc." @bind-Value="businessModel.StateProvince" />
+                    <InputText class="form-control" placeholder="State, province, territory, etc." @bind-Value="businessModel.StateProvince" maxlength="256" />
                 </div>
                 <div class="col-md-4">
                     <label class="color-red">*</label><label class="form-label">ZIP/postal code</label>
-                    <InputText class="form-control" placeholder="ZIP/postal code" @bind-Value="businessModel.PostalCode" />
+                    <InputText class="form-control" placeholder="ZIP/postal code" @bind-Value="businessModel.PostalCode" maxlength="256" />
                 </div>
             </div>
 
@@ -143,7 +145,7 @@
                 </p>
                 @foreach (var website_url in businessModel.WebsiteUrls)
                 {
-                    <InputText class="form-control mb-2" @bind-Value="website_url.Url" />
+                    <InputText class="form-control mb-2" @bind-Value="website_url.Url" maxlength="512" />
                 }
                 @if (businessModel.WebsiteUrls.Count < 24)
                 {
@@ -159,19 +161,19 @@
             <div class="row mb-2">
                 <div class="col-md-6">
                     <label class="color-red">*</label><label class="form-label">First name</label>
-                    <InputText class="form-control" @bind-Value="businessModel.PrimaryFirstName" />
+                    <InputText class="form-control" @bind-Value="businessModel.PrimaryFirstName" maxlength="256" />
                     <ValidationMessage For="() => businessModel.PrimaryFirstName" />
                 </div>
                 <div class="col-md-6">
                     <label class="color-red">*</label><label class="form-label">Last name</label>
-                    <InputText class="form-control" @bind-Value="businessModel.PrimaryLastName" />
+                    <InputText class="form-control" @bind-Value="businessModel.PrimaryLastName" maxlength="256" />
                     <ValidationMessage For="() => businessModel.PrimaryLastName" />
                 </div>
             </div>
 
             <div class="mb-3">
                 <label class="color-red">*</label><label class="form-label">Email address</label>
-                <InputText class="form-control" @bind-Value="businessModel.PrimaryEmail" />
+                <InputText class="form-control" @bind-Value="businessModel.PrimaryEmail" maxlength="256" />
                 <ValidationMessage For="() => businessModel.PrimaryEmail" />
                 <div class="form-check mt-1">
                     <InputCheckbox class="form-check-input" @bind-Value="businessModel.PrimaryEmailSameAsBusiness" />
@@ -187,7 +189,7 @@
                         <option value="+91">🇮🇳 +91</option>
                         <option value="+44">🇬🇧 +44</option>
                     </select>
-                    <InputText class="form-control" placeholder="### ###-####" @bind-Value="businessModel.PrimaryPhone" />
+                    <InputText class="form-control" placeholder="### ###-####" @bind-Value="businessModel.PrimaryPhone" maxlength="50" />
                 </div>
                 <div class="form-check mt-1">
                     <InputCheckbox class="form-check-input" @bind-Value="businessModel.PrimaryPhoneSameAsBusiness" />
@@ -201,16 +203,16 @@
             <div class="row mb-2">
                 <div class="col-md-6">
                     <label class="form-label">First name</label>
-                    <InputText class="form-control" @bind-Value="businessModel.SecondaryFirstName" />
+                    <InputText class="form-control" @bind-Value="businessModel.SecondaryFirstName" maxlength="256" />
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Last name</label>
-                    <InputText class="form-control" @bind-Value="businessModel.SecondaryLastName" />
+                    <InputText class="form-control" @bind-Value="businessModel.SecondaryLastName" maxlength="256" />
                 </div>
             </div>
             <div class="mb-3">
                 <label class="form-label">Email address</label>
-                <InputText class="form-control" @bind-Value="businessModel.SecondaryEmail" />
+                <InputText class="form-control" @bind-Value="businessModel.SecondaryEmail" maxlength="256" />
                 <div class="form-check mt-1">
                     <InputCheckbox class="form-check-input" @bind-Value="businessModel.SecondaryEmailSameAsBusiness" />
                     <label class="form-check-label">Same as business email address</label>
@@ -224,7 +226,7 @@
                         <option value="+91">🇮🇳 +91</option>
                         <option value="+44">🇬🇧 +44</option>
                     </select>
-                    <InputText class="form-control" placeholder="### ###-####" @bind-Value="businessModel.SecondaryPhone" />
+                    <InputText class="form-control" placeholder="### ###-####" @bind-Value="businessModel.SecondaryPhone" maxlength="50" />
                 </div>
                 <div class="form-check mt-1">
                     <InputCheckbox class="form-check-input" @onchange="CopyPhoneNumber" @bind-Value="businessModel.SecondaryPhoneSameAsBusiness" />
@@ -257,27 +259,27 @@
 
     protected override void OnInitialized()
     {
-        businessModel.DbaNames = new ();
-        businessModel.DbaNames.Add(new DbaNamesModel());
+        businessModel.DbaNames = new();
+        businessModel.DbaNames.Add(new DbaNamesModel() { Id = new Guid() });
         businessModel.WebsiteUrls = new();
-        businessModel.WebsiteUrls.Add(new WebsiteURLModel());
+        businessModel.WebsiteUrls.Add(new WebsiteURLModel(){Id = new Guid()});
     }
 
 
 
     private void AddDba()
     {
-        if (businessModel.DbaNames.Count < 13)
+        if (businessModel.DbaNames.Count < 16)
         {
-            businessModel.DbaNames.Add(new DbaNamesModel());
+            businessModel.DbaNames.Add(new DbaNamesModel() { Id = new Guid() });
         }
     }
 
     private void AddUrl()
     {
-        if (businessModel.WebsiteUrls.Count < 13)
+        if (businessModel.WebsiteUrls.Count < 24)
         {
-            businessModel.WebsiteUrls.Add(new WebsiteURLModel());
+            businessModel.WebsiteUrls.Add(new WebsiteURLModel() { Id = new Guid() });
         }
     }
 
@@ -306,7 +308,7 @@
             PrimaryEmailAddress = businessModel.BusinessEmail,
             PrimaryPhoneNumber = businessModel.PrimaryPhone,
             Address = addressJson,
-            AddressFields = new DataBrokerAddressDto { City = businessModel.City, Country = businessModel.Country, State = businessModel.StateProvince, Street = businessModel.StreetAddress, ZipCode = businessModel.PostalCode},
+            AddressFields = new DataBrokerAddressDto { City = businessModel.City, Country = businessModel.Country, State = businessModel.StateProvince, Street = businessModel.StreetAddress, ZipCode = businessModel.PostalCode },
             PrimaryWebSite = urls,
             PrimaryAddressComments = addressJson,
 
@@ -355,36 +357,38 @@
 
     public class WebsiteURLModel
     {
-        public string? Url { get; set; }
+        [JsonIgnore] public Guid Id { get; set; }
+        [Required] public string? Url { get; set; }
     }
     public class DbaNamesModel
     {
-        public string? Name { get; set; }
+        [JsonIgnore] public Guid Id { get; set; }
+        [Required] public string? Name { get; set; }
     }
     public class BusinessModel
     {
         public bool? OperatedAsDataBroker { get; set; }
         [Required] public string BusinessName { get; set; }
-        public List<DbaNamesModel> DbaNames { get; set; }
+        [Required] public List<DbaNamesModel> DbaNames { get; set; }
         [Required] public string EinOrTin { get; set; }
         [Required, EmailAddress] public string BusinessEmail { get; set; }
         public bool BusinessEmailSameAsSignIn { get; set; }
         [Required] public string BusinessPhone { get; set; }
         public string BusinessPhoneCode { get; set; } = "+1";
         [Required] public string StreetAddress { get; set; }
-        public string City { get; set; }
-        public string StateProvince { get; set; }
-        public string PostalCode { get; set; }
-        public string Country { get; set; }
+        [Required] public string City { get; set; }
+        [Required] public string StateProvince { get; set; }
+        [Required] public string PostalCode { get; set; }
+        [Required] public string Country { get; set; }
         public List<WebsiteURLModel> WebsiteUrls { get; set; }
         // Primary contact
         [Required] public string PrimaryFirstName { get; set; }
         [Required] public string PrimaryLastName { get; set; }
         [Required, EmailAddress] public string PrimaryEmail { get; set; }
-        public bool PrimaryEmailSameAsBusiness { get; set; }
-        public string PrimaryPhone { get; set; }
+        [Required] public bool PrimaryEmailSameAsBusiness { get; set; }
+        [Required] public string PrimaryPhone { get; set; }
         public string PrimaryPhoneCode { get; set; } = "+1";
-        public bool PrimaryPhoneSameAsBusiness { get; set; }
+        [Required] public bool PrimaryPhoneSameAsBusiness { get; set; }
 
         // Secondary contact
         public string SecondaryFirstName { get; set; }

@@ -14,41 +14,41 @@ namespace CPPA.Domain.Entities.CpaaAdmin
 
         public Guid? ParentDatabrokerId { get; set; }
 
-        [StringLength(200)]
+        [Column(TypeName = "varchar(max)")]
         public string? OrganizationName { get; set; }
 
-        [StringLength(200)]
+        [StringLength(256)]
         [Required]
         public string BusinessName { get; set; } = null!;
 
-        [StringLength(500)]
+        [Column(TypeName = "varchar(max)")]
         public string? PrimaryWebSite { get; set; }
 
-        [StringLength(500)]
+        [Column(TypeName = "varchar(max)")]
         public string? Address { get; set; }
 
-        [StringLength(200)]
+        [StringLength(256)]
         public string? PrimaryEmailAddress { get; set; }
 
-        [StringLength(20)]
+        [StringLength(50)]
         public string? PrimaryPhoneNumber { get; set; }
 
         [StringLength(500)]
         public string? PrimaryAddressComments { get; set; }
 
-        [StringLength(100)]
+        [StringLength(256)]
         public string? PointOfContactLastName { get; set; }
 
-        [StringLength(100)]
+        [StringLength(256)]
         public string? PointOfContactFirstName { get; set; }
 
-        [StringLength(100)]
+        [StringLength(256)]
         public string? PointOfContactMiddleName { get; set; }
 
-        [StringLength(200)]
+        [StringLength(256)]
         public string? PointOfContactEmailAddress { get; set; }
 
-        [StringLength(20)]
+        [StringLength(50)]
         public string? PointOfContactPhoneNumber { get; set; }
 
         public Guid? FinancialYearId { get; set; }
@@ -65,16 +65,16 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         [StringLength(9)]
         public string? BusinessEINorTIN { get; set; }
 
-        [StringLength(100)]
+        [StringLength(256)]
         public string? SecondaryFirstName { get; set; }
 
-        [StringLength(100)]
+        [StringLength(256)]
         public string? SecondaryLastName { get; set; }
 
-        [StringLength(200)]
+        [StringLength(256)]
         public string? SecondaryEmailAddress { get; set; }
 
-        [StringLength(20)]
+        [StringLength(50)]
         public string? SecondaryPhoneNumber { get; set; }
 
         public bool? OperatedAsDataBroker { get; set; }
