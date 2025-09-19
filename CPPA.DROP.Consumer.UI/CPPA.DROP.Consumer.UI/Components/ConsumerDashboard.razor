@@ -346,7 +346,7 @@
                                           OnRemove="@(() => CancelAddMAID())">
                         <InputForms>
                             <div style="display: flex; width:65%">
-                                <InputText @bind-Value="newMAID.MAID" class="form-control" maxlength="36" />
+                                <InputText @bind-Value="newMAID.MAID" @oninput="(e => FormatMAID(e))" class="form-control" maxlength="36" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" />
                             </div>
                             @if (IsNewMAIDDuplicate(newMAID.MAID))
                             {
@@ -1277,6 +1277,31 @@
         Consumer?.VINs.Remove(vin);
         formDto.VINs.Remove(vin);
         StateHasChanged();
+    }
+    private void FormatMAID(ChangeEventArgs e)
+    {
+        string raw = e.Value?.ToString() ?? string.Empty;
+
+        // remove non-alphanumeric characters
+        raw = new string(raw.Where(c => char.IsLetterOrDigit(c)).ToArray());
+
+        string formatted = raw;
+
+        // insert hyphens at UUID-like positions
+        if (raw.Length > 8)
+            formatted = raw.Insert(8, "-");
+        if (raw.Length > 12)
+            formatted = formatted.Insert(13, "-"); // 8 chars + 1 hyphen + 4 chars
+        if (raw.Length > 16)
+            formatted = formatted.Insert(18, "-"); // previous + 4 chars
+        if (raw.Length > 20)
+            formatted = formatted.Insert(23, "-"); // previous + 4 chars
+
+        // enforce max length 36 (with hyphens)
+        if (formatted.Length > 36)
+            formatted = formatted.Substring(0, 36);
+
+        newMAID.MAID = formatted;
     }
 
     // --- Save Details (calls backend) ---

@@ -24,6 +24,17 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public Guid StatusCodeId { get; set; }
         public DateTime? RegistrationDate { get; set; }
 
+
+        // Secondary contact
+        public string? SecondaryFirstName { get; set; }
+        public string? SecondaryLastName { get; set; }
+        public string? SecondaryEmailAddress { get; set; }
+        public string? SecondaryPhoneNumber { get; set; }
+        public string? BusinessEINorTIN { get; set; }
+
+        // Compliance question
+        public bool? OperatedAsDataBroker { get; set; }
+
         public DataBrokerAddressDto AddressFields { get; set; }
     }
 
@@ -51,4 +62,6 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
 
         public DataBrokerAddressDto AddressFields { get; set; }
     }
+
+  
 }

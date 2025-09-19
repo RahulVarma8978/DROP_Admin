@@ -1,0 +1,134 @@
+﻿@using CPPA.SharedKernel.DTOs.Consumers
+@using CPPA.DROP.Consumer.UI.Services
+@using CPPA.DROP.Consumer.UI.Components
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@using Microsoft.JSInterop
+@using CPPA.Domain.Entities.Consumer
+
+@inject ConsumerApiClient ConsumerApiClient
+@inject NavigationManager Navigation
+@inject PageTitleService PageTitleService
+@inject SpinnerService SpinnerService
+@inject EmailVerificationApiService EmailVerificationApiService
+@inject SharedRequestService SharedRequestService
+@inject IJSRuntime JSRuntime
+@inject PdfGenerationService PdfGenerationService
+@inject NavigationStateService NavigationStateService
+@rendermode InteractiveServer
+
+@if (ShowPreview)
+{
+    <div class="print-preview-overlay" @onclick="ClosePreview">
+        <div class="print-preview-content" @onclick:stopPropagation="true">
+            <div class="print-preview-header">
+                <h3>DROP status print</h3>
+                <button type="button" class="btn-close" @onclick="ClosePreview">×</button>
+            </div>
+
+            <div id="print-preview-body" class="print-preview-body">
+                <div class="pdf-content-preview">
+                    <!-- Header -->
+                    <div class="pdf-header">
+                        <h1>Deletion request submitted</h1>
+                        <p class="date">Date: @DateTime.Now.ToString("MMMM dd, yyyy")</p>
+                    </div>
+
+                    <!-- Confirmation Message -->
+                    <div class="confirmation-message">
+                        <p>You successfully submitted a request to delete your data.</p>
+                    </div>
+
+                    <!-- DROP ID Section -->
+                    @if (RequestId != Guid.Empty)
+                    {
+                        <div class="drop-id-section">
+                            <p class="drop-id">Your DROP ID is @RequestId.ToString("N").ToUpperInvariant()</p>
+                            <p class="drop-id-description">You can use this ID to check your DROP status. Be sure to keep this number.</p>
+                        </div>
+                    }
+
+                    <!-- What's Next Section -->
+                    <div class="whats-next-section">
+                        <h3>What's next?</h3>
+                        <p class="description">After you submit your request, here's what happens:</p>
+                        <ul>
+                            <li>Data brokers process your deletion request within 45 days, beginning August 1, 2026.</li>
+                            <li>You can check your DROP status to see if your data was deleted.</li>
+                            <li>You can add more information about yourself anytime. New data can take up to 90 days to process.</li>
+                            <li>You can review the DROP website for resources.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="important-info-section">
+                        <h4>Important Information:</h4>
+                        <ul>
+                            <li>Keep this confirmation for your records.</li>
+                            <li>You can add more information about yourself anytime.</li>
+                            <li>New data can take up to 90 days to process.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Contact Information -->
+                    <div class="contact-info">
+                        <p>For questions or assistance, please visit the DROP website or contact the California Privacy Protection Agency.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="print-preview-footer">
+                <button type="button" class="btn btn-secondary" @onclick="ClosePreview">Cancel</button>
+                <button type="button" class="btn btn-primary" @onclick="HandlePrint">Download PDF</button>
+                <button type="button" class="btn btn-primary" onclick="printSection('print-preview-body')">Print</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool ShowPreview { get; set; }
+    [Parameter] public Guid RequestId { get; set; }
+    [Parameter] public EventCallback OnClosePreview { get; set; }
+    [Parameter] public ConsumerIdentityFormDto? consumerIdentity { get; set; }
+    private bool showErrorMessage = false;
+    private string errorMessage = string.Empty;
+
+    private async Task ClosePreview()
+    {
+        await OnClosePreview.InvokeAsync();
+    }
+
+    private async Task HandlePrint()
+    {
+        try
+        {
+            SpinnerService.Show();
+
+            if (consumerIdentity != null)
+            {
+                var pdfBytes = await PdfGenerationService.GenerateDropRequestPdfAsync(consumerIdentity, RequestId);
+                var fileName = $"DROP_Request_{RequestId.ToString("N").ToUpperInvariant()}_{DateTime.Now:yyyyMMdd}.pdf";
+
+                await JSRuntime.InvokeVoidAsync("downloadPdf", Convert.ToBase64String(pdfBytes), fileName);
+
+              
+            }
+            else
+            {
+                showErrorMessage = true;
+                errorMessage = "Unable to generate PDF: Consumer data not available.";
+            }
+        }
+        catch (Exception ex)
+        {
+            showErrorMessage = true;
+            errorMessage = $"Failed to generate PDF: {ex.Message}";
+        }
+        finally
+        {
+            SpinnerService.Hide();
+            StateHasChanged();
+        }
+    }
+}
