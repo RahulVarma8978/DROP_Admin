@@ -346,7 +346,7 @@
                                           OnRemove="@(() => CancelAddMAID())">
                         <InputForms>
                             <div style="display: flex; width:65%">
-                                <InputText @bind-Value="newMAID.MAID" @oninput="(e => FormatMAID(e))" class="form-control" maxlength="36" />
+                                <InputText @bind-Value="newMAID.MAID" @oninput="(e => FormatMAID(e))" class="form-control" maxlength="36" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" />
                             </div>
                             @if (IsNewMAIDDuplicate(newMAID.MAID))
                             {

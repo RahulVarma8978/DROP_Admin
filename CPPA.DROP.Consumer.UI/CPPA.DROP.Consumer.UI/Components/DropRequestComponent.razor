@@ -344,7 +344,7 @@
                                                    id=@maidLabel
                                                    @bind-Value=@maid.MAID
                                                    @oninput="(e => FormatMAID(e, index))"
-                                                   class="form-control" maxlength="36" />
+                                                   class="form-control" maxlength="36" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" />
                                         @if (IsMAIDDuplicate(@maid.MAID, index))
                                         {
                                             <div class="text-danger small">Duplicate MAID is not allowed</div>

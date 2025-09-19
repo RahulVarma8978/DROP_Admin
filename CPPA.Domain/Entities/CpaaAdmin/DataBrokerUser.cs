@@ -23,7 +23,7 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         [StringLength(100)]
         public string LoginEmail { get; set; } = null!;       
 
-        public byte[] RowVersion { get; set; } = null!;
+        //public byte[] RowVersion { get; set; } = null!;
 
         [ForeignKey("DatabrokerId")]
         [InverseProperty("DataBrokerUsers")]

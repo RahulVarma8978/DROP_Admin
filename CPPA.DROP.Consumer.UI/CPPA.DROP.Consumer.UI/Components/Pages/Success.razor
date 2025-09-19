@@ -19,27 +19,35 @@
 
 @page "/success"
 <PagetitleComponent Title="Deletion request submitted" />
+
+
+<DownloadPrint ShowPreview="showPrintPreview"
+               RequestId="requestId"
+               OnClosePreview="ClosePrintPreview"
+               consumerIdentity="consumerIdentity" />
+
 <div class="eligibility-container">
-    <div class="whats-next-section">
+    <div  class="whats-next-section">
         <h2>You successfully submitted a request to delete your data.</h2>
 
     </div>
 
     @if (requestId != Guid.Empty)
     {
-        <div class="drop-id-section">
+        <div  class="drop-id-section">
             <p>Your DROP ID is <strong>@requestId.ToString("N").ToUpperInvariant()</strong></p>
             <p>You can use this ID to check your <a class="link">DROP status</a>. Be sure to keep this number.</p>
         </div>
     }
 
     <div class="action-buttons">
-        <button class="print-btn" @onclick="HandlePrint">
+        <button class="print-btn" @onclick="ShowPrintPreview">
             Print
         </button>
     </div>
 
-    <div class="whats-next-section">
+
+    <div  class="whats-next-section">
         <h3>What's next?</h3>
         <p>Beginning August 1, 2026, data brokers will start processing your deletion request.</p>
         <p>After you submit your request,here what happens:</p>
@@ -141,6 +149,8 @@
     private string userId = string.Empty;
     private bool showDropRequestMessage = false;
     private string dropRequestProcessDate = string.Empty;
+    private bool showPrintPreview = false;
+
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -239,7 +249,7 @@
             }
         }
     }
-
+    
     private async Task HandleEmailSubmit()
     {
         // Clear previous error messages
@@ -286,36 +296,20 @@
         }
     }
 
-    private async Task HandlePrint()
+    private void ShowPrintPreview()
     {
-        try
-        {
-            SpinnerService.Show();
-
-            if (consumerIdentity != null)
-            {
-                var pdfBytes = await PdfGenerationService.GenerateDropRequestPdfAsync(consumerIdentity, requestId);
-                var fileName = $"DROP_Request_{requestId.ToString("N").ToUpperInvariant()}_{DateTime.Now:yyyyMMdd}.pdf";
-
-                await JSRuntime.InvokeVoidAsync("downloadPdf", Convert.ToBase64String(pdfBytes), fileName);
-            }
-            else
-            {
-                showErrorMessage = true;
-                errorMessage = "Unable to generate PDF: Consumer data not available.";
-            }
-        }
-        catch (Exception ex)
-        {
-            showErrorMessage = true;
-            errorMessage = $"Failed to generate PDF: {ex.Message}";
-        }
-        finally
-        {
-            SpinnerService.Hide();
-            StateHasChanged();
-        }
+        showPrintPreview = true;
+        StateHasChanged();
     }
+
+    private void ClosePrintPreview()
+    {
+        showPrintPreview = false;
+        StateHasChanged();
+    }
+
+   
+
 
     private void NavigateToDropRequest()
     {
