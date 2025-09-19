@@ -41,8 +41,8 @@ public sealed class CookieOidcRefresher(
         var now = oidcOptions.TimeProvider!.GetUtcNow();
         if (now + TimeSpan.FromMinutes(0.5) < accessTokenExpiration)
         {
-            // token hasn't expired, don't do anything. Since we're now using a distributed cache for the token, we don't need to set it here.
-            // tokenHolder.SetAccessToken(sub, context.Properties.GetTokenValue("access_token")!);
+            // token hasn't expired, don't do anything. Set token if it isn't already cached.
+            await tokenHolder.SetAccessToken(sub, context.Properties.GetTokenValue("access_token")!, accessTokenExpiration - now);
             return;
         }
 
