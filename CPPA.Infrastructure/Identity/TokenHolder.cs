@@ -1,10 +1,10 @@
-﻿using CPPA.Infrastructure.Caching;
+﻿using CPPA.SharedKernel.Interfaces;
 
 namespace CPPA.Infrastructure.Identity;
 
-public class TokenHolder(RedisCacheService redisCacheService)
+public class TokenHolder(ICacheService redisCacheService)
 {
-    private readonly RedisCacheService _accessTokenCache = redisCacheService;
+    private readonly ICacheService _accessTokenCache = redisCacheService;
 
     public async Task SetAccessToken(string userId, string accessToken, TimeSpan expirationDuration)
     {
