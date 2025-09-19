@@ -76,6 +76,7 @@ builder.Services.AddScoped<PdfGenerationService>();
 builder.Services.ConfigureCookieOidcRefresh(CookieAuthenticationDefaults.AuthenticationScheme, oidcConfig.Instance!);
 builder.Services.AddServerSideBlazor();
 
+builder.Services.AddInfrastructureServices(builder.Configuration);
 
 // ----------------------------
 // 3️⃣ Authentication & Authorization
