@@ -61,7 +61,7 @@
                     <InputText class="form-control mb-2" @bind-Value="dba.Name" maxlength="256" />
                 }
 
-                @if (businessModel.DbaNames.Count < 18)
+                @if (businessModel.DbaNames.Count < 16)
                 {
                     <button type="button" class="btn btn-link p-0" @onclick="AddDba">+ Add additional DBA</button>
                 }
