@@ -65,8 +65,8 @@ namespace CPPA.DROP.Consumer.UI.Services
             var client = _httpClientFactory.CreateClient("ConsumerApi");
 
             // Retrieve the access token from TokenHolder service here
-;
-            var accessToken = await GetSubFromClaims();
+            var sub = await GetSubFromClaims();
+            var accessToken = await _tokenHolder.GetAccessToken(sub);
 
             if (!string.IsNullOrEmpty(accessToken))
             {
