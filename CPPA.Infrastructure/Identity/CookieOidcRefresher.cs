@@ -42,7 +42,12 @@ public sealed class CookieOidcRefresher(
         if (now + TimeSpan.FromMinutes(0.5) < accessTokenExpiration)
         {
             // token hasn't expired, don't do anything. Set token if it isn't already cached.
-            await tokenHolder.SetAccessToken(sub, context.Properties.GetTokenValue("access_token")!, accessTokenExpiration - now);
+
+            if (!await tokenHolder.AccessTokenExists(sub))
+            {
+                await tokenHolder.SetAccessToken(sub, context.Properties.GetTokenValue("access_token")!, accessTokenExpiration - now);
+            }
+
             return;
         }
 
