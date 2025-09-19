@@ -16,4 +16,10 @@ public class TokenHolder(ICacheService redisCacheService)
         var accessToken = await _accessTokenCache.GetAsync<string>(userId + "_at");
         return accessToken;
     }
+
+    public async Task<bool> AccessTokenExists(string userId)
+    {
+        var accessToken = await _accessTokenCache.GetAsync<string>(userId + "_at");
+        return accessToken != null;
+    }
 }
