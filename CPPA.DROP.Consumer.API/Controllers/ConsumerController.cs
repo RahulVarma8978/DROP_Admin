@@ -1436,6 +1436,43 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return StatusCode(500, new { message = "An error occurred while updating drop request feedback", error = ex.Message });
             }
         }
+        [HttpGet("GetDropRequestInfo/{dropRequestId:guid}")]
+        public async Task<IActionResult> GetDropRequestInfo(Guid dropRequestId, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var result = await GetDropRequestById(dropRequestId, cancellationToken);
+
+                if (result == null)
+                {
+                    await _messageBusService.PublishAsync(
+                        message: $"DropRequestInfoNotFound|{_actor}",
+                        payload: new { DropRequestId = dropRequestId },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+                    return NotFound(new { message = "No DROP request found for the given ID" });
+                }
+
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestInfoFetched|{_actor}",
+                    payload: result,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"GetDropRequestInfo failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestInfoFetchedError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while fetching drop request info", error = ex.Message });
+            }
+        }
 
     }
 }

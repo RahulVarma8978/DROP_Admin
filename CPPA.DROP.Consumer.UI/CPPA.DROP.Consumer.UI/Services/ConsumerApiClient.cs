@@ -407,6 +407,38 @@ namespace CPPA.DROP.Consumer.UI.Services
 
             throw new HttpRequestException($"Error fetching data broker deletion statuses: {response.ReasonPhrase}");
         }
+        public async Task<DropRequestReadDto?> GetDropRequestInfoAsync(Guid dropRequestId)
+        {
+            try
+            {
+                var client = _httpClientFactory.CreateClient("ConsumerApi");
+                var response = await client.GetAsync($"Consumer/GetDropRequestInfo/{dropRequestId}");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (string.IsNullOrEmpty(result))
+                    {
+                        return null;
+                    }
+                    else
+                    {
+                        return await response.Content.ReadFromJsonAsync<DropRequestReadDto>();
+                    }
+                }
+
+                if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    return null;
+                }
+
+                throw new HttpRequestException($"Error getting drop request info: {response.ReasonPhrase}");
+            }
+            catch (Exception ex)
+            {
+                throw new HttpRequestException($"Error getting drop request info: {ex.Message}");
+            }
+        }
         public async Task<bool> UpdateConsumerNameDeletionStatus(Guid nameId, Guid deletionStatusId)
         {
             return await UpdateDeletionStatus(nameId, deletionStatusId, "NAME");
