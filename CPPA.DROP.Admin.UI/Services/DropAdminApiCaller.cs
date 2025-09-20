@@ -14,9 +14,10 @@ namespace CPPA.DROP.Admin.UI.Services
 
         public DropAdminApiCaller(
             IHttpClientFactory httpClientFactory,
+            IDownstreamApi downstreamApi,
             IConfiguration configuration,
             NavigationManager navigation
-        ) : base(httpClientFactory, configuration)
+        ) : base(httpClientFactory,downstreamApi, configuration)
         {
             _navigation = navigation;
         }

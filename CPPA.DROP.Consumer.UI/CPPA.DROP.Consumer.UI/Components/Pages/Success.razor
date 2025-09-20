@@ -19,21 +19,28 @@
 
 @page "/success"
 <PagetitleComponent Title="Deletion request submitted" />
+
+
+<DownloadPrint ShowPreview="showPrintPreview"
+               RequestId="requestId"
+               OnClosePreview="ClosePrintPreview"
+               consumerIdentity="consumerIdentity" />
+
 <div class="eligibility-container">
-    <div class="whats-next-section">
+    <div  class="whats-next-section">
         <h2>You successfully submitted a request to delete your data.</h2>
 
     </div>
 
     @if (requestId != Guid.Empty)
     {
-        <div class="drop-id-section">
+        <div  class="drop-id-section">
             <p>Your DROP ID is <strong>@requestId.ToString("N").ToUpperInvariant()</strong></p>
             <p>You can use this ID to check your <a class="link">DROP status</a>. Be sure to keep this number.</p>
         </div>
     }
     <div class="action-buttons">
-        <button class="print-btn" @onclick="HandlePrint">
+        <button class="print-btn" @onclick="ShowPrintPreview">
             Print
         </button>
     </div>
@@ -44,7 +51,7 @@
             <li>Data brokers process your deletion request within 45 days, beginning August 1, 2026.</li>
             <li>You can check your DROP status to see if your data was deleted.</li>
             <li>You can add more information about yourself anytime. New data can take up to 90 days to process.</li>
-            <li>You can review the <a  class="link">DROP website</a> for resources.</li>
+            <li>You can review the <a class="link">DROP website</a> for resources.</li>
         </ul>
     </div>
     <div class="reminder-section">
@@ -164,6 +171,7 @@
     private string userId = string.Empty;
     private bool showDropRequestMessage = false;
     private string dropRequestProcessDate = string.Empty;
+    private bool showPrintPreview = false;
 
     // Feedback section variables
     private int selectedRating = 0;
@@ -262,7 +270,7 @@
             }
         }
     }
-
+    
     private async Task HandleEmailSubmit()
     {
         // Clear previous error messages
@@ -322,35 +330,16 @@
         }
     }
 
-    private async Task HandlePrint()
+    private void ShowPrintPreview()
     {
-        try
-        {
-            SpinnerService.Show();
+        showPrintPreview = true;
+        StateHasChanged();
+    }
 
-            if (consumerIdentity != null)
-            {
-                var pdfBytes = await PdfGenerationService.GenerateDropRequestPdfAsync(consumerIdentity, requestId);
-                var fileName = $"DROP_Request_{requestId.ToString("N").ToUpperInvariant()}_{DateTime.Now:yyyyMMdd}.pdf";
-
-                await JSRuntime.InvokeVoidAsync("downloadPdf", Convert.ToBase64String(pdfBytes), fileName);
-            }
-            else
-            {
-                showErrorMessage = true;
-                errorMessage = "Unable to generate PDF: Consumer data not available.";
-            }
-        }
-        catch (Exception ex)
-        {
-            showErrorMessage = true;
-            errorMessage = $"Failed to generate PDF: {ex.Message}";
-        }
-        finally
-        {
-            SpinnerService.Hide();
-            StateHasChanged();
-        }
+    private void ClosePrintPreview()
+    {
+        showPrintPreview = false;
+        StateHasChanged();
     }
 
     private async Task NavigateToDropRequest()

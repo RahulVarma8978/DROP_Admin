@@ -14,68 +14,92 @@ namespace CPPA.Domain.Entities.CpaaAdmin
 
         public Guid? ParentDatabrokerId { get; set; }
 
-        [StringLength(500)]
-        public string OrganizationName { get; set; } = null!;
+        [Column(TypeName = "varchar(max)")]
+        public string? OrganizationName { get; set; }
 
-        [StringLength(500)]
-        public string? BusinessName { get; set; }
+        [StringLength(256)]
+        [Required]
+        public string BusinessName { get; set; } = null!;
 
-        [StringLength(300)]
-        public string PrimaryWebSite { get; set; } = null!;
+        [Column(TypeName = "varchar(max)")]
+        public string? PrimaryWebSite { get; set; }
 
+        [Column(TypeName = "varchar(max)")]
         public string? Address { get; set; }
 
-        [StringLength(200)]
-        public string PrimaryEmailAddress { get; set; } = null!;
+        [StringLength(256)]
+        public string? PrimaryEmailAddress { get; set; }
 
         [StringLength(50)]
         public string? PrimaryPhoneNumber { get; set; }
 
-        public string PrimaryAddressComments { get; set; } = null!;
+        [StringLength(500)]
+        public string? PrimaryAddressComments { get; set; }
 
-        [StringLength(100)]
-        public string PointOfContactLastName { get; set; } = null!;
+        [StringLength(256)]
+        public string? PointOfContactLastName { get; set; }
 
-        [StringLength(100)]
-        public string PointOfContactFirstName { get; set; } = null!;
+        [StringLength(256)]
+        public string? PointOfContactFirstName { get; set; }
 
-        [StringLength(100)]
+        [StringLength(256)]
         public string? PointOfContactMiddleName { get; set; }
 
-        [StringLength(100)]
-        public string PointOfContactEmailAddress { get; set; } = null!;
+        [StringLength(256)]
+        public string? PointOfContactEmailAddress { get; set; }
 
-        [StringLength(20)]
-        public string PointOfContactPhoneNumber { get; set; } = null!;
+        [StringLength(50)]
+        public string? PointOfContactPhoneNumber { get; set; }
 
-        public Guid FinancialYearId { get; set; }
+        public Guid? FinancialYearId { get; set; }
 
-        public Guid StatusCodeId { get; set; }       
+        [Required]
+        public Guid StatusCodeId { get; set; }
 
-        // New Property: RegistrationDate
+        public Guid? LookUpTypeId { get; set; }
+
+        
+
         public DateTime? RegistrationDate { get; set; }
-        public byte[] RowVersion { get; set; } = null!;
 
+        [StringLength(9)]
+        public string? BusinessEINorTIN { get; set; }
+
+        [StringLength(256)]
+        public string? SecondaryFirstName { get; set; }
+
+        [StringLength(256)]
+        public string? SecondaryLastName { get; set; }
+
+        [StringLength(256)]
+        public string? SecondaryEmailAddress { get; set; }
+
+        [StringLength(50)]
+        public string? SecondaryPhoneNumber { get; set; }
+
+        public bool? OperatedAsDataBroker { get; set; }
+
+        
+
+        // Navigation properties
         public virtual ICollection<DataBrokerKey> DataBrokerKeys { get; set; } = new List<DataBrokerKey>();
-
         public virtual ICollection<DataBrokerQuestionAnswer> DataBrokerQuestionAnswers { get; set; } = new List<DataBrokerQuestionAnswer>();
-
         public virtual ICollection<DataBrokerUser> DataBrokerUsers { get; set; } = new List<DataBrokerUser>();
-
         public virtual ICollection<DropRequestExcludedDataBroker> DropRequestExcludedDataBrokers { get; set; } = new List<DropRequestExcludedDataBroker>();
+        public virtual ICollection<DatabrokerPayment> DatabrokerPayments { get; set; } = new List<DatabrokerPayment>();
 
         [ForeignKey("FinancialYearId")]
-        public virtual FinancialYear FinancialYear { get; set; } = null!;
-
-        public virtual ICollection<DatabrokerPayment> DatabrokerPayments { get; set; } = new List<DatabrokerPayment>();
+        public virtual FinancialYear? FinancialYear { get; set; }
 
         [ForeignKey("StatusCodeId")]
         public virtual LookUpCode StatusCode { get; set; } = null!;
 
+        [ForeignKey("LookUpTypeId")]
+        public virtual LookUpType? LookUpType { get; set; }
+
         [ForeignKey("ParentDatabrokerId")]
         [InverseProperty("InverseParentDatabroker")]
         public virtual DataBroker? ParentDatabroker { get; set; }
-
 
         [InverseProperty("ParentDatabroker")]
         public virtual ICollection<DataBroker> InverseParentDatabroker { get; set; } = new List<DataBroker>();

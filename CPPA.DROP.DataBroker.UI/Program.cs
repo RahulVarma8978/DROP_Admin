@@ -194,6 +194,14 @@ builder.Services.AddScoped<SpinnerService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 builder.Services.AddValidatorsFromAssemblyContaining<DataBrokerDtoValidator>();
+//builder.Services.AddServerSideBlazor().AddCircuitOptions(o =>
+//{
+//    var app = builder.Build();
+//    if (app.Environment.IsDevelopment()) // Assuming _env is injected IWebHostEnvironment
+//    {
+//        o.DetailedErrors = true;
+//    }
+//});
 
 var app = builder.Build();
 
@@ -201,6 +209,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.UseCors("AllowAll");
+
 }
 else
 {

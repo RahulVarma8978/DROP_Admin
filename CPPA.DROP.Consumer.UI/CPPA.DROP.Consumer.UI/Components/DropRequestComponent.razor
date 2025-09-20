@@ -341,8 +341,11 @@
                                               OnRemove=@(() => formDto.DeleteFieldFromCollection(maids, index))>
                                 <InputForms>
                                     <div class="col wf-400px">
-                                        <InputText style="width:400px" id=@maidLabel @bind-Value=@maid.MAID
-                                                   class="form-control" maxlength="36" />
+                                        <InputText style="width:400px"
+                                                   id=@maidLabel
+                                                   @bind-Value=@maid.MAID
+                                                   @oninput="(e => FormatMAID(e, index))"
+                                                   class="form-control" maxlength="36" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" />
                                         @if (IsMAIDDuplicate(@maid.MAID, index))
                                         {
                                             <div class="text-danger small">Duplicate MAID is not allowed</div>
@@ -899,7 +902,32 @@
 
         return true;
     }
+    private void FormatMAID(ChangeEventArgs e, int index)
+    {
+        if (MAIDs == null || index >= MAIDs.Count) return;
 
+        string raw = e.Value?.ToString() ?? string.Empty;
+
+        // keep only letters and digits
+        raw = new string(raw.Where(c => char.IsLetterOrDigit(c)).ToArray());
+
+        string formatted = raw;
+
+        if (raw.Length > 8)
+            formatted = raw.Insert(8, "-");
+        if (raw.Length > 12)
+            formatted = formatted.Insert(13, "-"); // because of previous '-'
+        if (raw.Length > 16)
+            formatted = formatted.Insert(18, "-");
+        if (raw.Length > 20)
+            formatted = formatted.Insert(23, "-");
+
+        // enforce max length 36
+        if (formatted.Length > 36)
+            formatted = formatted.Substring(0, 36);
+
+        MAIDs[index].MAID = formatted;
+    }
 
     private void ClearVerifyingStates()
     {
