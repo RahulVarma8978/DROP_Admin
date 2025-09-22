@@ -490,8 +490,10 @@ namespace CPPA.DROP.Consumer.UI.Services
         {
             try
             {
-                var client = _httpClientFactory.CreateClient("ConsumerApi");
-                var response = await client.PutAsJsonAsync("Consumer/UpdateDropRequestFeedback", feedbackUpdate);
+            //    var client = _httpClientFactory.CreateClient("ConsumerApi");
+            //    var response = await client.PutAsJsonAsync("Consumer/UpdateDropRequestFeedback", feedbackUpdate);
+
+                var response = await SendRequestAsync(HttpMethod.Put, "Consumer/UpdateDropRequestFeedback", feedbackUpdate);
 
                 if (response.IsSuccessStatusCode)
                 {
