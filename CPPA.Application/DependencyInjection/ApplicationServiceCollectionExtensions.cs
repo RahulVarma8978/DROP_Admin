@@ -44,6 +44,9 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerAgent, ConsumerAgentDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerAgent, ConsumerAgentDto, Guid>>();
             services.AddScoped<IRequestHandler<CreateEntityCommand<Complaint, ComplaintDto, Guid>, Guid>, CreateEntityCommandHandler<Complaint, ComplaintDto, Guid>>();
 
+            services.AddScoped<IRequestHandler<SaveSubscriptionEmailCommand, int>, SaveSubscriptionEmailCommandHandler>();
+
+
             services.AddScoped<IRequestHandler<UpdateConsumerAgentCommand, ConsumerAgentDto?>, UpdateConsumerAgentCommandHandler>();
             services.AddScoped<IRequestHandler<UpdateDropRequestFeedbackCommand, bool>, UpdateDropRequestFeedbackCommandHandler>();
             services.AddScoped<IRequestHandler<UpdateEntityCommand<DataBroker, DataBrokerReadDto>, Unit>, UpdateEntityCommandHandler<DataBroker, DataBrokerReadDto>>();

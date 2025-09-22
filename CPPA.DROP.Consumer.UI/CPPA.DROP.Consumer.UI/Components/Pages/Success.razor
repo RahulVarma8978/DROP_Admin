@@ -15,6 +15,7 @@
 @inject IJSRuntime JSRuntime
 @inject PdfGenerationService PdfGenerationService
 @inject NavigationStateService NavigationStateService
+@inject ILogger<Success> Logger
 @rendermode InteractiveServer
 
 @page "/success"
@@ -301,7 +302,21 @@
 
             var confirmationMessage = $"Your DROP Request has been submitted successfully! Your request ID is: {requestId.ToString("N").ToUpperInvariant()}. We will process your request and notify you of the status updates.";
             await EmailVerificationApiService.SendConfirmationEmailAsync(userId, confirmationEmail, confirmationMessage);
+            try
+            {
+                var subscriptionEmailDto = new SubscriptionemailDTO
+                    {
+                       
+                        EmailAddress = confirmationEmail,
+                        Active = true
+                    };
 
+                await ConsumerApiClient.CreateSubscriptionEmailAsync(subscriptionEmailDto);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Error saving subscription email: {EmailAddress}", confirmationEmail);
+            }
             // Update notification preferences if checkboxes are checked
             if (dropUpdates || cppaNewsletter)
             {

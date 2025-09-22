@@ -519,6 +519,49 @@ namespace CPPA.DROP.Consumer.UI.Services
                 throw new HttpRequestException($"Error updating drop request feedback: {ex.Message}");
             }
         }
+        public async Task<Guid?> CreateSubscriptionEmailAsync(SubscriptionemailDTO subscriptionEmailDto)
+        {
+            try
+            {
+                var client = _httpClientFactory.CreateClient("ConsumerApi");
+                var response = await client.PostAsJsonAsync("Consumer/CreateSubscriptionEmail", subscriptionEmailDto);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var resultContent = await response.Content.ReadAsStringAsync();
+                    if (string.IsNullOrWhiteSpace(resultContent))
+                    {
+                        return null;
+                    }
+
+                    try
+                    {
+                        var jsonResponse = JObject.Parse(resultContent);
+                        if (jsonResponse["subscriptionEmailId"] != null)
+                        {
+                            return jsonResponse["subscriptionEmailId"].ToObject<Guid>();
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error parsing subscription email response: {ex.Message}");
+                    }
+                    return null;
+                }
+
+                if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                {
+                    var errorResult = await response.Content.ReadAsStringAsync();
+                    throw new HttpRequestException($"Subscription email creation failed: {errorResult}");
+                }
+
+                throw new HttpRequestException($"Error creating subscription email: {response.ReasonPhrase}");
+            }
+            catch (Exception ex)
+            {
+                throw new HttpRequestException($"Error creating subscription email: {ex.Message}");
+            }
+        }
         private ConsumerCreateDto MapConsumerFormToCreateDto(ConsumerIdentityFormDto form)
         {
             var dto = new ConsumerCreateDto
