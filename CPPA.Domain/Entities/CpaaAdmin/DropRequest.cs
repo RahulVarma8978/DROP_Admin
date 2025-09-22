@@ -19,7 +19,11 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         public Guid DropRequestStatusId { get; set; }
 
         public bool? SubmittedByAgent { get; set; }
-
+        public bool? IsNotify { get; set; }
+        public bool? IsSubscribe { get; set; }
+        public byte? Rating { get; set; }
+        public string? Feedback { get; set; }
+        public bool? IncludeFutureDB { get; set; }
         [ForeignKey("ConsumerGuid")]
         public virtual CPPA.Domain.Entities.Consumer.Consumer Consumer { get; set; } = null!;
 

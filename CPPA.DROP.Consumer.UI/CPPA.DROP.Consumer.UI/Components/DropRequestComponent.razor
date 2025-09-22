@@ -59,8 +59,9 @@
             <div class="dropdown-content @(isSubmittingDropdownExpanded ? "expanded" : "")">
                 <div class="dropdown-text">
                     <p>
-                        You may submit information about another California resident if you're their authorized agent (e.g. a parent submitting for a child or dependent).
-                        Just be sure this request is for the same person whose California residency was verified.
+                        You may submit information about another California resident who has authorized you to make a deletion request on your behalf (such as a parent submitting for a child). 
+                        Just be sure the request is for the same person whose California residency was verified. 
+                        Do not enter information for multiple people in the same request.
                     </p>
                 </div>
             </div>
@@ -228,7 +229,7 @@
                             </DropRequestField>
                         }
                         <div class="field-description">We’ll send you an email to make sure it’s correct.</div>
-                        <DropRequestAddButton OnAdd=@(() => formDto.AddEmailAddress()) FieldName="@("another email")" VisibleCondition="@(EmailAddresses?.Count < MAX_EMAIL_FIELDS)"></DropRequestAddButton>
+                        <DropRequestAddButton OnAdd=@(() => formDto.AddEmailAddress()) FieldName="@("another email address")" VisibleCondition="@(EmailAddresses?.Count < MAX_EMAIL_FIELDS)"></DropRequestAddButton>
                     </div>
                 </div>
             </div>
@@ -371,7 +372,7 @@
                             @if (activeTooltip == "tvid")
                             {
                                 <div class="tooltip-box tooltip-tvid" @onclick:stopPropagation="true">
-                                    <p>A TV ID is a unique identifier assigned to a specific smart TV. It allows advertisers to track a user's activity within apps and across different platforms for targeted advertising purposes.It contains up to 36 characters.</p>
+                                    A TV ID is a unique identifier assigned to a specific smart TV. It allows advertisers to track a user's activity within apps and across different platforms for targeted advertising purposes.It contains up to 36 characters.
                                     <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
                                 </div>
                             }
@@ -417,7 +418,7 @@
                             @if (activeTooltip == "vin")
                             {
                                 <div class="tooltip-box tooltip-vin" @onclick:stopPropagation="true">
-                                    <p>A VIN is a 17-character code, which is a unique identifying code given to a specific vehicle when it's manufactured.</p>
+                                    A VIN is a 17-character code, which is a unique identifying code given to a specific vehicle when it's manufactured.
                                     <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
                                 </div>
                             }
@@ -460,14 +461,16 @@
 
             @if (AuthorizedAgent)
             {
-
+                <div>
+                    <h5>Full Name<sup class="text-danger">*</sup></h5>
+                </div>
                 <!-- First Name and Last Name -->
                 <div class="mb-4">
                     <div class="row flex-nowrap">
                         <div class="col-auto">
                             <div class="col-sm-6">
                                 <label for="agentFirstName" class="form-label fw-semibold">
-                                    First name<sup class="text-danger">*</sup>
+                                    First name
                                 </label>
                                 <InputText style="width:300px" id="agentFirstName"
                                            @bind-Value="formDto.Agents!.FirstName"
@@ -482,7 +485,7 @@
                         <div class="col-auto">
                             <div class="col-sm-5">
                                 <label for="agentLastName" class="form-label fw-semibold">
-                                    Last name<sup class="text-danger">*</sup>
+                                    Last name
                                 </label>
                                 <InputText style="width:300px" id="agentLastName"
                                            @bind-Value="formDto.Agents!.LastName"

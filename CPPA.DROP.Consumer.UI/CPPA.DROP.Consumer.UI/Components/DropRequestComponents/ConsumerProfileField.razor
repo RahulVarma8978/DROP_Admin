@@ -59,7 +59,10 @@ else
             @if (GetIsVerifiedStatus() == VerificationStatus.VERIFIED)
             {
                 <div class="col-auto d-flex align-items-center justify-content-center">
-                    <span class="badge bg-success">Verified</span>
+                    <div class="verified-message">
+                        <div class="success-icon">✓</div>
+                        <span class="verified-text">Verified</span>
+                    </div>
                 </div>
             }
 

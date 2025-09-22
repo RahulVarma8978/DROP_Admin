@@ -340,3 +340,11 @@
     top: -100px;
     left: 340px;
 }
+.agent-name{
+    width:250px;
+}
+@media (max-width: 640.8px) {
+    .agent-name {
+        width: unset !important;
+    }
+}

@@ -39,3 +39,23 @@
 .input-form {
     max-width: 380px;
 }
+.verified-message {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 6px;
+    margin-top: 15px;
+}
+
+.verified-text {
+    color: #155724;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: #28a745;
+}
+
+@media (max-width: 640.80px) {
+    .row.form-group {
+        flex-direction: column;
+    }
+}
