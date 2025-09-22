@@ -1396,6 +1396,46 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return StatusCode(500, new { message = "An error occurred while updating deletion status", error = ex.Message });
             }
         }
+        [HttpPut("UpdateDropRequestFeedback")]
+        public async Task<IActionResult> UpdateDropRequestFeedback([FromBody] DropRequestFeedbackUpdateDto request, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var command = new UpdateDropRequestFeedbackCommand(request);
+                var result = await _mediator.Send(command, cancellationToken);
+
+                if (result)
+                {
+                    await _messageBusService.PublishAsync(
+                        message: $"DropRequestFeedbackUpdated|{_actor}",
+                        payload: new
+                        {
+                            DropRequestId = request.Id,
+                            Rating = request.Rating,
+                            Feedback = request.Feedback,
+                            IsNotify = request.IsNotify,
+                            IsSubscribe = request.IsSubscribe,
+                            IncludeFutureDB = request.IncludeFutureDB
+                        },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+
+                    return Ok(new { message = "Drop request feedback updated successfully" });
+                }
+
+                return BadRequest(new { message = "Failed to update drop request feedback" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"UpdateDropRequestFeedback failed: {ex.Message}");
+                await _messageBusService.PublishAsync(
+                    message: $"UpdateDropRequestFeedbackError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while updating drop request feedback", error = ex.Message });
+            }
+        }
 
     }
 }

@@ -462,6 +462,31 @@ namespace CPPA.DROP.Consumer.UI.Services
                 throw new HttpRequestException($"Error updating deletion status: {ex.Message}");
             }
         }
+        public async Task<bool> UpdateDropRequestFeedbackAsync(DropRequestFeedbackUpdateDto feedbackUpdate)
+        {
+            try
+            {
+                var client = _httpClientFactory.CreateClient("ConsumerApi");
+                var response = await client.PutAsJsonAsync("Consumer/UpdateDropRequestFeedback", feedbackUpdate);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    return true;
+                }
+
+                if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                {
+                    var errorResult = await response.Content.ReadAsStringAsync();
+                    throw new HttpRequestException($"Drop request feedback update failed: {errorResult}");
+                }
+
+                throw new HttpRequestException($"Error updating drop request feedback: {response.ReasonPhrase}");
+            }
+            catch (Exception ex)
+            {
+                throw new HttpRequestException($"Error updating drop request feedback: {ex.Message}");
+            }
+        }
         private ConsumerCreateDto MapConsumerFormToCreateDto(ConsumerIdentityFormDto form)
         {
             var dto = new ConsumerCreateDto

@@ -19,6 +19,9 @@ namespace CPPA.DROP.Consumer.UI.Services
         // To store pending databroker selections before form submission
         public List<GetAllDataBrokersDto> PendingSelections { get; private set; } = new List<GetAllDataBrokersDto>();
 
+        // To store pending IncludeFutureDB setting before form submission
+        public bool? PendingIncludeFutureDB { get; private set; }
+
         // To store form data during navigation
         public ConsumerIdentityFormDto? StoredFormData { get; private set; }
         public bool HasStoredFormData => StoredFormData != null;
@@ -61,6 +64,18 @@ namespace CPPA.DROP.Consumer.UI.Services
         public void ClearPendingSelections()
         {
             PendingSelections.Clear();
+        }
+
+        // Save pending IncludeFutureDB setting
+        public void SavePendingIncludeFutureDB(bool includeFutureDB)
+        {
+            PendingIncludeFutureDB = includeFutureDB;
+        }
+
+        // Clear pending IncludeFutureDB setting
+        public void ClearPendingIncludeFutureDB()
+        {
+            PendingIncludeFutureDB = null;
         }
 
         // Save form data for navigation

@@ -16,9 +16,7 @@
                 <button class="primary-button" @onclick="NavigateToHome">
                     DROP home
                 </button>
-                <a href="/exitpage" class="link">
-                    Exit DROP
-                </a>
+                <ExitDropComponent OnExitRequested="ExitDrop" />
     </div>
 </div>
 
@@ -38,5 +36,8 @@
     {
         NavigationManager.NavigateTo("/");
     }
-    
+    private async Task ExitDrop()
+    {
+        NavigationManager.NavigateTo("/exitpage", forceLoad: true);
+    }
 }
