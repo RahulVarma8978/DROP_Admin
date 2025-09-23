@@ -524,14 +524,24 @@
                     {
                         broker.OriginalIsSelected = broker.IsSelected;
                     }
+
+                    // Update IncludeFutureDB setting
+                    await UpdateIncludeFutureDB(currentRequestId);
                 }
                 else
                 {
-                    successMessage = "No changes to update";
-                }
+                    // No selection changes, but check if IncludeFutureDB needs to be updated
+                    var includeFutureUpdated = await UpdateIncludeFutureDB(currentRequestId);
 
-                // Update IncludeFutureDB setting
-                await UpdateIncludeFutureDB(currentRequestId);
+                    if (includeFutureUpdated)
+                    {
+                        successMessage = "Include future data brokers setting has been successfully updated.";
+                    }
+                    else
+                    {
+                        successMessage = "No changes to update";
+                    }
+                }
             }
             // If no RequestID yet, store selections to be processed after form submission
             else
@@ -725,7 +735,7 @@
         StateHasChanged();
     }
 
-    private async Task UpdateIncludeFutureDB(Guid requestId)
+    private async Task<bool> UpdateIncludeFutureDB(Guid requestId)
     {
         try
         {
@@ -736,10 +746,12 @@
                 };
 
             await ApiService.UpdateDropRequestFeedbackAsync(feedbackUpdate);
+            return true;
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error updating IncludeFutureDB");
+            return false;
         }
     }
 
