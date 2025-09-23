@@ -39,7 +39,7 @@
     <div class="container">
         @if (existingComplaint != null)
         {
-            <div class="alert @GetStatusAlertClass(existingComplaint.StatusId) mb-4">
+            <div class="alert @GetStatusAlertClass(existingComplaint.StatusId) mb-4" style="max-width:700px">
                 <strong>Appeal Status: @GetStatusDisplayText(existingComplaint.StatusId)</strong>
                 <p class="mb-0 mt-2">@GetStatusMessage(existingComplaint.StatusId)</p>
             </div>
@@ -305,9 +305,9 @@ else
     {
         return statusId switch
         {
-            var id when id == ComplaintStatusIds.PendingApproval => "Your appeal request is currently being reviewed. We'll do our best to respond to you in approximately two weeks.",
+            var id when id == ComplaintStatusIds.PendingApproval => "Your appeal request is currently being reviewed. We'll do our best to respond to you in approximately two to four weeks.",
             var id when id == ComplaintStatusIds.Approved => "Your appeal has been approved. You can now proceed with your DROP request.",
-            var id when id == ComplaintStatusIds.Rejected => "Your appeal was rejected. you may contact us for further assistance.",
+            var id when id == ComplaintStatusIds.Rejected => "You are not authorized to create the drop request.",
 
         };
     }
