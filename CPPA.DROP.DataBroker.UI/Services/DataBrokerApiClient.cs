@@ -1,22 +1,23 @@
 ﻿using CPPA.Domain.Entities.CpaaAdmin;
-using CPPA.SharedKernel.DTOs.DataBrokers;
-using Microsoft.AspNetCore.Components;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using Microsoft.Identity.Web;
-using Newtonsoft.Json;
-using System.Net.Http.Json;
-using System.Text.Json;
 using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.SharedKernel.DTOs.Consumers;
+using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.DTOs.Zendesk;
+using Microsoft.AspNetCore.Components;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using Microsoft.Identity.Abstractions;
+using Microsoft.Identity.Web;
+using Newtonsoft.Json;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
-using Microsoft.Identity.Abstractions;
 
 namespace CPPA.DROP.DataBroker.UI.Services
 {
@@ -444,6 +445,30 @@ namespace CPPA.DROP.DataBroker.UI.Services
                     var results = JsonConvert.DeserializeObject<List<LookUpCodeDto>>(result);
 
                     return results.OrderBy(x => x.Order).ToList();
+                }
+            }
+            throw new HttpRequestException($"Error fetching dropdown");
+        }
+
+        public async Task<List<CountryListDto>> GetCountryListDataAsync()
+        {
+            var response = await _downstreamApi.CallApiForUserAsync("DataBrokerApi", options => options.RelativePath = $"api/country/List");
+
+            var result6 = await response.Content.ReadAsStringAsync();
+
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadAsStringAsync();
+
+                if (string.IsNullOrEmpty(result))
+                {
+                    return null;
+                }
+                else
+                {
+                    var results = JsonConvert.DeserializeObject<List<CountryListDto>>(result);
+
+                    return results.ToList();
                 }
             }
             throw new HttpRequestException($"Error fetching dropdown");
