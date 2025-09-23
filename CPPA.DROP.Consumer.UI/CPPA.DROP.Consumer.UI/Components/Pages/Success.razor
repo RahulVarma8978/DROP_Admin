@@ -309,7 +309,7 @@
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, "Error saving subscription email: {EmailAddress}", confirmationEmail);
+                Logger.LogError(ex, "Error saving subscription email for : {requestId}", requestId);
             }
             // Update notification preferences if checkboxes are checked
             if (dropUpdates || cppaNewsletter)
