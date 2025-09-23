@@ -74,6 +74,29 @@ namespace CPPA.DROP.DataBroker.UI.Services
             throw new HttpRequestException($"Error fetching data broker");
         }
 
+        public async Task<Guid> CreateDataBrokerUserV2Async(DataBrokerCreateDto dataBrokerUserDto)
+        {
+            dataBrokerUserDto.StatusCodeId = DataBrokerStatusIds.PendingApproval;
+            //dataBrokerUserDto.CreatedBy = "System";
+            var response = await _downstreamApi.CallApiForUserAsync("DataBrokerApi", options =>
+            {
+                options.RelativePath = "api/databroker/user";
+                options.HttpMethod = "Post";
+            }, content: JsonContent.Create(dataBrokerUserDto));
+
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<Guid>();
+            }
+            else
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                throw new HttpRequestException($"Error creating data broker user: {response.ReasonPhrase}");
+
+            }
+
+        }
+
         public async Task<Guid> CreateDataBrokerUserAsync(DataBrokerUserCreateDto dataBrokerUserDto)
         {
             //var client = _httpClientFactory.CreateClient("DataBrokerApi");
@@ -84,7 +107,6 @@ namespace CPPA.DROP.DataBroker.UI.Services
             //var accessToken = await _tokenAcquisition.GetAccessTokenForUserAsync(scopes);
             //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
             dataBrokerUserDto.Databroker.StatusCodeId = DataBrokerStatusIds.PendingApproval;
-
             // var response = await client.PostAsJsonAsync("api/databroker/user", dataBrokerUserDto);
 
             var response = await _downstreamApi.CallApiForUserAsync("DataBrokerApi", options =>
@@ -96,6 +118,11 @@ namespace CPPA.DROP.DataBroker.UI.Services
             if (response.IsSuccessStatusCode)
             {
                 return await response.Content.ReadFromJsonAsync<Guid>();
+            }
+            else
+            {
+                var content = await response.Content.ReadAsStringAsync();
+
             }
             throw new HttpRequestException($"Error creating data broker user: {response.ReasonPhrase}");
         }

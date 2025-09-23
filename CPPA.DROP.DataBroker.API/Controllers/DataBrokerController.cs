@@ -209,7 +209,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                     //create a new DataBroker and link it to the DataBrokerUser
                     dataBrokerUserDto.Databroker.StatusCodeId = DataBrokerStatusIds.PendingApproval;
                     dataBrokerUserDto.Databroker.FinancialYearId = new Guid("AA1D3C92-BB8E-4BC7-B8DE-F5414E2A2B35"); //TODO: this line is hardcoded for now, need to remove after removing the column from DB
-                    //dataBrokerUserDto.Databroker.RegistrationDate = DateTime.Now.Date;
+                    dataBrokerUserDto.Databroker.RegistrationDate = DateTime.Now.Date;
 
                     var command = new CreateEntityCommand<DataBrokerUser, DataBrokerUserCreateDto, Guid>(dataBrokerUserDto);
 

@@ -104,3 +104,23 @@ window.downloadPdf = function (base64String, fileName) {
     // Clean up
     window.URL.revokeObjectURL(link.href);
 };
+function printSection(elementId) {
+    const content = document.getElementById(elementId).innerHTML;
+    const printWindow = window.open("", "", "width=800,height=600");
+    printWindow.document.write(`
+        <html>
+            <head>
+                <title>Print</title>
+                <style>
+                    body { font-family: Arial, sans-serif; font-size: 12px; }
+                    @page { size: A4; margin: 1in; }
+                </style>
+            </head>
+            <body>${content}</body>
+        </html>
+    `);
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
+    printWindow.close();
+}

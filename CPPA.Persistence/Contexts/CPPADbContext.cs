@@ -82,9 +82,20 @@ namespace CPPA.Persistence.Contexts
                     entry.Entity.UpdatedAt = DateTime.Now;
                     entry.Entity.UpdatedBy = user;
                 }
+                //Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(entry));
+                
+            }
+            try
+            {
+                return await base.SaveChangesAsync(cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                throw;
             }
 
-            return await base.SaveChangesAsync(cancellationToken);
+
         }
     }
 }
