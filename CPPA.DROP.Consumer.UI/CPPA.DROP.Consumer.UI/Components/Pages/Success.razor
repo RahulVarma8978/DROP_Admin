@@ -19,33 +19,37 @@
 
 @page "/success"
 <PagetitleComponent Title="Deletion request submitted" />
+
+
+<DownloadPrint ShowPreview="showPrintPreview"
+               RequestId="requestId"
+               OnClosePreview="ClosePrintPreview"
+               consumerIdentity="consumerIdentity" />
+
 <div class="eligibility-container">
-    <div class="whats-next-section">
+    <div  class="whats-next-section">
         <h2>You successfully submitted a request to delete your data.</h2>
 
     </div>
 
     @if (requestId != Guid.Empty)
     {
-        <div class="drop-id-section">
+        <div  class="drop-id-section">
             <p>Your DROP ID is <strong>@requestId.ToString("N").ToUpperInvariant()</strong></p>
             <p>You can use this ID to check your <a class="link">DROP status</a>. Be sure to keep this number.</p>
         </div>
     }
-
     <div class="action-buttons">
-        <button class="print-btn" @onclick="HandlePrint">
+        <button class="print-btn" @onclick="ShowPrintPreview">
             Print
         </button>
     </div>
-
     <div class="whats-next-section">
         <h3>What's next?</h3>
-        <p>Beginning August 1, 2026, data brokers will start processing your deletion request.</p>
         <p>After you submit your request,here what happens:</p>
         <ul class="next-steps-list">
+            <li>Data brokers process your deletion request within 45 days, beginning August 1, 2026.</li>
             <li>You can check your DROP status to see if your data was deleted.</li>
-            <li>It may take up to 90 days before you notice updates to your data.</li>
             <li>You can add more information about yourself anytime. New data can take up to 90 days to process.</li>
             <li>You can review the <a class="link">DROP website</a> for resources.</li>
         </ul>
@@ -88,11 +92,6 @@
                 </label>
             </div>
         </div>
-
-        <div class="action-buttons">
-            <button class="submit-btn" @onclick="HandleEmailSubmit">
-                Submit
-            </button>
             @if (emailSent)
             {
                 <div class="email-sent-message">
@@ -100,8 +99,6 @@
                     <span class="email-sent-text">Email sent</span>
                 </div>
             }
-
-        </div>
         @if (showDropRequestMessage)
         {
             <div class="text-danger mt-3 d-flex justify-content-between align-items-start">
@@ -111,11 +108,38 @@
         }
     </div>
 
-    <div class="feedback-section">
-        <p>We're working to improve the DROP request process and want to hear from you. Send us <a href="/Contactus" class="link">feedback</a>.</p>
-    </div>
+    <div class="feedback-rating-section">
+        <h4>How was your experience with DROP?</h4>
 
+        <div class="rating-emojis">
+            @for (int i = 1; i <= 5; i++)
+            {
+                var ratingValue = i;
+                var isSelected = selectedRating == ratingValue;
+                var emojiSrc = isSelected ? $"/Images/selected-{ratingValue}-emoji.svg" : $"/Images/default-{ratingValue}-emoji.svg";
+
+                <img src="@emojiSrc"
+                     alt="Rating @ratingValue"
+                     class="rating-emoji @(isSelected ? "selected" : "")"
+                     @onclick="() => SelectRating(ratingValue)"
+                     style="cursor: pointer; width: 50px; height: 50px; margin: 0 10px;" />
+            }
+        </div>
+
+        <div class="feedback-text-section" >
+            <label for="feedbackText">If you'd like to leave us feedback, enter it in the box below (optional):</label>
+            <textarea id="feedbackText"
+                      class="form-control feedback-textarea"
+                      rows="4"
+                      @bind="feedbackText"></textarea>
+        </div>
+
+
+    </div>
     <div class="bottom-actions mb-4">
+        <button class="submit-btn" @onclick="HandleCompleteSubmit">
+            Submit
+        </button>
         <button class="btn btn-primary review-profile-btn" @onclick="NavigateToDropRequest">
             Review your DROP profile
         </button>
@@ -141,6 +165,11 @@
     private string userId = string.Empty;
     private bool showDropRequestMessage = false;
     private string dropRequestProcessDate = string.Empty;
+    private bool showPrintPreview = false;
+
+    // Feedback section variables
+    private int selectedRating = 0;
+    private string feedbackText = string.Empty;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -187,11 +216,7 @@
                             EmailAddresses = consumer.Emails,
                             PhoneNumbers = consumer.Phones,
                             ZipCodes = consumer.ZipCodes,
-                            DeviceIdentifiers = consumer.Devices,
-                            MAIDs = consumer.MAIDs,
-                            VINs = consumer.VINs,
-                            TVIDs = consumer.TVIDs,
-                            Agents = consumer.Agents
+                            DeviceIdentifiers = consumer.Devices
                         };
                 }
 
@@ -239,7 +264,7 @@
             }
         }
     }
-
+    
     private async Task HandleEmailSubmit()
     {
         // Clear previous error messages
@@ -271,6 +296,19 @@
             var confirmationMessage = $"Your DROP Request has been submitted successfully! Your request ID is: {requestId.ToString("N").ToUpperInvariant()}. We will process your request and notify you of the status updates.";
             await EmailVerificationApiService.SendConfirmationEmailAsync(userId, confirmationEmail, confirmationMessage);
 
+            // Update notification preferences if checkboxes are checked
+            if (dropUpdates || cppaNewsletter)
+            {
+                var feedbackUpdate = new DropRequestFeedbackUpdateDto
+                    {
+                        Id = requestId,
+                        IsNotify = dropUpdates,
+                        IsSubscribe = cppaNewsletter
+                    };
+
+                await ConsumerApiClient.UpdateDropRequestFeedbackAsync(feedbackUpdate);
+            }
+
             emailSent = true;
             errorMessage = string.Empty;
         }
@@ -286,40 +324,34 @@
         }
     }
 
-    private async Task HandlePrint()
+    private void ShowPrintPreview()
     {
-        try
-        {
-            SpinnerService.Show();
-
-            if (consumerIdentity != null)
-            {
-                var pdfBytes = await PdfGenerationService.GenerateDropRequestPdfAsync(consumerIdentity, requestId);
-                var fileName = $"DROP_Request_{requestId.ToString("N").ToUpperInvariant()}_{DateTime.Now:yyyyMMdd}.pdf";
-
-                await JSRuntime.InvokeVoidAsync("downloadPdf", Convert.ToBase64String(pdfBytes), fileName);
-            }
-            else
-            {
-                showErrorMessage = true;
-                errorMessage = "Unable to generate PDF: Consumer data not available.";
-            }
-        }
-        catch (Exception ex)
-        {
-            showErrorMessage = true;
-            errorMessage = $"Failed to generate PDF: {ex.Message}";
-        }
-        finally
-        {
-            SpinnerService.Hide();
-            StateHasChanged();
-        }
+        showPrintPreview = true;
+        StateHasChanged();
     }
 
-    private void NavigateToDropRequest()
+    private void ClosePrintPreview()
     {
-        // Set flag that user is navigating from Success page to Consumer Dashboard
+        showPrintPreview = false;
+        StateHasChanged();
+    }
+    private async Task HandleCompleteSubmit()
+    {
+        // Handle email submission if email is provided
+        if (!string.IsNullOrWhiteSpace(confirmationEmail))
+        {
+            await HandleEmailSubmit();
+        }
+
+        // Update rating and feedback if provided
+        if (selectedRating > 0 || !string.IsNullOrWhiteSpace(feedbackText))
+        {
+            await UpdateRatingAndFeedback();
+        }
+    }
+    private async Task NavigateToDropRequest()
+    {
+
         if (showDropRequestMessage)
         {
             NavigationStateService.SetCameFromSuccessPage(true, dropRequestProcessDate);
@@ -327,8 +359,43 @@
         Navigation.NavigateTo("/droprequest");
     }
 
+    private async Task UpdateRatingAndFeedback()
+    {
+        try
+        {
+            SpinnerService.Show();
+
+            // Create feedback update DTO with only rating and feedback
+            var feedbackUpdate = new DropRequestFeedbackUpdateDto
+                {
+                    Id = requestId,
+                    Rating = selectedRating > 0 ? (byte)selectedRating : null,
+                    Feedback = !string.IsNullOrWhiteSpace(feedbackText) ? feedbackText : null
+                };
+
+            // Call API to update only rating and feedback
+            await ConsumerApiClient.UpdateDropRequestFeedbackAsync(feedbackUpdate);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error updating rating and feedback: {ex.Message}");
+            // Don't show error to user as this is background update during navigation
+        }
+        finally
+        {
+            SpinnerService.Hide();
+        }
+    }
+
     private async Task ExitDrop()
     {
         await JSRuntime.InvokeVoidAsync("logout");
     }
+
+    private void SelectRating(int rating)
+    {
+        selectedRating = rating;
+        StateHasChanged();
+    }
+
 }

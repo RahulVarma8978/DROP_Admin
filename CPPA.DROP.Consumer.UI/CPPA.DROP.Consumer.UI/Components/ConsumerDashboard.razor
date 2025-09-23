@@ -213,7 +213,7 @@
                     </ConsumerProfileField>
                 </div>
             }
-            <DropRequestAddButton OnAdd=@(() => StartAddEmail()) FieldName="@("another email")" VisibleCondition="@(Consumer.EmailAddresses?.Count < MAX_EMAIL_FIELDS)"></DropRequestAddButton>
+            <DropRequestAddButton OnAdd=@(() => StartAddEmail()) FieldName="@("another email address")" VisibleCondition="@(Consumer.EmailAddresses?.Count < MAX_EMAIL_FIELDS)"></DropRequestAddButton>
 
 
             <h5>Phone number</h5>
@@ -346,7 +346,7 @@
                                           OnRemove="@(() => CancelAddMAID())">
                         <InputForms>
                             <div style="display: flex; width:65%">
-                                <InputText @bind-Value="newMAID.MAID" @oninput="(e => FormatMAID(e))" class="form-control" maxlength="36" />
+                                <InputText @bind-Value="newMAID.MAID" @oninput="(e => FormatMAID(e))" class="form-control" maxlength="36" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" />
                             </div>
                             @if (IsNewMAIDDuplicate(newMAID.MAID))
                             {
@@ -499,7 +499,7 @@
         @if (AuthorizedAgent && formDto.Agents != null)
         {
             <div>
-                <h5>Name<sup class="text-danger">*</sup></h5>
+                <h5>Full Name<sup class="text-danger">*</sup></h5>
             </div>
             <div class="data-field">
                 <div class="row">
@@ -507,9 +507,9 @@
                         <label for="agentFirstNameDashboard" class="form-label fw-semibold">
                             First name
                         </label>
-                        <InputText style="width:250px" id="agentFirstNameDashboard"
+                        <InputText id="agentFirstNameDashboard"
                                    @bind-Value="formDto.Agents.FirstName"
-                                   class="form-control" maxlength="256" required />
+                                   class="form-control agent-name" maxlength="256" required />
                         @if (string.IsNullOrWhiteSpace(formDto.Agents?.FirstName) && showRequiredErrors)
                         {
                             <div class="text-danger small">First Name is required.</div>
@@ -519,7 +519,7 @@
                         <label for="agentLastNameDashboard" class="form-label fw-semibold">
                             Last name
                         </label>
-                        <InputText style="width:250px" id="agentLastNameDashboard"
+                        <InputText  id="agentLastNameDashboard"
                                    @bind-Value="formDto.Agents.LastName"
                                    class="form-control" maxlength="256" required />
                         @if (string.IsNullOrWhiteSpace(formDto.Agents?.LastName) && showRequiredErrors)
@@ -634,11 +634,6 @@
             </div>
         </div>
     }
-
-    <!-- Note about previous request processing -->
-
-
-
     <div class="action-buttons">
         <button type="submit" class="btn-submit" @onclick="HandleSubmitRequest">Submit New Request</button>
         <button type="button" class="btn-save" @onclick="HandleSaveChanges">Save</button>

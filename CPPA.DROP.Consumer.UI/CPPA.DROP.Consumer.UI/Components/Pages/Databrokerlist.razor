@@ -7,6 +7,7 @@
 @inject SharedRequestService SharedRequestData
 @inject SpinnerService SpinnerService
 @inject NavigationManager NavigationManager
+@inject ILogger<Databrokerlist> logger
 @rendermode InteractiveServer
 
 @page "/databrokerlist"
@@ -104,7 +105,7 @@
         </div>
         <div class="include-future-container">
             <div class="include-future-checkbox">
-                <input type="checkbox" id="includeFuture">
+                <input type="checkbox" id="includeFuture" @bind="includeFutureDB">
                 <label for="includeFuture">Include future data brokers</label>
             </div>
         </div>
@@ -294,6 +295,9 @@
     private bool IsDataBrokerDetailsModalVisible = false;
     private GetAllDataBrokersDto? selectedDataBroker = null;
 
+    // Include Future Data Brokers checkbox
+    private bool includeFutureDB = false;
+
     protected override async Task OnInitializedAsync()
     {
         SharedRequestData.OnRequestIdChanged += HandleRequestIdChanged;
@@ -303,6 +307,7 @@
     {
         if (firstRender)
         {
+            await HandlePageRefresh();
             await LoadDataBrokers();
         }
     }
@@ -381,6 +386,9 @@
 
                 // Set selectAll to true initially if all items are selected by default
                 selectAll = AreAllSelected();
+
+                // Load existing IncludeFutureDB setting if requestId exists
+                await LoadIncludeFutureDBSetting(requestId);
             }
             else
             {
@@ -516,10 +524,23 @@
                     {
                         broker.OriginalIsSelected = broker.IsSelected;
                     }
+
+                    // Update IncludeFutureDB setting
+                    await UpdateIncludeFutureDB(currentRequestId);
                 }
                 else
                 {
-                    successMessage = "No changes to update";
+                    // No selection changes, but check if IncludeFutureDB needs to be updated
+                    var includeFutureUpdated = await UpdateIncludeFutureDB(currentRequestId);
+
+                    if (includeFutureUpdated)
+                    {
+                        successMessage = "Include future data brokers setting has been successfully updated.";
+                    }
+                    else
+                    {
+                        successMessage = "No changes to update";
+                    }
                 }
             }
             // If no RequestID yet, store selections to be processed after form submission
@@ -533,6 +554,9 @@
                     }).ToList();
 
                 SharedRequestData.SavePendingSelections(pendingSelections);
+
+                // Also save the IncludeFutureDB setting for later processing
+                SharedRequestData.SavePendingIncludeFutureDB(includeFutureDB);
 
                 successMessage = "Selections saved and will be applied after form submission";
 
@@ -609,6 +633,25 @@
         // Navigate back to the drop request page
         // The form data will be restored from SharedRequestService
         NavigationManager.NavigateTo("/droprequest");
+    }
+
+    // Method to handle page refresh scenarios
+    private async Task HandlePageRefresh()
+    {
+        try
+        {
+            // Check if there's stored form data that should be preserved
+            var storedData = await SharedRequestData.GetAndClearStoredFormDataAsync();
+            if (storedData != null)
+            {
+                // Re-save the data to ensure it persists through navigation
+                await SharedRequestData.SaveFormDataAsync(storedData);
+            }
+        }
+        catch (Exception)
+        {
+            // Ignore errors during page refresh handling
+        }
     }
 
     // Filter methods
@@ -690,5 +733,58 @@
         IsDataBrokerDetailsModalVisible = false;
         selectedDataBroker = null;
         StateHasChanged();
+    }
+
+    private async Task<bool> UpdateIncludeFutureDB(Guid requestId)
+    {
+        try
+        {
+            var feedbackUpdate = new DropRequestFeedbackUpdateDto
+                {
+                    Id = requestId,
+                    IncludeFutureDB = includeFutureDB
+                };
+
+            await ApiService.UpdateDropRequestFeedbackAsync(feedbackUpdate);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error updating IncludeFutureDB");
+            return false;
+        }
+    }
+
+    private async Task LoadIncludeFutureDBSetting(Guid requestId)
+    {
+        try
+        {
+            if (requestId != Guid.Empty)
+            {
+                // Get the current consumer GUID from SharedRequestService
+                var consumerGuid = SharedRequestData.CurrentConsumerGuidId;
+                if (consumerGuid != Guid.Empty)
+                {
+                    // Get the drop request data which includes IncludeFutureDB
+                    var (dropRequest, _) = await ApiService.GetDropRequestByConsumerGuidAsync(consumerGuid);
+                    if (dropRequest != null && dropRequest.IncludeFutureDB.HasValue)
+                    {
+                        includeFutureDB = dropRequest.IncludeFutureDB.Value;
+                    }
+                }
+            }
+            else
+            {
+                // If no requestId, check if there's a pending setting from SharedRequestService
+                if (SharedRequestData.PendingIncludeFutureDB.HasValue)
+                {
+                    includeFutureDB = SharedRequestData.PendingIncludeFutureDB.Value;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error loading IncludeFutureDB setting");
+        }
     }
 }
