@@ -59,8 +59,8 @@
             <div class="dropdown-content @(isSubmittingDropdownExpanded ? "expanded" : "")">
                 <div class="dropdown-text">
                     <p>
-                        You may submit information about another California resident who has authorized you to make a deletion request on your behalf (such as a parent submitting for a child). 
-                        Just be sure the request is for the same person whose California residency was verified. 
+                        You may submit information about another California resident who has authorized you to make a deletion request on your behalf (such as a parent submitting for a child).
+                        Just be sure the request is for the same person whose California residency was verified.
                         Do not enter information for multiple people in the same request.
                     </p>
                 </div>
@@ -256,15 +256,22 @@
                                               OnRemove=@(() => RemovePhoneNumber(numbers, index))>
                                 <InputForms>
                                     <div class="@(numbers.Count(x => !string.IsNullOrWhiteSpace(x.PhoneNumber)) > 1 ? "col-6" : "col wf-250px")">
-                                        <CountryPhoneInput Label="Phone number"
-                                                           PhoneNumber="@number.PhoneNumber"
-                                                           PhoneNumberChanged="@((phoneNum) => { number.PhoneNumber = phoneNum; CheckForDuplicatePhoneNumbers(); })"
-                                                           IsDisabled="@(number.IsVerifiedStatus != VerificationStatus.UNVERIFIED)"
-                                                           IsValid="@(!IsPhoneDuplicate(number.PhoneNumber, index))"
-                                                           ErrorMessage="@(IsPhoneDuplicate(number.PhoneNumber, index) ? "Duplicate phone number is not allowed" : "")"
-                                                           ShowFullNumber="false"
-                                                           CssClass="phone-input-wrapper" />
+                                        <div class="d-flex align-items-center">
+                                            <label for=@numberLabel>Phone number</label>
+
+                                        </div>
+                                        <InputText style="width:300px"
+                                                   id=@numberLabel aria-label=@numberLabel
+                                                   disabled="@(number.IsVerifiedStatus != VerificationStatus.UNVERIFIED)"
+                                                   @bind-Value="number.PhoneNumber"
+                                                   @bind-Value:after=CheckForDuplicatePhoneNumbers
+                                                   class="form-control" />
+                                        @if (IsPhoneDuplicate(number.PhoneNumber, index))
+                                        {
+                                            <div class="text-danger small">Duplicate phone number is not allowed</div>
+                                        }
                                         <ValidationMessage For=@(() => number.PhoneNumber) />
+
                                     </div>
                                 </InputForms>
                             </DropRequestField>
