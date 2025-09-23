@@ -84,6 +84,7 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<GenericQueryList<ConsumerAgent, ConsumerAgentDto>, ConsumerAgentDto>, GenericQueryListHandler<ConsumerAgent, ConsumerAgentDto>>();
             services.AddScoped<IRequestHandler<GenericQueryList<Complaint, ComplaintDto>, ComplaintDto>, GenericQueryListHandler<Complaint, ComplaintDto>>();
             services.AddScoped<IRequestHandler<GenericQueryList<Consumer, ConsumerReadDto>, ConsumerReadDto>, GenericQueryListHandler<Consumer, ConsumerReadDto>>();
+            services.AddScoped<IRequestHandler<GenericQueryList<CountryList, CountryListDto>, CountryListDto>, GenericQueryListHandler<CountryList, CountryListDto>>();
 
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<Consumer, ConsumerReadDto>, ConsumerReadDto>, GetEntityByIdQueryHandler<Consumer, ConsumerReadDto>>();
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DataBroker, DataBrokerDto>, DataBrokerDto>, GetEntityByIdQueryHandler<DataBroker, DataBrokerDto>>();
@@ -100,6 +101,7 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DataBrokerQuestion, DataBrokerQuestionDto>, PaginatedResult<DataBrokerQuestionDto>>, ListEntitiesQueryHandler<DataBrokerQuestion, DataBrokerQuestionDto>>();
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>, PaginatedResult<DataBrokerQuestionAnswerDto>>, ListEntitiesQueryHandler<DataBrokerQuestionAnswer, DataBrokerQuestionAnswerDto>>();
             services.AddScoped<IRequestHandler<ListEntitiesQuery<LookUpCode, LookUpCodeDto>, PaginatedResult<LookUpCodeDto>>, ListEntitiesQueryHandler<LookUpCode, LookUpCodeDto>>();
+            services.AddScoped<IRequestHandler<ListEntitiesQuery<CountryList, CountryListDto>, PaginatedResult<CountryListDto>>, ListEntitiesQueryHandler<CountryList, CountryListDto>>();
 
             services.AddScoped<IRequestHandler<GenericQueryList<LookUpCode, LookUpCodeDto>, LookUpCodeDto>, GenericQueryListHandler<LookUpCode, LookUpCodeDto>>();
 
