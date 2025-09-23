@@ -93,11 +93,6 @@
                 </label>
             </div>
         </div>
-
-        <div class="action-buttons">
-            <button class="submit-btn" @onclick="HandleEmailSubmit">
-                Submit
-            </button>
             @if (emailSent)
             {
                 <div class="email-sent-message">
@@ -105,10 +100,6 @@
                     <span class="email-sent-text">Email sent</span>
                 </div>
             }
-
-        </div>
-        
-
         @if (showDropRequestMessage)
         {
             <div class="text-danger mt-3 d-flex justify-content-between align-items-start">
@@ -147,6 +138,9 @@
 
     </div>
     <div class="bottom-actions mb-4">
+        <button class="submit-btn" @onclick="HandleCompleteSubmit">
+            Submit
+        </button>
         <button class="btn btn-primary review-profile-btn" @onclick="NavigateToDropRequest">
             Review your DROP profile
         </button>
@@ -356,16 +350,23 @@
         showPrintPreview = false;
         StateHasChanged();
     }
-
-    private async Task NavigateToDropRequest()
+    private async Task HandleCompleteSubmit()
     {
-        // Update rating and feedback before navigation
+        // Handle email submission if email is provided
+        if (!string.IsNullOrWhiteSpace(confirmationEmail))
+        {
+            await HandleEmailSubmit();
+        }
+
+        // Update rating and feedback if provided
         if (selectedRating > 0 || !string.IsNullOrWhiteSpace(feedbackText))
         {
             await UpdateRatingAndFeedback();
         }
+    }
+    private async Task NavigateToDropRequest()
+    {
 
-        // Set flag that user is navigating from Success page to Consumer Dashboard
         if (showDropRequestMessage)
         {
             NavigationStateService.SetCameFromSuccessPage(true, dropRequestProcessDate);

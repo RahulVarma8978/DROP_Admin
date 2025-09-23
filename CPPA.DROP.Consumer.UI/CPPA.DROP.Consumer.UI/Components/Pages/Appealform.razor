@@ -37,6 +37,13 @@
 @if (!isSubmitted)
 {
     <div class="container">
+        @if (existingComplaint != null)
+        {
+            <div class="alert @GetStatusAlertClass(existingComplaint.StatusId) mb-4" style="max-width:700px">
+                <strong>Appeal Status: @GetStatusDisplayText(existingComplaint.StatusId)</strong>
+                <p class="mb-0 mt-2">@GetStatusMessage(existingComplaint.StatusId)</p>
+            </div>
+        }
         <div class="text-left mb-4">
             <p>Have questions? Want to provide feedback? Fill out this form.</p>
             <p>We'll only use the information you provide to resolve your matter.</p>
@@ -283,7 +290,38 @@ else
             var id when id == ComplaintReasonIds.Other => "Other"
         };
     }
+    private string GetStatusDisplayText(Guid statusId)
+    {
+        return statusId switch
+        {
+            var id when id == ComplaintStatusIds.PendingApproval => "Pending Approval",
+            var id when id == ComplaintStatusIds.Approved => "Approved",
+            var id when id == ComplaintStatusIds.Rejected => "Rejected",
 
+        };
+    }
+
+    private string GetStatusMessage(Guid statusId)
+    {
+        return statusId switch
+        {
+            var id when id == ComplaintStatusIds.PendingApproval => "Your appeal request is currently being reviewed. We'll do our best to respond to you in approximately two to four weeks.",
+            var id when id == ComplaintStatusIds.Approved => "Your appeal has been approved. You can now proceed with your DROP request.",
+            var id when id == ComplaintStatusIds.Rejected => "You are not authorized to create the drop request.",
+
+        };
+    }
+
+    private string GetStatusAlertClass(Guid statusId)
+    {
+        return statusId switch
+        {
+            var id when id == ComplaintStatusIds.PendingApproval => "alert-warning",
+            var id when id == ComplaintStatusIds.Approved => "alert-success",
+            var id when id == ComplaintStatusIds.Rejected => "alert-danger",
+
+        };
+    }
     private async Task HandleValidSubmit()
     {
         try
