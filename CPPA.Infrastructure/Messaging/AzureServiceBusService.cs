@@ -1,4 +1,5 @@
-﻿using Azure.Messaging.ServiceBus;
+﻿using Azure.Identity;
+using Azure.Messaging.ServiceBus;
 using CPPA.SharedKernel.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
@@ -14,8 +15,11 @@ namespace CPPA.Infrastructure.Messaging
 
         public AzureServiceBusService(IOptions<AzureServiceBusOptions> opts)
         {
+
+            var credential = new DefaultAzureCredential(); // uses container app MI 
             _opts = opts.Value;
-            _client = new ServiceBusClient(_opts.ConnectionString);
+
+            _client = new ServiceBusClient(_opts.ConnectionString, credential);
         }
 
         public async Task PublishAsync<T>(T message, string topicName)
