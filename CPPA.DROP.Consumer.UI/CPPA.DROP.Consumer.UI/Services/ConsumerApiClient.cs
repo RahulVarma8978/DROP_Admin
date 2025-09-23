@@ -431,8 +431,7 @@ namespace CPPA.DROP.Consumer.UI.Services
         {
             try
             {
-                var client = _httpClientFactory.CreateClient("ConsumerApi");
-                var response = await client.GetAsync($"Consumer/GetDropRequestInfo/{dropRequestId}");
+                var response = await SendRequestAsync<string>(HttpMethod.Get, $"Consumer/GetDropRequestInfo/{dropRequestId}", null);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -549,8 +548,7 @@ namespace CPPA.DROP.Consumer.UI.Services
         {
             try
             {
-                var client = _httpClientFactory.CreateClient("ConsumerApi");
-                var response = await client.PostAsJsonAsync("Consumer/CreateSubscriptionEmail", subscriptionEmailDto);
+                var response = await SendRequestAsync(HttpMethod.Post, "Consumer/CreateSubscriptionEmail", subscriptionEmailDto);
 
                 if (response.IsSuccessStatusCode)
                 {
