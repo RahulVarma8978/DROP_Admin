@@ -1,0 +1,15 @@
+﻿
+.eligibility-container {
+    max-width: 650px;
+    min-height: 100vh;
+    margin-left: 26px;
+}
+
+.btn-primary {
+    padding: 12px 28px;
+    min-width: 100px;
+    background-color: #046B99;
+    color: white;
+    border-radius: 4px;
+    font-weight: 500;
+}

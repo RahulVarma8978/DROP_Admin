@@ -1396,6 +1396,121 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return StatusCode(500, new { message = "An error occurred while updating deletion status", error = ex.Message });
             }
         }
+        [HttpPut("UpdateDropRequestFeedback")]
+        public async Task<IActionResult> UpdateDropRequestFeedback([FromBody] DropRequestFeedbackUpdateDto request, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var command = new UpdateDropRequestFeedbackCommand(request);
+                var result = await _mediator.Send(command, cancellationToken);
 
+                if (result)
+                {
+                    await _messageBusService.PublishAsync(
+                        message: $"DropRequestFeedbackUpdated|{_actor}",
+                        payload: new
+                        {
+                            DropRequestId = request.Id,
+                            Rating = request.Rating,
+                            Feedback = request.Feedback,
+                            IsNotify = request.IsNotify,
+                            IsSubscribe = request.IsSubscribe,
+                            IncludeFutureDB = request.IncludeFutureDB
+                        },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+
+                    return Ok(new { message = "Drop request feedback updated successfully" });
+                }
+
+                return BadRequest(new { message = "Failed to update drop request feedback" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"UpdateDropRequestFeedback failed: {ex.Message}");
+                await _messageBusService.PublishAsync(
+                    message: $"UpdateDropRequestFeedbackError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while updating drop request feedback", error = ex.Message });
+            }
+        }
+        [HttpGet("GetDropRequestInfo/{dropRequestId:guid}")]
+        public async Task<IActionResult> GetDropRequestInfo(Guid dropRequestId, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var result = await GetDropRequestById(dropRequestId, cancellationToken);
+
+                if (result == null)
+                {
+                    await _messageBusService.PublishAsync(
+                        message: $"DropRequestInfoNotFound|{_actor}",
+                        payload: new { DropRequestId = dropRequestId },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+                    return NotFound(new { message = "No DROP request found for the given ID" });
+                }
+
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestInfoFetched|{_actor}",
+                    payload: result,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"GetDropRequestInfo failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestInfoFetchedError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while fetching drop request info", error = ex.Message });
+            }
+        }
+        [HttpPost("CreateSubscriptionEmail")]
+        public async Task<IActionResult> CreateSubscriptionEmail([FromBody] SubscriptionemailDTO subscriptionEmailDto, CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (subscriptionEmailDto == null)
+                {
+                    return BadRequest("Subscription email data is required.");
+                }
+
+                if (string.IsNullOrWhiteSpace(subscriptionEmailDto.EmailAddress))
+                {
+                    return BadRequest("Email address is required.");
+                }
+
+                var saveCommand = new SaveSubscriptionEmailCommand(subscriptionEmailDto);
+                var result = await _mediator.Send(saveCommand, cancellationToken);
+
+                await _messageBusService.PublishAsync(
+                    message: $"SubscriptionEmailCreated|{_actor}",
+                    payload: new { SubscriptionEmailId = result, EmailAddress = subscriptionEmailDto.EmailAddress },
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+                return Ok(new { message = "Subscription email saved successfully", SubscriptionEmailId = result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"CreateSubscriptionEmail failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"CreateSubscriptionEmailError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+                return StatusCode(500, new { message = "An error occurred while saving subscription email", error = ex.Message });
+            }
+        }
     }
 }

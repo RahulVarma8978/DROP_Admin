@@ -41,7 +41,13 @@ public sealed class CookieOidcRefresher(
         var now = oidcOptions.TimeProvider!.GetUtcNow();
         if (now + TimeSpan.FromMinutes(0.5) < accessTokenExpiration)
         {
-            tokenHolder.SetAccessToken(sub, context.Properties.GetTokenValue("access_token")!);
+            // token hasn't expired, don't do anything. Set token if it isn't already cached.
+
+            if (!await tokenHolder.AccessTokenExists(sub))
+            {
+                await tokenHolder.SetAccessToken(sub, context.Properties.GetTokenValue("access_token")!, accessTokenExpiration - now);
+            }
+
             return;
         }
 
@@ -106,6 +112,6 @@ public sealed class CookieOidcRefresher(
 
 
         await context.HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, context.Principal!, context.Properties);
-        tokenHolder.SetAccessToken(sub, message.AccessToken);
+        await tokenHolder.SetAccessToken(sub, message.AccessToken, TimeSpan.FromSeconds(expiresIn));
     }
 }

@@ -18,6 +18,12 @@ namespace CPPA.ApplicationMetadata.Mappings
             CreateMap<LookUpCode, LookUpCodeDto>()
       .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.CodeName))
       .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description));
+
+            CreateMap<CountryListDto, CountryList>()
+                .ForMember(dest => dest.name, opt => opt.MapFrom(src => src.name))
+                .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.id))
+                .ForMember(dest => dest.phonecode, opt => opt.MapFrom(src => src.phonecode)).ReverseMap();
+
             CreateMap<DataBrokerUser, DataBrokerUserDto>();
             CreateMap<DataBrokerKey, DataBrokerKeyDto>();
             CreateMap<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto>();

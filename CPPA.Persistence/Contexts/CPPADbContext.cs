@@ -28,6 +28,7 @@ namespace CPPA.Persistence.Contexts
         public DbSet<ConsumerDevice> ConsumerDevices { get; set; }
         public DbSet<ConsumerDeviceDeletionStatus> ConsumerDeviceDeletionStatuses { get; set; }
         public DbSet<ConsumerZipCode> ConsumerZipCodes { get; set; }
+        public DbSet<CountryList> CountryLists { get; set; }
         public DbSet<ConsumerAgent> ConsumerAgents { get; set; }
 
         public DbSet<ConsumerZipCodesDeletionStatus> ConsumerZipCodesDeletionStatuses { get; set; }
@@ -50,6 +51,8 @@ namespace CPPA.Persistence.Contexts
         public DbSet<Complaint> Complaints { get; set; }
         public DbSet<DataExport> DataExports { get; set; }
         public DbSet<DataUpload> DataUploads { get; set; }
+        public DbSet<Subscriptionemail> Subscriptionemails { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

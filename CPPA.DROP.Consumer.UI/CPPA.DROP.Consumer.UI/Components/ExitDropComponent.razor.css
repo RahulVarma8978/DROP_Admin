@@ -87,6 +87,8 @@
     .modal-body p {
         margin: 0;
         line-height: 1.5;
+        color: #3B3A48;
+        font-weight: 500;
     }
 
 .modal-footer {

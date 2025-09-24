@@ -7,23 +7,18 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Azure;
 using CPPA.Domain.Entities.Consumer;
+using CPPA.Infrastructure.Identity;
 using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Results;
+using Microsoft.AspNetCore.Components.Authorization;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace CPPA.DROP.Consumer.UI.Services
 {
-    public class ConsumerApiClient
+    public class ConsumerApiClient(IHttpClientFactory httpClientFactory, TokenHolder tokenHolder, AuthenticationStateProvider authenticationStateProvider, IConfiguration configuration, ILogger<ConsumerApiClient> logger) : ApiService(httpClientFactory, tokenHolder, authenticationStateProvider, configuration, logger)
     {
-        private readonly IHttpClientFactory _httpClientFactory;
-
-        public ConsumerApiClient(IHttpClientFactory httpClientFactory)
-        {
-            _httpClientFactory = httpClientFactory;
-        }
-
         public async Task<Guid> CreateConsumerWithDropRequestAsync(ConsumerIdentityFormDto consumerIdentityFormDto)
         {
             try
@@ -44,11 +39,12 @@ namespace CPPA.DROP.Consumer.UI.Services
         }
         private async Task<Guid> CreateConsumerDropRequest(ConsumerCreateDto consumerDto)
         {
-            var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.PostAsJsonAsync("Consumer/CreateConsumerDropRequest", consumerDto);
+            //var client = _httpClientFactory.CreateClient("ConsumerApi");
+            //var response = await client.PostAsJsonAsync("Consumer/CreateConsumerDropRequest", consumerDto);
 
-          
-                var responseContent = await response.Content.ReadAsStringAsync();
+            var response = await SendRequestAsync(HttpMethod.Post, "Consumer/CreateConsumerDropRequest", consumerDto);  
+
+            var responseContent = await response.Content.ReadAsStringAsync();
 
                 if (string.IsNullOrWhiteSpace(responseContent))
                 {
@@ -80,8 +76,10 @@ namespace CPPA.DROP.Consumer.UI.Services
         
         public async Task<ConsumerReadDto?> GetConsumerByIdAsync(Guid consumerId)
         {
-            var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.GetAsync($"Consumer/{consumerId}");
+            //var client = _httpClientFactory.CreateClient("ConsumerApi");
+            //var response = await client.GetAsync($"Consumer/{consumerId}");
+
+            var response = await SendRequestAsync<string>(HttpMethod.Get, $"Consumer/{consumerId}", null);
 
             if (response.IsSuccessStatusCode)
             {
@@ -104,8 +102,10 @@ namespace CPPA.DROP.Consumer.UI.Services
         }
         public async Task<List<ConsumerReadDto>> GetConsumersAsync(ConsumerListRequestDto request)
         {
-            var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.PostAsJsonAsync("Consumer/getlist", request);
+            //var client = _httpClientFactory.CreateClient("ConsumerApi");
+            //var response = await client.PostAsJsonAsync("Consumer/getlist", request);
+
+            var response = await SendRequestAsync(HttpMethod.Post, "Consumer/getlist", request);
 
             if (response.IsSuccessStatusCode)
             {
@@ -117,8 +117,10 @@ namespace CPPA.DROP.Consumer.UI.Services
 
         public async Task<List<GetAllDataBrokersDto>> GetAllDataBrokersAsync(Guid requestId)
         {
-            var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.GetAsync($"Consumer/GetAllDataBrokers?requestId={requestId}");
+            //var client = _httpClientFactory.CreateClient("ConsumerApi");
+            //var response = await client.GetAsync($"Consumer/GetAllDataBrokers?requestId={requestId}");
+
+            var response = await SendRequestAsync<string>(HttpMethod.Get, $"Consumer/GetAllDataBrokers?requestId={requestId}", null);
 
             if (response.IsSuccessStatusCode)
             {
@@ -130,8 +132,10 @@ namespace CPPA.DROP.Consumer.UI.Services
 
         public async Task<string> UpdateExcludedBrokersAsync(UpdateExcludedBrokersRequestDto updateData)
         {
-            var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.PostAsJsonAsync("Consumer/UpdateExcludedBrokers", updateData);
+            //var client = _httpClientFactory.CreateClient("ConsumerApi");
+            //var response = await client.PostAsJsonAsync("Consumer/UpdateExcludedBrokers", updateData);
+
+            var response = await SendRequestAsync(HttpMethod.Post, "Consumer/UpdateExcludedBrokers", updateData);
 
             if (response.IsSuccessStatusCode)
             {
@@ -143,8 +147,10 @@ namespace CPPA.DROP.Consumer.UI.Services
 
         public async Task<(DropRequestReadDto? DropRequest, int TotalCount)> GetDropRequestByConsumerGuidAsync(Guid consumerGuid)
         {
-            var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.GetAsync($"Consumer/GetDropRequestByConsumerGuid?consumerGuid={consumerGuid}");
+            //var client = _httpClientFactory.CreateClient("ConsumerApi");
+            //var response = await client.GetAsync($"Consumer/GetDropRequestByConsumerGuid?consumerGuid={consumerGuid}");
+
+            var response = await SendRequestAsync<string>(HttpMethod.Get, $"Consumer/GetDropRequestByConsumerGuid?consumerGuid={consumerGuid}", null);
 
             if (response.IsSuccessStatusCode)
             {
@@ -194,8 +200,10 @@ namespace CPPA.DROP.Consumer.UI.Services
 
         public async Task<DropRequestSummaryDto?> GetDropRequestSummaryAsync(Guid consumerGuid)
         {
-            var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.GetAsync($"Consumer/GetDropRequestSummary?consumerGuid={consumerGuid}");
+            //var client = _httpClientFactory.CreateClient("ConsumerApi");
+            //var response = await client.GetAsync($"Consumer/GetDropRequestSummary?consumerGuid={consumerGuid}");
+
+            var response = await SendRequestAsync<string>(HttpMethod.Get, $"Consumer/GetDropRequestSummary?consumerGuid={consumerGuid}", null);
 
             if (response.IsSuccessStatusCode)
             {
@@ -237,8 +245,10 @@ namespace CPPA.DROP.Consumer.UI.Services
 
         public async Task<string> CancelDropRequest(DropRequestUpdateDto requestDto)
         {
-            var client = _httpClientFactory.CreateClient("ConsumerApi");
-            var response = await client.PutAsJsonAsync("Consumer/CancelDropRequest", requestDto);
+            //var client = _httpClientFactory.CreateClient("ConsumerApi");
+            //var response = await client.PutAsJsonAsync("Consumer/CancelDropRequest", requestDto);
+
+            var response = await SendRequestAsync(HttpMethod.Put, "Consumer/CancelDropRequest", requestDto);
 
             if (response.IsSuccessStatusCode)
             {
@@ -259,8 +269,10 @@ namespace CPPA.DROP.Consumer.UI.Services
         {
             try
             {
-                var client = _httpClientFactory.CreateClient("ConsumerApi");
-                var response = await client.PostAsJsonAsync("Consumer/PostConsumerProfile", consumerIdentityFormDto);
+                //var client = _httpClientFactory.CreateClient("ConsumerApi");
+                //var response = await client.PostAsJsonAsync("Consumer/PostConsumerProfile", consumerIdentityFormDto);
+
+                var response = await SendRequestAsync(HttpMethod.Post, "Consumer/PostConsumerProfile", consumerIdentityFormDto);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -293,8 +305,10 @@ namespace CPPA.DROP.Consumer.UI.Services
         {
             try
             {
-                var client = _httpClientFactory.CreateClient("ConsumerApi");
-                var response = await client.GetAsync($"Consumer/GetDataBrokerStatus/{dropRequestId}");
+                //var client = _httpClientFactory.CreateClient("ConsumerApi");
+                //var response = await client.GetAsync($"Consumer/GetDataBrokerStatus/{dropRequestId}");
+
+                var response = await SendRequestAsync<string>(HttpMethod.Get, $"Consumer/GetDataBrokerStatus/{dropRequestId}", null);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -325,9 +339,11 @@ namespace CPPA.DROP.Consumer.UI.Services
         {
             try
             {
-                var client = _httpClientFactory.CreateClient("ConsumerApi");
+                //var client = _httpClientFactory.CreateClient("ConsumerApi");
               
-                var response = await client.PostAsJsonAsync("Consumer/CreateComplaint", complaintDto);
+                //var response = await client.PostAsJsonAsync("Consumer/CreateComplaint", complaintDto);
+
+                var response = await SendRequestAsync(HttpMethod.Post, "Consumer/CreateComplaint", complaintDto);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -358,8 +374,10 @@ namespace CPPA.DROP.Consumer.UI.Services
         {
             try
             {
-                var client = _httpClientFactory.CreateClient("ConsumerApi");
-                var response = await client.GetAsync($"Consumer/GetComplaintsByConsumerGuid?consumerGuid={consumerGuid}");
+                //var client = _httpClientFactory.CreateClient("ConsumerApi");
+                //var response = await client.GetAsync($"Consumer/GetComplaintsByConsumerGuid?consumerGuid={consumerGuid}");
+
+                var response = await SendRequestAsync<string>(HttpMethod.Get, $"Consumer/GetComplaintsByConsumerGuid?consumerGuid={consumerGuid}", null);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -388,10 +406,12 @@ namespace CPPA.DROP.Consumer.UI.Services
         }
         public async Task<DataBrokerDeletionStatusCountDto> GetDataBrokerDeletionStatuses(Guid requestId, CancellationToken cancellationToken = default)
         {
-            var client = _httpClientFactory.CreateClient("ConsumerApi");
+            //var client = _httpClientFactory.CreateClient("ConsumerApi");
 
             // Call the API (notice the query string parameter for requestId)
-            var response = await client.GetAsync($"Consumer/GetDataBrokerDeletionStatuses?requestId={requestId}", cancellationToken);
+            //var response = await client.GetAsync($"Consumer/GetDataBrokerDeletionStatuses?requestId={requestId}", cancellationToken);
+
+            var response = await SendRequestAsync<string>(HttpMethod.Get, $"Consumer/GetDataBrokerDeletionStatuses?requestId={requestId}", null);
 
             if (response.IsSuccessStatusCode)
             {
@@ -406,6 +426,37 @@ namespace CPPA.DROP.Consumer.UI.Services
             }
 
             throw new HttpRequestException($"Error fetching data broker deletion statuses: {response.ReasonPhrase}");
+        }
+        public async Task<DropRequestReadDto?> GetDropRequestInfoAsync(Guid dropRequestId)
+        {
+            try
+            {
+                var response = await SendRequestAsync<string>(HttpMethod.Get, $"Consumer/GetDropRequestInfo/{dropRequestId}", null);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (string.IsNullOrEmpty(result))
+                    {
+                        return null;
+                    }
+                    else
+                    {
+                        return await response.Content.ReadFromJsonAsync<DropRequestReadDto>();
+                    }
+                }
+
+                if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    return null;
+                }
+
+                throw new HttpRequestException($"Error getting drop request info: {response.ReasonPhrase}");
+            }
+            catch (Exception ex)
+            {
+                throw new HttpRequestException($"Error getting drop request info: {ex.Message}");
+            }
         }
         public async Task<bool> UpdateConsumerNameDeletionStatus(Guid nameId, Guid deletionStatusId)
         {
@@ -446,7 +497,7 @@ namespace CPPA.DROP.Consumer.UI.Services
         {
             try
             {
-                var client = _httpClientFactory.CreateClient("ConsumerApi");
+                
                 var request = new UpdateDeletionStatusRequest
                 {
                     ItemId = itemId,
@@ -454,12 +505,85 @@ namespace CPPA.DROP.Consumer.UI.Services
                     EntityType = entityType
                 };
 
-                var response = await client.PutAsJsonAsync("Consumer/UpdateDeletionStatus", request);
+                //var client = _httpClientFactory.CreateClient("ConsumerApi");
+                //var response = await client.PutAsJsonAsync("Consumer/UpdateDeletionStatus", request);
+
+                var response = await SendRequestAsync(HttpMethod.Put, "Consumer/UpdateDeletionStatus", request);
+
                 return response.IsSuccessStatusCode;
             }
             catch (Exception ex)
             {
                 throw new HttpRequestException($"Error updating deletion status: {ex.Message}");
+            }
+        }
+        public async Task<bool> UpdateDropRequestFeedbackAsync(DropRequestFeedbackUpdateDto feedbackUpdate)
+        {
+            try
+            {
+            //    var client = _httpClientFactory.CreateClient("ConsumerApi");
+            //    var response = await client.PutAsJsonAsync("Consumer/UpdateDropRequestFeedback", feedbackUpdate);
+
+                var response = await SendRequestAsync(HttpMethod.Put, "Consumer/UpdateDropRequestFeedback", feedbackUpdate);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    return true;
+                }
+
+                if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                {
+                    var errorResult = await response.Content.ReadAsStringAsync();
+                    throw new HttpRequestException($"Drop request feedback update failed: {errorResult}");
+                }
+
+                throw new HttpRequestException($"Error updating drop request feedback: {response.ReasonPhrase}");
+            }
+            catch (Exception ex)
+            {
+                throw new HttpRequestException($"Error updating drop request feedback: {ex.Message}");
+            }
+        }
+        public async Task<Guid?> CreateSubscriptionEmailAsync(SubscriptionemailDTO subscriptionEmailDto)
+        {
+            try
+            {
+                var response = await SendRequestAsync(HttpMethod.Post, "Consumer/CreateSubscriptionEmail", subscriptionEmailDto);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var resultContent = await response.Content.ReadAsStringAsync();
+                    if (string.IsNullOrWhiteSpace(resultContent))
+                    {
+                        return null;
+                    }
+
+                    try
+                    {
+                        var jsonResponse = JObject.Parse(resultContent);
+                        if (jsonResponse["subscriptionEmailId"] != null)
+                        {
+                            return jsonResponse["subscriptionEmailId"].ToObject<Guid>();
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error parsing subscription email response: {ex.Message}");
+                    }
+                    return null;
+                }
+
+                if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                {
+                    var errorResult = await response.Content.ReadAsStringAsync();
+                    throw new HttpRequestException($"Subscription email creation failed: {errorResult}");
+                }
+
+                throw new HttpRequestException($"Error creating subscription email: {response.ReasonPhrase}");
+            }
+            catch (Exception ex)
+            {
+                throw new HttpRequestException($"Error creating subscription email: {ex.Message}");
             }
         }
         private ConsumerCreateDto MapConsumerFormToCreateDto(ConsumerIdentityFormDto form)

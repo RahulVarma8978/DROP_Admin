@@ -1,4 +1,5 @@
-﻿using Azure.Messaging.ServiceBus;
+﻿using Azure.Identity;
+using Azure.Messaging.ServiceBus;
 using CPPA.SharedKernel.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
@@ -15,7 +16,27 @@ namespace CPPA.Infrastructure.Messaging
         public AzureServiceBusService(IOptions<AzureServiceBusOptions> opts)
         {
             _opts = opts.Value;
-            _client = new ServiceBusClient(_opts.ConnectionString);
+
+            // Check if "ConnectionString" is a namespace or a full connection string
+
+            // In the "AzureServiceBus" section, we're configuring either of these for the "ConnectionString" property:
+            // 1) A full connection string that starts with "endpoint=sb://..."
+            // 2) A fully-qualified namespace like "my-service-bus-namespace.servicebus.windows.net" (in which case we use DefaultAzureCredential)
+            // Until we have a better way to distinguish, we'll just check if it starts with "endpoint="
+
+            // IMPORTANT: For local development, use a full connection string with shared access key and shared access key name
+            // TODO: Setup the managed identity for this service for local credentials
+
+            if (_opts.ConnectionString.ToLower().StartsWith("endpoint="))
+            {
+                // Full connection string provided
+                _client = new ServiceBusClient(_opts.ConnectionString);
+            }
+            else
+            {
+                var credential = new DefaultAzureCredential(); // uses container app MI 
+                _client = new ServiceBusClient(_opts.ConnectionString, credential);
+            }
         }
 
         public async Task PublishAsync<T>(T message, string topicName)
