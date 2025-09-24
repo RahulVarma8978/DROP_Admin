@@ -1,0 +1,112 @@
+﻿@using CPPA.SharedKernel.DTOs.Consumers
+@using CPPA.DROP.Consumer.UI.Services
+@using System.ComponentModel
+@using Blazor.Flags
+@inject ConsumerApiClient ConsumerApiClient
+
+
+<BlazorBootstrap.Dropdown>
+    <BlazorBootstrap.DropdownToggleButton>
+        <span>
+            <CountryFlag Country="SelectedCountryFlag" Size="FlagSize.Normal"></CountryFlag> <span>+@PhoneCode</span>
+        </span>
+
+    </BlazorBootstrap.DropdownToggleButton>
+    <BlazorBootstrap.DropdownMenu>
+        @foreach (var country in DropDownValues)
+        {
+            <BlazorBootstrap.DropdownItem @onclick="@(() => OnCountrySelected(country))">
+                <CountryFlag Country="@((Country)country.Key)" Size="FlagSize.Normal"></CountryFlag> <span>+@country.Value.phonecode @country.Value.name</span>
+            </BlazorBootstrap.DropdownItem>
+        }
+
+    </BlazorBootstrap.DropdownMenu>
+</BlazorBootstrap.Dropdown>
+
+@code {
+    private string? _value_iso;
+    [Parameter]
+    public string? SelectedCountryCodeIso
+    {
+        get => _value_iso;
+        set
+        {
+            if (_value_iso == value) return;
+            _value_iso = value;
+            SelectedCountryCodeIsoChanged.InvokeAsync(value);
+        }
+    } //Example : US =226
+
+    [Parameter]
+    public EventCallback<string?> SelectedCountryCodeIsoChanged { get; set; }
+
+    public int PhoneCode { get; set; }
+
+    public Country SelectedCountryFlag { get; set; }
+
+
+    private List<CountryListDto> Countries = new List<CountryListDto>();
+    private List<KeyValuePair<Country, CountryListDto>> DropDownValues = new List<KeyValuePair<Country, CountryListDto>>();
+
+
+    public static string GetEnumDescription(Enum value)
+    {
+        var field = value.GetType().GetField(value.ToString());
+        var attribute = (DescriptionAttribute)Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute));
+        return attribute == null ? value.ToString() : attribute.Description;
+    }
+
+    public static Dictionary<Country, string> GetCountryEnumDictionary()
+    {
+        return Enum.GetValues(typeof(Country))
+                   .Cast<Country>()
+                   .ToDictionary(e => e, e => GetEnumDescription(e));
+    }
+
+
+
+    public void OnCountrySelected(KeyValuePair<Country, CountryListDto> valuePair)
+    {
+        SelectedCountryCodeIso = valuePair.Value.iso;
+        SelectedCountryFlag = valuePair.Key;
+        PhoneCode = valuePair.Value.phonecode;
+
+        StateHasChanged();
+    }
+
+
+    protected override async void OnInitialized()
+    {
+        {
+            Countries = await ConsumerApiClient.GetCountryListDataAsync();
+            var countryEnumDict = GetCountryEnumDictionary();
+
+            DropDownValues = (from dto in Countries
+                              join enumEntry in countryEnumDict
+                              on dto.iso.ToLower() equals enumEntry.Key.ToString().ToLower()
+                              select new KeyValuePair<Country, CountryListDto>(enumEntry.Key, dto)).ToList();
+            PopulateCountryFlag();
+
+        }
+    }
+
+    public void PopulateCountryFlag()
+    {
+        if (!DropDownValues.Any()) return;
+        if (string.IsNullOrEmpty(SelectedCountryCodeIso))
+        {
+            SelectedCountryCodeIso = "US";
+        }
+        var selected_country = DropDownValues.SingleOrDefault(t => t.Value.iso == SelectedCountryCodeIso);
+        this.PhoneCode = selected_country.Value.phonecode;
+        SelectedCountryFlag = selected_country.Key;
+        StateHasChanged();
+    }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        PopulateCountryFlag();
+    }
+
+}

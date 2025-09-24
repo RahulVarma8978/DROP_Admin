@@ -4,6 +4,7 @@
     {
         public Guid Id { get; set; }
         public string PhoneNumber { get; set; } = default!;
+        public string PhoneCode { get; set; } = "US";
         public Guid ConsumerGuid { get; set; }
         public Guid DeletionStatusId { get; set; }
         public DeletionStatusDto? DeletionStatus { get; set; }

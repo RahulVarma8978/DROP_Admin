@@ -258,20 +258,21 @@
                                     <div class="@(numbers.Count(x => !string.IsNullOrWhiteSpace(x.PhoneNumber)) > 1 ? "col-6" : "col wf-250px")">
                                         <div class="d-flex align-items-center">
                                             <label for=@numberLabel>Phone number</label>
-
                                         </div>
-                                        <InputText style="width:300px"
-                                                   id=@numberLabel aria-label=@numberLabel
-                                                   disabled="@(number.IsVerifiedStatus != VerificationStatus.UNVERIFIED)"
-                                                   @bind-Value="number.PhoneNumber"
-                                                   @bind-Value:after=CheckForDuplicatePhoneNumbers
-                                                   class="form-control" />
+                                        <div class="input-group">
+                                            <CountryPhoneInput @bind-SelectedCountryCodeIso="@number.PhoneCode" />
+                                            <InputText style="width:300px"
+                                                       id=@numberLabel aria-label=@numberLabel
+                                                       disabled="@(number.IsVerifiedStatus != VerificationStatus.UNVERIFIED)"
+                                                       @bind-Value="number.PhoneNumber"
+                                                       @bind-Value:after=CheckForDuplicatePhoneNumbers
+                                                       class="form-control" />
+                                        </div>
                                         @if (IsPhoneDuplicate(number.PhoneNumber, index))
                                         {
                                             <div class="text-danger small">Duplicate phone number is not allowed</div>
                                         }
                                         <ValidationMessage For=@(() => number.PhoneNumber) />
-
                                     </div>
                                 </InputForms>
                             </DropRequestField>

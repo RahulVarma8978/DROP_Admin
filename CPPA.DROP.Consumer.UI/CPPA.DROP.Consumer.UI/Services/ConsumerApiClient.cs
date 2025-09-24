@@ -458,6 +458,22 @@ namespace CPPA.DROP.Consumer.UI.Services
                 throw new HttpRequestException($"Error getting drop request info: {ex.Message}");
             }
         }
+        public async Task<List<CountryListDto>> GetCountryListDataAsync()
+        {
+            var response = await SendRequestAsync<object>(
+                HttpMethod.Get,"Country/List",
+                null);
+
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<List<CountryListDto>>();
+            }
+
+            throw new HttpRequestException($"Error getting country list data: {response.ReasonPhrase}");
+        }
+
+
+
         public async Task<bool> UpdateConsumerNameDeletionStatus(Guid nameId, Guid deletionStatusId)
         {
             return await UpdateDeletionStatus(nameId, deletionStatusId, "NAME");
