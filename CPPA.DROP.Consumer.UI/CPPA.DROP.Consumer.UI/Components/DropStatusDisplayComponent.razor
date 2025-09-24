@@ -1,0 +1,305 @@
+﻿@using CPPA.DROP.Consumer.UI.Services
+@using CPPA.SharedKernel.DTOs.Consumers
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using CPPA.Domain.Entities.CpaaAdmin
+@using CPPA.Domain.Entities.Consumer
+
+@inject ConsumerApiClient ConsumerApiClient
+@inject SharedRequestService SharedRequestService
+@rendermode InteractiveServer
+@if (IsVisibleStatus)
+{
+    <div class="status-container">
+        <div class="status-header">
+            <h4>Status: @CurrentDropRequestStatus</h4>
+            <h5 class="status-submitted">
+                Last request submitted: @(DropRequestDate)
+            </h5>
+        </div>
+        <div class="status-circle">
+            <Donutchartcomponent Data="DonutChartData" TotalCount="@TotalDataBrokers" />
+        </div>
+        <div class="status-list">
+            <div class="status-list-header">
+                <h4>Deletion status <i class="bi bi-question-circle ms-1" style="cursor: pointer;" @onclick="ShowStatusTooltip"></i></h4>
+            </div>
+            @foreach (var status in StatusCounts)
+            {
+                <label class="status-item @(ShowModals ? "clickable" : "")" @onclick="() => HandleStatusClick(status.Status)">
+                    <span class="status-dot @GetStatusColor(status.Status)"></span>
+                    <span class="status-label">@GetDisplayLabel(status.Status): @status.Count/@TotalDataBrokers</span>
+                </label>
+            }
+        </div>
+
+        @if (OnBackToSite.HasDelegate || OnVerifyResidency.HasDelegate)
+        {
+            <div class="validation-section">
+                <p class="validation-text">You can validate your residency again if you want to:</p>
+                <ul class="validation-list">
+                    <li>get more details about your request</li>
+                    <li>submit more information</li>
+                    <li>make updates to your request</li>
+                </ul>
+            </div>
+            <div class="action-buttons">
+                @if (OnBackToSite.HasDelegate)
+                {
+                    <button class="back-to-site-btn" @onclick="OnBackToSite">Back to site</button>
+                }
+                @if (OnVerifyResidency.HasDelegate)
+                {
+                    <button class="verify-residency-btn" @onclick="OnVerifyResidency">Verify residency</button>
+                }
+            </div>
+        }
+    </div>
+}
+
+<!-- Status Tooltip Popup -->
+@if (IsStatusTooltipVisible)
+{
+    <div class="popup-overlay" @onclick="CloseStatusTooltip">
+        <div class="popup-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <button type="button" class="btn-close" @onclick="CloseStatusTooltip"></button>
+            </div>
+            <div class="popup-header">
+                <h3>Data broker statuses</h3>
+            </div>
+            <div class="popup-body">
+                <h4>Deleted</h4>
+                <p>These data brokers have deleted your data and will no longer sell your information. Data brokers are required to delete your personal information covered by the Delete Act at your request. However, some personal information is exempt. See the "Exempted" definition for more details.</p>
+
+                <h4>Opted-out of sale</h4>
+                <p>Data brokers found multiple people linked with the information you submitted. For now, these data brokers still have your data, but can no longer sell it. If you want them to delete your data, try updating your profile with more information.</p>
+
+                <h4>Exempted</h4>
+                <p>These data brokers have data about you but haven't deleted it because it's exempt under the law. In many cases, this data is subject to privacy protections in other laws, such as sensitive patient health information and information held by financial institutions.</p>
+
+                <h4>Record not found</h4>
+                <p>These data brokers didn't find data about you. This could be because:</p>
+                <ul>
+                    <li>They don't currently have any data about you.</li>
+                    <li>They can't find any data they have about you based on the information you provided in DROP.</li>
+                </ul>
+
+                <h4>Pending</h4>
+                <p>These data brokers haven't processed your deletion request yet. Under the law, data brokers have 45 days to delete your data after they receive your request.</p>
+            </div>
+            <div class="popup-footer">
+                
+                    <a style="cursor:pointer" class="link" @onclick="CloseStatusTooltip">Close</a>
+                
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public DropRequestReadDto? DropRequestData { get; set; }
+
+    [Parameter]
+    public bool ShowModals { get; set; } = true;
+
+    [Parameter]
+    public EventCallback OnBackToSite { get; set; }
+
+    [Parameter]
+    public EventCallback OnVerifyResidency { get; set; }
+
+    private bool IsVisibleStatus => DropRequestData != null;
+    private string DropRequestDate { get; set; } = string.Empty;
+    private string CurrentDropRequestStatus { get; set; } = string.Empty;
+    private string CurrentDropRequestStatusId { get; set; } = string.Empty;
+    private int TotalDataBrokers { get; set; }
+    private List<StatusCountDto> StatusCounts { get; set; } = new();
+    private List<Donutchartcomponent.DonutChartData> DonutChartData { get; set; } = new();
+    private string errorMessage = string.Empty;
+
+    // Store the API response data
+    private DataBrokerDeletionStatusCountDto? deletionStatusData = null;
+
+    // Tooltip properties
+    private bool IsStatusTooltipVisible { get; set; } = false;
+
+    // Color mapping for donut chart segments
+    private readonly Dictionary<string, string> StatusColorMapping = new(StringComparer.OrdinalIgnoreCase)
+    {
+        { "Deleted", "#88B8CE" },        // Light blue
+        { "OptedOut", "#143554" },       // Dark blue
+        { "Exempted", "#046899" },       // Medium blue
+        { "NotFound", "#FDB81D" },       // Yellow
+        { "Pending", "#BCBBC1" }         // Grey
+    };
+
+    // Status labels for display
+    private Dictionary<string, string> StatusLabels = new(StringComparer.OrdinalIgnoreCase)
+    {
+        { "Deleted", "Deleted" },
+        { "OptedOut", "Opted Out" },
+        { "Exempted", "Exempted" },
+        { "NotFound", "Record Not Found" },
+        { "Pending", "Pending" },
+    };
+
+    // Status colors for dots
+    private Dictionary<string, string> StatusColors = new(StringComparer.OrdinalIgnoreCase)
+    {
+        { "Deleted", "status-deleted" },
+        { "OptedOut", "status-opted-out" },
+        { "Exempted", "status-exempted" },
+        { "NotFound", "status-record-not-found" },
+        { "Pending", "status-pending" },
+    };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (DropRequestData != null)
+        {
+            await LoadDropRequestSummary();
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadDropRequestSummary()
+    {
+        try
+        {
+            if (DropRequestData == null) return;
+
+            // Store the main drop request status (above circle)
+            CurrentDropRequestStatusId = DropRequestData.DropRequestStatusId.ToString();
+            CurrentDropRequestStatus = GetDropRequestStatusLabel(DropRequestData.DropRequestStatusId.ToString());
+
+            // Format date to MM/dd/yyyy
+            if (DateTime.TryParse(DropRequestData.CreatedAt.ToString(), out var parsedDate))
+                DropRequestDate = parsedDate.ToString("MM/dd/yyyy");
+            else
+                DropRequestDate = DropRequestData.CreatedAt.ToString("MM/dd/yyyy");
+
+            // Get the deletion statuses using the requestId
+            deletionStatusData = await ConsumerApiClient.GetDataBrokerDeletionStatuses(DropRequestData.Id);
+
+            if (deletionStatusData != null)
+            {
+                // Set total data brokers from API response
+                TotalDataBrokers = deletionStatusData.TotalDataBrokers;
+
+                // Create status counts - always show all 5 statuses
+                StatusCounts = new List<StatusCountDto>
+                {
+                    new StatusCountDto { Status = "Deleted", Count = deletionStatusData.Deleted },
+                    new StatusCountDto { Status = "OptedOut", Count = deletionStatusData.OptedOut },
+                    new StatusCountDto { Status = "Exempted", Count = deletionStatusData.Exempted },
+                    new StatusCountDto { Status = "NotFound", Count = deletionStatusData.NotFound },
+                    new StatusCountDto { Status = "Pending", Count = deletionStatusData.Pending }
+                };
+
+                // Check if all counts are zero
+                bool allCountsZero = StatusCounts.All(s => s.Count == 0);
+
+                if (allCountsZero)
+                {
+                    // Show full black circle when all statuses are 0
+                    DonutChartData = new List<Donutchartcomponent.DonutChartData>
+                    {
+                        new Donutchartcomponent.DonutChartData
+                        {
+                            Label = "No Status Available",
+                            Value = TotalDataBrokers > 0 ? TotalDataBrokers : 1,
+                            Color = "#000000"
+                        }
+                    };
+                }
+                else
+                {
+                    // Create donut chart data with actual status counts (only show non-zero counts)
+                    DonutChartData = StatusCounts
+                        .Where(status => status.Count > 0)
+                        .Select(status => new Donutchartcomponent.DonutChartData
+                            {
+                                Label = GetDisplayLabel(status.Status),
+                                Value = status.Count,
+                                Color = StatusColorMapping.ContainsKey(status.Status) ? StatusColorMapping[status.Status] : "#BCBBC1"
+                            })
+                        .ToList();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error loading drop request summary: {ex.Message}";
+            Console.Error.WriteLine(errorMessage);
+        }
+    }
+
+    private string GetDisplayLabel(string statusName)
+        => StatusLabels.TryGetValue(statusName, out var label) ? label : statusName;
+
+    private string GetStatusColor(string statusName)
+        => StatusColors.TryGetValue(statusName, out var color) ? color : "status-pending";
+
+    private void HandleStatusClick(string status)
+    {
+        if (!ShowModals)
+        {
+            // Don't open modals when ShowModals is false
+            return;
+        }
+
+        // If ShowModals is true, you can implement modal opening logic here
+        // For now, we'll just do nothing since the requirement is to not show modals
+    }
+
+    private string GetStatusClass(string statusId)
+    {
+        // For main status (above donut chart) - use DropRequestStatusIds
+        if (statusId == DropRequestStatusIds.PendingforSubmission.ToString())
+            return "status-pending-for-submission";
+        if (statusId == DropRequestStatusIds.PostedByConsumer.ToString())
+            return "status-posted-by-consumer";
+        if (statusId == DropRequestStatusIds.PulledByDataBroker.ToString())
+            return "status-pulled-by-data-broker";
+        if (statusId == DropRequestStatusIds.AcknowledgedByDataBroker.ToString())
+            return "status-acknowledged-by-data-broker";
+        if (statusId == DropRequestStatusIds.CompletedByDataBroker.ToString())
+            return "status-completed-by-data-broker";
+        if (statusId == DropRequestStatusIds.WithDrawByConsumer.ToString())
+            return "status-withdraw-by-consumer";
+
+        return "";
+    }
+
+    private string GetDropRequestStatusLabel(string statusId)
+    {
+        // For main status (above donut chart) - use DropRequestStatusIds
+        if (statusId == DropRequestStatusIds.PendingforSubmission.ToString())
+            return "Pending for submission";
+        if (statusId == DropRequestStatusIds.PostedByConsumer.ToString())
+            return "Posted by consumer";
+        if (statusId == DropRequestStatusIds.PulledByDataBroker.ToString())
+            return "Pulled by databroker";
+        if (statusId == DropRequestStatusIds.AcknowledgedByDataBroker.ToString())
+            return "Acknowledged by databroker";
+        if (statusId == DropRequestStatusIds.CompletedByDataBroker.ToString())
+            return "Completed by databroker";
+        if (statusId == DropRequestStatusIds.WithDrawByConsumer.ToString())
+            return "Withdraw by consumer";
+
+        return "";
+    }
+
+    private void ShowStatusTooltip()
+    {
+        IsStatusTooltipVisible = true;
+        StateHasChanged();
+    }
+
+    private void CloseStatusTooltip()
+    {
+        IsStatusTooltipVisible = false;
+        StateHasChanged();
+    }
+}

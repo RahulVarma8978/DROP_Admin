@@ -427,6 +427,37 @@ namespace CPPA.DROP.Consumer.UI.Services
 
             throw new HttpRequestException($"Error fetching data broker deletion statuses: {response.ReasonPhrase}");
         }
+        public async Task<DropRequestReadDto?> GetDropRequestInfoAsync(Guid dropRequestId)
+        {
+            try
+            {
+                var response = await SendRequestAsync<string>(HttpMethod.Get, $"Consumer/GetDropRequestInfo/{dropRequestId}", null);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (string.IsNullOrEmpty(result))
+                    {
+                        return null;
+                    }
+                    else
+                    {
+                        return await response.Content.ReadFromJsonAsync<DropRequestReadDto>();
+                    }
+                }
+
+                if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    return null;
+                }
+
+                throw new HttpRequestException($"Error getting drop request info: {response.ReasonPhrase}");
+            }
+            catch (Exception ex)
+            {
+                throw new HttpRequestException($"Error getting drop request info: {ex.Message}");
+            }
+        }
         public async Task<bool> UpdateConsumerNameDeletionStatus(Guid nameId, Guid deletionStatusId)
         {
             return await UpdateDeletionStatus(nameId, deletionStatusId, "NAME");
@@ -511,6 +542,48 @@ namespace CPPA.DROP.Consumer.UI.Services
             catch (Exception ex)
             {
                 throw new HttpRequestException($"Error updating drop request feedback: {ex.Message}");
+            }
+        }
+        public async Task<Guid?> CreateSubscriptionEmailAsync(SubscriptionemailDTO subscriptionEmailDto)
+        {
+            try
+            {
+                var response = await SendRequestAsync(HttpMethod.Post, "Consumer/CreateSubscriptionEmail", subscriptionEmailDto);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var resultContent = await response.Content.ReadAsStringAsync();
+                    if (string.IsNullOrWhiteSpace(resultContent))
+                    {
+                        return null;
+                    }
+
+                    try
+                    {
+                        var jsonResponse = JObject.Parse(resultContent);
+                        if (jsonResponse["subscriptionEmailId"] != null)
+                        {
+                            return jsonResponse["subscriptionEmailId"].ToObject<Guid>();
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error parsing subscription email response: {ex.Message}");
+                    }
+                    return null;
+                }
+
+                if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                {
+                    var errorResult = await response.Content.ReadAsStringAsync();
+                    throw new HttpRequestException($"Subscription email creation failed: {errorResult}");
+                }
+
+                throw new HttpRequestException($"Error creating subscription email: {response.ReasonPhrase}");
+            }
+            catch (Exception ex)
+            {
+                throw new HttpRequestException($"Error creating subscription email: {ex.Message}");
             }
         }
         private ConsumerCreateDto MapConsumerFormToCreateDto(ConsumerIdentityFormDto form)

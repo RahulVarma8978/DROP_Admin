@@ -51,6 +51,7 @@ namespace CPPA.Application.Consumers.Mappings
                 .ForMember(dest => dest.DeletionStatusId, opt => opt.MapFrom(src => DeletionStatusIds.ReadyForDeletion));
             CreateMap<ConsumerVINDto, ConsumerVIN>()
                 .ForMember(dest => dest.DeletionStatusId, opt => opt.MapFrom(src => DeletionStatusIds.ReadyForDeletion));
+            CreateMap<SubscriptionemailDTO, Subscriptionemail>();
 
             // Read Mappings
             CreateMap<Consumer, ConsumerReadDto>()
