@@ -28,6 +28,7 @@ namespace CPPA.Persistence.Contexts
         public DbSet<ConsumerDevice> ConsumerDevices { get; set; }
         public DbSet<ConsumerDeviceDeletionStatus> ConsumerDeviceDeletionStatuses { get; set; }
         public DbSet<ConsumerZipCode> ConsumerZipCodes { get; set; }
+        public DbSet<CountryList> CountryLists { get; set; }
         public DbSet<ConsumerAgent> ConsumerAgents { get; set; }
 
         public DbSet<ConsumerZipCodesDeletionStatus> ConsumerZipCodesDeletionStatuses { get; set; }
