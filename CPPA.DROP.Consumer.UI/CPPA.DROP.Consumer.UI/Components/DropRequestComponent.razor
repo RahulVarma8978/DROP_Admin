@@ -934,22 +934,18 @@
         StateHasChanged();
         if (editContext != null)
         {
+            // Notify field changes for all email addresses (including empty ones after cancellation)
             foreach (var email in EmailAddresses)
             {
-                if (!string.IsNullOrEmpty(email.Email))
-                {
-                    var fieldIdentifier = FieldIdentifier.Create(() => email.Email);
-                    editContext.NotifyFieldChanged(fieldIdentifier);
-                }
+                var fieldIdentifier = FieldIdentifier.Create(() => email.Email);
+                editContext.NotifyFieldChanged(fieldIdentifier);
             }
 
+            // Notify field changes for all phone numbers (including empty ones after cancellation)
             foreach (var phone in PhoneNumbers)
             {
-                if (!string.IsNullOrEmpty(phone.PhoneNumber))
-                {
-                    var fieldIdentifier = FieldIdentifier.Create(() => phone.PhoneNumber);
-                    editContext.NotifyFieldChanged(fieldIdentifier);
-                }
+                var fieldIdentifier = FieldIdentifier.Create(() => phone.PhoneNumber);
+                editContext.NotifyFieldChanged(fieldIdentifier);
             }
         }
     }

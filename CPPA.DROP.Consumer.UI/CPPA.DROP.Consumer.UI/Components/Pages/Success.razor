@@ -12,6 +12,7 @@
 @inject SpinnerService SpinnerService
 @inject EmailVerificationApiService EmailVerificationApiService
 @inject SharedRequestService SharedRequestService
+@inject ISubscriptionEmailService SubscriptionEmailService
 @inject IJSRuntime JSRuntime
 @inject PdfGenerationService PdfGenerationService
 @inject NavigationStateService NavigationStateService
@@ -298,14 +299,7 @@
             await EmailVerificationApiService.SendConfirmationEmailAsync(userId, confirmationEmail, confirmationMessage);
             try
             {
-                var subscriptionEmailDto = new SubscriptionemailDTO
-                    {
-                       
-                        EmailAddress = confirmationEmail,
-                        Active = true
-                    };
-
-                await ConsumerApiClient.CreateSubscriptionEmailAsync(subscriptionEmailDto);
+                await SubscriptionEmailService.CreateEncryptedSubscriptionEmailAsync(confirmationEmail, true);
             }
             catch (Exception ex)
             {
