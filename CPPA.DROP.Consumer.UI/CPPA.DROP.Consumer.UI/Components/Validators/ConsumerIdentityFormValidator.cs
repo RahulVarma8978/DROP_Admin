@@ -109,7 +109,7 @@ namespace CPPA.DROP.Consumer.UI.Components.Validators
                 .When(PhoneNumber => !PhoneNumber.IsSaved());
 
             RuleFor(PhoneNumber => PhoneNumber.PhoneNumber)
-            .Matches(@"^\+\d{1,4}\d{10}$")
+            .Matches(@"^\+1\d{10}$")
             .WithMessage("Enter the Phone Number with the Country Code ")
             .When(PhoneNumber => !string.IsNullOrEmpty(PhoneNumber.PhoneNumber))
             .When(PhoneNumber => !PhoneNumber.IsSaved());

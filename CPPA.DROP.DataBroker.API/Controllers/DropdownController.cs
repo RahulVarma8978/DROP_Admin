@@ -1,16 +1,14 @@
 ﻿using CPPA.Application.Common.CQRS;
-using CPPA.Application.Common.CQRS.DataBroker;
+using CPPA.Domain.Entities.Consumer;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.Infrastructure.Messaging;
+using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
-using CPPA.SharedKernel.Filtering;
 using CPPA.SharedKernel.Interfaces;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Azure.Amqp.Framing;
 using Microsoft.Extensions.Options;
-using NetTopologySuite.Index.HPRtree;
 using System.Linq.Expressions;
 
 namespace CPPA.DROP.DataBroker.API.Controllers
