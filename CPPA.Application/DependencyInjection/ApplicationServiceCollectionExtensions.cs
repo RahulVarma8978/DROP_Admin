@@ -150,6 +150,8 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<DeleteEntityCommand<ConsumerDevice>, Unit>, DeleteEntityCommandHandler<ConsumerDevice>>();
             services.AddScoped<IRequestHandler<DeleteEntityCommand<ConsumerAgent>, Unit>, DeleteEntityCommandHandler<ConsumerAgent>>();
 
+            services.AddScoped<IRequestHandler<DownloadNextDataExportCommand, DataExportDto>, DownloadNextDataExportCommandHandler>();
+
             // Register all validators in the same assembly as your DTO validators
             services.AddValidatorsFromAssemblyContaining<ConsumerCreateDtoValidator>();
             services.AddValidatorsFromAssemblyContaining<ConsumerEmailDtoValidator>();
