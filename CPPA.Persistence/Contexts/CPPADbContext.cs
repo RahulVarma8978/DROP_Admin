@@ -48,7 +48,8 @@ namespace CPPA.Persistence.Contexts
         public DbSet<CppaUser> CppaUsers { get; set; }
         public DbSet<DataDownload> DataDownloads { get; set; }
         public DbSet<Complaint> Complaints { get; set; }
-
+        public DbSet<DataExport> DataExports { get; set; }
+        public DbSet<DataUpload> DataUploads { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
