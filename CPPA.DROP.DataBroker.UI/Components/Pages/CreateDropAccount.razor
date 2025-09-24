@@ -1,4 +1,6 @@
 ﻿@page "/CreateDropAccount"
+@using CPPA.DROP.DataBroker.UI.Components.Layout
+@using CPPA.DROP.DataBroker.UI.Components.UIComponents
 @using CPPA.SharedKernel.DTOs.DataBrokers
 @using CPPA.SharedKernel.Interfaces;
 @using Blazored.FluentValidation;
@@ -10,6 +12,7 @@
 
 @rendermode InteractiveServer
 @attribute [Authorize()]
+@layout CreateDropAccountLayout
 
 @inject ICurrentUserService CurrentUserService
 @inject DataBrokerApiClient DataBorkerApiClient
@@ -58,7 +61,14 @@
                 <label class="color-red">*</label><label class="form-label">Doing business as (DBA)</label>
                 @foreach (var dba in businessModel.DbaNames)
                 {
-                    <InputText class="form-control mb-2" @bind-Value="dba.Name" maxlength="256" />
+                    <div class="d-flex flex-row">
+                            <InputText class="form-control mb-2" @bind-Value="dba.Name" maxlength="256" />
+
+                            @if (businessModel.DbaNames.Count() > 1)
+                            {
+                                    <span @onclick="@(() => { var model = dba; RemoveDbaName(model); })" class="ca-gov-icon-close-line" aria-hidden="true"></span>
+                            }
+                        </div>
                 }
 
                 @if (businessModel.DbaNames.Count < 16)
@@ -86,7 +96,7 @@
                     <InputText class="form-control" placeholder="Ex. email@example.com" @bind-Value="businessModel.BusinessEmail" maxlength="256" />
                     <ValidationMessage For="() => businessModel.BusinessEmail" />
                     <div class="form-check mt-1">
-                        <input type="checkbox" class="form-check-input" checked="@businessModel.BusinessEmailSameAsSignIn" @oninput="SameAsSignInEmailEvent"  maxlength="256" />
+                        <input type="checkbox" class="form-check-input" checked="@businessModel.BusinessEmailSameAsSignIn" @oninput="SameAsSignInEmailEvent" maxlength="256" />
                         <ValidationMessage For="() => businessModel.BusinessEmailSameAsSignIn" />
                         <label class="form-check-label">Same as sign-in email</label>
                     </div>
@@ -96,12 +106,7 @@
             <div class="mb-3">
                 <label class="color-red">*</label><label class="form-label">Business phone number</label>
                 <div class="input-group">
-                    @* <select class="form-select" style="max-width:100px;" @bind="businessModel.BusinessPhoneCode">
-                        <option data-flag="us" value="+1">+1</option>
-                        <option data-flag="in" value="+91">+91</option>
-                        <option data-flag="gb" value="+44">+44</option>
-                    </select> *@
-                    <CountryFlagInput @bind-SelectedCountryCodeIso="@businessModel.BusinessPhoneCode" />
+                    <CountryFlagInput @bind-SelectedCountryCodeIso="businessModel.BusinessPhoneCode" />
                     <InputText class="form-control" placeholder="### ###-####" @bind-Value="businessModel.BusinessPhone" />
                 </div>
                 <ValidationMessage For="() => businessModel.BusinessPhone" />
@@ -146,7 +151,14 @@
                 </p>
                 @foreach (var website_url in businessModel.WebsiteUrls)
                 {
-                    <InputText class="form-control mb-2" @bind-Value="website_url.Url" maxlength="512" />
+                    <div class="d-flex flex-row">
+                        <InputText class="form-control mb-2" @bind-Value="website_url.Url" maxlength="512" />
+                        @if (businessModel.WebsiteUrls.Count() > 1)
+                        {
+                            <span @onclick="@(() => { var model = website_url; RemoveWebsite(model); })" class="ca-gov-icon-close-line" aria-hidden="true"></span>
+                        }
+                    </div>
+
                 }
                 @if (businessModel.WebsiteUrls.Count < 24)
                 {
@@ -240,7 +252,7 @@
 
             <div class="d-flex justify-content-between align-items-center mt-4">
                 <button type="submit" class="btn btn-primary">Create account</button>
-               @*  <button type="button" class="btn btn-secondary" @onclick="ResetForm">Reset</button> *@
+                @*  <button type="button" class="btn btn-secondary" @onclick="ResetForm">Reset</button> *@
             </div>
         </div>
     </EditForm>
@@ -283,7 +295,7 @@
         businessModel.DbaNames = new();
         businessModel.DbaNames.Add(new DbaNamesModel() { Id = new Guid() });
         businessModel.WebsiteUrls = new();
-        businessModel.WebsiteUrls.Add(new WebsiteURLModel(){Id = new Guid()});
+        businessModel.WebsiteUrls.Add(new WebsiteURLModel() { Id = new Guid() });
         //AddTextBox();
 
         businessModel.BusinessPhoneCode = "US";
@@ -335,7 +347,7 @@
             OrganizationName = dbas,
             BusinessEINorTIN = businessModel.EinOrTin,
             PrimaryEmailAddress = businessModel.BusinessEmail,
-            PrimaryPhoneNumber = businessModel.PrimaryPhone,
+            PrimaryPhoneNumber = new PhoneNumberModel { PhoneNumber = businessModel.BusinessPhone, IsoCode = businessModel.BusinessPhoneCode }.ToJson(),
             Address = addressJson,
             AddressFields = new DataBrokerAddressDto { City = businessModel.City, Country = businessModel.Country, State = businessModel.StateProvince, Street = businessModel.StreetAddress, ZipCode = businessModel.PostalCode },
             PrimaryWebSite = urls,
@@ -344,18 +356,20 @@
             PointOfContactFirstName = businessModel.PrimaryFirstName,
             PointOfContactLastName = businessModel.PrimaryLastName,
             PointOfContactEmailAddress = businessModel.PrimaryEmail,
-            PointOfContactPhoneNumber = businessModel.PrimaryPhone,
+            PointOfContactPhoneNumber = new PhoneNumberModel { PhoneNumber = businessModel.PrimaryPhone, IsoCode = businessModel.PrimaryPhoneCode }.ToJson(),
 
             SecondaryFirstName = businessModel.SecondaryFirstName,
             SecondaryLastName = businessModel.SecondaryLastName,
             SecondaryEmailAddress = businessModel.SecondaryEmail,
-            SecondaryPhoneNumber = businessModel.SecondaryPhone
+            SecondaryPhoneNumber = new PhoneNumberModel { PhoneNumber = businessModel.SecondaryPhone, IsoCode = businessModel.SecondaryPhoneCode }.ToJson(),
         };
         var userCreateDto = new DataBrokerUserCreateDto();
         userCreateDto.OrganizationEinTin = businessModel.EinOrTin;
         userCreateDto.LoginEmail = businessModel.BusinessEmail;
         userCreateDto.Databroker = createModel;
         userCreateDto.Databroker.RegistrationDate = DateTime.UtcNow;
+
+
 
         try
         {
@@ -384,6 +398,14 @@
         businessModel = new BusinessModel();
     }
 
+    public class PhoneNumberModel
+    {
+        public string? IsoCode { get; set; }
+        public string? PhoneNumber { get; set; }
+
+        public string ToJson() => System.Text.Json.JsonSerializer.Serialize(this);
+    }
+
     public class WebsiteURLModel
     {
         [JsonIgnore] public Guid Id { get; set; }
@@ -403,7 +425,7 @@
         [Required, EmailAddress] public string BusinessEmail { get; set; }
         public bool BusinessEmailSameAsSignIn { get; set; }
         [Required] public string BusinessPhone { get; set; }
-        public string BusinessPhoneCode { get; set; } 
+        public string BusinessPhoneCode { get; set; }
         [Required] public string StreetAddress { get; set; }
         [Required] public string City { get; set; }
         [Required] public string StateProvince { get; set; }
@@ -433,7 +455,7 @@
         public string TextValue { get; set; }
         // Add other properties as needed
     }
-    
+
 
     public string? GetSignInEmail()
     {
@@ -447,7 +469,8 @@
         if (this.businessModel.BusinessEmailSameAsSignIn)
         {
             this.businessModel.BusinessEmail = GetSignInEmail();
-        } else
+        }
+        else
         {
             this.businessModel.BusinessEmail = string.Empty;
         }
@@ -462,7 +485,8 @@
         if (this.businessModel.PrimaryEmailSameAsBusiness)
         {
             this.businessModel.PrimaryEmail = this.businessModel.BusinessEmail;
-        } else
+        }
+        else
         {
             this.businessModel.PrimaryEmail = string.Empty;
         }
@@ -476,7 +500,8 @@
         if (this.businessModel.SecondaryEmailSameAsBusiness)
         {
             this.businessModel.SecondaryEmail = this.businessModel.BusinessEmail;
-        } else
+        }
+        else
         {
             this.businessModel.SecondaryEmail = string.Empty;
         }
@@ -517,4 +542,16 @@
         StateHasChanged();
     }
 
- }
+    public void RemoveWebsite(WebsiteURLModel website)
+    {
+        this.businessModel.WebsiteUrls.Remove(website);
+        StateHasChanged();
+
+    }
+
+    public void RemoveDbaName(DbaNamesModel dba_name)
+    {
+        this.businessModel.DbaNames.Remove(dba_name);
+        StateHasChanged();
+    }
+}
