@@ -5,16 +5,19 @@
 
 <BlazorBootstrap.Dropdown>
     <BlazorBootstrap.DropdownToggleButton>
-        <span>
+        <span style="display: inline-flex; align-items: center">
             <CountryFlag Country="SelectedCountryFlag" Size="FlagSize.Normal"></CountryFlag> <span>+@PhoneCode</span>
         </span>
 
     </BlazorBootstrap.DropdownToggleButton>
-    <BlazorBootstrap.DropdownMenu>
+    <BlazorBootstrap.DropdownMenu Style="height: 20rem; overflow-y: scroll; width: 20rem;">
         @foreach (var country in DropDownValues)
         {
             <BlazorBootstrap.DropdownItem @onclick="@(() => OnCountrySelected(country))">
-                <CountryFlag Country="@((Country)country.Key)" Size="FlagSize.Normal"></CountryFlag> <span>+@country.Value.phonecode @country.Value.name</span>
+                <span style="display: inline-flex; align-items: center">
+                    <CountryFlag Country="@((Country)country.Key)" Size="FlagSize.Normal"></CountryFlag> <span>+@country.Value.phonecode @country.Value.name</span>
+
+                </span>
             </BlazorBootstrap.DropdownItem>
         }
 

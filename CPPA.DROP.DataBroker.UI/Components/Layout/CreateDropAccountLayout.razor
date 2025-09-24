@@ -1,0 +1,73 @@
+﻿@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Web
+@inject NavigationManager NavigationManager
+
+<Header />
+<div class="page">
+
+
+    <div class="sidebar">
+        <AuthorizeView>
+            <Authorized>
+                <div class="top-row ps-3 navbar navbar-dark">
+                    <div class="container-fluid">
+                        <div class="logo-container" style="cursor: pointer;">
+                            <img src="/Images/CPPA lock.svg" alt="Lock Icon" class="lock-icon" />
+                            <span class="logo-text">DROP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+                <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+                    <nav class="flex-column">
+                        <div class="cppa-nav-item px-3">
+                            <NavLink class="nav-link" href="/logout" Match="NavLinkMatch.All">
+                                <span aria-hidden="true"></span> Exit Drop
+                            </NavLink>
+                        </div>
+                    </nav>
+                </div>
+            </Authorized>
+            <NotAuthorized>
+                <NonAuthNavMenu />
+            </NotAuthorized>
+        </AuthorizeView>
+    </div>
+    @* <div></div> *@
+    <div class="main-content">
+        <div class="page-title-section">
+            <div class="page-title-container">
+                <h1 class="page-title text-left">@currentPageTitle</h1>
+            </div>
+
+        </div>
+        <div class="page-title-accent"></div>
+        <div class="body">
+            <main>
+                <article class="content px-4">
+                    @Body
+                </article>
+            </main>
+        </div>
+
+    </div>
+
+</div>
+<Footer />
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+<GlobalSpinner />
+
+@code
+{
+    private string currentPageTitle = "Data broker portal";
+
+}
