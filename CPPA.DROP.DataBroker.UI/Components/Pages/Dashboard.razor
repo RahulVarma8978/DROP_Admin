@@ -1,4 +1,6 @@
 ﻿@page "/Dashboard"
+@using CPPA.DROP.DataBroker.UI.Components.Layout
+@using CPPA.DROP.DataBroker.UI.Components.UIComponents
 @using BlazorBootstrap
 @using CPPA.DROP.DataBroker.UI.Services
 @using CPPA.DROP.DataBroker.UI.Components.Dashboard;
@@ -7,7 +9,7 @@
 
 @rendermode InteractiveServer
 @attribute [Authorize()]
-
+@layout DashboardLayout
 @inject DataBrokerApiClient DataBrokerApiClient
 @inject AppState AppState
 @inject NavigationManager Navigation
@@ -21,7 +23,7 @@
     @if (AppState.DataBrokerUser != null)
     {
         <h3 class="mb-4 text-center">DROP data broker dashboard</h3>
-        <h1 class="mb-2">@AppState.DataBrokerUser.Databroker.OrganizationName</h1>
+        <h3 class="mb-2">@AppState.DataBrokerUser.Databroker.BusinessName</h3>
 
         <div >
             <div class="mb-4">
