@@ -1147,11 +1147,18 @@
         var tempId = Guid.NewGuid();
         newEmail.TempId = tempId;
         newlyAddedFieldIds.Add(tempId);
+
+        // Add the email to both collections
         formDto.EmailAddresses.Add(newEmail);
         Consumer?.EmailAddresses.Add(newEmail);
+
+        // Reset the adding state and create new instance
         isAddingEmail = false;
+        var emailToVerify = newEmail; // Keep reference to the added email
         newEmail = new();
         formDto.AddUnsavedCount();
+
+        // Initiate verification for the added email (not the new empty instance)
         if (!string.IsNullOrEmpty(emailToSave))
         {
             verificationComponent?.InitiateVerification("email", emailToSave);
@@ -1171,6 +1178,7 @@
         formDto.PhoneNumbers.Add(newPhone);
         Consumer?.PhoneNumbers.Add(newPhone);
         isAddingPhone = false;
+        var phoneToVerify = newPhone; // Keep reference to the added phone
         newPhone = new();
         formDto.AddUnsavedCount();
 
@@ -1643,28 +1651,79 @@
 
     private void ClearVerifyingStates()
     {
+        // Check if any newly added items were removed from Consumer collections during cancellation
+        // and remove them from formDto collections as well
+        var emailsToRemove = formDto.EmailAddresses.Where(e =>
+            e.TempId.HasValue &&
+            newlyAddedFieldIds.Contains(e.TempId.Value) &&
+            !Consumer?.EmailAddresses.Contains(e) == true).ToList();
+
+        var phonesToRemove = formDto.PhoneNumbers.Where(p =>
+            p.TempId.HasValue &&
+            newlyAddedFieldIds.Contains(p.TempId.Value) &&
+            !Consumer?.PhoneNumbers.Contains(p) == true).ToList();
+
+        foreach (var email in emailsToRemove)
+        {
+            formDto.EmailAddresses.Remove(email);
+            if (email.TempId.HasValue)
+            {
+                newlyAddedFieldIds.Remove(email.TempId.Value);
+            }
+        }
+
+        foreach (var phone in phonesToRemove)
+        {
+            formDto.PhoneNumbers.Remove(phone);
+            if (phone.TempId.HasValue)
+            {
+                newlyAddedFieldIds.Remove(phone.TempId.Value);
+            }
+        }
+
+        // Reset to fresh adding state if items were removed
+        if (emailsToRemove.Any())
+        {
+            isAddingEmail = true;
+            newEmail = new();
+        }
+
+        if (phonesToRemove.Any())
+        {
+            isAddingPhone = true;
+            newPhone = new();
+        }
 
         StateHasChanged();
 
         // Notify edit context to trigger validation updates
         if (editContext != null)
         {
+            // Notify field changes for all email addresses (including empty ones after cancellation)
             foreach (var email in Consumer?.EmailAddresses ?? new List<ConsumerEmailDto>())
             {
-                if (!string.IsNullOrEmpty(email.Email))
-                {
-                    var fieldIdentifier = FieldIdentifier.Create(() => email.Email);
-                    editContext.NotifyFieldChanged(fieldIdentifier);
-                }
+                var fieldIdentifier = FieldIdentifier.Create(() => email.Email);
+                editContext.NotifyFieldChanged(fieldIdentifier);
             }
 
+            // Notify field changes for all phone numbers (including empty ones after cancellation)
             foreach (var phone in Consumer?.PhoneNumbers ?? new List<ConsumerPhoneDto>())
             {
-                if (!string.IsNullOrEmpty(phone.PhoneNumber))
-                {
-                    var fieldIdentifier = FieldIdentifier.Create(() => phone.PhoneNumber);
-                    editContext.NotifyFieldChanged(fieldIdentifier);
-                }
+                var fieldIdentifier = FieldIdentifier.Create(() => phone.PhoneNumber);
+                editContext.NotifyFieldChanged(fieldIdentifier);
+            }
+
+            // Also notify for the new items being added (keep input boxes visible, just update values)
+            if (isAddingEmail)
+            {
+                var fieldIdentifier = FieldIdentifier.Create(() => newEmail.Email);
+                editContext.NotifyFieldChanged(fieldIdentifier);
+            }
+
+            if (isAddingPhone)
+            {
+                var fieldIdentifier = FieldIdentifier.Create(() => newPhone.PhoneNumber);
+                editContext.NotifyFieldChanged(fieldIdentifier);
             }
         }
     }

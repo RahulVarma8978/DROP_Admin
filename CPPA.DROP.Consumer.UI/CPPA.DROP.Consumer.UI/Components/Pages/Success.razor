@@ -12,6 +12,7 @@
 @inject SpinnerService SpinnerService
 @inject EmailVerificationApiService EmailVerificationApiService
 @inject SharedRequestService SharedRequestService
+@inject ISubscriptionEmailService SubscriptionEmailService
 @inject IJSRuntime JSRuntime
 @inject PdfGenerationService PdfGenerationService
 @inject NavigationStateService NavigationStateService
@@ -28,14 +29,14 @@
                consumerIdentity="consumerIdentity" />
 
 <div class="eligibility-container">
-    <div  class="whats-next-section">
+    <div class="whats-next-section">
         <h2>You successfully submitted a request to delete your data.</h2>
 
     </div>
 
     @if (requestId != Guid.Empty)
     {
-        <div  class="drop-id-section">
+        <div class="drop-id-section">
             <p>Your DROP ID is <strong>@requestId.ToString("N").ToUpperInvariant()</strong></p>
             <p>You can use this ID to check your <a class="link">DROP status</a>. Be sure to keep this number.</p>
         </div>
@@ -65,11 +66,21 @@
         <div class="email-input-group">
             <label for="confirmationEmail">Email</label>
             <p class="email-description">This email will only be used to send a confirmation of the request. It won't be stored in our system unless you sign up for DROP updates or the CPPA newsletter.</p>
-            <input type="email"
-                   id="confirmationEmail"
-                   class="form-control email-input"
-                   placeholder="Example@email.com"
-                   @bind="confirmationEmail" />
+            <div class="email-input-wrapper">
+                <input type="email"
+                       id="confirmationEmail"
+                       class="form-control email-input"
+                       placeholder="Example@email.com"
+                       @bind="confirmationEmail" />
+
+                @if (emailSent)
+                {
+                    <div class="success-message inline">
+                        <div class="success-icon">✓</div>
+                        <span class="success-text">Email sent</span>
+                    </div>
+                }
+            </div>
 
             @if (showErrorMessage)
             {
@@ -93,13 +104,7 @@
                 </label>
             </div>
         </div>
-            @if (emailSent)
-            {
-                <div class="email-sent-message">
-                    <div class="success-icon">✓</div>
-                    <span class="email-sent-text">Email sent</span>
-                </div>
-            }
+
         @if (showDropRequestMessage)
         {
             <div class="text-danger mt-3 d-flex justify-content-between align-items-start">
@@ -127,7 +132,7 @@
             }
         </div>
 
-        <div class="feedback-text-section" >
+        <div class="feedback-text-section">
             <label for="feedbackText">If you'd like to leave us feedback, enter it in the box below (optional):</label>
             <textarea id="feedbackText"
                       class="form-control feedback-textarea"
@@ -137,6 +142,15 @@
 
 
     </div>
+
+    @if (detailsSubmitted)
+    {
+        <div class="success-message centered">
+            <div class="success-icon">✓</div>
+            <span class="success-text">Details submitted</span>
+        </div>
+    }
+
     <div class="bottom-actions mb-4">
         <button class="submit-btn" @onclick="HandleCompleteSubmit">
             Submit
@@ -171,6 +185,7 @@
     // Feedback section variables
     private int selectedRating = 0;
     private string feedbackText = string.Empty;
+    private bool detailsSubmitted = false;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -265,7 +280,7 @@
             }
         }
     }
-    
+
     private async Task HandleEmailSubmit()
     {
         // Clear previous error messages
@@ -295,17 +310,11 @@
             SpinnerService.Show();
 
             var confirmationMessage = $"Your DROP Request has been submitted successfully! Your request ID is: {requestId.ToString("N").ToUpperInvariant()}. We will process your request and notify you of the status updates.";
-            await EmailVerificationApiService.SendConfirmationEmailAsync(userId, confirmationEmail, confirmationMessage);
+            //await EmailVerificationApiService.SendConfirmationEmailAsync(userId, confirmationEmail, confirmationMessage);
+            await ConsumerApiClient.SendConfirmationEmailAsync(userId, confirmationEmail, confirmationMessage);
             try
             {
-                var subscriptionEmailDto = new SubscriptionemailDTO
-                    {
-                       
-                        EmailAddress = confirmationEmail,
-                        Active = true
-                    };
-
-                await ConsumerApiClient.CreateSubscriptionEmailAsync(subscriptionEmailDto);
+                await SubscriptionEmailService.CreateEncryptedSubscriptionEmailAsync(confirmationEmail, true);
             }
             catch (Exception ex)
             {
@@ -352,6 +361,19 @@
     }
     private async Task HandleCompleteSubmit()
     {
+        // Clear previous error messages
+        showErrorMessage = false;
+        errorMessage = string.Empty;
+
+        // Check if checkboxes are checked but no email is provided
+        if ((dropUpdates || cppaNewsletter) && string.IsNullOrWhiteSpace(confirmationEmail))
+        {
+            showErrorMessage = true;
+            errorMessage = "Please enter email";
+            StateHasChanged();
+            return;
+        }
+
         // Handle email submission if email is provided
         if (!string.IsNullOrWhiteSpace(confirmationEmail))
         {
@@ -362,6 +384,8 @@
         if (selectedRating > 0 || !string.IsNullOrWhiteSpace(feedbackText))
         {
             await UpdateRatingAndFeedback();
+            detailsSubmitted = true;
+            StateHasChanged();
         }
     }
     private async Task NavigateToDropRequest()

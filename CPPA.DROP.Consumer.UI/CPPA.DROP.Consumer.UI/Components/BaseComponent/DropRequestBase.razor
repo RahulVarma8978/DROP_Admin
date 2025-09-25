@@ -46,6 +46,7 @@
     public string? infoBeingVerified;
     public bool isInfoBeingVerified = false;
     public string? currentVerificationChannel;
+    public object? targetBeingVerified; // Track the actual object being verified
 
     [Parameter] public List<ConsumerEmailDto> Emails { get; set; } = new();
     [Parameter] public List<ConsumerPhoneDto> Phones { get; set; } = new();
@@ -153,35 +154,35 @@
             {
                 ConsumerGuid = formDto.ConsumerGuid,
                 Names = formDto.Names
-                            .Where(name => !string.IsNullOrWhiteSpace(name.FirstName) && !string.IsNullOrWhiteSpace(name.LastName))
-                            .ToList(),
+                                .Where(name => !string.IsNullOrWhiteSpace(name.FirstName) && !string.IsNullOrWhiteSpace(name.LastName))
+                                .ToList(),
 
                 DateOfBirth = formDto.DateOfBirth,
 
                 ZipCodes = formDto.ZipCodes
-                            .Where(zip => !string.IsNullOrWhiteSpace(zip.ZipCode))
-                            .ToList(),
+                                .Where(zip => !string.IsNullOrWhiteSpace(zip.ZipCode))
+                                .ToList(),
 
                 EmailAddresses = formDto.EmailAddresses
-                            .Where(email => !string.IsNullOrWhiteSpace(email.Email))
-                            .ToList(),
+                                .Where(email => !string.IsNullOrWhiteSpace(email.Email))
+                                .ToList(),
 
                 PhoneNumbers = formDto.PhoneNumbers
-                            .Where(phone => !string.IsNullOrWhiteSpace(phone.PhoneNumber))
-                            .ToList(),
+                                .Where(phone => !string.IsNullOrWhiteSpace(phone.PhoneNumber))
+                                .ToList(),
 
                 DeviceIdentifiers = formDto.DeviceIdentifiers
-                            .Where(device => !string.IsNullOrWhiteSpace(device.DeviceIdentifier))
-                            .ToList(),
-                MAIDs = formDto.MAIDs
-                                .Where(maid => !string.IsNullOrWhiteSpace(maid.MAID))
+                                .Where(device => !string.IsNullOrWhiteSpace(device.DeviceIdentifier))
                                 .ToList(),
-                VINs = formDto.VINs
-                                    .Where(vin => !string.IsNullOrWhiteSpace(vin.VIN))
+                MAIDs = formDto.MAIDs
+                                    .Where(maid => !string.IsNullOrWhiteSpace(maid.MAID))
                                     .ToList(),
+                VINs = formDto.VINs
+                                        .Where(vin => !string.IsNullOrWhiteSpace(vin.VIN))
+                                        .ToList(),
                 TVIDs = formDto.TVIDs
-                                            .Where(tvid => !string.IsNullOrWhiteSpace(tvid.TVID))
-                                            .ToList(),
+                                                .Where(tvid => !string.IsNullOrWhiteSpace(tvid.TVID))
+                                                .ToList(),
 
                 AuthorizedAgent = formDto.AuthorizedAgent
             };
@@ -326,6 +327,7 @@
         currentVerificationChannel = channel;
 
         var target = FindTarget(channel, contact);
+        targetBeingVerified = target; // Store reference to the target object
 
         if (target is ConsumerEmailDto email)
         {
@@ -430,8 +432,45 @@
 
     public async Task CancelVerification()
     {
+        // Clear the field value in the DTO when canceling verification
+        if (targetBeingVerified != null)
+        {
+            if (targetBeingVerified is ConsumerEmailDto email)
+            {
+                // Check if this is a newly added item (has TempId but no DbId)
+                if (email.DbId == null && email.TempId.HasValue)
+                {
+                    // Remove newly added item from collections
+                    Emails.Remove(email);
+                }
+                else
+                {
+                    // For existing items, just clear the value
+                    email.Email = string.Empty;
+                    email.SetIsVerified(VerificationStatus.UNVERIFIED);
+                }
+            }
+            else if (targetBeingVerified is ConsumerPhoneDto phone)
+            {
+                // Check if this is a newly added item (has TempId but no DbId)
+                if (phone.DbId == null && phone.TempId.HasValue)
+                {
+                    // Remove newly added item from collections
+                    Phones.Remove(phone);
+                }
+                else
+                {
+                    // For existing items, just clear the value
+                    phone.PhoneNumber = string.Empty;
+                    phone.SetIsVerified(VerificationStatus.UNVERIFIED);
+                }
+            }
+        }
+
+        // Reset tracking variables
         isInfoBeingVerified = false;
-        infoBeingVerified = null; // This resets the tracking
+        infoBeingVerified = null;
+        targetBeingVerified = null;
 
         // Hide any open modals
         if (consentModal != null)

@@ -10,6 +10,7 @@ using CPPA.Domain.Entities.Consumer;
 using CPPA.Infrastructure.Identity;
 using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
+using CPPA.SharedKernel.Requests;
 using CPPA.SharedKernel.Results;
 using Microsoft.AspNetCore.Components.Authorization;
 using Newtonsoft.Json;
@@ -673,5 +674,19 @@ namespace CPPA.DROP.Consumer.UI.Services
             return newItems;
         }
 
+        public virtual async Task SendConfirmationEmailAsync(string userId, string email, string message)
+        {
+            var requestBody = new ConfirmationEmailRequest { UserId = userId, Email = email, Message = message };
+            //var response = await _httpClient.PostAsJsonAsync($"{_baseUrl}email-verification/send-confirmation", requestBody);
+            var response = await SendRequestAsync(HttpMethod.Post, $"email-verification/send-confirmation", requestBody);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorMessage = GenerateErrorMessage(response);
+                _logger.LogError(errorMessage);
+
+                throw new ArgumentException(errorMessage);
+            }
+        }
     }
 }

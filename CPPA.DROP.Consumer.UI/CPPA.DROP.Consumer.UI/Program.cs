@@ -73,6 +73,8 @@ builder.Services.AddSingleton<NavigationStateService>();
 builder.Services.AddSingleton<EmailService>();
 builder.Services.AddSingleton<PageTitleService>();
 builder.Services.AddScoped<PdfGenerationService>();
+builder.Services.AddScoped<IEmailEncryptionService, EmailEncryptionService>();
+builder.Services.AddScoped<ISubscriptionEmailService, SubscriptionEmailService>();
 builder.Services.ConfigureCookieOidcRefresh(CookieAuthenticationDefaults.AuthenticationScheme, oidcConfig.Instance!);
 builder.Services.AddServerSideBlazor();
 
