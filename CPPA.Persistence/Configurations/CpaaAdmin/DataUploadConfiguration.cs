@@ -19,7 +19,16 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
             b.Property(x => x.UpdatedRecordCount).IsRequired();
             b.Property(x => x.RejectedRecordCount).IsRequired();
 
-            b.Property(x => x.UploadedAt).HasColumnType("datetime2(3)").IsRequired();
+            b.Property(x => x.UploadedAt)
+            .IsRequired()
+            .HasColumnType("datetime2(3)")
+            .HasDefaultValueSql("SYSUTCDATETIME()");
+
+            b.Property(x => x.ProcessedAt)
+             .HasColumnType("datetime2(3)");
+
+            b.Property(x => x.Status).IsRequired();
+
             b.Property(x => x.RowVersion)
              .IsRowVersion()
              .IsConcurrencyToken();

@@ -155,6 +155,46 @@ namespace CPPA.DROP.DataBroker.API.Controllers
         //    }
         //}
 
+        [HttpPost("datapush/{mode}")]
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(1_500_000_000)]                  
+        [RequestFormLimits(MultipartBodyLengthLimit = 1_500_000_000)]
+        public async Task<IActionResult> UploadAsync([FromRoute] string mode, [FromForm] List<IFormFile> files, CancellationToken ct)
+        {
+            var dataBrokerId = HttpContext.Items["DataBrokerId"]?.ToString();
+            var dataBrokerKeyId = HttpContext.Items["DataBrokerKeyId"]?.ToString();
+
+            if (string.IsNullOrEmpty(dataBrokerId) || string.IsNullOrEmpty(dataBrokerKeyId))
+                return Unauthorized();
+
+            var isNew =
+                string.Equals(mode, "new", StringComparison.OrdinalIgnoreCase) ? true :
+                string.Equals(mode, "amend", StringComparison.OrdinalIgnoreCase) ? false :
+                (bool?)null;
+
+            if (isNew is null)
+                return BadRequest("Mode must be either 'new' or 'amend'.");
+
+            if (files is null || files.Count == 0)
+                return BadRequest("No files were provided.");
+
+            var formFiles = new FormFileCollection();
+            foreach (var f in files)
+                formFiles.Add(f);
+
+            var command = new UploadDataPushFilesCommand(Guid.Parse(dataBrokerId), isNew.Value, formFiles);
+            var result = await _mediator.Send(command, ct);
+
+            return Ok(new
+            {
+                mode = isNew.Value ? "new" : "amend",
+                acceptedCount = result.Accepted.Count,
+                rejectedCount = result.Rejected.Count,
+                accepted = result.Accepted,   
+                rejected = result.Rejected   
+            });
+        }
+
         [HttpGet("downloadCSV")]
         public async Task<IActionResult> DownloadCSV(CancellationToken cancellationToken)
         {

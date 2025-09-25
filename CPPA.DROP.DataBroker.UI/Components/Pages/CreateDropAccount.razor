@@ -93,7 +93,7 @@
             <div class="row">
                 <div class="">
                     <label class="color-red">*</label> <label class="form-label">Business email address</label>
-                    <InputText class="form-control" placeholder="Ex. email@example.com" @bind-Value="businessModel.BusinessEmail" maxlength="256" />
+                    <InputText class="form-control" placeholder="Ex. email@email.com" @bind-Value="businessModel.BusinessEmail" maxlength="256" />
                     <ValidationMessage For="() => businessModel.BusinessEmail" />
                     <div class="form-check mt-1">
                         <input type="checkbox" class="form-check-input" checked="@businessModel.BusinessEmailSameAsSignIn" @oninput="SameAsSignInEmailEvent" maxlength="256" />
@@ -129,7 +129,7 @@
                 </div>
                 <div class="col-md-4">
                     <label class="color-red">*</label><label class="form-label">ZIP/postal code</label>
-                    <InputText class="form-control" placeholder="ZIP/postal code" @bind-Value="businessModel.PostalCode" maxlength="256" />
+                    <InputText class="form-control"  @bind-Value="businessModel.PostalCode" maxlength="256" />
                 </div>
             </div>
 
@@ -168,8 +168,8 @@
 
             <hr />
 
-            <h4>Contact information</h4>
-            <p class="small text-muted">Primary point of contact</p>
+            <h3>Contact information</h3>
+            <p class="font-size-20 text-muted bold">Primary point of contact</p>
 
             <div class="row mb-2">
                 <div class="col-md-6">
