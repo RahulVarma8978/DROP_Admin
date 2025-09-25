@@ -32,7 +32,7 @@ namespace CPPA.DROP.DataBroker.API.Middleware
 
             var path = context.Request.Path.Value;
 
-            if (path.StartsWith("/api/data/download") || path.StartsWith("/api/data/ExportData"))
+            if (path.StartsWith("/api/data/download") || path.StartsWith("/api/data/datapush"))
             {
                 var apiKey = context.Request.Headers["X-API-KEY"].FirstOrDefault();
 
