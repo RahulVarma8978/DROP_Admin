@@ -232,9 +232,7 @@ namespace CPPA.Application.Common.CQRS.Consumer
             {
                 var workItemsQuery = await _workItemsRepository.GetQueryable();
                 var statusQuery = await _deletionStatusRepository.GetQueryable();
-                var excludedDataBrokerQuery = await _dropRequestExcludedDataBrokerRepository.GetQueryable();
                 
-
                 var workItemRows = await workItemsQuery
                     .Where(w => w.RequestId == request.RequestId)
                     .Include(w => w.DataBroker)
@@ -242,45 +240,30 @@ namespace CPPA.Application.Common.CQRS.Consumer
                     {
                         w.DataBroker.Id,
                         w.Status, // tinyint 1..4
-                        w.DataBroker.OrganizationName,
+                        w.DataBroker.BusinessName,
                         w.CreatedAtUtc,
                         
                     })
                     .ToListAsync(cancellationToken);
 
-                // Get excluded data brokers
-                var excludedDataBrokers = await excludedDataBrokerQuery
-                    .Where(x => x.DropRequestId == request.RequestId)
-                    .Include(x => x.DataBroker)
-                    .Select(x => new { x.DataBrokerId, x.DataBroker.OrganizationName, x.UpdatedAt, x.CreatedAt })
-                    .ToListAsync(cancellationToken);
-
-                //// Get the exempted status description
-                var exemptedStatusDescription = await statusQuery
-                    .Where(s => s.Id == DeletionStatusIds.Exempted)
-                    .Select(s => s.StatusDescription)
-                    .FirstOrDefaultAsync(cancellationToken);
-
-
-
-
-
                 // priority map
 
-                const int DELETED = 1;
-                const int OPTED_OUT = 2;
-                const int NOT_FOUND = 3;
-                const int PENDING = 4;
+                const int PENDING = 1;
+                const int EXEMPTED = 2;
+                const int DELETED = 3;
+                const int OPTED_OUT = 4;
+                const int NOT_FOUND = 5;
+                
 
                 var perBroker = workItemRows
-                    .GroupBy(r => new { r.Id, r.OrganizationName })
+                    .GroupBy(r => new { r.Id, r.BusinessName })
                     .Select(g =>
                     {
                         var priorityStatus = g.OrderBy(x => x.Status).First(); // lower = higher priority
                         return new
                         {
                             g.Key.Id,
-                            g.Key.OrganizationName,
+                            g.Key.BusinessName,
                             priorityStatus.Status,
                             priorityStatus.CreatedAtUtc
                             
@@ -293,6 +276,7 @@ namespace CPPA.Application.Common.CQRS.Consumer
                 int optedOutCount = 0;
                 int notFoundCount = 0;
                 int pendingCount = 0;
+                int exemptedCount = 0;
                 var details = new List<DataBrokerDeletionStatusDetails>();
 
 
@@ -300,50 +284,40 @@ namespace CPPA.Application.Common.CQRS.Consumer
                 {
                     switch (b.Status)
                     {
+                        case PENDING: pendingCount++; break;
+                        case EXEMPTED: exemptedCount++; break;
                         case DELETED: deletedCount++; break;
                         case OPTED_OUT: optedOutCount++; break;
                         case NOT_FOUND: notFoundCount++; break;
-                        case PENDING: pendingCount++; break;
+                        
                     }
 
                     var statusText = b.Status switch
                     {
+                        PENDING => "Pending",
+                        EXEMPTED => "Exempted",
                         DELETED => "Deleted",
                         OPTED_OUT => "Opted Out",
-                        NOT_FOUND => "Not Found",
-                        PENDING => "Pending",
-                        
+                        NOT_FOUND => "Not Found" 
                     };
 
                     details.Add(new DataBrokerDeletionStatusDetails
                     {
-                        DatabrokerName = b.OrganizationName,
+                        DatabrokerName = b.BusinessName,
                         DeletionStatus = statusText,
                         DateUpdated = b.CreatedAtUtc
                     });
                 }
-
-
-
-
-                foreach (var excludedBroker in excludedDataBrokers)
-                {
-                    details.Add(new DataBrokerDeletionStatusDetails
-                    {
-                        DatabrokerName = excludedBroker.OrganizationName,
-                        DeletionStatus = exemptedStatusDescription,
-                        DateUpdated = excludedBroker.UpdatedAt ?? excludedBroker.CreatedAt
-                    });
-                }
-
+                
                 return new DataBrokerDeletionStatusCountDto
                 {
                     RequestId = request.RequestId,
                     TotalDataBrokers = perBroker.Count,
+                    Pending = pendingCount,
+                    Exempted = exemptedCount,
                     Deleted = deletedCount,
                     OptedOut = optedOutCount,
                     NotFound = notFoundCount,
-                    Pending = pendingCount,
                     details = details
                 };
 

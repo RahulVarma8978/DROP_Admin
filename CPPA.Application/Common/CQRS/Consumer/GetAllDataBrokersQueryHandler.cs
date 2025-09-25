@@ -58,7 +58,7 @@ namespace CPPA.Application.Common.CQRS.Consumer
                     .Select(db => new
                     {
                         DatabrokerId = db.Id,
-                        DatabrokerName = db.OrganizationName,
+                        DatabrokerName = db.BusinessName,
                         PrimaryWebsite = db.PrimaryWebSite,
                         DropRequestStatus = dropRequestStatusQuery
                             .Where(drs => drs.DataBrokerId == db.Id)
