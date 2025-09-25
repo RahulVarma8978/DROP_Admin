@@ -1,0 +1,35 @@
+﻿@page "/ExistingAccount"
+@using CPPA.DROP.DataBroker.UI.Components.Layout
+@attribute [Authorize()]
+@layout CreateDropAccountLayout
+@rendermode InteractiveServer
+@inject NavigationManager NavigationManager
+
+<PageTitle>Existing account</PageTitle>
+
+<div class="container">
+    <div class="text-left">
+        <h2>Existing account</h2>
+    </div>
+    <div class="text-left">
+        This email is already associated with an account. Each business only has one account. 
+    </div>
+
+    <div>
+        <h3>
+            <strong>What you can do</strong>
+        </h3>
+        <ul>
+            <li><p><a href="/">Sign in</a> using the business existing DROP account.</p></li>
+            <li>
+                <p>If you believe there may have been a mistake, you may go back and retry the <a href="/CreateDropAccount">Account registration</a></p>
+            </li>
+            <li>
+                <p>If you continue to have issues accessing your account, you can <a href="/Contact">contact us</a></p>
+            </li>
+            
+        </ul>
+       </div>
+</div>
+
+
