@@ -308,8 +308,8 @@ namespace CPPA.Application.Common.CQRS.Consumer
                         DateUpdated = b.CreatedAtUtc
                     });
                 }
-                
-                return new DataBrokerDeletionStatusCountDto
+
+                DataBrokerDeletionStatusCountDto returnObj = new DataBrokerDeletionStatusCountDto
                 {
                     RequestId = request.RequestId,
                     TotalDataBrokers = perBroker.Count,
@@ -320,7 +320,7 @@ namespace CPPA.Application.Common.CQRS.Consumer
                     NotFound = notFoundCount,
                     details = details
                 };
-
+                return returnObj;
             }
             catch (Exception ex)
             {
