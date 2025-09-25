@@ -260,10 +260,24 @@
         }
     }
 
+
+
+
+
+    // OnClick for Login.gov button
     private async Task LoginUser(string configSection)
     {
         try
         {
+
+            // Check if login.gov button was clicked (I'm doing it here because the onlick of the button directly calls this method)
+            // The "Use PII" button is tracked in the ContinueToGateway method after consent is given
+            if (configSection == AuthOptions[1].ConfigSection)
+            {
+                await JSRuntime.InvokeVoidAsync("trackEvent", "login_gov_used", null);
+            }
+
+
             // Get the scheme from the config section in secrets.json
             var scheme = Configuration[$"{configSection}:AuthnScheme"];
 
@@ -371,6 +385,7 @@
         if (consentChecked)
         {
             showConsentModal = false;
+            await JSRuntime.InvokeVoidAsync("trackEvent", "Use_PII_used", null);
             await LoginUser(AuthOptions[0].ConfigSection);
         }
         else
