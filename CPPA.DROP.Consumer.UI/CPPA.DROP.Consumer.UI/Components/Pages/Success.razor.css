@@ -2,7 +2,7 @@
     max-width: 835px;
     min-height: 100vh;
     margin-left: 26px;
-    margin-top:-50px;
+    margin-top: -50px;
 }
 
 .success-header {
@@ -191,6 +191,7 @@
     text-decoration: underline;
     text-decoration-color: #28a745;
 }
+
 .rating-emojis {
     margin-bottom: 15px;
 }
@@ -198,6 +199,7 @@
 .feedback-text-section {
     margin-bottom: 30px;
 }
+
 .bottom-actions {
     display: flex;
     gap: 30px;
@@ -205,7 +207,7 @@
     margin-bottom: 20px;
 }
 
-.submit-btn,.review-profile-btn {
+.submit-btn, .review-profile-btn {
     background-color: #046B99;
     color: white;
     padding: 14px 28px;
@@ -220,6 +222,7 @@
     .review-profile-btn:hover {
         background-color: #035a7f;
     }
+
 .link-primary a {
     color: #046B99 !important;
     text-decoration: underline;
@@ -232,6 +235,7 @@
     border: 1px solid #f5c6cb;
     border-radius: 6px;
 }
+
 .processing-message {
     border-radius: 4px;
     padding: 15px;
@@ -264,19 +268,79 @@
     .email-input-group {
         display: none;
     }
+
     .checkbox-group {
         display: none;
     }
 }
 
 
+/* Email input wrapper */
+.email-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Common success message styles */
+.success-message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #28a745;
+    font-weight: 500;
+}
+
+    /* Inline success message (for email sent) */
+    .success-message.inline {
+        font-size: 14px;
+        gap: 5px;
+    }
+
+        .success-message.inline .success-icon {
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+        }
+
+    /* Centered success message (for details submitted) */
+    .success-message.centered {
+        font-size: 16px;
+        margin-bottom: 15px;
+        justify-content: flex-start;
+    }
+
+        .success-message.centered .success-icon {
+            width: 24px;
+            height: 24px;
+            font-size: 14px;
+        }
+
+/* Common success text styling */
+.success-text {
+    color: #28a745;
+    text-decoration:underline
+}
+
+/* Update existing success-icon to be more generic */
+.success-message .success-icon {
+    background-color: #28a745;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
 @media (max-width: 640.98px) {
     .bottom-actions {
         flex-direction: column;
         align-items: flex-start;
     }
-    .eligibility-container{
-        margin-top:0;
+
+    .eligibility-container {
+        margin-top: 0;
     }
 }
-
