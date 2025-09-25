@@ -51,6 +51,7 @@ namespace CPPA.Persistence.Contexts
         public DbSet<Complaint> Complaints { get; set; }
         public DbSet<DataExport> DataExports { get; set; }
         public DbSet<DataUpload> DataUploads { get; set; }
+        public DbSet<DataAmend> DataAmends { get; set; }
         public DbSet<Subscriptionemail> Subscriptionemails { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
