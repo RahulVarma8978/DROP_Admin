@@ -149,6 +149,15 @@
 
 
 
+    <!-- Google Tag Manager event calling -->
+    <script>
+        window.trackEvent = function (eventName, eventParams) {
+            gtag('event', eventName, eventParams);
+        };
+    </script>
+
+
+
 </body>
 
 </html>
