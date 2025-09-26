@@ -365,7 +365,7 @@
         };
         var userCreateDto = new DataBrokerUserCreateDto();
         userCreateDto.OrganizationEinTin = businessModel.EinOrTin;
-        userCreateDto.LoginEmail = businessModel.BusinessEmail;
+        userCreateDto.LoginEmail = sign_in_email;
         userCreateDto.Databroker = createModel;
         userCreateDto.Databroker.RegistrationDate = DateTime.UtcNow;
 
