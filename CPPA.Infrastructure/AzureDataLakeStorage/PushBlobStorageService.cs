@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 
 namespace CPPA.Infrastructure.AzureDataLakeStorage
 {
-    public class PushBlobStorageService : IBlobStorageService
+    public class PushBlobStorageService : IPushStorageService
     {
         private readonly BlobContainerClient _container;
         private readonly string _dir;
