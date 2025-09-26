@@ -113,7 +113,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return BadRequest(ex.Message);
             }
         }
-
+        
         [HttpPost("send-confirmation")]
         public async Task<IActionResult> SendConfirmationEmail([FromBody] ConfirmationEmailRequest request)
         {

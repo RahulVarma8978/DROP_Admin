@@ -1249,6 +1249,8 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return StatusCode(500, new { message = "An error occurred while fetching data broker status", error = ex.Message });
             }
         }
+
+        [AllowAnonymous]
         [HttpPost("CreateComplaint")]
         public async Task<IActionResult> CreateComplaint(ComplaintDto complaintDto, CancellationToken cancellationToken)
         {
@@ -1343,7 +1345,6 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 var allBrokersCount = await _mediator.Send(new GetAllDataBrokerCountQuery(requestId), cancellationToken);
                 var countsByStatus = await _mediator.Send(new GetDataBrokerDeletionStatusCountQuery(requestId), cancellationToken);
                 countsByStatus.TotalDataBrokers = allBrokersCount.TotalDataBrokers;
-                countsByStatus.Exempted = allBrokersCount.ExcludedDataBrokers;
 
                 await _messageBusService.PublishAsync(
                 message: $"DropRequestStatusesSummaryFetched|RequestId:{requestId}|{_actor}",
@@ -1436,6 +1437,8 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return StatusCode(500, new { message = "An error occurred while updating drop request feedback", error = ex.Message });
             }
         }
+
+        [AllowAnonymous]
         [HttpGet("GetDropRequestInfo/{dropRequestId:guid}")]
         public async Task<IActionResult> GetDropRequestInfo(Guid dropRequestId, CancellationToken cancellationToken)
         {
