@@ -336,7 +336,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     }
                 }
 
-                var result = $"{insertCount} databrokers selection updated & {deleteCount} databrokers unselection updated";
+                var result = $"{deleteCount} databrokers selection updated & {insertCount} databrokers unselection updated";
                 await _messageBusService.PublishAsync(
                         message: $"ExcludedDataBrokersUpdated|{_actor}",
                         payload: new
