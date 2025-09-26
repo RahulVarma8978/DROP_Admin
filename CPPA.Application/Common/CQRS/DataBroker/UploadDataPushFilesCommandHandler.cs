@@ -14,14 +14,14 @@ namespace CPPA.Application.Common.CQRS.DataBroker
         private readonly IGenericRepository<DataExport> _exportRepo;
         private readonly IGenericRepository<DataUpload> _uploadRepo;
         private readonly IGenericRepository<DataAmend> _amendRepo;
-        private readonly IBlobStorageService _pushBlob;     // bound to container "databroker-push"
+        private readonly IPushStorageService _pushBlob;     // bound to container "databroker-push"
         private readonly Guid _statusUploaded = DataUploadStatusCodeIds.uploaded;     
 
         public UploadDataPushFilesHandler(
             IGenericRepository<DataExport> exportRepo,
             IGenericRepository<DataUpload> uploadRepo,
             IGenericRepository<DataAmend> amendRepo,
-            IBlobStorageService pushBlobStorageService)
+            IPushStorageService pushBlobStorageService)
         {
             _exportRepo = exportRepo;
             _uploadRepo = uploadRepo;

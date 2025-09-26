@@ -174,7 +174,7 @@ builder.Services.AddTransient<IZendeskService, ZendeskService>();
 builder.Services.AddHostedService<ServiceBusLogSubscriber>();
 
 builder.Services.Configure<CPPA.Infrastructure.AzureDataLakeStorage.DataPushOptions>(builder.Configuration.GetSection("DataPushOptions"));
-builder.Services.AddSingleton<IBlobStorageService, CPPA.Infrastructure.AzureDataLakeStorage.PushBlobStorageService>();
+builder.Services.AddSingleton<IPushStorageService, CPPA.Infrastructure.AzureDataLakeStorage.PushBlobStorageService>();
 
 // DataExport
 // Register a singleton channel for work items
