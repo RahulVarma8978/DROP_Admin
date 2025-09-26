@@ -68,6 +68,7 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<UpdateEntityCommandTracking<DropRequest, DropRequestUpdateDto>, Unit>, UpdateEntityCommandTrackingHandler<DropRequest, DropRequestUpdateDto>>();
 
             services.AddScoped<IRequestHandler<GenericQueryList<DataBrokerUser, DataBrokerUserDto>, DataBrokerUserDto>, GenericQueryListHandler<DataBrokerUser, DataBrokerUserDto>>();
+            services.AddScoped<IRequestHandler<GenericQueryList<DataBroker, DataBrokerDto>, DataBrokerDto>, GenericQueryListHandler<DataBroker, DataBrokerDto>>();
             services.AddScoped<IRequestHandler<GenericQueryList<DropRequest, DropRequestReadDto>, DropRequestReadDto>, GenericQueryListHandler<DropRequest, DropRequestReadDto>>();
             services.AddScoped<IRequestHandler<GenericQueryList<FinancialYear, FinancialYearDto>, FinancialYearDto>, GenericQueryListHandler<FinancialYear, FinancialYearDto>>();
             services.AddScoped<IRequestHandler<GenericQuery<DataBrokerUser, DataBrokerUserDto>, DataBrokerUserDto>, GenericQueryHandler<DataBrokerUser, DataBrokerUserDto>>();
