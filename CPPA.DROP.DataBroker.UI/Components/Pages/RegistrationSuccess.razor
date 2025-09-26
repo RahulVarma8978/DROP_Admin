@@ -1,7 +1,7 @@
-﻿
-@page "/RegistrationSuccess"
+﻿@page "/RegistrationSuccess"
+@using CPPA.DROP.DataBroker.UI.Components.Layout
 @attribute [Authorize()]
-
+@layout CreateDropAccountLayout
 @rendermode InteractiveServer
 @inject NavigationManager NavigationManager
 
@@ -49,11 +49,15 @@
             </li>
         </ul>
     </div>
-    <div class="row text-left mt-3">
+    
+    <div >
         <div class="text-left">
-            <button class="btn btn-primary" @onclick="AccountHome">Account Home</button>
+            <button class="btn btn-primary" @onclick="AccountHome">Go to DROP home</button>
         </div>
+            
     </div>
+    
+    
 </div>
 
 @code {
