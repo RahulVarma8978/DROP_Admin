@@ -1345,7 +1345,6 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 var allBrokersCount = await _mediator.Send(new GetAllDataBrokerCountQuery(requestId), cancellationToken);
                 var countsByStatus = await _mediator.Send(new GetDataBrokerDeletionStatusCountQuery(requestId), cancellationToken);
                 countsByStatus.TotalDataBrokers = allBrokersCount.TotalDataBrokers;
-                countsByStatus.Exempted = allBrokersCount.ExcludedDataBrokers;
 
                 await _messageBusService.PublishAsync(
                 message: $"DropRequestStatusesSummaryFetched|RequestId:{requestId}|{_actor}",

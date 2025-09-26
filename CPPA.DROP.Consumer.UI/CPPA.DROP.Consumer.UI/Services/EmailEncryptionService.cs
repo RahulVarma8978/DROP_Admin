@@ -17,7 +17,7 @@ namespace CPPA.DROP.Consumer.UI.Services
         public EmailEncryptionService(IConfiguration configuration, ILogger<EmailEncryptionService> logger)
         {
             _logger = logger;
-            _encryptionKey = configuration["EmailEncryption:Key"]; // 32 chars for AES-256
+            _encryptionKey = configuration["ConsumerEmailEncryptionKey"]; // 32 chars for AES-256
 
             // Ensure key is exactly 32 characters for AES-256
             if (_encryptionKey.Length != 32)

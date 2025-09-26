@@ -207,7 +207,7 @@
     margin-bottom: 20px;
 }
 
-.submit-btn, .review-profile-btn {
+.submit-btn{
     background-color: #046B99;
     color: white;
     padding: 14px 28px;
@@ -219,9 +219,17 @@
     min-width: 150px;
 }
 
-    .review-profile-btn:hover {
-        background-color: #035a7f;
-    }
+.review-profile-btn {
+    background-color: #E8EBEE;
+    color: #046B99;
+    border: 1px solid #046B99;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    font-size: 1rem;
+    min-width: 150px;
+}
 
 .link-primary a {
     color: #046B99 !important;
