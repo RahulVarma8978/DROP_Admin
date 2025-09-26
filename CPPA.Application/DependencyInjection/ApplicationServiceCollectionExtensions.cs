@@ -150,6 +150,9 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<DeleteEntityCommand<ConsumerZipCode>, Unit>, DeleteEntityCommandHandler<ConsumerZipCode>>();
             services.AddScoped<IRequestHandler<DeleteEntityCommand<ConsumerDevice>, Unit>, DeleteEntityCommandHandler<ConsumerDevice>>();
             services.AddScoped<IRequestHandler<DeleteEntityCommand<ConsumerAgent>, Unit>, DeleteEntityCommandHandler<ConsumerAgent>>();
+           
+            services.AddScoped<IRequestHandler<ListEntitiesQuery<CommunicationTemplate, CommunicationTemplateReadDto>, PaginatedResult<CommunicationTemplateReadDto>>, ListEntitiesQueryHandler<CommunicationTemplate, CommunicationTemplateReadDto>>();
+            services.AddScoped<IRequestHandler<GetEntityByIdQuery<CommunicationTemplate, CommunicationTemplateReadDto>, CommunicationTemplateReadDto>, GetEntityByIdQueryHandler<CommunicationTemplate, CommunicationTemplateReadDto>>();
 
             services.AddScoped<IRequestHandler<DownloadNextDataExportCommand, DataExportDto>, DownloadNextDataExportCommandHandler>();
 

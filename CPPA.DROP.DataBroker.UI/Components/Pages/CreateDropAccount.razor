@@ -62,13 +62,13 @@
                 @foreach (var dba in businessModel.DbaNames)
                 {
                     <div class="d-flex flex-row">
-                            <InputText class="form-control mb-2" @bind-Value="dba.Name" maxlength="256" />
+                        <InputText class="form-control mb-2" @bind-Value="dba.Name" maxlength="256" />
 
-                            @if (businessModel.DbaNames.Count() > 1)
-                            {
-                                    <span @onclick="@(() => { var model = dba; RemoveDbaName(model); })" class="ca-gov-icon-close-line" aria-hidden="true"></span>
-                            }
-                        </div>
+                        @if (businessModel.DbaNames.Count() > 1)
+                        {
+                            <span @onclick="@(() => { var model = dba; RemoveDbaName(model); })" class="ca-gov-icon-close-line" aria-hidden="true"></span>
+                        }
+                    </div>
                 }
 
                 @if (businessModel.DbaNames.Count < 16)
@@ -129,7 +129,7 @@
                 </div>
                 <div class="col-md-4">
                     <label class="color-red">*</label><label class="form-label">ZIP/postal code</label>
-                    <InputText class="form-control"  @bind-Value="businessModel.PostalCode" maxlength="256" />
+                    <InputText class="form-control" @bind-Value="businessModel.PostalCode" maxlength="256" />
                 </div>
             </div>
 
@@ -375,14 +375,17 @@
         {
             var response = await DataBorkerApiClient.CreateDataBrokerUserAsync(userCreateDto);
 
-            if (response == Guid.Empty)
+            if (response.Success)
             {
-                // Navigate to the success page
-                NavigationManager.NavigateTo("/error");
+                NavigationManager.NavigateTo("/RegistrationSuccess");
+            }
+            else if (response.BusinessEmailAlreadyExist)
+            {
+                NavigationManager.NavigateTo("/ExistingAccount");
             }
             else
             {
-                NavigationManager.NavigateTo("/RegistrationSuccess");
+                NavigationManager.NavigateTo("/error");
             }
         }
         catch

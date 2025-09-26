@@ -41,7 +41,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
         public async Task<DataBrokerUserDto> GetDataBrokerUserAsync()
         {
-           // var client = _httpClientFactory.CreateClient("DataBrokerApi");
+            // var client = _httpClientFactory.CreateClient("DataBrokerApi");
             //var accessToken = await _tokenAcquisition.GetAccessTokenForAppAsync(_configuration.GetValue<string>("Api:Scopes"));
             //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
@@ -52,8 +52,8 @@ namespace CPPA.DROP.DataBroker.UI.Services
             // var response = await client.GetAsync($"api/databroker/user");
 
 
-            var response = await _downstreamApi.CallApiForUserAsync("DataBrokerApi", 
-                options => 
+            var response = await _downstreamApi.CallApiForUserAsync("DataBrokerApi",
+                options =>
                 {
 
                     options.RelativePath = "api/databroker/user";
@@ -98,7 +98,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
         }
 
-        public async Task<Guid> CreateDataBrokerUserAsync(DataBrokerUserCreateDto dataBrokerUserDto)
+        public async Task<DataBrokerUserCreateResponseDto> CreateDataBrokerUserAsync(DataBrokerUserCreateDto dataBrokerUserDto)
         {
             //var client = _httpClientFactory.CreateClient("DataBrokerApi");
             //var accessToken = await _tokenAcquisition.GetAccessTokenForAppAsync(_configuration.GetValue<string>("Api:Scopes"));
@@ -118,11 +118,13 @@ namespace CPPA.DROP.DataBroker.UI.Services
 
             if (response.IsSuccessStatusCode)
             {
-                return await response.Content.ReadFromJsonAsync<Guid>();
+                var guid = await response.Content.ReadFromJsonAsync<Guid>();
+                return new DataBrokerUserCreateResponseDto { Success = true, DatabrokerId = guid };
             }
-            else
+            else if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
             {
-                var content = await response.Content.ReadAsStringAsync();
+                var result = await response.Content.ReadFromJsonAsync<DataBrokerUserCreateResponseDto>();
+                return result;
 
             }
             throw new HttpRequestException($"Error creating data broker user: {response.ReasonPhrase}");
@@ -549,7 +551,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
                 options.RelativePath = $"api/invoice/receipt/{id}";
             });
 
-            var stream = response.Content.ReadAsStream();   
+            var stream = response.Content.ReadAsStream();
 
             using var ms = new MemoryStream();
             await stream.CopyToAsync(ms);
