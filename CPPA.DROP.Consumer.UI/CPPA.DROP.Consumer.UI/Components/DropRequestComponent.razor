@@ -560,42 +560,33 @@
 {
     <div class="tooltip-overlay" @onclick="CloseTooltip"></div>
 }
-@if (deleteModal)
-{
-    <div class="modal-overlay" @onclick="CloseSocureModal">
-        <div class="modal-content" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3>What will be deleted?</h3>
-                <button type="button" class="btn-close" @onclick="CloseSocureModal"></button>
-            </div>
-            <div class="modal-body">
-                <p>
-                    If a data broker has any personal data about you, they're required by
-                    law to delete that data.
-                </p>
-                <p>This may include your:</p>
-                <li>Basic info: name, birthday, phone number, address, email address</li>
-                <li>Digital info: device IDs, geolocation, biometric</li>
-                <li>
-                    Interests and choices: political party, hobbies, brands you like
-                </li>
-
-            </div>
-            <div class="modal-body">
-                <p>
-                    Examples of exceptions:
-                </p>
-
-                <li>Publicly available information (like a court or property record) </li>
-                <li>Data covered under other laws</li>
-            </div>
-            <div class="modal-footer justify-content-start py-1">
-                <button type="button" class="btn btn-primary" @onclick="CloseSocureModal">Close</button>
-            </div>
+<StaticModal @ref="deleteModal"
+             Id="deleteModal"
+             Title="What will be deleted?"
+             OnClose="CloseSocureModal">
+    <BodyContent>
+        <p>
+            If a data broker has any personal data about you, they're required by
+            law to delete that data.
+        </p>
+        <p>This may include your:</p>
+        <li>Basic info: name, birthday, phone number, address, email address</li>
+        <li>Digital info: device IDs, geolocation, biometric</li>
+        <li>
+            Interests and choices: political party, hobbies, brands you like
+        </li>
+        <p>
+            Examples of exceptions:
+        </p>
+        <li>Publicly available information (like a court or property record) </li>
+        <li>Data covered under other laws</li>
+    </BodyContent>
+    <FooterContent>
+        <div class="justify-content-start py-1">
+            <button type="button" class="btn btn-primary" @onclick="CloseSocureModal">Close</button>
         </div>
-
-    </div>
-}
+    </FooterContent>
+</StaticModal>
 <ReviewModal IsVisible="isReviewModalVisible"
              IsVisibleChanged="HandleReviewModalVisibilityChanged"
              OnSubmit="HandleValidSubmit"
@@ -632,7 +623,8 @@
     private bool isSubmittingDropdownExpanded = false;
     protected string userId = string.Empty;
     private string customValidationMessage = string.Empty;
-    private bool deleteModal = false;
+    private bool deleteModalVisible = false;
+    private StaticModal deleteModal = default!;
 
     // Tooltip state management
     private string activeTooltip = string.Empty;
@@ -648,15 +640,13 @@
     private List<ConsumerVINDto> VINs => formDto.VINs;
     private ConsumerAgentDto consumerAgentDto => formDto.Agents;
 
-    private void CloseSocureModal()
+    private async Task CloseSocureModal()
     {
-        deleteModal = false;
-        StateHasChanged();
+        await deleteModal.HideModalAsync();
     }
-    private void ShowdeleteModal()
+    private async Task ShowdeleteModal()
     {
-        deleteModal = true;
-        StateHasChanged();
+        await deleteModal.ShowModalAsync();
     }
 
     private String DateOfBirth
