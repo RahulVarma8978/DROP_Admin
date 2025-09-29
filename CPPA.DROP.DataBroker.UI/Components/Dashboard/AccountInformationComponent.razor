@@ -485,7 +485,7 @@
     private string FormatName()
     {
         if (Broker == null) return "";
-        
+
         var middleInitial = !string.IsNullOrWhiteSpace(Broker.PointOfContactMiddleName)
             ? $" {Broker.PointOfContactMiddleName}"
             : "";
@@ -502,12 +502,12 @@
 
         return $"{Broker.SecondaryFirstName}, {Broker.SecondaryLastName}{middleInitial}";
     }
-   
+
     private string BusinessAddress()
     {
-    if (Broker == null) return "";
-      return $"{Broker.AddressFields.Street}, {Broker.AddressFields.City}, {Broker.AddressFields.State}, {Broker.AddressFields.ZipCode}";
-      }
+        if (Broker == null) return "";
+        return $"{Broker.AddressFields.Street}, {Broker.AddressFields.City}, {Broker.AddressFields.State}, {Broker.AddressFields.ZipCode}";
+    }
 
 
 
@@ -601,7 +601,7 @@
                 Address = registrationModel.Address,
                 AddressFields = registrationModel.AddressFields,
                 BusinessName = registrationModel.BusinessName,
-                
+
                 FinancialYearId = registrationModel.FinancialYearId,
                 OrganizationName = System.Text.Json.JsonSerializer.Serialize(_brokerEditModels.DbaNamesModels),
                 PointOfContactEmailAddress = registrationModel.PointOfContactEmailAddress,
@@ -623,7 +623,7 @@
                 SecondaryLastName = registrationModel.SecondaryLastName,
                SecondaryEmailAddress=registrationModel.SecondaryEmailAddress,
                 SecondaryPhoneNumber = new PhoneNumberModel { PhoneNumber = _brokerEditModels.SecondaryPhone, IsoCode = _brokerEditModels.SecondaryPhoneCode }.ToJson()
-               
+
             };
 
             var response = await DataBrokerApiClient.UpdateDataBrokerAsync(updateModel);
@@ -634,6 +634,9 @@
             else
             {
                 successMessage = "Databroker updated successfully!";
+
+                NavigationManager.NavigateTo("/Dashboard",true);
+
             }
         }
         catch (Exception ex)
@@ -645,7 +648,7 @@
             isSaving = false;
             isEditing = false;
             Spinner.Hide();
-            StateHasChanged();
+          //  StateHasChanged();
         }
     }
 }
