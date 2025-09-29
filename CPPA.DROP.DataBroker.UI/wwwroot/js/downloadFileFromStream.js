@@ -18,3 +18,4 @@
     anchorElement.remove();
     URL.revokeObjectURL(url);
 };
+window.openPdfFromStream = async function (streamRef) { const arrayBuffer = await streamRef.arrayBuffer(); const blob = new Blob([arrayBuffer], { type: 'application/pdf' }); const url = URL.createObjectURL(blob); window.open(url, '_blank'); };

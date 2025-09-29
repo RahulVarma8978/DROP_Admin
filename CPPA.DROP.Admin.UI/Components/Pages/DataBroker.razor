@@ -41,8 +41,8 @@ else
           OnRowClick="OnRowClick"
           Responsive="true">
         <GridColumns>
-            <GridColumn TItem="DatabrokerGridResponse" HeaderText="OrganizationName" SortString="OrganizationName" SortKeySelector="item => item.OrganizationName" PropertyName="OrganizationName">
-                @context.OrganizationName
+            <GridColumn TItem="DatabrokerGridResponse" HeaderText="Business Name" SortString="BusinessName" SortKeySelector="item => item.BusinessName" PropertyName="BusinessName">
+                @context.BusinessName
             </GridColumn>
 
             <GridColumn TItem="DatabrokerGridResponse" HeaderText="Status" PropertyName="Status">

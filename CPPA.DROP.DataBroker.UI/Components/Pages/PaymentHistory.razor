@@ -1,0 +1,665 @@
+﻿@using BlazorBootstrap
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using CPPA.SharedKernel.DTOs.Consumers
+@using System.Linq
+@inject SpinnerService SpinnerService
+@inject NavigationManager NavigationManager
+
+@using BlazorBootstrap
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@inject DataBrokerApiClient DataBorkerApiClient
+@inject AppState AppState
+@using CPPA.DROP.DataBroker.UI.Components.Layout
+
+@rendermode InteractiveServer
+
+@page "/PaymentHistory1"
+
+<h3>Payment History</h3>
+
+
+
+<div class="databroker-page-container">
+    <div class="databroker-content">
+        <div class="databroker-description">
+            <p>You can review your payment here. Payment also include access fee. Select Transcation ID for a receipt. </p>
+        </div>
+
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-danger py-1 my-2">@errorMessage</div>
+        }
+
+        @if (!string.IsNullOrEmpty(successMessage))
+        {
+            <div class="alert alert-success py-1 my-2">@successMessage</div>
+        }
+
+        <div class="table-container">
+            <table class="grid-table">
+                <thead>
+                    <tr>
+                        <th class="databroker-name-column sortable-header">
+                            Date
+                            <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                        </th>
+                        <th class="request-status-column sortable-header">
+                            Amount
+                            <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                        </th>
+                        <th class="date-updated-column sortable-header">
+                            Transcation ID
+                            <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                        </th>
+                        <th class="date-updated-column sortable-header">
+                            Method
+                            <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (isLoading)
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-3">Loading data brokers...</td>
+                        </tr>
+                    }
+                    else if (GetDisplayData() != null && GetDisplayData().Any())
+                    {
+                        @for (int i = 0; i < GetDisplayData().Skip((currentPage - 1) * pageSize).Take(pageSize).Count(); i++)
+                        {
+                            var broker = GetDisplayData().Skip((currentPage - 1) * pageSize).Take(pageSize).ElementAt(i);
+                            var rowClass = i % 2 == 0 ? "table-row-white" : "table-row-gray";
+                            <tr class="@rowClass">
+
+                                <td class="py-2 data-broker-name-cell">
+                                    <span class="data-broker-link" " style="cursor: pointer; text-decoration: underline;">
+                                        @(broker?.PaymentDate.ToString("MM/dd/yy") ?? "N/A")
+
+                                    </span>
+                                </td>
+                                <td class="py-2">
+                                    <span class="status-indicator">
+                                        @broker.Amount
+
+                                    </span>
+                                </td>
+                                <td class="py-2">
+                                    @broker?.Id
+                                </td>
+                                <td class="py-2">
+                                    @broker?.Id
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-3">@(isFiltered ? "No data brokers found matching the filter." : "No data brokers found.")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (GetDisplayData() != null && GetDisplayData().Any())
+        {
+           
+        }
+
+        <div class="action-buttons">
+            <button type="button" class="btn btn-primary">Update list</button>
+            <button type="button" class="btn btn-primary">Return</button>
+        </div>
+    </div>
+</div>
+
+
+
+@code {
+
+    public string? DataBrokerId { get; set; }
+    private List<DatabrokerPaymentDto> payments { get; set; } = new();
+    public Modal modal_recipt { get; set; }
+    [Parameter] public EventCallback OnClosePreview { get; set; }
+    public DatabrokerPaymentDto modal_data { get; set; }
+    @inject IJSRuntime JSRuntime
+
+
+
+    private List<DatabrokerPaymentDto> dataBrokers;
+    private List<DatabrokerPaymentDto> originalDataBrokers = new List<DatabrokerPaymentDto>();
+    private int currentPage = 1;
+    private int pageSize = 10;
+    private int totalPages => GetDisplayData() == null ? 0 : (int)Math.Ceiling(GetDisplayData().Count / (double)pageSize);
+    private string errorMessage;
+    private string successMessage;
+
+    // We bind the select all checkbox to this variable.
+    private bool selectAll;
+    private bool isLoading = false;
+
+    // Sorting variables
+    private string sortColumn = "";
+    private bool sortAscending = true;
+
+    // Filter variables
+    private bool IsFilterModalVisible = false;
+    private string CurrentFilterColumn = "";
+    private string FilterValue = "";
+    private DateTime? FilterDateValue = null;
+    private List<DatabrokerPaymentDto> filteredDataBrokers = new();
+    private bool isFiltered = false;
+
+    // Data Broker Details Modal variables
+    private bool IsDataBrokerDetailsModalVisible = false;
+    private DatabrokerPaymentDto? selectedDataBroker = null;
+
+    // Include Future Data Brokers checkbox
+    private bool includeFutureDB = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // await HandlePageRefresh();
+
+            try
+            {
+                await LoadDataBrokers();
+            }
+            catch{}
+    }
+    }
+
+    // New method to handle the 'select all' checkbox change
+    private void OnSelectAllChanged()
+    {
+        if (dataBrokers != null)
+        {
+            foreach (var broker in dataBrokers)
+            {
+                // broker.IsSelected = selectAll;
+            }
+        }
+        StateHasChanged();
+    }
+
+    private void HandleRequestIdChanged(Guid requestId)
+    {
+        // Update our data brokers with the new RequestId if needed
+        if (dataBrokers != null && dataBrokers.Any())
+        {
+            foreach (var broker in dataBrokers)
+            {
+                broker.Id = requestId;
+            }
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadDataBrokers()
+    {
+        try
+        {
+            isLoading = true;
+            errorMessage = null;
+            successMessage = null;
+            StateHasChanged();
+
+
+            if (AppState.DataBrokerUser == null)
+                await AppState.LoadDatabroker(DataBorkerApiClient);
+            var broker_id = AppState.DataBrokerUser.Databroker.Id.ToString();
+            var response = await DataBorkerApiClient.GetDatabrokerPaymentsAsync("73692C76-31F9-48F1-B7B7-08DDFE1F24D1");
+
+
+            // var requestId = SharedRequestData.CurrentRequestId;
+
+            // Use the service to get data brokers
+            // var response = await ApiService.GetAllDataBrokersAsync(requestId);
+
+            if (response != null && response.Any())
+            {
+                dataBrokers = response.ToList();
+
+                // // Update RequestId and set OriginalIsSelected for each item
+                // foreach (var broker in dataBrokers)
+                // {
+                //     broker.RequestId = requestId;
+                //     broker.OriginalIsSelected = broker.IsSelected;
+                // }
+
+                // Save a deep copy of the original state for comparison later
+                originalDataBrokers = dataBrokers.Select(broker => new DatabrokerPaymentDto
+                {
+                    DatabrokerId = broker.DatabrokerId,
+                    Amount = broker.Amount,
+                    Id = broker.Id,
+                    ReceiptNumber = broker.ReceiptNumber,
+                    PaymentDate = broker.PaymentDate
+                }).ToList();
+
+                // Reset to first page when loading new data
+                currentPage = 1;
+
+                // Initial sort by name if not already sorted
+                if (string.IsNullOrEmpty(sortColumn))
+                {
+                    // SortTable(nameof(DatabrokerPaymentDto.DatabrokerName));
+                }
+
+                // Set selectAll to true initially if all items are selected by default
+                selectAll = AreAllSelected();
+
+                // Load existing IncludeFutureDB setting if requestId exists
+                // await LoadIncludeFutureDBSetting(requestId);
+            }
+            else
+            {
+                errorMessage = "No data brokers found";
+
+            }
+        }
+        catch (Exception ex)
+        {
+            // General error handling
+            errorMessage = $"Error loading data brokers: {ex.Message}";
+
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private bool AreAllSelected()
+    {
+        // if (dataBrokers == null || !dataBrokers.Any())
+        //     return false;
+
+        // return dataBrokers.All(db => db.IsSelected);
+
+        return false;
+    }
+
+    private void UpdateSelectAllState()
+    {
+        selectAll = AreAllSelected();
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        // Unsubscribe from events
+        // SharedRequestData.OnRequestIdChanged -= HandleRequestIdChanged;
+    }
+
+    // Updated status mappings to use new status names
+    private string GetStatusClass(string status) => status?.ToLower() switch
+    {
+        "deleted" => "status-deleted",
+        "optedout" => "status-opted-out",
+        "exempted" => "status-exempted",
+        "recordnotfound" => "status-record-not-found",
+        "pending" => "status-pending",
+        _ => ""
+    };
+
+    private string GetStatusLabel(string? status)
+    {
+        if (string.IsNullOrEmpty(status))
+            return "N/A";
+
+        return status.ToLower() switch
+        {
+            "deleted" => "Deleted",
+            "optedout" => "Opted-out",
+            "exempted" => "Exempted",
+            "recordnotfound" => "Record not found",
+            "pending" => "Pending",
+            _ => status
+        };
+    }
+
+    private void ChangePage(int page)
+    {
+        if (page >= 1 && page <= totalPages)
+        {
+            currentPage = page;
+        }
+    }
+
+    // private async Task UpdateSelection()
+    // {
+    //     try
+    //     {
+    //         SpinnerService.Show();
+    //         errorMessage = null;
+    //         successMessage = null;
+    //         StateHasChanged();
+
+    //         if (dataBrokers == null || !dataBrokers.Any())
+    //         {
+    //             return;
+    //         }
+
+    //         var currentRequestId = SharedRequestData.CurrentRequestId;
+
+    //         // If we have a RequestID, process the selections immediately
+    //         if (currentRequestId != Guid.Empty)
+    //         {
+    //             var toInsertList = new List<DropRequestExcludedEntry>();
+    //             var toDeleteList = new List<DropRequestExcludedEntry>();
+
+    //             foreach (var broker in dataBrokers)
+    //             {
+    //                 if (!broker.IsSelected && broker.OriginalIsSelected)
+    //                 {
+    //                     toInsertList.Add(new DropRequestExcludedEntry
+    //                         {
+    //                             RequestId = currentRequestId,
+    //                             DataBrokerId = broker.DatabrokerId
+    //                         });
+    //                 }
+    //                 else if (broker.IsSelected && !broker.OriginalIsSelected)
+    //                 {
+    //                     toDeleteList.Add(new DropRequestExcludedEntry
+    //                         {
+    //                             RequestId = currentRequestId,
+    //                             DataBrokerId = broker.DatabrokerId
+    //                         });
+    //                 }
+    //             }
+
+    //             if (toInsertList.Any() || toDeleteList.Any())
+    //             {
+    //                 var updateData = new UpdateExcludedBrokersRequestDto
+    //                     {
+    //                         ToInsert = toInsertList,
+    //                         ToDelete = toDeleteList
+    //                     };
+
+    //                 var result = await ApiService.UpdateExcludedBrokersAsync(updateData);
+
+    //                 // Update was successful
+    //                 successMessage = result;
+
+    //                 // Update the original state to match current state
+    //                 foreach (var broker in dataBrokers)
+    //                 {
+    //                     broker.OriginalIsSelected = broker.IsSelected;
+    //                 }
+
+    //                 // Update IncludeFutureDB setting
+    //                 await UpdateIncludeFutureDB(currentRequestId);
+    //             }
+    //             else
+    //             {
+    //                 // No selection changes, but check if IncludeFutureDB needs to be updated
+    //                 var includeFutureUpdated = await UpdateIncludeFutureDB(currentRequestId);
+
+    //                 if (includeFutureUpdated)
+    //                 {
+    //                     successMessage = "Include future data brokers setting has been successfully updated.";
+    //                 }
+    //                 else
+    //                 {
+    //                     successMessage = "No changes to update";
+    //                 }
+    //             }
+    //         }
+    //         // If no RequestID yet, store selections to be processed after form submission
+    //         else
+    //         {
+    //             // Store selections in shared service for later processing
+    //             var pendingSelections = dataBrokers.Select(db => new DatabrokerPaymentDto
+    //                 {
+    //                     DatabrokerId = db.DatabrokerId,
+    //                     IsSelected = db.IsSelected
+    //                 }).ToList();
+
+    //             SharedRequestData.SavePendingSelections(pendingSelections);
+
+    //             // Also save the IncludeFutureDB setting for later processing
+    //             SharedRequestData.SavePendingIncludeFutureDB(includeFutureDB);
+
+    //             successMessage = "Selections saved and will be applied after form submission";
+
+    //             // Update the original state to match current state
+    //             foreach (var broker in dataBrokers)
+    //             {
+    //                 broker.OriginalIsSelected = broker.IsSelected;
+    //             }
+    //         }
+    //     }
+    //     catch (Exception ex)
+    //     {
+    //         errorMessage = $"Error updating selection: {ex.Message}";
+
+    //     }
+    //     finally
+    //     {
+    //         SpinnerService.Hide();
+    //         StateHasChanged();
+    //     }
+    // }
+
+    // private void SortTable(string columnName)
+    // {
+    //     if (sortColumn == columnName)
+    //     {
+    //         // If already sorting by this column, flip direction
+    //         sortAscending = !sortAscending;
+    //     }
+    //     else
+    //     {
+    //         // New column, default to ascending
+    //         sortColumn = columnName;
+    //         sortAscending = true;
+    //     }
+
+    //     if (dataBrokers == null)
+    //         return;
+
+    //     // Sort the data
+    //     switch (columnName)
+    //     {
+    //         case nameof(DatabrokerPaymentDto.DatabrokerName):
+    //             dataBrokers = sortAscending
+    //                 ? dataBrokers.OrderBy(db => db.DatabrokerName).ToList()
+    //                 : dataBrokers.OrderByDescending(db => db.DatabrokerName).ToList();
+    //             break;
+    //         case nameof(DatabrokerPaymentDto.Status):
+    //             dataBrokers = sortAscending
+    //                 ? dataBrokers.OrderBy(db => db.Status).ToList()
+    //                 : dataBrokers.OrderByDescending(db => db.Status).ToList();
+    //             break;
+    //         case nameof(DatabrokerPaymentDto.UpdatedAt):
+    //             dataBrokers = sortAscending
+    //                 ? dataBrokers.OrderBy(db => db.UpdatedAt).ToList()
+    //                 : dataBrokers.OrderByDescending(db => db.UpdatedAt).ToList();
+    //             break;
+    //     }
+
+    //     // Force UI refresh to update sort icons
+    //     StateHasChanged();
+    // }
+
+    // private string GetSortIcon(string columnName)
+    // {
+    //     if (sortColumn != columnName)
+    //         return "▼";
+
+    //     return sortAscending ? "▲" : "▼";
+    // }
+
+    // private void ReturnToPreviousPage()
+    // {
+    //     // Navigate back to the drop request page
+    //     // The form data will be restored from SharedRequestService
+    //     NavigationManager.NavigateTo("/droprequest");
+    // }
+
+    // // Method to handle page refresh scenarios
+    // private async Task HandlePageRefresh()
+    // {
+    //     try
+    //     {
+    //         // Check if there's stored form data that should be preserved
+    //         var storedData = await SharedRequestData.GetAndClearStoredFormDataAsync();
+    //         if (storedData != null)
+    //         {
+    //             // Re-save the data to ensure it persists through navigation
+    //             await SharedRequestData.SaveFormDataAsync(storedData);
+    //         }
+    //     }
+    //     catch (Exception)
+    //     {
+    //         // Ignore errors during page refresh handling
+    //     }
+    // }
+
+    // // Filter methods
+    // private void ShowFilterModal(string columnName)
+    // {
+    //     CurrentFilterColumn = columnName;
+    //     FilterValue = "";
+    //     IsFilterModalVisible = true;
+    //     StateHasChanged();
+    // }
+
+    private void CloseFilterModal()
+    {
+        IsFilterModalVisible = false;
+        CurrentFilterColumn = "";
+        FilterValue = "";
+        StateHasChanged();
+    }
+
+    // private string GetFilterColumnDisplayName()
+    // {
+    //     return CurrentFilterColumn switch
+    //     {
+    //         "DataBrokerName" => "Data Broker Name",
+    //         "Status" => "Request Status",
+    //         "UpdatedAt" => "Date Updated",
+    //         _ => CurrentFilterColumn
+    //     };
+    // }
+
+    // private void ApplyFilter()
+    // {
+    //     if (string.IsNullOrWhiteSpace(FilterValue))
+    //     {
+    //         ClearFilter();
+    //         return;
+    //     }
+
+    //     var originalData = dataBrokers ?? new List<DatabrokerPaymentDto>();
+    //     filteredDataBrokers = CurrentFilterColumn switch
+    //     {
+    //         "DataBrokerName" => originalData.Where(x => x.DatabrokerName?.Contains(FilterValue, StringComparison.OrdinalIgnoreCase) == true).ToList(),
+    //         "Status" => originalData.Where(x => x.Status?.Equals(FilterValue, StringComparison.OrdinalIgnoreCase) == true).ToList(),
+    //         "UpdatedAt" => originalData.Where(x => x.UpdatedAt?.ToString("yyyy-MM-dd") == FilterValue).ToList(),
+    //         _ => originalData
+    //     };
+
+    //     isFiltered = true;
+    //     currentPage = 1; // Reset to first page
+    //     CloseFilterModal();
+    //     StateHasChanged();
+    // }
+
+    // private void ClearFilter()
+    // {
+    //     filteredDataBrokers.Clear();
+    //     isFiltered = false;
+    //     FilterValue = "";
+    //     currentPage = 1; // Reset to first page
+    //     CloseFilterModal();
+    //     StateHasChanged();
+    // }
+
+    private List<DatabrokerPaymentDto> GetDisplayData()
+    {
+        return isFiltered ? filteredDataBrokers : dataBrokers;
+    }
+
+    // // Data Broker Details Modal methods
+    // private void ShowDataBrokerDetails(DatabrokerPaymentDto dataBroker)
+    // {
+    //     selectedDataBroker = dataBroker;
+    //     IsDataBrokerDetailsModalVisible = true;
+    //     StateHasChanged();
+    // }
+
+    private void CloseDataBrokerDetailsModal()
+    {
+        IsDataBrokerDetailsModalVisible = false;
+        selectedDataBroker = null;
+        StateHasChanged();
+    }
+
+    // private async Task<bool> UpdateIncludeFutureDB(Guid requestId)
+    // {
+    //     try
+    //     {
+    //         var feedbackUpdate = new DropRequestFeedbackUpdateDto
+    //             {
+    //                 Id = requestId,
+    //                 IncludeFutureDB = includeFutureDB
+    //             };
+
+    //         await ApiService.UpdateDropRequestFeedbackAsync(feedbackUpdate);
+    //         return true;
+    //     }
+    //     catch (Exception ex)
+    //     {
+    //         logger.LogError(ex, "Error updating IncludeFutureDB");
+    //         return false;
+    //     }
+    // }
+
+    // private async Task LoadIncludeFutureDBSetting(Guid requestId)
+    // {
+    //     try
+    //     {
+    //         if (requestId != Guid.Empty)
+    //         {
+    //             // Get the current consumer GUID from SharedRequestService
+    //             var consumerGuid = SharedRequestData.CurrentConsumerGuidId;
+    //             if (consumerGuid != Guid.Empty)
+    //             {
+    //                 // Get the drop request data which includes IncludeFutureDB
+    //                 var (dropRequest, _) = await ApiService.GetDropRequestByConsumerGuidAsync(consumerGuid);
+    //                 if (dropRequest != null && dropRequest.IncludeFutureDB.HasValue)
+    //                 {
+    //                     includeFutureDB = dropRequest.IncludeFutureDB.Value;
+    //                 }
+    //             }
+    //         }
+    //         else
+    //         {
+    //             // If no requestId, check if there's a pending setting from SharedRequestService
+    //             if (SharedRequestData.PendingIncludeFutureDB.HasValue)
+    //             {
+    //                 includeFutureDB = SharedRequestData.PendingIncludeFutureDB.Value;
+    //             }
+    //         }
+    //     }
+    //     catch (Exception ex)
+    //     {
+    //         logger.LogError(ex, "Error loading IncludeFutureDB setting");
+    //     }
+    // }
+}

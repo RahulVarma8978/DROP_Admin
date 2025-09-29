@@ -19,10 +19,12 @@
 
 <PageTitle>Data Broker Dashboard</PageTitle>
 
-<div class="container">
+<div class="databroker-page-container">
     @if (AppState.DataBrokerUser != null)
     {
-        <h3 class="mb-4 text-center">DROP data broker dashboard</h3>
+    <div class="container py-4">
+            @* <h3 class="mb-3">DROP data broker dashboard</h3> *@
+        </div>
         <h3 class="mb-2">@AppState.DataBrokerUser.Databroker.BusinessName</h3>
 
         <div >
@@ -30,18 +32,18 @@
                 <RegistrationComponent  Broker="AppState.DataBrokerUser.Databroker" Snapshot="AppState.DataBrokerSnapshot"/>
             </div>
 
-            <div class="mb-4">
+           @*  <div class="mb-4">
                 <RequestsComponent Broker="AppState.DataBrokerUser.Databroker" />
-            </div>
+            </div> *@
 
             <div class="mb-4">
                 <AccountInformationComponent Broker="AppState.DataBrokerUser.Databroker" />
             </div>
 
 
-            <div>
+@*             <div>
                 <BillingSummaryComponent Broker="AppState.DataBrokerUser.Databroker" Snapshot="AppState.DataBrokerSnapshot" />
-            </div>
+            </div> *@
         </div>
     }
 </div>

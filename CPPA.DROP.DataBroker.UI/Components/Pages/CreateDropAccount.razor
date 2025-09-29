@@ -1,6 +1,7 @@
 ﻿@page "/CreateDropAccount"
 @using CPPA.DROP.DataBroker.UI.Components.Layout
 @using CPPA.DROP.DataBroker.UI.Components.UIComponents
+@using CPPA.SharedKernel.DTOs.Consumers
 @using CPPA.SharedKernel.DTOs.DataBrokers
 @using CPPA.SharedKernel.Interfaces;
 @using Blazored.FluentValidation;
@@ -20,7 +21,9 @@
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
 <PageTitle>Data Broker Register</PageTitle>
-<div class="container">
+<div class="databroker-page-container">
+    <div class="databroker-content">
+        <div class="databroker-description">
     <p>
         After you create your account, you can complete and submit your annual registration, access
         deletion lists, and manage your profile.
@@ -33,7 +36,7 @@
     <p class="color-red">
         <b>*Required field</b>
     </p>
-
+    </div>
     <EditForm class="col-md-10" Model="businessModel" OnValidSubmit="HandleValidSubmit">
         <DataAnnotationsValidator />
         <ValidationSummary />
@@ -63,7 +66,7 @@
                 {
                     <div class="d-flex flex-row">
                         <InputText class="form-control mb-2" @bind-Value="dba.Name" maxlength="256" />
-
+                            <ValidationMessage For="() => businessModel.DbaNames" />
                         @if (businessModel.DbaNames.Count() > 1)
                         {
                             <span @onclick="@(() => { var model = dba; RemoveDbaName(model); })" class="ca-gov-icon-close-line" aria-hidden="true"></span>
@@ -103,11 +106,11 @@
                 </div>
             </div>
 
-            <div class="mb-3">
+            <div class="col-md-6 mb-3">
                 <label class="color-red">*</label><label class="form-label">Business phone number</label>
                 <div class="input-group">
                     <CountryFlagInput @bind-SelectedCountryCodeIso="businessModel.BusinessPhoneCode" />
-                    <InputText class="form-control" placeholder="### ###-####" @bind-Value="businessModel.BusinessPhone" />
+                    <InputText class="form-control" placeholder="### ###-####" @bind-Value="businessModel.BusinessPhone" maxlength="10" />
                 </div>
                 <ValidationMessage For="() => businessModel.BusinessPhone" />
             </div>
@@ -133,16 +136,20 @@
                 </div>
             </div>
 
-            <div class="mb-3">
+            @* <div class="mb-3 col-md-4"> *@
+                <div class="row mb-3">
+                    <div class="col-md-4">
                 <label class="color-red">*</label><label class="form-label">Country</label>
                 <InputSelect class="form-select" @bind-Value="businessModel.Country">
                     <option value="">Select a country</option>
                     @foreach (var c in Countries)
                     {
-                        <option value="@c">@c</option>
+                        <option value="@c.name">@c.name</option>
                     }
                 </InputSelect>
-            </div>
+                        </div>
+                </div>
+           
 
             <div class="mb-3">
                 <label class="color-red">*</label><label class="form-label">Business website URLs</label>
@@ -166,7 +173,7 @@
                 }
             </div>
 
-            <hr />
+         
 
             <h3>Contact information</h3>
             <p class="font-size-20 text-muted bold">Primary point of contact</p>
@@ -194,16 +201,12 @@
                 </div>
             </div>
 
-            <div class="mb-3">
+            <div class="col-md-6 mb-3">
                 <label class="color-red">*</label><label class="form-label">Point of contact phone number</label>
                 <div class="input-group">
-                    @* <select class="form-select" style="max-width:100px;" @bind="businessModel.PrimaryPhoneCode">
-                        <option value="+1">🇺🇸 +1</optionMyTextBoxItem
-                        <option value="+91">🇮🇳 +91</option>
-                        <option value="+44">🇬🇧 +44</option>
-                    </select> *@
+
                     <CountryFlagInput @bind-SelectedCountryCodeIso="@businessModel.PrimaryPhoneCode" />
-                    <InputText class="form-control" placeholder="### ###-####" @bind-Value="businessModel.PrimaryPhone" maxlength="50" />
+                    <InputText class="form-control" placeholder="### ###-####" @bind-Value="businessModel.PrimaryPhone" maxlength="10" />
                 </div>
                 <div class="form-check mt-1">
                     <input type="checkbox" class="form-check-input" checked="@businessModel.PrimaryPhoneSameAsBusiness" @oninput="SameAsPrimaryPhoneNumberEvent" />
@@ -211,7 +214,7 @@
                 </div>
             </div>
 
-            <hr />
+            
 
             <h5>Secondary point of contact</h5>
             <div class="row mb-2">
@@ -232,16 +235,12 @@
                     <label class="form-check-label">Same as business email address</label>
                 </div>
             </div>
-            <div class="mb-3">
+            <div class="col-md-6 mb-3">
+
                 <label class="form-label">Secondary point of contact phone number</label>
                 <div class="input-group">
-                    @* <select class="form-select" style="max-width:100px;" @bind="businessModel.SecondaryPhoneCode">
-                        <option value="+1">🇺🇸 +1</option>
-                        <option value="+91">🇮🇳 +91</option>
-                        <option value="+44">🇬🇧 +44</option>
-                    </select> *@
                     <CountryFlagInput @bind-SelectedCountryCodeIso="@businessModel.SecondaryPhoneCode" />
-                    <InputText class="form-control" placeholder="### ###-####" @bind-Value="businessModel.SecondaryPhone" maxlength="50" />
+                    <InputText class="form-control" placeholder="### ###-####" @bind-Value="businessModel.SecondaryPhone" maxlength="10" />
                 </div>
                 <div class="form-check mt-1">
                     <input type="checkbox" class="form-check-input" @oninput="SameAsSecondaryPhoneNumberEvent" checked="@businessModel.SecondaryPhoneSameAsBusiness" />
@@ -250,29 +249,26 @@
             </div>
 
 
-            <div class="d-flex justify-content-between align-items-center mt-4">
-                <button type="submit" class="btn btn-primary">Create account</button>
+            @* <div class="d-flex justify-content-between align-items-center mt-4"> *@
+                @* <button type="submit" class="btn btn-primary">Create account</button> *@
                 @*  <button type="button" class="btn btn-secondary" @onclick="ResetForm">Reset</button> *@
-            </div>
+            @* </div> *@
+                <div class="mb-5">
+                    <button type="submit" class="primary-button">
+                        Create account
+                    </button>
+                </div>
         </div>
     </EditForm>
 
-
+    </div>
 </div>
 
 @code {
     private BusinessModel businessModel = new BusinessModel();
     public string? sign_in_email { get; set; }
 
-    private static readonly List<string> Countries = new()
-    {
-        "United States",
-        "Canada",
-        "United Kingdom",
-        "India",
-        "Australia",
-        "Other"
-    };
+    private List<CountryListDto> Countries = new()    ;
     private List<MyTextBoxItem> _textBoxItems = new List<MyTextBoxItem>();
 
     // protected override void OnInitialized()
@@ -298,12 +294,18 @@
         businessModel.WebsiteUrls.Add(new WebsiteURLModel() { Id = new Guid() });
         //AddTextBox();
 
+
+        Countries = await DataBorkerApiClient.GetCountryListDataAsync();
+
         businessModel.BusinessPhoneCode = "US";
         businessModel.PrimaryPhoneCode = "US";
         businessModel.SecondaryPhoneCode = "US";
 
         var auth_state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         this.sign_in_email = auth_state.User.Identity.Name; //must be changed to email
+
+
+        StateHasChanged();
     }
 
 
