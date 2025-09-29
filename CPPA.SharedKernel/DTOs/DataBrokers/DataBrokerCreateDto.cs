@@ -64,6 +64,9 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public string? SecondaryPhoneNumber { get; set; } = null!;
 
         public DateTime? RegistrationDate { get; set; }
+        public string? BusinessEINorTIN { get; set; }
+        public bool? OperatedAsDataBroker { get; set; }
+
 
         public DataBrokerAddressDto AddressFields { get; set; }
     }

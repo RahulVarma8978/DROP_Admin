@@ -9,6 +9,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Azure;
 using Microsoft.Extensions.Options;
 using System.Linq.Expressions;
 
@@ -261,13 +262,28 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             }
             try
             {
-                var query = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerDto>(dataBrokerDto.Id);
+                var query = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerReadDto>(dataBrokerDto.Id);
                 var dataBrokerBeforeUpdate = await _mediator.Send(query, cancellationToken);
 
-                var command = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerUpdateDto>(dataBrokerDto);
+                dataBrokerBeforeUpdate.Address = dataBrokerDto.Address;
+                dataBrokerBeforeUpdate.BusinessName = dataBrokerDto.BusinessName;
+                dataBrokerBeforeUpdate.PrimaryPhoneNumber = dataBrokerDto.PrimaryPhoneNumber;
+                dataBrokerBeforeUpdate.SecondaryPhoneNumber = dataBrokerDto.SecondaryPhoneNumber;
+                dataBrokerBeforeUpdate.PointOfContactPhoneNumber = dataBrokerDto.PointOfContactPhoneNumber;
+                dataBrokerBeforeUpdate.PointOfContactFirstName = dataBrokerDto.PointOfContactFirstName;
+                dataBrokerBeforeUpdate.PointOfContactLastName = dataBrokerDto.PointOfContactLastName;
+                dataBrokerBeforeUpdate.PrimaryWebSite = dataBrokerDto.PrimaryWebSite;
+                dataBrokerBeforeUpdate.SecondaryLastName = dataBrokerDto.SecondaryLastName;
+                dataBrokerBeforeUpdate.PointOfContactMiddleName = dataBrokerDto.PointOfContactMiddleName;
+                dataBrokerBeforeUpdate.OrganizationName = dataBrokerDto.OrganizationName;
+                dataBrokerBeforeUpdate.SecondaryEmailAddress = dataBrokerDto.SecondaryEmailAddress;
+                dataBrokerBeforeUpdate.SecondaryFirstName = dataBrokerDto.SecondaryFirstName;
+                dataBrokerBeforeUpdate.SecondaryLastName = dataBrokerDto.SecondaryLastName;
+                dataBrokerBeforeUpdate.LookUpTypeId = null;
+                var command = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerReadDto>(dataBrokerBeforeUpdate);
                 var response = await _mediator.Send(command, cancellationToken);
 
-                await _messageBusService.PublishAsync<DataBrokerDto, DataBrokerUpdateDto>(
+                await _messageBusService.PublishAsync<DataBrokerReadDto, DataBrokerUpdateDto>(
                     messageType: $"DataBrokerUpdated|{_actor}",
                     oldPayload: dataBrokerBeforeUpdate,
                     newPayload: dataBrokerDto,

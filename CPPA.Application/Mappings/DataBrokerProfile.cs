@@ -107,11 +107,11 @@ namespace CPPA.ApplicationMetadata.Mappings
       opts.DestinationMember.Name == "UpdatedBy"));
 
 
-            CreateMap<DataBroker, DataBrokerReadDto>()
+            CreateMap<DataBroker, DataBrokerReadDto>();
                 //.ForMember(dest => dest.FinancialYear, opt => opt.MapFrom(src => src.FinancialYear))
                 //.ForMember(dest => dest.StatusCode, opt => opt.MapFrom(src => src.StatusCode))
                 ////.ForMember(dest => dest.LookUpType, opt => opt.MapFrom(src => src.LookUpType))
-                .ForMember(dest => dest.DataBrokerUsers, opt => opt.Ignore());
+                //.ForMember(dest => dest.DataBrokerUsers, opt => opt.Ignore());
                 //.ForMember(dest => dest.DataBrokerKeys, opt => opt.MapFrom(src => src.DataBrokerKeys))
                 //.ForMember(dest => dest.AddedBy, opt => opt.MapFrom(src => src.CreatedBy))
                 //.ForMember(dest => dest.AddedAt, opt => opt.MapFrom(src => src.CreatedAt));
