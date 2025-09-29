@@ -138,22 +138,14 @@ builder.Services.AddCors(options =>
     });
 });
 
-if (!builder.Environment.IsDevelopment())
+
+builder.Services.AddStackExchangeRedisCache(options =>
 {
-    builder.Services.AddDistributedMemoryCache();  //This won't be sufficient in LB situations
+    options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
+    options.InstanceName = "AdminCache_";
+});
 
-    builder.Services.AddSignalR().AddAzureSignalR(options =>
-    {
-        options.ConnectionString = builder.Configuration.GetValue<string>("AzureSignalrConnectionString");
-    });
 
-    builder.Services.AddStackExchangeRedisCache(options =>
-    {
-        options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
-        options.InstanceName = "AdminCache_";
-    });
-
-}
 
 // 🧩 Register Application, Infrastructure, and Persistence layers
 builder.Services.AddApplicationServices();
