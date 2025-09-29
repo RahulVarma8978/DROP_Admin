@@ -8,99 +8,50 @@
 @inject NavigationManager NavigationManager
 @inject DataBrokerApiClient DataBrokerApiClient
 @inject SpinnerService Spinner
+@inject DataBrokerApiClient DataBorkerApiClient
+@rendermode InteractiveServer
 
-<div class="card pb-3">
+<div class="">
     @if (Broker != null)
     {
         <div class="d-flex align-items-center">
-            <h2 class="m-lg-3">Account information </h2>
+            <h3 class="m-lg-3">Account information </h3>
         </div>
         @if (isEditing)
         {
             <EditForm EditContext="editContext" OnValidSubmit="HandleValidSubmit">
                 <FluentValidationValidator />
-
                 @* <ValidationSummary /> *@
-
-                <h6 class="text-danger mb-2 m-lg-3">* Required sections</h6>
-                <div class="row mb-3">
-                    <div class="col m-lg-3">
-                        <label>Organization name <span class="text-danger">*</span></label>
-                        <InputText class="form-control" @bind-Value="registrationModel.OrganizationName" />
-                        <ValidationMessage For="@(() => registrationModel.OrganizationName)" />
-                    </div>
-
-                    <div class="col m-lg-3">
-                        <label>Doing business as (DBA)</label>
-                        <InputText class="form-control" @bind-Value="registrationModel.BusinessName" />
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col m-lg-3">
-                        <label>Point of contact <span class="text-danger">*</span></label>
-                        <div class="row">
-                            <div class="col">
-                                <InputText class="form-control" @bind-Value="registrationModel.PointOfContactLastName" placeholder="Last" />
-                                <ValidationMessage For="@(() => registrationModel.PointOfContactLastName)" />
-                            </div>
-                            <div class="col">
-                                <InputText class="form-control" @bind-Value="registrationModel.PointOfContactFirstName" placeholder="First" />
-                                <ValidationMessage For="@(() => registrationModel.PointOfContactFirstName)" />
-                            </div>
-                            <div class="col">
-                                <InputText class="form-control" @bind-Value="registrationModel.PointOfContactMiddleName" placeholder="Middle (optional)" />
-                            </div>
+               
+               <h4> Business information</h4>
+                <div class="row">
+                    <div class="col-6" style="max-width: 35rem">
+                        <div class="">
+                            <label>Business name <span class="text-danger">*</span></label>
+                            <InputText class="form-control" @bind-Value="registrationModel.BusinessName" />
+                            <ValidationMessage For="@(() => registrationModel.BusinessName)" />
                         </div>
-                    </div>
-                    <div class="col m-lg-3">
-                        <label>Organization email <span class="text-danger">*</span></label>
-                        <InputText class="form-control" @bind-Value="registrationModel.PrimaryEmailAddress"
-                        @oninput="OnPrimaryEmailInput" />
-                        <ValidationMessage For="@(() => registrationModel.PrimaryEmailAddress)" />
-                    </div>
-                </div>
 
-                <div class="row mb-3">
-                    <div class="col m-lg-3">
-                        <label>Point of contact phone number <span class="text-danger">*</span></label>
-                        <InputText class="form-control" @bind-Value="registrationModel.PointOfContactPhoneNumber" maxlength="10"
-                        onkeypress="return event.charCode >= 48 && event.charCode <= 57"
-                        onpaste="return !event.clipboardData.getData('Text').match(/[^0-9]/)" />
-                        <ValidationMessage For="@(() => registrationModel.PointOfContactPhoneNumber)" />
-                    </div>
-                    <div class="col m-lg-3">
-                        <label>Point of contact's email <span class="text-danger">*</span></label>
-                        <InputText class="form-control" @bind-Value="registrationModel.PointOfContactEmailAddress" readonly="@IsContactEmailSameAsOrg" />
-                        <ValidationMessage For="@(() => registrationModel.PointOfContactEmailAddress)" />
-                        <div class="form-check mt-1">
-                            <InputCheckbox class="form-check-input" @bind-Value="IsContactEmailSameAsOrg"
-                            disabled="@(string.IsNullOrWhiteSpace(registrationModel.PrimaryEmailAddress))" />
-                            <label class="form-check-label">Same as organization email</label>
+                        <div class="">
+                            <label>Business phone <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <CountryFlagInput @bind-SelectedCountryCodeIso="_brokerEditModels.BusinessPhoneCode" />
+                                <InputText class="form-control" placeholder="### ###-####" @bind-Value="_brokerEditModels.BusinessPhone" maxlength="10" />
+                            </div>
+
                         </div>
-                    </div>
-                </div>
-                <div class="row mb-3">
-                    <div class="col m-lg-3">
-                        <label>Street address <span class="text-danger">*</span></label>
-                        <InputText class="form-control" @bind-Value="registrationModel.AddressFields.Street" />
-                        <ValidationMessage For="@(() => registrationModel.AddressFields.Street)" />
-                    </div>
-                    <div class="col m-lg-3">
-                        <label>Website URL <span class="text-danger">*</span></label>
-                        <InputText class="form-control" @bind-Value="registrationModel.PrimaryWebSite" />
-                        <ValidationMessage For="@(() => registrationModel.PrimaryWebSite)" />
-                    </div>
-                </div>
 
-                <div class="row mb-3">
-                    <div class="col row">
-                        <div class="col m-lg-3">
+                        <div class="">
+                            <label>Street address <span class="text-danger">*</span></label>
+                            <InputText class="form-control" @bind-Value="registrationModel.AddressFields.Street" />
+                            <ValidationMessage For="@(() => registrationModel.AddressFields.Street)" />
+                        </div>
+                        <div class="">
                             <label>City <span class="text-danger">*</span></label>
                             <InputText class="form-control" @bind-Value="registrationModel.AddressFields.City" />
                             <ValidationMessage For="@(() => registrationModel.AddressFields.City)" />
                         </div>
-                        <div class="col m-lg-3">
+                        <div class="">
                             <label>State <span class="text-danger">*</span></label>
                             <InputSelect class="form-control" @bind-Value="registrationModel.AddressFields.State">
                                 <option value="" disabled selected>Select State</option>
@@ -110,33 +61,135 @@
                                 }
                             </InputSelect>
                         </div>
-                        <div class="col m-lg-3">
+                        <div class="">
                             <label>ZIP <span class="text-danger">*</span></label>
                             <InputText class="form-control" @bind-Value="registrationModel.AddressFields.ZipCode"
-                            onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || event.key === '-'"
-                            onpaste="return !event.clipboardData.getData('Text').match(/[^0-9]/)" maxlength="10" />
+                                       onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || event.key === '-'"
+                                       onpaste="return !event.clipboardData.getData('Text').match(/[^0-9]/)" maxlength="10" />
                             <ValidationMessage For="@(() => registrationModel.AddressFields.ZipCode)" />
                         </div>
                     </div>
-                    <div class="col">
-                    </div>
-                </div>
+                    <div class="col-6" style="max-width: 35rem">
 
-                <div class="mt-2 d-flex gap-2 m-lg-3">
-                    <button class="btn btn-primary"
-                    type="button"
-                    disabled="@(!IsFormValid || isSaving)"
-                    @onclick="HandleValidSubmit">
-                        @if (isSaving)
-                        {
-                            <span>Saving...</span>
-                        }
-                        else
-                        {
-                            <span>Save</span>
-                        }
+                        <div class="">
+                            <label>Doing business as (DBA)</label>
+
+                            @foreach (var dba in _brokerEditModels?.DbaNamesModels ?? new())
+                            {
+                                <div class="d-flex flex-row">
+                                    <InputText class="form-control mb-2" @bind-Value="dba.Name" maxlength="256" />
+                                    @if (_brokerEditModels?.DbaNamesModels.Count > 1)
+                                    {
+                                        <span @onclick="@(() => { var model = dba; RemoveDbaName(model); })" class="ca-gov-icon-close-line" aria-hidden="true"></span>
+                                    }
+                                </div>
+                            }
+
+                            @if (_brokerEditModels?.DbaNamesModels.Count < 16)
+                            {
+                                <button type="button" class="btn btn-link p-0" @onclick="AddDba">+ Add additional DBA</button>
+                            }
+                        </div>
+
+                        <div class="">
+                            <label>Business email <span class="text-danger">*</span></label>
+                            <InputText class="form-control" @bind-Value="registrationModel.PrimaryEmailAddress"  />
+                            <ValidationMessage For="@(() => registrationModel.PrimaryEmailAddress)" />
+                            
+                        </div>
+
+                        <div class="">
+                            <label>Website URL <span class="text-danger">*</span></label>
+
+                            @foreach (var website_url in _brokerEditModels?.Websites ?? new())
+                            {
+                                <div class="d-flex flex-row">
+                                    <InputText class="form-control mb-2" @bind-Value="website_url.Url" maxlength="512" />
+                                    @if (_brokerEditModels?.Websites?.Count() > 1)
+                                    {
+                                        <span @onclick="@(() => { var model = website_url; RemoveWebsite(model); })" class="ca-gov-icon-close-line" aria-hidden="true"></span>
+                                    }
+                                </div>
+
+                            }
+                            @if (_brokerEditModels?.Websites?.Count < 24)
+                            {
+                                <button type="button" class="btn btn-link p-0" @onclick="AddUrl">+ Add another URL</button>
+                            }
+                        </div>
+                    </div>
+                        
+                </div>
+                <div class="">
+                    <h4 >Contact information </h4>
+                </div>
+              <div class="row">
+                    <div class="col-6" style="max-width: 35rem">
+                        <div class="">
+                            <label>Point of contact First Name <span class="text-danger">*</span></label>
+
+                            <InputText class="form-control" @bind-Value="registrationModel.PointOfContactFirstName" placeholder="First" maxlength="256" />
+                            <ValidationMessage For="@(() => registrationModel.PointOfContactFirstName)" />
+                        </div>
+
+                        <div class="">
+                            <label>Point of contact Last Name <span class="text-danger">*</span></label>
+                            <InputText class="form-control" @bind-Value="registrationModel.PointOfContactLastName" placeholder="Last" maxlength="256" />
+                            <ValidationMessage For="@(() => registrationModel.PointOfContactLastName)" />
+                        </div>
+
+                    <div class="">
+                        <label>Point of contact phone number <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <CountryFlagInput @bind-SelectedCountryCodeIso="_brokerEditModels.PrimaryPhoneCode" />
+                            <InputText class="form-control" placeholder="### ###-####" @bind-Value="_brokerEditModels.PrimaryPhone" maxlength="10" />
+                        </div>
+
+                            <div class="">
+                                <label>Point of contact email <span class="text-danger">*</span></label>
+                                <InputText class="form-control" @bind-Value="registrationModel.PrimaryEmailAddress" maxlength="256"
+                                           @oninput="OnPrimaryEmailInput" />
+                                <ValidationMessage For="@(() => registrationModel.PrimaryEmailAddress)" />
+                            </div>
+                    </div>
+                    </div>
+
+
+                    <div class="col-6" style="max-width: 35rem">
+
+                        <div class="">
+                            <label>Secondary First Name <span class="text-danger">*</span></label>
+                            <InputText class="form-control" @bind-Value="registrationModel.SecondaryFirstName" placeholder="First" maxlength="256" />
+                            <ValidationMessage For="@(() => registrationModel.SecondaryFirstName)" />
+                        </div>
+
+                        <div class="">
+                            <label>Secondary Last Name <span class="text-danger">*</span></label>
+                            <InputText class="form-control" @bind-Value="registrationModel.SecondaryLastName" placeholder="Last" maxlength="256" />
+                            <ValidationMessage For="@(() => registrationModel.SecondaryLastName)" />
+                        </div>
+                        <div class="">
+                            <label>Secondary contact phone Number <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <CountryFlagInput @bind-SelectedCountryCodeIso="_brokerEditModels.SecondaryPhoneCode" />
+                                <InputText class="form-control" placeholder="### ###-####" @bind-Value="_brokerEditModels.SecondaryPhone" maxlength="10" />
+                            </div>
+
+                        </div>
+                        <div class="">
+                            <label>Secondary contact email <span class="text-danger">*</span></label>
+                            <InputText class="form-control" @bind-Value="registrationModel.SecondaryEmailAddress" maxlength="256"
+                                       @oninput="OnPrimaryEmailInput" />
+                            <ValidationMessage For="@(() => registrationModel.SecondaryEmailAddress)" />
+                        </div>
+                    </div>
+                        
+              </div><br />
+                <div class="mb-5">
+                    <button class="primary-button" @onclick="HandleValidSubmit"  >  
+                    Save
                     </button>
-                    <button class="btn btn-outline-secondary" type="button" @onclick="ToggleEdit">
+                    <button class="primary-button" @onclick="ToggleEdit">
                         Cancel
                     </button>
                 </div>
@@ -144,13 +197,70 @@
         }
         else
         {
+            <div class="d-flex align-items-center">
+                <h4 class="m-lg-3">Business information </h4>
+            </div>
             <div class="row mb-2">
                 <div class="col-md-4">
                     <div class="mb-3 m-lg-3">
-                        <div><strong>Organization name</strong></div>
-                        <div>@Broker.OrganizationName</div>
+                        <div><strong>Business name</strong></div>
+                        <div>@Broker.BusinessName</div>
                     </div>
 
+                    <div class="mb-3 m-lg-3">
+                        <div><strong>Business phone</strong></div>
+                        <div>@(PhoneNumberModel.FromJson(@Broker.PrimaryPhoneNumber).ToString(CountryListDtos))</div>
+                        <div></div>
+                    </div>
+
+                    @* <div class="mb-3 m-lg-3">
+                        <div><strong>Point of contact phone number</strong></div>
+                        <div>@Broker.PointOfContactPhoneNumber</div>
+                    </div> *@
+
+                    <div class="mb-2 m-lg-3">
+                        <div><strong>Business address</strong></div>
+                        <div>@BusinessAddress()</div>
+                      
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="mb-3 m-lg-3">
+                        <div><strong>Doing Business As (DBA)</strong></div>
+                        @foreach (var dba in System.Text.Json.JsonSerializer.Deserialize<List<DbaNamesModel>>(this.Broker.OrganizationName) ?? new())
+                        {
+                            <div>@dba</div>
+                        }
+                    </div>
+
+                    <div class="mb-3 m-lg-3">
+                        <div><strong>Business email</strong></div>
+                        <div>@Broker.PrimaryEmailAddress</div>
+                    </div>
+
+                    @* <div class="mb-3 m-lg-3">
+                        <div><strong>Organization email</strong></div>
+                        <div>@Broker.PrimaryEmailAddress</div>
+                    </div> *@
+
+                    <div class="mb-2 m-lg-3">
+                        <div><strong>Business website</strong></div>
+                        @foreach (var ws in System.Text.Json.JsonSerializer.Deserialize<List<WebSiteUrlModel>>(this.Broker.PrimaryWebSite) ?? new())
+                        {
+                            <div>@ws</div>
+                        }
+                    </div>
+                </div>
+            </div>
+            @* contact Information *@
+
+            <div class="d-flex align-items-center">
+                <h4 class="m-lg-3">Contact information </h4>
+            </div>
+
+            <div class="row mb-2">
+                <div class="col-md-4">
                     <div class="mb-3 m-lg-3">
                         <div><strong>Point of contact</strong></div>
                         <div>@FormatName()</div>
@@ -158,41 +268,35 @@
 
                     <div class="mb-3 m-lg-3">
                         <div><strong>Point of contact phone number</strong></div>
-                        <div>@Broker.PointOfContactPhoneNumber</div>
-                    </div>
+                        <div>@(PhoneNumberModel.FromJson(@Broker.PointOfContactPhoneNumber).ToString(CountryListDtos))</div>
 
+                    </div>
                     <div class="mb-2 m-lg-3">
-                        <div><strong>Organization address</strong></div>
-                        <div>@Broker.AddressFields.Street</div>
-                        <div>@Broker.AddressFields.City, @Broker.AddressFields.State @Broker.AddressFields.ZipCode</div>
+                        <div><strong>Point of contact email</strong></div>
+                        <div>@Broker.PointOfContactEmailAddress</div>
+                        
                     </div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="mb-3 m-lg-3">
-                        <div><strong>Doing Business As (DBA)</strong></div>
-                        <div>@Broker.BusinessName</div>
+                        <div><strong>Secondary contact</strong></div>
+                        <div>@SecondaryName()</div>
                     </div>
 
                     <div class="mb-3 m-lg-3">
-                        <div><strong>Point of contact email</strong></div>
-                        <div>@Broker.PointOfContactEmailAddress</div>
+                        <div><strong>Secondary contact phone number</strong></div>
+                        <div>@(PhoneNumberModel.FromJson(@Broker.SecondaryPhoneNumber).ToString(CountryListDtos))</div>
                     </div>
-
-                    <div class="mb-3 m-lg-3">
-                        <div><strong>Organization email</strong></div>
-                        <div>@Broker.PrimaryEmailAddress</div>
-                    </div>
-
                     <div class="mb-2 m-lg-3">
-                        <div><strong>Organization website</strong></div>
-                        <div>@Broker.PrimaryWebSite</div>
+                        <div><strong>Secondary contact email</strong></div>
+                        <div>@Broker.SecondaryEmailAddress</div>
                     </div>
                 </div>
             </div>
 
-            <div class="mt-2 m-lg-3">
-                <button class="btn btn-outline-primary" @onclick="ToggleEdit">Update Information</button>
+            <div class="mb-5">
+                <button class="primary-button" @onclick="ToggleEdit">Update Information</button>
                 <span class="text-success">@successMessage</span>
             </div>
         }
@@ -215,7 +319,114 @@
     private bool IsFormValid => editContext?.Validate() == true;
     private bool isContactEmailSameAsOrg = false;
     private bool isContactPhoneSameAsOrg = false;
-    private string successMessage;
+
+    private string? successMessage { get; set; }
+    public List<CPPA.SharedKernel.DTOs.Consumers.CountryListDto> CountryListDtos { get; set; } = new();
+
+    public BrokerEditModels? _brokerEditModels { get; set; }
+
+    public class DbaNamesModel
+    {
+
+        public string? Name { get; set; }
+
+        public static DbaNamesModel FromJson(string json_string)
+        {
+            return System.Text.Json.JsonSerializer.Deserialize<DbaNamesModel>(json_string) ?? new();
+        }
+        public override string ToString()
+        {
+            return this.Name ?? "";
+        }
+    }
+
+    public class WebSiteUrlModel
+    {
+
+        public string? Url { get; set; }
+
+        public static WebSiteUrlModel FromJson(string json_string)
+        {
+            return System.Text.Json.JsonSerializer.Deserialize<WebSiteUrlModel>(json_string) ?? new();
+        }
+        public override string ToString()
+        {
+            return this.Url ?? "";
+        }
+    }
+    private void AddDba()
+    {
+        if (_brokerEditModels?.DbaNamesModels?.Count < 16)
+        {
+            _brokerEditModels.DbaNamesModels.Add(new DbaNamesModel() { });
+        }
+    }
+
+    private void AddUrl()
+    {
+        if (_brokerEditModels?.Websites?.Count < 24)
+        {
+            _brokerEditModels.Websites.Add(new WebSiteUrlModel { });
+        }
+    }
+
+    public void RemoveWebsite(WebSiteUrlModel website)
+    {
+        _brokerEditModels?.Websites?.Remove(website);
+        StateHasChanged();
+
+    }
+
+    public void RemoveDbaName(DbaNamesModel dba_name)
+    {
+        _brokerEditModels?.DbaNamesModels?.Remove(dba_name);
+        StateHasChanged();
+    }
+    public class PhoneNumberModel
+    {
+        public string IsoCode { get; set; }
+        public string PhoneNumber { get; set; }
+
+        public string ToString(List<CPPA.SharedKernel.DTOs.Consumers.CountryListDto> CountryListDtos)
+        {
+            var phone_code = CountryListDtos.FirstOrDefault(t => t.iso.ToLower() == IsoCode.ToLower())?.phonecode.ToString() ?? $"{IsoCode}";
+            if (IsoCode == "US" && PhoneNumber.Length == 10)
+                return $"+{phone_code} {string.Join("", PhoneNumber.Take(3))}-{string.Join("", PhoneNumber.Skip(3).Take(3))}-{string.Join("", PhoneNumber.Skip(6))}";
+
+            return $"+{phone_code} {PhoneNumber}";
+        }
+        public static PhoneNumberModel FromJson(string json_string)
+        {
+            return System.Text.Json.JsonSerializer.Deserialize<PhoneNumberModel>(json_string) ?? new();
+        }
+        public string ToJson()
+        {
+            return System.Text.Json.JsonSerializer.Serialize(this);
+        }
+    }
+
+    public class BrokerEditModels
+    {
+        public List<DbaNamesModel>? DbaNamesModels { get; set; }
+        public List<WebSiteUrlModel>? Websites { get; set; }
+
+        public string BusinessPhone { get; set; }
+        public string BusinessPhoneCode { get; set; }
+
+        public string PrimaryPhone { get; set; }
+        public string PrimaryPhoneCode { get; set; }
+
+        public string SecondaryPhone { get; set; }
+        public string SecondaryPhoneCode { get; set; }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        //return base.OnInitializedAsync();
+        this.CountryListDtos = await DataBorkerApiClient.GetCountryListDataAsync();
+
+    }
+
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -250,18 +461,55 @@
         isContactPhoneSameAsOrg =
             !string.IsNullOrWhiteSpace(registrationModel.PrimaryPhoneNumber) &&
             registrationModel.PrimaryPhoneNumber == registrationModel.PointOfContactPhoneNumber;
+
+        _brokerEditModels = new();
+        _brokerEditModels.DbaNamesModels = System.Text.Json.JsonSerializer.Deserialize<List<DbaNamesModel>>(Broker.OrganizationName);
+        _brokerEditModels.Websites = System.Text.Json.JsonSerializer.Deserialize<List<WebSiteUrlModel>>(Broker.PrimaryWebSite);
+
+        var Business_phone = PhoneNumberModel.FromJson(Broker?.PrimaryPhoneNumber ?? "") ?? new();
+        var PointOfContact_phone = PhoneNumberModel.FromJson(Broker?.PointOfContactPhoneNumber ?? "") ?? new();
+        var Secondary_phone = PhoneNumberModel.FromJson(Broker?.SecondaryPhoneNumber ?? "") ?? new();
+
+
+        _brokerEditModels.BusinessPhone = Business_phone.PhoneNumber;
+        _brokerEditModels.BusinessPhoneCode = Business_phone.IsoCode;
+
+        _brokerEditModels.PrimaryPhone = PointOfContact_phone.PhoneNumber;
+        _brokerEditModels.PrimaryPhoneCode = PointOfContact_phone.IsoCode;
+
+        _brokerEditModels.SecondaryPhone = Secondary_phone.PhoneNumber;
+        _brokerEditModels.SecondaryPhoneCode = Secondary_phone.IsoCode;
+
     }
 
     private string FormatName()
     {
         if (Broker == null) return "";
-
+        
         var middleInitial = !string.IsNullOrWhiteSpace(Broker.PointOfContactMiddleName)
             ? $" {Broker.PointOfContactMiddleName}"
             : "";
 
         return $"{Broker.PointOfContactLastName}, {Broker.PointOfContactFirstName}{middleInitial}";
     }
+    private string SecondaryName()
+    {
+        if (Broker == null) return "";
+
+        var middleInitial = !string.IsNullOrWhiteSpace(Broker.SecondaryFirstName)
+            ? $" {Broker.PointOfContactMiddleName}"
+            : "";
+
+        return $"{Broker.SecondaryFirstName}, {Broker.SecondaryLastName}{middleInitial}";
+    }
+   
+    private string BusinessAddress()
+    {
+    if (Broker == null) return "";
+      return $"{Broker.AddressFields.Street}, {Broker.AddressFields.City}, {Broker.AddressFields.State}, {Broker.AddressFields.ZipCode}";
+      }
+
+
 
     private void ToggleEdit()
     {
@@ -353,23 +601,29 @@
                 Address = registrationModel.Address,
                 AddressFields = registrationModel.AddressFields,
                 BusinessName = registrationModel.BusinessName,
+                
                 FinancialYearId = registrationModel.FinancialYearId,
-                OrganizationName = registrationModel.OrganizationName,
+                OrganizationName = System.Text.Json.JsonSerializer.Serialize(_brokerEditModels.DbaNamesModels),
                 PointOfContactEmailAddress = registrationModel.PointOfContactEmailAddress,
                 PointOfContactFirstName = registrationModel.PointOfContactFirstName,
                 PointOfContactLastName = registrationModel.PointOfContactLastName,
                 PointOfContactMiddleName = registrationModel.PointOfContactMiddleName,
-                PointOfContactPhoneNumber = registrationModel.PointOfContactPhoneNumber,
+                PointOfContactPhoneNumber = new PhoneNumberModel { PhoneNumber = _brokerEditModels.PrimaryPhone, IsoCode = _brokerEditModels.PrimaryPhoneCode }.ToJson(),
                 PrimaryAddressComments = registrationModel.PrimaryAddressComments,
                 PrimaryEmailAddress = registrationModel.PrimaryEmailAddress,
-                PrimaryPhoneNumber = registrationModel.PrimaryPhoneNumber,
-                PrimaryWebSite = registrationModel.PrimaryWebSite,
+                PrimaryPhoneNumber = new PhoneNumberModel { PhoneNumber = _brokerEditModels.BusinessPhone, IsoCode = _brokerEditModels.BusinessPhoneCode }.ToJson(),
+                PrimaryWebSite = System.Text.Json.JsonSerializer.Serialize(_brokerEditModels.Websites),
                 RegistrationDate = (registrationModel.RegistrationDate == DateTime.MinValue)
                    ? (DateTime?)null // Explicitly cast null to DateTime?
                    : registrationModel.RegistrationDate,
                 StatusCodeId = registrationModel.StatusCodeId,
                 CreatedAt = registrationModel.CreatedAt,
-                CreatedBy = registrationModel.CreatedBy
+                CreatedBy = registrationModel.CreatedBy,
+                SecondaryFirstName =registrationModel.SecondaryFirstName,
+                SecondaryLastName = registrationModel.SecondaryLastName,
+               SecondaryEmailAddress=registrationModel.SecondaryEmailAddress,
+                SecondaryPhoneNumber = new PhoneNumberModel { PhoneNumber = _brokerEditModels.SecondaryPhone, IsoCode = _brokerEditModels.SecondaryPhoneCode }.ToJson()
+               
             };
 
             var response = await DataBrokerApiClient.UpdateDataBrokerAsync(updateModel);

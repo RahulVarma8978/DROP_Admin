@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.Globalization;
 using System.Linq.Expressions;
 
 namespace CPPA.DROP.DataBroker.API.Controllers
@@ -76,9 +77,10 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 var pdfBytes = GenerateInvoicePdf(new InvoiceRequestDto
                 {
                     AmountDue = Convert.ToDecimal(result.Amount),
+                   // AmountDue = Convert.ToDecimal(result.Amount?.ToString("C", new CultureInfo("en-US"))),
                     BusinessAddress = addressLine,
                     BusinessName = databrokerResult?.BusinessName,
-                    BusinessWebsite = databrokerResult?.PrimaryWebSite,
+                    BusinessWebsite = "",
                     ContactEmail = databrokerResult?.PointOfContactEmailAddress,
                     DueDate = result.FinancialYear.DueDate,
                     InvoiceDate = result.PaymentDate,
@@ -120,7 +122,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                     .Replace("{{ContactEmail}}", invoice.ContactEmail)
                     .Replace("{{InvoiceDate}}", invoice.InvoiceDate.ToString("MM/dd/yyyy"))
                     .Replace("{{DueDate}}", invoice.DueDate.ToString("MMMM dd yyyy"))
-                    .Replace("{{AmountDue}}", invoice.AmountDue.ToString())
+                    .Replace("{{AmountDue}}", string.Join("", invoice.AmountDue.ToString("$#,##0.00").Skip(1))) 
                     .Replace("{{City}}", invoice.City)
                     .Replace("{{State}}", invoice.State)
                     .Replace("{{Zip}}", invoice.Zip);
