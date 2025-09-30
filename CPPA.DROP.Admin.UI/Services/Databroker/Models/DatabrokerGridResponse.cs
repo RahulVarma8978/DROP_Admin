@@ -26,7 +26,7 @@ namespace CPPA.DROP.Admin.UI.Services.Databroker.Models
         public string PointOfContactPhoneNumber { get; set; } = null!;
         public Guid FinancialYearId { get; set; }
         public Guid StatusCodeId { get; set; }
-        public Guid? LookUpTypeId { get; set; } 
+        public Guid? LookUpTypeId { get; set; }
         public FinancialYearDto? FinancialYear { get; set; }
         public LookUpCodeDto? StatusCode { get; set; }
         public LookUpTypeDto? LookUpType { get; set; }
