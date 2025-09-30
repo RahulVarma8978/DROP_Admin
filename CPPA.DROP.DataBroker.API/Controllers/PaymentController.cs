@@ -125,5 +125,71 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             return Redirect(redirectUrl);
         }
 
+        //[HttpGet("PaymentHistory")]
+        //public async Task<IActionResult> getPaymentHistoryAsync(CancellationToken cancellationToken)
+        //{
+        //    try
+        //    {
+        //        var yearQuery = new GenericQueryList<FinancialYear, FinancialYearDto>(
+        //         predicates: new List<Expression<Func<FinancialYear, bool>>>
+        //         {
+        //            u => u.Year == DateTime.Now.Year
+        //         }
+        //     );
+
+        //        var finYearDto = await _mediator.Send(yearQuery, cancellationToken);
+
+        //        return Ok(finYearDto);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError($"Payment Get Due Amount failed: {ex.Message}");
+        //        return BadRequest(new { errorMessage = ex.Message });
+        //    }
+        //}
+
+        [HttpGet("payments/{id:guid}")]
+        public async Task<IActionResult> GetDataBrokerPayments(Guid Id, CancellationToken cancellationToken)
+        {
+            try
+            {
+
+                var filters = new List<FilterCondition>
+            {
+                new FilterCondition
+                {
+                    PropertyName = "DatabrokerId",
+                    Operator = FilterOperator.Equals,
+                    Value = Id,
+                }
+
+            };
+
+                Expression<Func<CPPA.Domain.Entities.CpaaAdmin.DatabrokerPayment, object>>[] includes =
+                  {
+                        e => e.FinancialYear,
+                        e => e.PaymentStatus,
+                        e => e.PaymentType,
+                    };
+
+                var query = new ListEntitiesQuery<DatabrokerPayment, DatabrokerPaymentDto>(1, int.MaxValue, filters, includes);
+
+                var userDto = await _mediator.Send(query, cancellationToken);
+
+                await _messageBusService.PublishAsync(
+                    message: $"DataBrokerPaymentFetched|{_actor}",
+                    payload: userDto,
+                    topicName: _azureServiceBusOptions.TopicName);
+
+                return Ok(userDto.Items);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"DataBroker Get failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
+
+
     }
 }

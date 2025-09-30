@@ -2,6 +2,7 @@
 {
     public class ConsumerZipCodeDto
     {
+        public Guid Id { get; set; }
         public string ZipCode { get; set; } = default!;
         public Guid ConsumerGuid { get; set; }
         public Guid DeletionStatusId { get; set; }

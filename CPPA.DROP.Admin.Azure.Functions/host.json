@@ -2,9 +2,8 @@
     "version": "2.0",
   "logging": {
     "logLevel": {
-      "default": "Trace", // Or "Debug" for verbose logging
-      "Function": "Trace" // Or "Debug" if you want specific verbose logging for your function code
-      // You can also specify log levels for other categories like "Microsoft"
+      "default": "Trace", 
+      "Function": "Trace" 
     },
     "applicationInsights": {
       "samplingSettings": {

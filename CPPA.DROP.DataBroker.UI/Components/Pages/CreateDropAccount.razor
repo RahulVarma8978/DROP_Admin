@@ -1,0 +1,562 @@
+﻿@page "/CreateDropAccount"
+@using CPPA.DROP.DataBroker.UI.Components.Layout
+@using CPPA.DROP.DataBroker.UI.Components.UIComponents
+@using CPPA.SharedKernel.DTOs.Consumers
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using CPPA.SharedKernel.Interfaces;
+@using Blazored.FluentValidation;
+@using BlazorBootstrap
+@using System.ComponentModel.DataAnnotations
+@using System.Security.Claims
+@using System.Text.Json
+@using System.Text.Json.Serialization
+
+@rendermode InteractiveServer
+@attribute [Authorize()]
+@layout CreateDropAccountLayout
+
+@inject ICurrentUserService CurrentUserService
+@inject DataBrokerApiClient DataBorkerApiClient
+@inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Data Broker Register</PageTitle>
+<div class="databroker-page-container">
+    <div class="databroker-content">
+        <div class="databroker-description">
+    <p>
+        After you create your account, you can complete and submit your annual registration, access
+        deletion lists, and manage your profile.
+    </p>
+    <p>
+        <b>Note:</b> Each business must have only one account. However, any business, regardless of its status as
+        a parent company or a subsidiary of another business that meets the definition of "data broker"
+        must have a separate account.
+    </p>
+    <p class="color-red">
+        <b>*Required field</b>
+    </p>
+    </div>
+    <EditForm class="col-md-10" Model="businessModel" OnValidSubmit="HandleValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="container py-4">
+            <h3 class="mb-3">Business Information</h3>
+
+            <div class="mb-3">
+                <label class="form-label">Did you operate as a data broker for any period of time in @DateTime.UtcNow.Year?</label>
+                <div>
+                    <InputRadioGroup @bind-Value="businessModel.OperatedAsDataBroker">
+                        <InputRadio Value="true" /> <span class="me-3">Yes</span>
+                        <InputRadio Value="false" /> <span>No</span>
+                    </InputRadioGroup>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="color-red">*</label><label class="form-label">Business Name</label>
+                <InputText class="form-control" @bind-Value="businessModel.BusinessName" maxlength="256" />
+                <ValidationMessage For="() => businessModel.BusinessName" />
+            </div>
+
+            <div class="mb-3">
+                <label class="color-red">*</label><label class="form-label">Doing business as (DBA)</label>
+                @foreach (var dba in businessModel.DbaNames)
+                {
+                    <div class="d-flex flex-row">
+                        <InputText class="form-control mb-2" @bind-Value="dba.Name" maxlength="256" />
+                            <ValidationMessage For="() => businessModel.DbaNames" />
+                        @if (businessModel.DbaNames.Count() > 1)
+                        {
+                            <span @onclick="@(() => { var model = dba; RemoveDbaName(model); })" class="ca-gov-icon-close-line" aria-hidden="true"></span>
+                        }
+                    </div>
+                }
+
+                @if (businessModel.DbaNames.Count < 16)
+                {
+                    <button type="button" class="btn btn-link p-0" @onclick="AddDba">+ Add additional DBA</button>
+                }
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <label class="color-red">*</label><label class="form-label">Business EIN or TIN</label>
+                    <Tooltip Title="EIN (Employer Identification Number) is a unique 9-digit number assigned to a business entity by the IRS. TIN (Taxpayer Identification Number) refers to any taxpayer identification number used for tax purposes." role="button">
+                        <Icon Name="IconName.InfoCircle"></Icon>
+                    </Tooltip>
+                    <InputText class="form-control" placeholder="Enter only digits" @bind-Value="businessModel.EinOrTin" onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+                               onpaste="return !event.clipboardData.getData('Text').match(/[^0-9]/)"
+                               maxlength="9" />
+                    <ValidationMessage For="() => businessModel.EinOrTin" />
+                </div>
+            </div>
+            <div class="row">
+                <div class="">
+                    <label class="color-red">*</label> <label class="form-label">Business email address</label>
+                    <InputText class="form-control" placeholder="Ex. email@email.com" @bind-Value="businessModel.BusinessEmail" maxlength="256" />
+                    <ValidationMessage For="() => businessModel.BusinessEmail" />
+                    <div class="form-check mt-1">
+                        <input type="checkbox" class="form-check-input" checked="@businessModel.BusinessEmailSameAsSignIn" @oninput="SameAsSignInEmailEvent" maxlength="256" />
+                        <ValidationMessage For="() => businessModel.BusinessEmailSameAsSignIn" />
+                        <label class="form-check-label">Same as sign-in email</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="color-red">*</label><label class="form-label">Business phone number</label>
+                <div class="input-group">
+                    <CountryFlagInput @bind-SelectedCountryCodeIso="businessModel.BusinessPhoneCode" />
+                    <InputText class="form-control" placeholder="### ###-####" @bind-Value="businessModel.BusinessPhone" maxlength="10" />
+                </div>
+                <ValidationMessage For="() => businessModel.BusinessPhone" />
+            </div>
+
+            <div class="mb-3">
+                <label class="color-red">*</label><label class="form-label">Business street address</label>
+                <InputText class="form-control" @bind-Value="businessModel.StreetAddress" maxlength="256" />
+                <ValidationMessage For="() => businessModel.StreetAddress" />
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="color-red">*</label><label class="form-label">City</label>
+                    <InputText class="form-control" @bind-Value="businessModel.City" maxlength="256" />
+                </div>
+                <div class="col-md-4">
+                    <label class="color-red">*</label><label class="form-label">State/Province</label>
+                    <InputText class="form-control" placeholder="State, province, territory, etc." @bind-Value="businessModel.StateProvince" maxlength="256" />
+                </div>
+                <div class="col-md-4">
+                    <label class="color-red">*</label><label class="form-label">ZIP/postal code</label>
+                    <InputText class="form-control" @bind-Value="businessModel.PostalCode" maxlength="256" />
+                </div>
+            </div>
+
+            @* <div class="mb-3 col-md-4"> *@
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                <label class="color-red">*</label><label class="form-label">Country</label>
+                <InputSelect class="form-select form-control" @bind-Value="businessModel.Country">
+                    <option value="">Select a country</option>
+                    @foreach (var c in Countries)
+                    {
+                        <option value="@c.name">@c.name</option>
+                    }
+                </InputSelect>
+                        </div>
+                </div>
+           
+
+            <div class="mb-3">
+                <label class="color-red">*</label><label class="form-label">Business website URLs</label>
+                <p>
+                    Your public facing website address(es), including any website address through which it offers or provides data broker services.
+                </p>
+                @foreach (var website_url in businessModel.WebsiteUrls)
+                {
+                    <div class="d-flex flex-row">
+                        <InputText class="form-control mb-2" @bind-Value="website_url.Url" maxlength="512" />
+                        @if (businessModel.WebsiteUrls.Count() > 1)
+                        {
+                            <span @onclick="@(() => { var model = website_url; RemoveWebsite(model); })" class="ca-gov-icon-close-line" aria-hidden="true"></span>
+                        }
+                    </div>
+
+                }
+                @if (businessModel.WebsiteUrls.Count < 24)
+                {
+                    <button type="button" class="btn btn-link p-0" @onclick="AddUrl">+ Add another URL</button>
+                }
+            </div>
+
+         
+
+            <h3>Contact information</h3>
+            <p class="font-size-20 text-muted bold">Primary point of contact</p>
+
+            <div class="row mb-2">
+                <div class="col-md-6">
+                    <label class="color-red">*</label><label class="form-label">First name</label>
+                    <InputText class="form-control" @bind-Value="businessModel.PrimaryFirstName" maxlength="256" />
+                    <ValidationMessage For="() => businessModel.PrimaryFirstName" />
+                </div>
+                <div class="col-md-6">
+                    <label class="color-red">*</label><label class="form-label">Last name</label>
+                    <InputText class="form-control" @bind-Value="businessModel.PrimaryLastName" maxlength="256" />
+                    <ValidationMessage For="() => businessModel.PrimaryLastName" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="color-red">*</label><label class="form-label">Email address</label>
+                <InputText class="form-control" @bind-Value="businessModel.PrimaryEmail" maxlength="256" />
+                <ValidationMessage For="() => businessModel.PrimaryEmail" />
+                <div class="form-check mt-1">
+                    <input type="checkbox" class="form-check-input" checked="@businessModel.PrimaryEmailSameAsBusiness" @oninput="SameAsPrimaryEmailEvent" />
+                    <label class="form-check-label">Same as business email</label>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="color-red">*</label><label class="form-label">Point of contact phone number</label>
+                <div class="input-group">
+
+                    <CountryFlagInput @bind-SelectedCountryCodeIso="@businessModel.PrimaryPhoneCode" />
+                    <InputText class="form-control" placeholder="### ###-####" @bind-Value="businessModel.PrimaryPhone" maxlength="10" />
+                </div>
+                <div class="form-check mt-1">
+                    <input type="checkbox" class="form-check-input" checked="@businessModel.PrimaryPhoneSameAsBusiness" @oninput="SameAsPrimaryPhoneNumberEvent" />
+                    <label class="form-check-label">Same as business phone number</label>
+                </div>
+            </div>
+
+            
+
+            <h5>Secondary point of contact</h5>
+            <div class="row mb-2">
+                <div class="col-md-6">
+                    <label class="form-label">First name</label>
+                    <InputText class="form-control" @bind-Value="businessModel.SecondaryFirstName" maxlength="256" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Last name</label>
+                    <InputText class="form-control" @bind-Value="businessModel.SecondaryLastName" maxlength="256" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Email address</label>
+                <InputText class="form-control" @bind-Value="businessModel.SecondaryEmail" maxlength="256" />
+                <div class="form-check mt-1">
+                    <input type="checkbox" class="form-check-input" checked="@businessModel.SecondaryEmailSameAsBusiness" @oninput="SameAsSecondaryEmailEvent" />
+                    <label class="form-check-label">Same as business email address</label>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+
+                <label class="form-label">Secondary point of contact phone number</label>
+                <div class="input-group">
+                    <CountryFlagInput @bind-SelectedCountryCodeIso="@businessModel.SecondaryPhoneCode" />
+                    <InputText class="form-control" placeholder="### ###-####" @bind-Value="businessModel.SecondaryPhone" maxlength="10" />
+                </div>
+                <div class="form-check mt-1">
+                    <input type="checkbox" class="form-check-input" @oninput="SameAsSecondaryPhoneNumberEvent" checked="@businessModel.SecondaryPhoneSameAsBusiness" />
+                    <label class="form-check-label">Same as business phone number</label>
+                </div>
+            </div>
+
+
+            @* <div class="d-flex justify-content-between align-items-center mt-4"> *@
+                @* <button type="submit" class="btn btn-primary">Create account</button> *@
+                @*  <button type="button" class="btn btn-secondary" @onclick="ResetForm">Reset</button> *@
+            @* </div> *@
+                <div class="mb-5">
+                    <button type="submit" class="primary-button">
+                        Create account
+                    </button>
+                </div>
+        </div>
+    </EditForm>
+
+    </div>
+</div>
+
+@code {
+    private BusinessModel businessModel = new BusinessModel();
+    public string? sign_in_email { get; set; }
+
+    private List<CountryListDto> Countries = new()    ;
+    private List<MyTextBoxItem> _textBoxItems = new List<MyTextBoxItem>();
+
+    // protected override void OnInitialized()
+    // {
+    //     // Optionally add an initial textbox
+    //     AddTextBox();
+    // }
+
+    // private void AddTextBox()
+    // {
+    //     _textBoxItems.Add(new MyTextBoxItem { TextValue = "" });
+    // }
+
+    private void RemoveTextBox(MyTextBoxItem itemToRemove)
+    {
+        _textBoxItems.Remove(itemToRemove);
+    }
+    protected override async Task OnInitializedAsync()
+    {
+        businessModel.DbaNames = new();
+        businessModel.DbaNames.Add(new DbaNamesModel() { Id = new Guid() });
+        businessModel.WebsiteUrls = new();
+        businessModel.WebsiteUrls.Add(new WebsiteURLModel() { Id = new Guid() });
+        //AddTextBox();
+
+
+        Countries = await DataBorkerApiClient.GetCountryListDataAsync();
+
+        businessModel.BusinessPhoneCode = "US";
+        businessModel.PrimaryPhoneCode = "US";
+        businessModel.SecondaryPhoneCode = "US";
+
+        var auth_state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        this.sign_in_email = auth_state.User.Identity.Name; //must be changed to email
+
+
+        StateHasChanged();
+    }
+
+
+
+    private void AddDba()
+    {
+        if (businessModel.DbaNames.Count < 16)
+        {
+            businessModel.DbaNames.Add(new DbaNamesModel() { Id = new Guid() });
+        }
+    }
+
+    private void AddUrl()
+    {
+        if (businessModel.WebsiteUrls.Count < 24)
+        {
+            businessModel.WebsiteUrls.Add(new WebsiteURLModel() { Id = new Guid() });
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+
+        var addressJson = JsonSerializer.Serialize(new DataBrokerAddressDto
+        {
+            City = businessModel.City,
+            Country = businessModel.Country,
+            State = businessModel.StateProvince,
+            Street = businessModel.StreetAddress,
+            ZipCode = businessModel.PostalCode
+        });
+
+
+        var dbas = JsonSerializer.Serialize(businessModel.DbaNames);
+        var urls = JsonSerializer.Serialize(businessModel.WebsiteUrls);
+        var createModel = new DataBrokerCreateDto
+        {
+
+            OperatedAsDataBroker = businessModel.OperatedAsDataBroker,
+            BusinessName = businessModel.BusinessName,
+            OrganizationName = dbas,
+            BusinessEINorTIN = businessModel.EinOrTin,
+            PrimaryEmailAddress = businessModel.BusinessEmail,
+            PrimaryPhoneNumber = new PhoneNumberModel { PhoneNumber = businessModel.BusinessPhone, IsoCode = businessModel.BusinessPhoneCode }.ToJson(),
+            Address = addressJson,
+            AddressFields = new DataBrokerAddressDto { City = businessModel.City, Country = businessModel.Country, State = businessModel.StateProvince, Street = businessModel.StreetAddress, ZipCode = businessModel.PostalCode },
+            PrimaryWebSite = urls,
+            PrimaryAddressComments = addressJson,
+
+            PointOfContactFirstName = businessModel.PrimaryFirstName,
+            PointOfContactLastName = businessModel.PrimaryLastName,
+            PointOfContactEmailAddress = businessModel.PrimaryEmail,
+            PointOfContactPhoneNumber = new PhoneNumberModel { PhoneNumber = businessModel.PrimaryPhone, IsoCode = businessModel.PrimaryPhoneCode }.ToJson(),
+
+            SecondaryFirstName = businessModel.SecondaryFirstName,
+            SecondaryLastName = businessModel.SecondaryLastName,
+            SecondaryEmailAddress = businessModel.SecondaryEmail,
+            SecondaryPhoneNumber = new PhoneNumberModel { PhoneNumber = businessModel.SecondaryPhone, IsoCode = businessModel.SecondaryPhoneCode }.ToJson(),
+        };
+        var userCreateDto = new DataBrokerUserCreateDto();
+        userCreateDto.OrganizationEinTin = businessModel.EinOrTin;
+        userCreateDto.LoginEmail = sign_in_email;
+        userCreateDto.Databroker = createModel;
+        userCreateDto.Databroker.RegistrationDate = DateTime.UtcNow;
+
+
+
+        try
+        {
+            var response = await DataBorkerApiClient.CreateDataBrokerUserAsync(userCreateDto);
+
+            if (response.Success)
+            {
+                NavigationManager.NavigateTo("/RegistrationSuccess");
+            }
+            else if (response.BusinessEmailAlreadyExist)
+            {
+                NavigationManager.NavigateTo("/ExistingAccount");
+            }
+            else
+            {
+                NavigationManager.NavigateTo("/error");
+            }
+        }
+        catch
+        {
+            return;
+        }
+
+
+    }
+
+    private void ResetForm()
+    {
+        businessModel = new BusinessModel();
+    }
+
+    public class PhoneNumberModel
+    {
+        public string? IsoCode { get; set; }
+        public string? PhoneNumber { get; set; }
+
+        public string ToJson() => System.Text.Json.JsonSerializer.Serialize(this);
+    }
+
+    public class WebsiteURLModel
+    {
+        [JsonIgnore] public Guid Id { get; set; }
+        [Required] public string? Url { get; set; }
+    }
+    public class DbaNamesModel
+    {
+        [JsonIgnore] public Guid Id { get; set; }
+        [Required] public string? Name { get; set; }
+    }
+    public class BusinessModel
+    {
+        public bool? OperatedAsDataBroker { get; set; }
+        [Required] public string BusinessName { get; set; }
+        [Required] public List<DbaNamesModel> DbaNames { get; set; }
+        [Required] public string EinOrTin { get; set; }
+        [Required, EmailAddress] public string BusinessEmail { get; set; }
+        public bool BusinessEmailSameAsSignIn { get; set; }
+        [Required] public string BusinessPhone { get; set; }
+        public string BusinessPhoneCode { get; set; }
+        [Required] public string StreetAddress { get; set; }
+        [Required] public string City { get; set; }
+        [Required] public string StateProvince { get; set; }
+        [Required] public string PostalCode { get; set; }
+        [Required] public string Country { get; set; }
+        public List<WebsiteURLModel> WebsiteUrls { get; set; }
+        // Primary contact
+        [Required] public string PrimaryFirstName { get; set; }
+        [Required] public string PrimaryLastName { get; set; }
+        [Required, EmailAddress] public string PrimaryEmail { get; set; }
+        [Required] public bool PrimaryEmailSameAsBusiness { get; set; }
+        [Required] public string PrimaryPhone { get; set; }
+        public string PrimaryPhoneCode { get; set; }
+        [Required] public bool PrimaryPhoneSameAsBusiness { get; set; }
+
+        // Secondary contact
+        public string SecondaryFirstName { get; set; }
+        public string SecondaryLastName { get; set; }
+        public string SecondaryEmail { get; set; }
+        public bool SecondaryEmailSameAsBusiness { get; set; }
+        public string SecondaryPhone { get; set; }
+        public string SecondaryPhoneCode { get; set; }
+        public bool SecondaryPhoneSameAsBusiness { get; set; }
+    }
+    public class MyTextBoxItem
+    {
+        public string TextValue { get; set; }
+        // Add other properties as needed
+    }
+
+
+    public string? GetSignInEmail()
+    {
+        return this.sign_in_email;
+    }
+
+    public void SameAsSignInEmailEvent(ChangeEventArgs args)
+    {
+        var value = (bool?)args.Value;
+        this.businessModel.BusinessEmailSameAsSignIn = value ?? false;
+        if (this.businessModel.BusinessEmailSameAsSignIn)
+        {
+            this.businessModel.BusinessEmail = GetSignInEmail();
+        }
+        else
+        {
+            this.businessModel.BusinessEmail = string.Empty;
+        }
+        StateHasChanged();
+
+    }
+
+    public void SameAsPrimaryEmailEvent(ChangeEventArgs args)
+    {
+        var value = (bool?)args.Value;
+        this.businessModel.PrimaryEmailSameAsBusiness = value ?? false;
+        if (this.businessModel.PrimaryEmailSameAsBusiness)
+        {
+            this.businessModel.PrimaryEmail = this.businessModel.BusinessEmail;
+        }
+        else
+        {
+            this.businessModel.PrimaryEmail = string.Empty;
+        }
+        StateHasChanged();
+    }
+
+    public void SameAsSecondaryEmailEvent(ChangeEventArgs args)
+    {
+        var value = (bool?)args.Value;
+        this.businessModel.SecondaryEmailSameAsBusiness = value ?? false;
+        if (this.businessModel.SecondaryEmailSameAsBusiness)
+        {
+            this.businessModel.SecondaryEmail = this.businessModel.BusinessEmail;
+        }
+        else
+        {
+            this.businessModel.SecondaryEmail = string.Empty;
+        }
+        StateHasChanged();
+    }
+
+    public void SameAsPrimaryPhoneNumberEvent(ChangeEventArgs args)
+    {
+        var value = (bool?)args.Value;
+        this.businessModel.PrimaryPhoneSameAsBusiness = value ?? false;
+        if (this.businessModel.PrimaryPhoneSameAsBusiness)
+        {
+            this.businessModel.PrimaryPhone = this.businessModel.BusinessPhone;
+            this.businessModel.PrimaryPhoneCode = this.businessModel.BusinessPhoneCode;
+        }
+        else
+        {
+            this.businessModel.PrimaryPhone = string.Empty;
+            this.businessModel.PrimaryPhoneCode = string.Empty;
+        }
+        StateHasChanged();
+    }
+
+    public void SameAsSecondaryPhoneNumberEvent(ChangeEventArgs args)
+    {
+        var value = (bool?)args.Value;
+        this.businessModel.SecondaryPhoneSameAsBusiness = value ?? false;
+        if (this.businessModel.SecondaryPhoneSameAsBusiness)
+        {
+            this.businessModel.SecondaryPhone = this.businessModel.BusinessPhone;
+            this.businessModel.SecondaryPhoneCode = this.businessModel.BusinessPhoneCode;
+        }
+        else
+        {
+            this.businessModel.SecondaryPhone = string.Empty;
+            this.businessModel.SecondaryPhoneCode = string.Empty;
+        }
+        StateHasChanged();
+    }
+
+    public void RemoveWebsite(WebsiteURLModel website)
+    {
+        this.businessModel.WebsiteUrls.Remove(website);
+        StateHasChanged();
+
+    }
+
+    public void RemoveDbaName(DbaNamesModel dba_name)
+    {
+        this.businessModel.DbaNames.Remove(dba_name);
+        StateHasChanged();
+    }
+}

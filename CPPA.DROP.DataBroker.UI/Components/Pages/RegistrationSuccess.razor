@@ -1,48 +1,76 @@
-﻿@* <h3>RegistrationSuccess</h3>
-
-@code {
-
-}
- *@
-
-@page "/RegistrationSuccess"
+﻿@page "/RegistrationSuccess"
+@using CPPA.DROP.DataBroker.UI.Components.Layout
 @attribute [Authorize()]
-
+@layout CreateDropAccountLayout
 @rendermode InteractiveServer
 @inject NavigationManager NavigationManager
 
 <PageTitle>@PageTitle</PageTitle>
 
-<div class="container">
+<div class="databroker-page-container">
     <div class="text-left">
-        <h1>Your account has been created</h1>
+        <h2>Your account is pending review</h2>
+    </div>
+    <div class="text-left">
+        Your DROP account has not been approved yet
     </div>
 
     <div>
-        <p>
-            <strong>Next steps:</strong>
-        </p>
+        <h3>
+            <h4> Next steps:</h4>
+        </h3>
+        <p>You will be notified when your account has been approved by email.</p>
+        <div class="text-left">
+            <h4>For businesses that operated as data brokers in @(DateTime.Now.Year)</h4>
+        </div><div class="pagination-container">
+            <ul>
+                <li><p>Submit your registration by January 31, @(DateTime.Now.Year + 1).</p></li>
+                <li>
+                    <p>Pay the annual registration fee.</p>
+
+                </li>
+                <li><p>By August 1, @(DateTime.Now.Year + 1), start processing deletion requests through DROP.</p></li>
+            </ul>
+        </div>
+        <div class="text-left">
+            <h4>
+                For businesses that operate as data brokers for the first time in @(DateTime.Now.Year + 1)
+            </h4>
+        </div>
         <ul>
-            <li><p>You will be notified of account confirmation from CPPA.</p></li>
+            <li><p>Pay a first time access fee.</p></li>
             <li>
-                <p>You'll need to complete your annual registration form, with information about your business.</p>
-                <p>The annual registration period is Jan 1st through Jan 31st.</p>
+                <p>By August 1, @(DateTime.Now.Year + 1), start processing deletion requests through DROP.</p>
             </li>
-            <li><p>Pay the registration fees.</p></li>
+            <li>
+                <p>
+                    Submit your registration and pay your registration fee between January 1 and January
+                    31, @(DateTime.Now.Year + 2).
+                </p>
+            </li>
         </ul>
     </div>
-    <div class="row text-left mt-3">
-        <div class="text-left">
-            <button class="btn btn-primary" @onclick="AccountHome">Account Home</button>
-        </div>
+    <div class="mb-5">
+        <button type="button" class="primary-button" @onclick="Exist">
+            Exist DROP
+        </button>
+        <button type="button" class="primary-button" @onclick="AccountHome">
+            Go to DROP home
+        </button>
     </div>
+
 </div>
 
 @code {
     private string PageTitle = "Registration Success";
 
+    
     private async Task AccountHome()
     {
         NavigationManager.NavigateTo("/Dashboard", forceLoad: true);
+    }
+    private async Task Exist()
+    {
+        NavigationManager.NavigateTo("/Signout", forceLoad: true);
     }
 }

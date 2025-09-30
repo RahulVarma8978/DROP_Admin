@@ -8,11 +8,11 @@
             </a>
             <ul class="footer-links">
                 <li><a href="/ContactUs" style="color:#ffffff;">Contact us</a></li>
-                <li><a href="/gethelp"  style="color:#ffffff;">Get help</a></li>
-                <li><a href="/conditionsofuse"  style="color:#ffffff;">Conditions of use</a></li>
+                <li><a href="/gethelp" style="color:#ffffff;">Get help</a></li>
+                <li><a href="/conditionsofuse" style="color:#ffffff;">Conditions of use</a></li>
                 <li><a href="/privacypolicy" style="color:#ffffff;">Privacy policy</a></li>
-                <li><a href="/accessibility"  style="color:#ffffff;">Accessibility</a></li>
-                <li><a href="/sitemap"  style="color:#ffffff;">Sitemap</a></li>
+                <li><a href="/accessibility" style="color:#ffffff;">Accessibility</a></li>
+                <li><a href="/sitemap" style="color:#ffffff;">Sitemap</a></li>
             </ul>
             <ul class="socialsharer-container" style="color:#ffffff;">
                 <li>
@@ -22,7 +22,7 @@
                     </a>
                 </li>
                 <li>
-                    <a >
+                    <a>
                         <span class="ca-gov-icon-linkedin" style="color:#ffffff;" aria-hidden="true"></span>
                         <span class="sr-only">GitHub</span>
                     </a>
@@ -38,7 +38,7 @@
     </div>
     <div class="copyright" style="color:#ffffff;">
         <div class="container text-right">
-            Copyright © 2023
+            Copyright © @currentYear
             State of California
         </div>
     </div>
@@ -49,3 +49,12 @@
 
 <!-- Extra Decorative Content -->
 <div class="decoration-last">&nbsp;</div>
+
+@code {
+    private int currentYear;
+
+    protected override void OnInitialized()
+    {
+        currentYear = DateTime.Now.Year;
+    }
+}

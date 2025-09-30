@@ -18,7 +18,7 @@ namespace CPPA.Application.Consumers.Mappings
             CreateMap<ConsumerIdentityFormDto, ConsumerCreateDto>()
                 .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.ConsumerGuid == Guid.Empty ? Guid.NewGuid() : src.ConsumerGuid));
 
-            CreateMap<Complaint, ComplaintDto>()
+            CreateMap<ComplaintDto, Complaint>()
                 .ForMember(dest => dest.StatusId, opt => opt.MapFrom(src => ComplaintStatusIds.PendingApproval));
 
 
@@ -27,7 +27,8 @@ namespace CPPA.Application.Consumers.Mappings
             CreateMap<DropRequestCreateDto, DropRequest>()
                 .ForMember(dest => dest.DropRequestStatusId, opt => opt.MapFrom(src => DropRequestStatusIds.PostedByConsumer));
 
-            CreateMap<ConsumerAgentDto, ConsumerAgent>();
+            CreateMap<ConsumerAgentDto, ConsumerAgent>();           
+
 
             CreateMap<ConsumerEmailDto, ConsumerEmail>()
                 .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email))
@@ -50,6 +51,7 @@ namespace CPPA.Application.Consumers.Mappings
                 .ForMember(dest => dest.DeletionStatusId, opt => opt.MapFrom(src => DeletionStatusIds.ReadyForDeletion));
             CreateMap<ConsumerVINDto, ConsumerVIN>()
                 .ForMember(dest => dest.DeletionStatusId, opt => opt.MapFrom(src => DeletionStatusIds.ReadyForDeletion));
+            CreateMap<SubscriptionemailDTO, Subscriptionemail>();
 
             // Read Mappings
             CreateMap<Consumer, ConsumerReadDto>()
@@ -60,7 +62,7 @@ namespace CPPA.Application.Consumers.Mappings
                 .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => src.UpdatedAt))
                 .ForMember(dest => dest.RowVersion, opt => opt.MapFrom(src => src.RowVersion));
 
-            CreateMap<ComplaintDto, Complaint>();
+            CreateMap<Complaint, ComplaintDto>();
 
             CreateMap<ConsumerStatusDto, ConsumerStatus>();
             CreateMap<ConsumerAgent, ConsumerAgentDto>();

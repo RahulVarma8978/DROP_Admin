@@ -1,0 +1,412 @@
+﻿@page "/paymenthistory"
+@using BlazorBootstrap
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@inject DataBrokerApiClient DataBorkerApiClient
+@inject AppState AppState
+@using CPPA.DROP.DataBroker.UI.Components.Layout
+
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+@layout DashboardLayout
+
+<h3>Payment History</h3>
+<p>You can review your payment here. Payment also include access fee. Select Transcation ID for a receipt. </p>
+
+
+    <div class="table-container col-md-6">
+        <table class="grid-table">
+            <thead>
+                <tr>
+                    <th class="databroker-name-column sortable-header" @onclick='() => ShowFilterModal("Date")'>
+                        Date
+                        <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                    </th>
+                    <th class="request-status-column sortable-header">
+                        Amount
+
+                    </th>
+                    <th class="date-transaction-column sortable-header" @onclick='() => ShowFilterModal("Id")'>
+                        Transcation ID
+                        <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                    </th>
+                    <th class="date-method-column sortable-header" @onclick='() => ShowFilterModal("Method")'>
+                        Method
+                        <img src="/Images/filter_icon_136624.svg" alt="Filter" />
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @if( payments is null || !payments.Any())
+            {
+                <tr class="alert alert-info"><td colspan="4">No Data found</td></tr>
+            }
+            @for (int i = 0; i < GetDisplayData().Skip((currentPage - 1) * pageSize).Take(pageSize).Count(); i++)
+                {
+                    var broker = GetDisplayData().Skip((currentPage - 1) * pageSize).Take(pageSize).ElementAt(i);
+                    var rowClass = i % 2 == 0 ? "table-row-white" : "table-row-gray";
+                    <tr class="@rowClass">
+
+                        <td class="py-2 data-broker-name-cell-">
+                            @broker?.PaymentDate.ToString("MM/dd/yyyy")
+
+                        </td>
+                        <td class="py-2">
+                            <span class="status-indicator">
+                                @broker.Amount?.ToString("$#,##0.00")
+
+                            </span>
+                        </td>
+                        <td class="py-2 data-broker-transaction-cell">
+                            <span @onclick="() => OnRowClick(broker)"> @broker?.Id</span>
+                        </td>
+                        <td class="py-2">
+                            @broker?.PaymentType.Name
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+    </div>
+
+    @if (GetDisplayData() != null && GetDisplayData().Any())
+    {
+        <div class="pagination-container col-md-6">
+
+            <nav>
+                <ul class="pagination">
+                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => ChangePage(currentPage - 1)" disabled="@(currentPage == 1)">
+                            <span>&lt; Previous</span>
+                        </button>
+                    </li>
+
+                    @{
+                        var startPage = Math.Max(1, currentPage - 2);
+                        var endPage = Math.Min(totalPages, currentPage + 2);
+
+                        // Adjust if we're near the beginning or end
+                        if (endPage - startPage < 4)
+                        {
+                            if (startPage == 1)
+                            {
+                                endPage = Math.Min(totalPages, startPage + 4);
+                            }
+                            else if (endPage == totalPages)
+                            {
+                                startPage = Math.Max(1, endPage - 4);
+                            }
+                        }
+                    }
+
+                    @* Show first page if not in range *@
+                    @if (startPage > 1)
+                    {
+                        <li class="page-item @(1 == currentPage ? "active" : "")">
+                            <button class="page-link" @onclick="() => ChangePage(1)">1</button>
+                        </li>
+                        @if (startPage > 2)
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        }
+                    }
+
+                    @* Show pages in range *@
+                    @for (int i = startPage; i <= endPage; i++)
+                    {
+                        var pageNumber = i;
+                        <li class="page-item @(pageNumber == currentPage ? "active" : "")">
+                            <button class="page-link" @onclick="() => ChangePage(pageNumber)">@pageNumber</button>
+                        </li>
+                    }
+
+                    @* Show last page if not in range *@
+                    @if (endPage < totalPages)
+                    {
+                        @if (endPage < totalPages - 1)
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        }
+                        <li class="page-item @(totalPages == currentPage ? "active" : "")">
+                            <button class="page-link" @onclick="() => ChangePage(totalPages)">@totalPages</button>
+                        </li>
+                    }
+
+                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => ChangePage(currentPage + 1)" disabled="@(currentPage == totalPages)">
+                            <span>Next &gt;</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+
+
+
+
+<div class="container">
+    <div class="form-group">
+<Modal @ref="modal_recipt" Title="DROP receipt">
+    <HeaderTemplate>
+        <h2 class="mb-0">DROP Receipt</h2>
+    </HeaderTemplate> <BodyTemplate>
+        @if (modal_data != null)
+        {
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Payment Details</h5>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Payment Type:</dt>
+                        <dd class="col-sm-8">Registration fee</dd>
+                        <dt class="col-sm-4">Date:</dt>
+                        <dd class="col-sm-8">@modal_data.PaymentDate.ToShortDateString()</dd>
+                        <dt class="col-sm-4">Amount:</dt>
+                        <dd class="col-sm-8">@modal_data.Amount?.ToString("$#,##0.00")</dd>
+                        <dt class="col-sm-4">Method:</dt>
+                        <dd class="col-sm-8">@modal_data.PaymentType.Name</dd>
+                        <dt class="col-sm-4">Transaction ID:</dt>
+                        <dd class="col-sm-8">@modal_data.Id</dd>
+                    </dl>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="button" class="btn btn-primary" @onclick="OpenPdfInNewTab"> <i class="bi bi-printer me-2"></i> Print </button>
+                <button type="button" @onclick="DownloadPdfClick" class="btn btn-primary"> <i class="bi bi-download me-2"></i> Download </button>
+                
+            </div>
+        }
+    </BodyTemplate>
+</Modal>
+    </div>
+</div>
+
+@if(IsFilterModalVisible)
+{
+    <div class="popup-overlay" @onclick="CloseFilterModal">
+        <div class="popup-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <button type="button" class="btn-close" @onclick="CloseFilterModal"></button>
+            </div>
+            <div class="popup-body">
+                @if (CurrentFilterColumn == "Date")
+                {
+                    <div class="mb-3">
+                        <label for="filterDate" class="form-label">Date </label>
+                        <input type="date" id="filterDate" class="form-control" @bind="FilterDateValue" />
+                    </div>
+                }
+                else if (CurrentFilterColumn == "Id")
+                {
+                     <div class="mb-3">
+                        <label for="filterInput" class="form-label">Transaction Id</label>
+                        <input type="text" id="filterInput" class="form-control" @bind="FilterValue" @bind:event="oninput" />
+                    </div>
+                }
+                else if (CurrentFilterColumn == "Method")
+                {
+                    <div class="mb-3">
+                        <label for="filterSelect" class="form-label">Transaction</label>
+                        <select id="filterSelect" class="form-select" @bind="FilterValue">
+                            <option value="CreditCard">CreditCard</option>
+                            <option value="DebitCard">DebitCard</option>
+                        </select>
+                    </div>
+                    
+                }
+
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-primary" @onclick="ClearFilter">Clear Filter</button>
+                    <button type="button" class="btn btn-primary" @onclick="ApplyFilter">Apply Filter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+@code {
+
+
+
+    public string? DataBrokerId { get; set; }
+    private List<DatabrokerPaymentDto> payments { get; set; } = new();
+    public Modal modal_recipt { get; set; }
+    [Parameter] public EventCallback OnClosePreview { get; set; }
+    public DatabrokerPaymentDto modal_data { get; set; }
+    @inject IJSRuntime JSRuntime
+
+    private bool isFiltered = false;
+    private bool selectAll;
+    private bool isLoading = false;
+
+    // Sorting variables
+    private string sortColumn = "";
+    private bool sortAscending = true;
+
+    // Filter variables
+    private bool IsFilterModalVisible = false;
+    private string CurrentFilterColumn = "";
+    private string FilterValue = "";
+    private DateTime? FilterDateValue = null;
+
+    // Data Broker Details Modal variables
+    private bool IspaymentDetailsModalVisible = false;
+    private DatabrokerPaymentDto? selectedpayment = null;
+
+    private int currentPage = 1;
+    private int pageSize = 10;
+    private int totalPages => GetDisplayData() == null ? 0 : (int)Math.Ceiling(GetDisplayData().Count / (double)pageSize);
+    private string errorMessage;
+    private string successMessage;
+
+    private List<DatabrokerPaymentDto> GetDisplayData()
+    {
+        return isFiltered ? payments : payments;
+    }
+
+    // Payment History Details Modal methods
+    private void ShowPaymentDetails(DatabrokerPaymentDto payment)
+    {
+        selectedpayment = payment;
+        IspaymentDetailsModalVisible = true;
+        StateHasChanged();
+    }
+
+    private void ClosePaymentDetailsModal()
+    {
+        IspaymentDetailsModalVisible = false;
+        selectedpayment = null;
+        StateHasChanged();
+    }
+
+    private void ChangePage(int page)
+    {
+        if (page >= 1 && page <= totalPages)
+        {
+            currentPage = page;
+        }
+    }
+
+    // Filter methods
+    private void ShowFilterModal(string columnName)
+    {
+        CurrentFilterColumn = columnName;
+        FilterValue = "";
+        IsFilterModalVisible = true;
+        StateHasChanged();
+    }
+    private void CloseFilterModal()
+    {
+        IsFilterModalVisible = false;
+        CurrentFilterColumn = "";
+        FilterValue = "";
+        StateHasChanged();
+    }
+
+    private async Task ClearFilter()
+    {
+      
+        if (AppState.DataBrokerUser == null)
+            await AppState.LoadDatabroker(DataBorkerApiClient);
+        var broker_id = AppState.DataBrokerUser?.Databroker.Id.ToString();
+        payments = await DataBorkerApiClient.GetDatabrokerPaymentsAsync(broker_id);
+
+        isFiltered = false;
+        FilterValue = "";
+        currentPage = 1; // Reset to first page
+        CloseFilterModal();
+        StateHasChanged();
+    }
+    private void ApplyFilter()
+    {
+        
+
+      
+        
+        payments = CurrentFilterColumn switch
+        {
+            "Id" => payments.Where(x => x.Id.ToString() == FilterValue).ToList(),
+            "Date" => payments.Where(x => x.PaymentDate.Date == FilterDateValue).ToList(),
+            "Method" => payments.Where(x => x.PaymentType.Name == FilterValue).ToList(),
+            _ => new()
+        };
+
+        isFiltered = true;
+        currentPage = 1; // Reset to first page
+        CloseFilterModal();
+        StateHasChanged();
+    }
+
+    private async Task ClosePreview()
+    {
+        await OnClosePreview.InvokeAsync();
+    }
+    protected override async Task OnInitializedAsync()
+    {
+        if (AppState.DataBrokerUser == null)
+            await AppState.LoadDatabroker(DataBorkerApiClient);
+        var broker_id = AppState.DataBrokerUser.Databroker.Id.ToString();
+        payments = await DataBorkerApiClient.GetDatabrokerPaymentsAsync(broker_id);
+
+    }
+
+    private async Task<GridDataProviderResult<DatabrokerPaymentDto>> DataProvider(GridDataProviderRequest<DatabrokerPaymentDto> request)
+    {
+        return await Task.FromResult(request.ApplyTo(payments));
+    }
+
+    private async Task DownloadPdfClick()
+    {
+        await DownloadPdf(modal_data.Id.ToString(), modal_data.PaymentDate.ToString("mmDDyyyy"));
+    }
+
+    private async Task OpenPdfInNewTab()
+    {
+        try
+        {
+            string paymentDate = modal_data.PaymentDate.ToString("mmDDyyyy");
+            string receiptNumber = modal_data.Id.ToString();
+            var response = await DataBorkerApiClient.GetDatabrokerPaymentInvoiceAsync(receiptNumber);
+            using var streamRef = new DotNetStreamReference(new MemoryStream(response));
+            await JSRuntime.InvokeVoidAsync("openPdfFromStream", streamRef);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error opening PDF: {ex.Message}");
+        }
+    }
+
+    private async Task DownloadPdf(string receiptNumber, string paymentDate)
+    {
+        try
+        {
+
+            var response = await DataBorkerApiClient.GetDatabrokerPaymentInvoiceAsync(receiptNumber);
+
+
+            using var streamRef = new DotNetStreamReference(new MemoryStream(response));
+            await JSRuntime.InvokeVoidAsync("downloadFileFromStream", receiptNumber + "_" + paymentDate + ".pdf", streamRef);
+
+
+
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error downloading PDF: {ex.Message}");
+        }
+    }
+
+    private async Task OnRowClick(DatabrokerPaymentDto args)
+    {
+        var transcation_id = args.Id;
+        modal_data = args;
+        await modal_recipt.ShowAsync();
+
+    }
+
+}

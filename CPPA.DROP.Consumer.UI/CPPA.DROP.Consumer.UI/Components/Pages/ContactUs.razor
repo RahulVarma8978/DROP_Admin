@@ -232,7 +232,7 @@ else
             }
 
             complaint.StatusId = ComplaintStatusIds.PendingApproval;
-            complaint.Category = "Consumer";
+            complaint.Category = "Complaint";
 
             var result = await ConsumerApiClient.CreateComplaintAsync(complaint);
             if (consumerGuid.HasValue)

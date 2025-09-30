@@ -8,12 +8,16 @@
 @using CPPA.DROP.Consumer.UI.Components.Pages
 @using CPPA.DROP.Consumer.UI.Components
 @using CPPA.DROP.Consumer.UI.Services
+@using CPPA.Domain.Entities.Consumer
+@using System.Security.Claims
 @inject NavigationManager Navigation
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject IHttpContextAccessor HttpContextAccessor
 @inject IJSRuntime JSRuntime
 @inject IConfiguration Configuration
 @inject IHttpClientFactory HttpClientFactory
+@inject ConsumerApiClient ConsumerApiClient
+@inject SharedRequestService SharedRequestService
 
 
 <PageTitle>Check Eligibility</PageTitle>
@@ -92,7 +96,7 @@
             </div>
             <div class="modal-body">
                 <h4>What's Login.gov?</h4>
-                <p> Login.gov is used by many government agencies for identity verification. They are a trusted identification service provider. If you do not already have an account, you’ll have to create one.</p>
+                <p> Login.gov is used by many government agencies for identity verification. They're a trusted identification service provider. If you don't already have an account, you’ll have to create one.</p>
                 <p>For more information on Login.gov, please visit the <a class="modal-link">Login.gov Help Center</a></p>
             </div>
         </div>
@@ -130,7 +134,7 @@
                 <button type="button" class="btn-close" @onclick="CloseConsentModal"></button>
             </div>
             <div class="modal-body">
-                <p>The personal information you enter into the California Identity Gateway will only be used to verify you are a California resident. This information will not be shared with DROP.</p>
+                <p>The personal information you enter into the California Identity Gateway will only be used to verify you're' a California resident. This information won't be shared with DROP.</p>
                 <div class="consent-checkbox">
                     <input type="checkbox" id="consentCheckbox" @bind="consentChecked" class="consent-checkbox-input" />
                     <label for="consentCheckbox" class="consent-checkbox-label">
@@ -237,17 +241,43 @@
             }
             else
             {
-                // Non-California resident
-                await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
-                Navigation.NavigateTo("/NonCAResident", forceLoad: true);
+                // Non-California resident - check for approved complaint first
+                var hasApprovedComplaint = await CheckForApprovedComplaint();
+
+                if (hasApprovedComplaint)
+                {
+                    // User has approved complaint, redirect to DropRequest
+                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
+                    Navigation.NavigateTo("/dropRequest", forceLoad: true);
+                }
+                else
+                {
+                    // Show NonCAResident page
+                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
+                    Navigation.NavigateTo("/NonCAResident", forceLoad: true);
+                }
             }
         }
     }
 
+
+
+
+
+    // OnClick for Login.gov button
     private async Task LoginUser(string configSection)
     {
         try
         {
+
+            // Check if login.gov button was clicked (I'm doing it here because the onlick of the button directly calls this method)
+            // The "Use PII" button is tracked in the ContinueToGateway method after consent is given
+            if (configSection == AuthOptions[1].ConfigSection)
+            {
+                await JSRuntime.InvokeVoidAsync("trackEvent", "login_gov_used", null);
+            }
+
+
             // Get the scheme from the config section in secrets.json
             var scheme = Configuration[$"{configSection}:AuthnScheme"];
 
@@ -279,6 +309,29 @@
         {
             errorMessage = $"Login error: {ex.Message}";
             StateHasChanged();
+        }
+    }
+
+    private async Task<bool> CheckForApprovedComplaint()
+    {
+        try
+        {
+            var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
+
+            if (consumerGuid.HasValue)
+            {
+                var complaint = await ConsumerApiClient.GetComplaintsByConsumerGuidAsync(consumerGuid.Value);
+
+                return complaint != null && complaint.StatusId == ComplaintStatusIds.Approved;
+            }
+
+            return false;
+        }
+        catch (Exception ex)
+        {
+            // Log error but don't prevent normal flow
+            Console.WriteLine($"Error checking for approved complaint: {ex.Message}");
+            return false;
         }
     }
 
@@ -332,6 +385,7 @@
         if (consentChecked)
         {
             showConsentModal = false;
+            await JSRuntime.InvokeVoidAsync("trackEvent", "Use_PII_used", null);
             await LoginUser(AuthOptions[0].ConfigSection);
         }
         else

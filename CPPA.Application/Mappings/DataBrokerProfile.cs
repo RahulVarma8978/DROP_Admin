@@ -18,6 +18,12 @@ namespace CPPA.ApplicationMetadata.Mappings
             CreateMap<LookUpCode, LookUpCodeDto>()
       .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.CodeName))
       .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description));
+
+            CreateMap<CountryListDto, CountryList>()
+                .ForMember(dest => dest.name, opt => opt.MapFrom(src => src.name))
+                .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.id))
+                .ForMember(dest => dest.phonecode, opt => opt.MapFrom(src => src.phonecode)).ReverseMap();
+
             CreateMap<DataBrokerUser, DataBrokerUserDto>();
             CreateMap<DataBrokerKey, DataBrokerKeyDto>();
             CreateMap<DropRequestExcludedDataBroker, DropRequestExcludedDataBrokerDto>();
@@ -101,11 +107,11 @@ namespace CPPA.ApplicationMetadata.Mappings
       opts.DestinationMember.Name == "UpdatedBy"));
 
 
-            CreateMap<DataBroker, DataBrokerReadDto>()
+            CreateMap<DataBroker, DataBrokerReadDto>();
                 //.ForMember(dest => dest.FinancialYear, opt => opt.MapFrom(src => src.FinancialYear))
                 //.ForMember(dest => dest.StatusCode, opt => opt.MapFrom(src => src.StatusCode))
                 ////.ForMember(dest => dest.LookUpType, opt => opt.MapFrom(src => src.LookUpType))
-                .ForMember(dest => dest.DataBrokerUsers, opt => opt.Ignore());
+                //.ForMember(dest => dest.DataBrokerUsers, opt => opt.Ignore());
                 //.ForMember(dest => dest.DataBrokerKeys, opt => opt.MapFrom(src => src.DataBrokerKeys))
                 //.ForMember(dest => dest.AddedBy, opt => opt.MapFrom(src => src.CreatedBy))
                 //.ForMember(dest => dest.AddedAt, opt => opt.MapFrom(src => src.CreatedAt));
@@ -152,6 +158,15 @@ namespace CPPA.ApplicationMetadata.Mappings
              .ForMember(dest => dest.PointOfContactMiddleName, opt => opt.MapFrom(src => src.PointOfContactMiddleName))
              .ForMember(dest => dest.PointOfContactEmailAddress, opt => opt.MapFrom(src => src.PointOfContactEmailAddress))
              .ForMember(dest => dest.PointOfContactPhoneNumber, opt => opt.MapFrom(src => src.PointOfContactPhoneNumber))
+
+             .ForMember(dest => dest.SecondaryEmailAddress, opt => opt.MapFrom(src => src.SecondaryEmailAddress))
+             .ForMember(dest => dest.SecondaryFirstName, opt => opt.MapFrom(src => src.SecondaryFirstName))
+             .ForMember(dest => dest.SecondaryLastName, opt => opt.MapFrom(src => src.SecondaryLastName))
+             .ForMember(dest => dest.SecondaryPhoneNumber, opt => opt.MapFrom(src => src.SecondaryPhoneNumber))
+
+             .ForMember(dest => dest.BusinessEINorTIN, opt => opt.MapFrom(src => src.BusinessEINorTIN))
+
+
              .ForMember(dest => dest.FinancialYearId, opt => opt.MapFrom(src => src.FinancialYearId))
              .ForMember(dest => dest.StatusCodeId, opt => opt.MapFrom(src => src.StatusCodeId))
              .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(_ => DateTime.UtcNow))
@@ -167,13 +182,13 @@ namespace CPPA.ApplicationMetadata.Mappings
 
             // Update DataBrokerUserCreateDto to DataBrokerUser mapping
             CreateMap<DataBrokerUserCreateDto, DataBrokerUser>()
-                .ForMember(dest => dest.Id, opt => opt.Ignore())
-                .ForMember(dest => dest.LoginEmail, opt => opt.MapFrom(src => src.LoginEmail))
-                .ForMember(dest => dest.OrganizationEinTin, opt => opt.MapFrom(src => src.OrganizationEinTin))
-                .ForMember(dest => dest.DatabrokerId, opt => opt.MapFrom(src => src.DatabrokerId))
-                .ForMember(dest => dest.Databroker, opt => opt.MapFrom(src => src.Databroker)) // Map nested DataBrokerCreateDto to DataBroker
-                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(_ => DateTime.UtcNow))
-                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(_ => DateTime.UtcNow));
+               .ForMember(dest => dest.Id, opt => opt.Ignore())
+               .ForMember(dest => dest.LoginEmail, opt => opt.MapFrom(src => src.LoginEmail))
+               .ForMember(dest => dest.OrganizationEinTin, opt => opt.MapFrom(src => src.OrganizationEinTin))
+               .ForMember(dest => dest.DatabrokerId, opt => opt.MapFrom(src => src.DatabrokerId))
+               .ForMember(dest => dest.Databroker, opt => opt.MapFrom(src => src.Databroker)) // Map nested DataBrokerCreateDto to DataBroker
+               .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(_ => DateTime.UtcNow))
+               .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(_ => DateTime.UtcNow));
 
             //CreateMap<CommunicationTemplateReadDto, CommunicationTemplate>()
             //.ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))

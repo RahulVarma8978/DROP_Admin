@@ -2,7 +2,7 @@
     max-width: 835px;
     min-height: 100vh;
     margin-left: 26px;
-    margin-top:-50px;
+    margin-top: -50px;
 }
 
 .success-header {
@@ -151,16 +151,16 @@
     margin-bottom: 20px;
 }
 
-.submit-btn, .print-btn {
+.print-btn {
     color: #046B99;
     padding: 12px 24px;
     border: none;
     border-radius: 6px;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
     font-size: 1rem;
     min-width: 120px;
-    border: 1px solid #046B99;
+    border: 2px solid #046B99;
     background-color: transparent;
 }
 
@@ -192,15 +192,13 @@
     text-decoration-color: #28a745;
 }
 
-.feedback-section {
-    margin-bottom: 30px;
-    border-radius: 6px;
+.rating-emojis {
+    margin-bottom: 15px;
 }
 
-    .feedback-section p {
-        margin: 0;
-        color: #555;
-    }
+.feedback-text-section {
+    margin-bottom: 30px;
+}
 
 .bottom-actions {
     display: flex;
@@ -209,7 +207,7 @@
     margin-bottom: 20px;
 }
 
-.review-profile-btn {
+.submit-btn{
     background-color: #046B99;
     color: white;
     padding: 14px 28px;
@@ -218,12 +216,21 @@
     font-weight: 500;
     cursor: pointer;
     font-size: 1rem;
-    min-width: 200px;
+    min-width: 150px;
 }
 
-    .review-profile-btn:hover {
-        background-color: #035a7f;
-    }
+.review-profile-btn {
+    background-color: #E8EBEE;
+    color: #046B99;
+    border: 1px solid #046B99;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    font-size: 1rem;
+    min-width: 150px;
+}
+
 .link-primary a {
     color: #046B99 !important;
     text-decoration: underline;
@@ -236,6 +243,7 @@
     border: 1px solid #f5c6cb;
     border-radius: 6px;
 }
+
 .processing-message {
     border-radius: 4px;
     padding: 15px;
@@ -268,9 +276,70 @@
     .email-input-group {
         display: none;
     }
+
     .checkbox-group {
         display: none;
     }
+}
+
+
+/* Email input wrapper */
+.email-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Common success message styles */
+.success-message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #28a745;
+    font-weight: 500;
+}
+
+    /* Inline success message (for email sent) */
+    .success-message.inline {
+        font-size: 14px;
+        gap: 5px;
+    }
+
+        .success-message.inline .success-icon {
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+        }
+
+    /* Centered success message (for details submitted) */
+    .success-message.centered {
+        font-size: 16px;
+        margin-bottom: 15px;
+        justify-content: flex-start;
+    }
+
+        .success-message.centered .success-icon {
+            width: 24px;
+            height: 24px;
+            font-size: 14px;
+        }
+
+/* Common success text styling */
+.success-text {
+    color: #28a745;
+    text-decoration:underline
+}
+
+/* Update existing success-icon to be more generic */
+.success-message .success-icon {
+    background-color: #28a745;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
 }
 
 @media (max-width: 640.98px) {
@@ -278,8 +347,8 @@
         flex-direction: column;
         align-items: flex-start;
     }
-    .eligibility-container{
-        margin-top:0;
+
+    .eligibility-container {
+        margin-top: 0;
     }
 }
-

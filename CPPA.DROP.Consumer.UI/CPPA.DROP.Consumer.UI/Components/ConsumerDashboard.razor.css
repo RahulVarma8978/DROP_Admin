@@ -43,17 +43,14 @@
 .data-field {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+   
 }
-
-    .data-field:last-child {
-        border-bottom: none;
-    }
-
 .field-value {
     flex: 1;
     font-size: 16px;
     color: #333;
+    display:flex;
+    gap:10px;
 }
 
 .row {
@@ -194,7 +191,13 @@
     .btn-cancel:hover {
         color: #035a7f;
     }
-
+.ammend-request {
+   display: flex;
+   justify-content: flex-end; 
+   margin-bottom: 20px;
+   margin-right:10px;
+   margin-top:-10px;
+}
 .footer-disclaimer {
     font-size: 16px;
     line-height: 1.5;
@@ -280,8 +283,6 @@
     font-size: 14px;
     color: #333;
 }
-
-
 .tooltip-box {
     background-color: white;
     border: 1px solid #ddd;
@@ -322,8 +323,9 @@
 .position-relative {
     position: relative;
     display: inline-block;
-    margin-top:15px;
+    margin-top: 15px;
 }
+
 .tooltip-maid {
     top: -155px;
     left: 290px;
@@ -337,4 +339,12 @@
 .tooltip-vin {
     top: -100px;
     left: 340px;
+}
+.agent-name{
+    width:250px;
+}
+@media (max-width: 640.8px) {
+    .agent-name {
+        width: unset !important;
+    }
 }

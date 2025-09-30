@@ -2,6 +2,7 @@
 {
     public class ConsumerPhoneDto
     {
+        public Guid Id { get; set; }
         public string PhoneNumber { get; set; } = default!;
         public Guid ConsumerGuid { get; set; }
         public Guid DeletionStatusId { get; set; }

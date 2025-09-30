@@ -1,23 +1,26 @@
 ﻿@attribute [Authorize()]
-
 @using CPPA.Domain.Entities.CpaaAdmin
 @using CPPA.SharedKernel.DTOs.DataBrokers;
 @inject AppState AppState
-
 @inject NavigationManager Navigation
-
 <div class="card p-3">
     @if (Broker != null)
     {
         @* Status Banners *@
         @if (Broker.StatusCodeId == DataBrokerStatusIds.PendingApproval)
         {
-            <div class="banner pending-approval">
+            <div class="banner pending-approval" style="background-color: #BAC98B">
                 <div class="banner-content">
                     <i class="banner-icon">!</i>
+                    @* <span>
+                        Account review in progress.<i class="bi bi-question-circle ms-1" @onclick="ShowLoginGovModal" style="cursor: pointer;"></i>
+                        
+                    </span> *@
                     <span>
-                        Awaiting account verification. <a class="banner-link" @onclick="LearnMore">Learn more</a>
+                        Account review in progress.<i class="bi bi-question-circle ms-1" style="cursor: pointer;"></i>
+
                     </span>
+                    
                 </div>
             </div>
         }
@@ -67,15 +70,46 @@
         <div class="error-message">Unable to load registration information</div>
     }
 </div>
+@if (showLoginGovModal)
+{
+    <div class="modal-overlay" @onclick="CloseLoginGovModal">
+        <div class="modal-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <h4>Learn more about </h4>
+                <button type="button" class="btn-close" @onclick="CloseLoginGovModal"></button>
+            </div>
+            <div class="modal-body">
+                <h4>Account review in progress</h4>
+                <p>
+                    Your account has been created, but before you register and begin using the DROP application CPPA will verify your account.
+                    <br /> You will be notified when verification process is complete.
+                </p>
+               
+            </div>
+        </div>
+    </div>
+}
 
 @code {
 
     [Parameter]
     public DataBrokerDto Broker { get; set; }
+    private bool showLoginGovModal = false;
 
     [Parameter]
     public DataBrokerSnapshotDto Snapshot { get; set; }
 
+    private void ShowLoginGovModal()
+    {
+        showLoginGovModal = true;
+        StateHasChanged();
+    }
+
+    private void CloseLoginGovModal()
+    {
+        showLoginGovModal = false;
+        StateHasChanged();
+    }
     private async Task Registration()
     {
         Navigation.NavigateTo("/AnnualRegistration");

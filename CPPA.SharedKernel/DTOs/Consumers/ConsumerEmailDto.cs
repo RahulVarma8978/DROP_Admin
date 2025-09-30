@@ -2,6 +2,7 @@
 {
     public class ConsumerEmailDto
     {
+        public Guid Id { get; set; }
         public string Email { get; set; } = default!;
         public Guid ConsumerGuid { get; set; }
         public Guid DeletionStatusId { get; set; }

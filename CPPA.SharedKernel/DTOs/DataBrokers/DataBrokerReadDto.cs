@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace CPPA.SharedKernel.DTOs.DataBrokers
 {
@@ -8,66 +9,81 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
     {
         public Guid Id { get; set; }
 
-        [Required, MaxLength(500)]
-        public string OrganizationName { get; set; } = null!;
+        public Guid? ParentDatabrokerId { get; set; }
 
-        [MaxLength(500)]
-        public string? BusinessName { get; set; }
+        public string? OrganizationName { get; set; }
 
-        [Required, MaxLength(300)]
-        public string PrimaryWebSite { get; set; } = null!;
+        [StringLength(256)]
+        [Required]
+        public string BusinessName { get; set; } = null!;
+
+        public string? PrimaryWebSite { get; set; }
 
         public string? Address { get; set; }
 
-        [Required, MaxLength(200)]
-        public string PrimaryEmailAddress { get; set; } = null!;
+        [StringLength(256)]
+        public string? PrimaryEmailAddress { get; set; }
 
-        [MaxLength(50)]
+        [StringLength(50)]
         public string? PrimaryPhoneNumber { get; set; }
 
-        [Required]
-        public string PrimaryAddressComments { get; set; } = null!;
+        [StringLength(500)]
+        public string? PrimaryAddressComments { get; set; }
 
-        [Required, MaxLength(100)]
-        public string PointOfContactLastName { get; set; } = null!;
+        [StringLength(256)]
+        public string? PointOfContactLastName { get; set; }
 
-        [Required, MaxLength(100)]
-        public string PointOfContactFirstName { get; set; } = null!;
+        [StringLength(256)]
+        public string? PointOfContactFirstName { get; set; }
 
-        [MaxLength(100)]
+        [StringLength(256)]
         public string? PointOfContactMiddleName { get; set; }
 
-        [Required, MaxLength(100)]
-        public string PointOfContactEmailAddress { get; set; } = null!;
+        [StringLength(256)]
+        public string? PointOfContactEmailAddress { get; set; }
 
-        [Required, MaxLength(20)]
-        public string PointOfContactPhoneNumber { get; set; } = null!;
+        [StringLength(50)]
+        public string? PointOfContactPhoneNumber { get; set; }
 
         public Guid FinancialYearId { get; set; }
-        public Guid StatusCodeId { get; set; }
-        public Guid LookUpTypeId { get; set; } // Added
 
+        [Required]
+        public Guid StatusCodeId { get; set; }
+
+        public Guid? LookUpTypeId { get; set; }
         public FinancialYearDto FinancialYear { get; set; } = null!;
         public LookUpCodeDto StatusCode { get; set; } = null!;
         public LookUpTypeDto LookUpType { get; set; } = null!;
 
-        public byte[]? RowVersion { get; set; }
 
-        public Guid? ParentDatabrokerId { get; set; }
-        [MaxLength(4000)]
-        public string? StatusChangeComments { get; set; }
-        [Required, MaxLength(100)]
-        public string BrokerKey { get; set; } = null!;
-        public DateTime? BrokerKeyGenerationDate { get; set; }
+
         public DateTime? RegistrationDate { get; set; }
-        [Required, MaxLength(200)]
-        public string AddedBy { get; set; } = null!;
-        public DateTime AddedAt { get; set; }
-        [MaxLength(200)]
+
+        [StringLength(9)]
+        public string? BusinessEINorTIN { get; set; }
+
+        [StringLength(256)]
+        public string? SecondaryFirstName { get; set; }
+
+        [StringLength(256)]
+        public string? SecondaryLastName { get; set; }
+
+        [StringLength(256)]
+        public string? SecondaryEmailAddress { get; set; }
+
+        [StringLength(50)]
+        public string? SecondaryPhoneNumber { get; set; }
+
+        public bool? OperatedAsDataBroker { get; set; }
+
+        public string CreatedBy { get; set; }
+        public DateTime CreatedAt { get; set; }
+
         public string? UpdatedBy { get; set; }
         public DateTime? UpdatedAt { get; set; }
-        public DateTime CreatedAt { get; set; }
-        public string CreatedBy { get; set; }
+
+        public byte[] RowVersion { get; set; }
+
         public Guid? StateCodeId { get; set; }
         public Guid? CountryCodeId { get; set; }
         public string? Street { get; set; }
@@ -75,7 +91,6 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public string? City { get; set; }
         public string? ZipCode { get; set; }
         public string? Country { get; set; }
-
         public StateCodeDto? StateCode { get; set; }
         public CountryCodeDto? CountryCode { get; set; }
         public DataBrokerReadDto? ParentDatabroker { get; set; }
@@ -86,6 +101,8 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public List<DataBrokerPaymentMethodDetailDto> DataBrokerPaymentMethodDetails { get; set; } = new List<DataBrokerPaymentMethodDetailDto>();
         public List<DropRequestExcludedDataBrokerDto> DropRequestExcludedDataBrokers { get; set; } = new List<DropRequestExcludedDataBrokerDto>();
         public List<DropRequestStatusDto> DropRequestStatuses { get; set; } = new List<DropRequestStatusDto>();
+
+        // Navigation properties
     }
 
     // Other DTOs remain unchanged

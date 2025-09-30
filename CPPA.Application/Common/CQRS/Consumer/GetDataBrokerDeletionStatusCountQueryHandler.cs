@@ -1,5 +1,200 @@
-﻿using CPPA.Domain.Entities.Consumer;
-using CPPA.Domain.Entities.Consumers;
+﻿//using CPPA.Domain.Entities.Consumer;
+//using CPPA.Domain.Entities.Consumers;
+//using CPPA.Domain.Entities.CpaaAdmin;
+//using CPPA.SharedKernel.DTOs.Consumers;
+//using CPPA.SharedKernel.Interfaces;
+//using MediatR;
+//using Microsoft.EntityFrameworkCore;
+//using Microsoft.Extensions.Logging;
+
+//namespace CPPA.Application.Common.CQRS.Consumer
+//{
+//    public class GetDataBrokerDeletionStatusCountQueryHandler : IRequestHandler<GetDataBrokerDeletionStatusCountQuery, DataBrokerDeletionStatusCountDto>
+//    {
+//        private readonly IGenericRepository<ConsumerDeviceDeletionStatus> _consumerDeviceDeletionStatusRepository;
+//        private readonly IGenericRepository<ConsumerEmailDeletionStatus> _consumerEmailDeletionStatusRepository;
+//        private readonly IGenericRepository<ConsumerNamesDeletionStatus> _consumerNamesDeletionStatusRepository;
+//        private readonly IGenericRepository<ConsumerPhonesDeletionStatus> _consumerPhonesDeletionStatusRepository;
+//        private readonly IGenericRepository<DeletionStatus> _deletionStatusRepository;
+//        private readonly IGenericRepository<DropRequestExcludedDataBroker> _dropRequestExcludedDataBrokerRepository;
+//        private readonly ILogger<GetDataBrokerDeletionStatusCountQueryHandler> _logger;
+
+//        public GetDataBrokerDeletionStatusCountQueryHandler(
+//            IGenericRepository<ConsumerDeviceDeletionStatus> consumerDeviceDeletionStatusRepository,
+//            IGenericRepository<ConsumerEmailDeletionStatus> consumerEmailDeletionStatusRepository,
+//            IGenericRepository<ConsumerNamesDeletionStatus> consumerNamesDeletionStatusRepository,
+//            IGenericRepository<ConsumerPhonesDeletionStatus> consumerPhonesDeletionStatusRepository,
+//            IGenericRepository<DeletionStatus> deletionStatusRepository,
+//            IGenericRepository<DropRequestExcludedDataBroker> dropRequestExcludedDataBrokerRepository,
+//            ILogger<GetDataBrokerDeletionStatusCountQueryHandler> logger)
+//        {
+//            _consumerEmailDeletionStatusRepository = consumerEmailDeletionStatusRepository;
+//            _consumerDeviceDeletionStatusRepository = consumerDeviceDeletionStatusRepository;
+//            _consumerNamesDeletionStatusRepository = consumerNamesDeletionStatusRepository;
+//            _consumerPhonesDeletionStatusRepository = consumerPhonesDeletionStatusRepository;
+//            _deletionStatusRepository = deletionStatusRepository;
+//            _dropRequestExcludedDataBrokerRepository = dropRequestExcludedDataBrokerRepository;
+//            _logger = logger;
+//        }
+
+//        public async Task<DataBrokerDeletionStatusCountDto> Handle(GetDataBrokerDeletionStatusCountQuery request, CancellationToken cancellationToken)
+//        {
+//            try
+//            {
+//                var deviceQuery = await _consumerDeviceDeletionStatusRepository.GetQueryable();
+//                var emailQuery = await _consumerEmailDeletionStatusRepository.GetQueryable();
+//                var namesQuery = await _consumerNamesDeletionStatusRepository.GetQueryable();
+//                var phonesQuery = await _consumerPhonesDeletionStatusRepository.GetQueryable();
+//                var statusQuery = await _deletionStatusRepository.GetQueryable();
+//                var excludedDataBrokerQuery = await _dropRequestExcludedDataBrokerRepository.GetQueryable();
+
+//                var deviceDeletionStatusPairs = await deviceQuery
+//                    .Where(x => x.RequestId == request.RequestId)
+//                    .Include(x => x.DataBroker)
+//                    .Include(x => x.DeletionStatus)
+//                    .Select(x => new { x.DeletionStatusId, x.DataBrokerId, x.DataBroker.OrganizationName, x.DeletionStatus.StatusDescription, x.UpdatedAt, x.CreatedAt })
+//                    .ToListAsync(cancellationToken);
+
+//                var emailDeletionStatusPairs = await emailQuery
+//                    .Where(x => x.RequestId == request.RequestId)
+//                    .Include(x => x.DataBroker)
+//                    .Include(x => x.DeletionStatus)
+//                    .Select(x => new { x.DeletionStatusId, x.DataBrokerId, x.DataBroker.OrganizationName, x.DeletionStatus.StatusDescription, x.UpdatedAt, x.CreatedAt })
+//                    .ToListAsync(cancellationToken);
+
+//                var namesDeletionStatusPairs = await namesQuery
+//                    .Where(x => x.RequestId == request.RequestId)
+//                    .Include(x => x.DataBroker)
+//                    .Include(x => x.DeletionStatus)
+//                    .Select(x => new { x.DeletionStatusId, x.DataBrokerId, x.DataBroker.OrganizationName, x.DeletionStatus.StatusDescription, x.UpdatedAt, x.CreatedAt })
+//                    .ToListAsync(cancellationToken);
+
+//                var phonesDeletionStatusPairs = await phonesQuery
+//                    .Where(x => x.RequestId == request.RequestId)
+//                    .Include(x => x.DataBroker)
+//                    .Include(x => x.DeletionStatus)
+//                    .Select(x => new { x.DeletionStatusId, x.DataBrokerId, x.DataBroker.OrganizationName, x.DeletionStatus.StatusDescription, x.UpdatedAt, x.CreatedAt })
+//                    .ToListAsync(cancellationToken);
+
+//                // Get excluded data brokers
+//                var excludedDataBrokers = await excludedDataBrokerQuery
+//                    .Where(x => x.DropRequestId == request.RequestId)
+//                    .Include(x => x.DataBroker)
+//                    .Select(x => new { x.DataBrokerId, x.DataBroker.OrganizationName, x.UpdatedAt, x.CreatedAt })
+//                    .ToListAsync(cancellationToken);
+
+//                // Get the exempted status description
+//                var exemptedStatusDescription = await statusQuery
+//                    .Where(s => s.Id == DeletionStatusIds.Exempted)
+//                    .Select(s => s.StatusDescription)
+//                    .FirstOrDefaultAsync(cancellationToken);
+
+//                var allPairs = deviceDeletionStatusPairs
+//                    .Concat(emailDeletionStatusPairs)
+//                    .Concat(namesDeletionStatusPairs)
+//                    .Concat(phonesDeletionStatusPairs);
+
+//                var statusesByBroker = allPairs
+//                    .GroupBy(p => p.DataBrokerId)
+//                    .ToDictionary(
+//                        g => g.Key,
+//                        g => g.Select(p => new { p.DeletionStatusId, p.OrganizationName, p.StatusDescription, p.UpdatedAt, p.CreatedAt }).ToList()
+//                    );
+
+//                // priority map
+
+//                const int DELETED = 1;
+//                const int OPTED_OUT = 2;
+//                const int NOT_FOUND = 3;
+//                const int PENDING = 4;
+
+//                int? MapToPriority(Guid id)
+//                {
+
+//                    if (id == DeletionStatusIds.DeletionCompleted) return DELETED;
+//                    if (id == DeletionStatusIds.OptedOut) return OPTED_OUT;
+//                    if (id == DeletionStatusIds.NotFound) return NOT_FOUND;
+//                    if (id == DeletionStatusIds.ReadyForDeletion) return PENDING;    // pending if status is ReadyForDeletion
+//                    return null;
+//                }
+
+
+//                int deletedCount = 0;
+//                int optedOutCount = 0;
+//                int notFoundCount = 0;
+//                int pendingCount = 0;
+//                var details = new List<DataBrokerDeletionStatusDetails>();
+
+//                foreach (var eachDataBroker in statusesByBroker)
+//                {
+//                    var dataBrokerId = eachDataBroker.Key;
+//                    var dataBrokerStatusList = eachDataBroker.Value;
+
+//                    var status = dataBrokerStatusList
+//                        .Select(s => MapToPriority(s.DeletionStatusId))
+//                        .Where(p => p.HasValue)
+//                        .Select(p => p.Value)
+//                        .Min();
+
+//                    // Get the status details for this data broker
+//                    var statusDetails = dataBrokerStatusList
+//                        .Where(s => MapToPriority(s.DeletionStatusId) == status)
+//                        .FirstOrDefault();
+
+//                    if (statusDetails != null)
+//                    {
+//                        details.Add(new DataBrokerDeletionStatusDetails
+//                        {
+//                            DatabrokerName = statusDetails.OrganizationName,
+//                            DeletionStatus = statusDetails.StatusDescription,
+//                            DateUpdated = statusDetails.UpdatedAt ?? statusDetails.CreatedAt
+//                        });
+//                    }
+
+//                    switch (status)
+//                    {
+
+//                        case DELETED: deletedCount++; break;
+//                        case OPTED_OUT: optedOutCount++; break;
+//                        case NOT_FOUND: notFoundCount++; break;
+//                        case PENDING: pendingCount++; break;
+//                    }
+//                }
+
+
+//                foreach (var excludedBroker in excludedDataBrokers)
+//                {
+//                    details.Add(new DataBrokerDeletionStatusDetails
+//                    {
+//                        DatabrokerName = excludedBroker.OrganizationName,
+//                        DeletionStatus = exemptedStatusDescription,
+//                        DateUpdated = excludedBroker.UpdatedAt ?? excludedBroker.CreatedAt
+//                    });
+//                }
+
+//                return new DataBrokerDeletionStatusCountDto
+//                {
+//                    RequestId = request.RequestId,
+//                    TotalDataBrokers = statusesByBroker.Count,
+//                    Deleted = deletedCount,
+//                    OptedOut = optedOutCount,
+//                    NotFound = notFoundCount,
+//                    Pending = pendingCount,
+//                    details = details
+//                };
+
+//            }
+//            catch (Exception ex)
+//            {
+//                _logger.LogError(ex, "GetDeletionStatusBrokerCounts failed: {Message}", ex.Message);
+//                throw;
+//            }
+//        }
+//    }
+//}
+
+
+using CPPA.Domain.Entities.Consumer;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.Interfaces;
@@ -11,29 +206,23 @@ namespace CPPA.Application.Common.CQRS.Consumer
 {
     public class GetDataBrokerDeletionStatusCountQueryHandler : IRequestHandler<GetDataBrokerDeletionStatusCountQuery, DataBrokerDeletionStatusCountDto>
     {
-        private readonly IGenericRepository<ConsumerDeviceDeletionStatus> _consumerDeviceDeletionStatusRepository;
-        private readonly IGenericRepository<ConsumerEmailDeletionStatus> _consumerEmailDeletionStatusRepository;
-        private readonly IGenericRepository<ConsumerNamesDeletionStatus> _consumerNamesDeletionStatusRepository;
-        private readonly IGenericRepository<ConsumerPhonesDeletionStatus> _consumerPhonesDeletionStatusRepository;
+        private readonly IGenericRepository<BrokerWorkItem> _workItemsRepository;
         private readonly IGenericRepository<DeletionStatus> _deletionStatusRepository;
         private readonly IGenericRepository<DropRequestExcludedDataBroker> _dropRequestExcludedDataBrokerRepository;
+        
         private readonly ILogger<GetDataBrokerDeletionStatusCountQueryHandler> _logger;
 
         public GetDataBrokerDeletionStatusCountQueryHandler(
-            IGenericRepository<ConsumerDeviceDeletionStatus> consumerDeviceDeletionStatusRepository,
-            IGenericRepository<ConsumerEmailDeletionStatus> consumerEmailDeletionStatusRepository,
-            IGenericRepository<ConsumerNamesDeletionStatus> consumerNamesDeletionStatusRepository,
-            IGenericRepository<ConsumerPhonesDeletionStatus> consumerPhonesDeletionStatusRepository,
+            IGenericRepository<BrokerWorkItem> workItemsRepository,
             IGenericRepository<DeletionStatus> deletionStatusRepository,
             IGenericRepository<DropRequestExcludedDataBroker> dropRequestExcludedDataBrokerRepository,
+            
             ILogger<GetDataBrokerDeletionStatusCountQueryHandler> logger)
         {
-            _consumerEmailDeletionStatusRepository = consumerEmailDeletionStatusRepository;
-            _consumerDeviceDeletionStatusRepository = consumerDeviceDeletionStatusRepository;
-            _consumerNamesDeletionStatusRepository = consumerNamesDeletionStatusRepository;
-            _consumerPhonesDeletionStatusRepository = consumerPhonesDeletionStatusRepository;
+            _workItemsRepository = workItemsRepository;
             _deletionStatusRepository = deletionStatusRepository;
             _dropRequestExcludedDataBrokerRepository = dropRequestExcludedDataBrokerRepository;
+           
             _logger = logger;
         }
 
@@ -41,148 +230,97 @@ namespace CPPA.Application.Common.CQRS.Consumer
         {
             try
             {
-                var deviceQuery = await _consumerDeviceDeletionStatusRepository.GetQueryable();
-                var emailQuery = await _consumerEmailDeletionStatusRepository.GetQueryable();
-                var namesQuery = await _consumerNamesDeletionStatusRepository.GetQueryable();
-                var phonesQuery = await _consumerPhonesDeletionStatusRepository.GetQueryable();
+                var workItemsQuery = await _workItemsRepository.GetQueryable();
                 var statusQuery = await _deletionStatusRepository.GetQueryable();
-                var excludedDataBrokerQuery = await _dropRequestExcludedDataBrokerRepository.GetQueryable();
-
-                var deviceDeletionStatusPairs = await deviceQuery
-                    .Where(x => x.RequestId == request.RequestId)
-                    .Include(x => x.DataBroker)
-                    .Include(x => x.DeletionStatus)
-                    .Select(x => new { x.DeletionStatusId, x.DataBrokerId, x.DataBroker.OrganizationName, x.DeletionStatus.StatusDescription, x.UpdatedAt, x.CreatedAt })
+                
+                var workItemRows = await workItemsQuery
+                    .Where(w => w.RequestId == request.RequestId)
+                    .Include(w => w.DataBroker)
+                    .Select(w => new
+                    {
+                        w.DataBroker.Id,
+                        w.Status, // tinyint 1..4
+                        w.DataBroker.BusinessName,
+                        w.CreatedAtUtc,
+                        
+                    })
                     .ToListAsync(cancellationToken);
-
-                var emailDeletionStatusPairs = await emailQuery
-                    .Where(x => x.RequestId == request.RequestId)
-                    .Include(x => x.DataBroker)
-                    .Include(x => x.DeletionStatus)
-                    .Select(x => new { x.DeletionStatusId, x.DataBrokerId, x.DataBroker.OrganizationName, x.DeletionStatus.StatusDescription, x.UpdatedAt, x.CreatedAt })
-                    .ToListAsync(cancellationToken);
-
-                var namesDeletionStatusPairs = await namesQuery
-                    .Where(x => x.RequestId == request.RequestId)
-                    .Include(x => x.DataBroker)
-                    .Include(x => x.DeletionStatus)
-                    .Select(x => new { x.DeletionStatusId, x.DataBrokerId, x.DataBroker.OrganizationName, x.DeletionStatus.StatusDescription, x.UpdatedAt, x.CreatedAt })
-                    .ToListAsync(cancellationToken);
-
-                var phonesDeletionStatusPairs = await phonesQuery
-                    .Where(x => x.RequestId == request.RequestId)
-                    .Include(x => x.DataBroker)
-                    .Include(x => x.DeletionStatus)
-                    .Select(x => new { x.DeletionStatusId, x.DataBrokerId, x.DataBroker.OrganizationName, x.DeletionStatus.StatusDescription, x.UpdatedAt, x.CreatedAt })
-                    .ToListAsync(cancellationToken);
-
-                // Get excluded data brokers
-                var excludedDataBrokers = await excludedDataBrokerQuery
-                    .Where(x => x.DropRequestId == request.RequestId)
-                    .Include(x => x.DataBroker)
-                    .Select(x => new { x.DataBrokerId, x.DataBroker.OrganizationName, x.UpdatedAt, x.CreatedAt })
-                    .ToListAsync(cancellationToken);
-
-                // Get the exempted status description
-                var exemptedStatusDescription = await statusQuery
-                    .Where(s => s.Id == DeletionStatusIds.Exempted)
-                    .Select(s => s.StatusDescription)
-                    .FirstOrDefaultAsync(cancellationToken);
-
-                var allPairs = deviceDeletionStatusPairs
-                    .Concat(emailDeletionStatusPairs)
-                    .Concat(namesDeletionStatusPairs)
-                    .Concat(phonesDeletionStatusPairs);
-
-                var statusesByBroker = allPairs
-                    .GroupBy(p => p.DataBrokerId)
-                    .ToDictionary(
-                        g => g.Key,
-                        g => g.Select(p => new { p.DeletionStatusId, p.OrganizationName, p.StatusDescription, p.UpdatedAt, p.CreatedAt }).ToList()
-                    );
 
                 // priority map
 
-                const int DELETED = 1;
-                const int OPTED_OUT = 2;
-                const int NOT_FOUND = 3;
-                const int PENDING = 4;
+                const int PENDING = 1;
+                const int EXEMPTED = 2;
+                const int DELETED = 3;
+                const int OPTED_OUT = 4;
+                const int NOT_FOUND = 5;
+                
 
-                int? MapToPriority(Guid id)
-                {
-
-                    if (id == DeletionStatusIds.DeletionCompleted) return DELETED;
-                    if (id == DeletionStatusIds.OptedOut) return OPTED_OUT;
-                    if (id == DeletionStatusIds.NotFound) return NOT_FOUND;
-                    if (id == DeletionStatusIds.ReadyForDeletion) return PENDING;    // pending if status is ReadyForDeletion
-                    return null;
-                }
+                var perBroker = workItemRows
+                    .GroupBy(r => new { r.Id, r.BusinessName })
+                    .Select(g =>
+                    {
+                        var priorityStatus = g.OrderBy(x => x.Status).First(); // lower = higher priority
+                        return new
+                        {
+                            g.Key.Id,
+                            g.Key.BusinessName,
+                            priorityStatus.Status,
+                            priorityStatus.CreatedAtUtc
+                            
+                        };
+                    })
+                    .ToList();
 
 
                 int deletedCount = 0;
                 int optedOutCount = 0;
                 int notFoundCount = 0;
                 int pendingCount = 0;
+                int exemptedCount = 0;
                 var details = new List<DataBrokerDeletionStatusDetails>();
 
-                foreach (var eachDataBroker in statusesByBroker)
+
+                foreach (var b in perBroker)
                 {
-                    var dataBrokerId = eachDataBroker.Key;
-                    var dataBrokerStatusList = eachDataBroker.Value;
-
-                    var status = dataBrokerStatusList
-                        .Select(s => MapToPriority(s.DeletionStatusId))
-                        .Where(p => p.HasValue)
-                        .Select(p => p.Value)
-                        .Min();
-
-                    // Get the status details for this data broker
-                    var statusDetails = dataBrokerStatusList
-                        .Where(s => MapToPriority(s.DeletionStatusId) == status)
-                        .FirstOrDefault();
-
-                    if (statusDetails != null)
+                    switch (b.Status)
                     {
-                        details.Add(new DataBrokerDeletionStatusDetails
-                        {
-                            DatabrokerName = statusDetails.OrganizationName,
-                            DeletionStatus = statusDetails.StatusDescription,
-                            DateUpdated = statusDetails.UpdatedAt ?? statusDetails.CreatedAt
-                        });
-                    }
-
-                    switch (status)
-                    {
-
+                        case PENDING: pendingCount++; break;
+                        case EXEMPTED: exemptedCount++; break;
                         case DELETED: deletedCount++; break;
                         case OPTED_OUT: optedOutCount++; break;
                         case NOT_FOUND: notFoundCount++; break;
-                        case PENDING: pendingCount++; break;
+                        
                     }
-                }
 
+                    var statusText = b.Status switch
+                    {
+                        PENDING => "Pending",
+                        EXEMPTED => "Exempted",
+                        DELETED => "Deleted",
+                        OPTED_OUT => "Opted Out",
+                        NOT_FOUND => "Not Found" 
+                    };
 
-                foreach (var excludedBroker in excludedDataBrokers)
-                {
                     details.Add(new DataBrokerDeletionStatusDetails
                     {
-                        DatabrokerName = excludedBroker.OrganizationName,
-                        DeletionStatus = exemptedStatusDescription,
-                        DateUpdated = excludedBroker.UpdatedAt ?? excludedBroker.CreatedAt
+                        DatabrokerName = b.BusinessName,
+                        DeletionStatus = statusText,
+                        DateUpdated = b.CreatedAtUtc
                     });
                 }
 
-                return new DataBrokerDeletionStatusCountDto
+                DataBrokerDeletionStatusCountDto returnObj = new DataBrokerDeletionStatusCountDto
                 {
                     RequestId = request.RequestId,
-                    TotalDataBrokers = statusesByBroker.Count,
+                    TotalDataBrokers = perBroker.Count,
+                    Pending = pendingCount,
+                    Exempted = exemptedCount,
                     Deleted = deletedCount,
                     OptedOut = optedOutCount,
                     NotFound = notFoundCount,
-                    Pending = pendingCount,
                     details = details
                 };
-
+                return returnObj;
             }
             catch (Exception ex)
             {

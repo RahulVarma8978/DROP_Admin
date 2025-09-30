@@ -23,6 +23,7 @@ using Azure.Identity;
 using Microsoft.AspNetCore.DataProtection;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.Infrastructure.Zendesk;
+using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -89,7 +90,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         options.ClientSecret = builder.Configuration["AuthenticationSettings:ApiSecret"];
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    //By default, all incoming requests will be authorized according to the default policy
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+});
 
 // 🔄 CORS from config
 var corsList = builder.Configuration.GetSection("AuthenticationSettings:CorsList").Get<string[]>();
@@ -160,6 +167,9 @@ builder.Services.AddSingleton<IMessageBusService, AzureServiceBusService>();
 builder.Services.Configure<AzureBlobStorageOptions>(builder.Configuration.GetSection("AzureDataLakeStorage"));
 builder.Services.AddSingleton<ILogMessageHandler, AzureBlobLogHandler>();
 builder.Services.AddHostedService<ServiceBusLogSubscriber>();
+
+//builder.Services.Configure<CPPA.Infrastructure.AzureDataLakeStorage.DataPushOptions>(builder.Configuration.GetSection("DataPushOptions"));
+//builder.Services.AddSingleton<IPushStorageService, CPPA.Infrastructure.AzureDataLakeStorage.PushBlobStorageService>();
 
 // 🔄 Redis Caching
 

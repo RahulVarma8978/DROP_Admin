@@ -1,0 +1,159 @@
+﻿@using CPPA.DROP.Consumer.UI.Services
+@using CPPA.SharedKernel.DTOs.Consumers
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using CPPA.Domain.Entities.CpaaAdmin
+@using CPPA.Domain.Entities.Consumer
+
+
+@inject ConsumerApiClient ConsumerApiClient
+@inject SharedRequestService SharedRequestService
+@inject PageTitleService PageTitleService
+@inject NavigationManager Navigation
+@inject SpinnerService SpinnerService
+@inject IJSRuntime JSRuntime
+@inject HttpClient Http 
+@rendermode InteractiveServer
+@page "/dropstatus"
+
+<PagetitleComponent Title="DROP status" />
+
+<div class="dropstatus-container">
+    <div class="search-section">
+        <div class="search-content">
+            <p class="search-description">
+                Enter your DROP ID to check the status of your DROP deletion request. Your ID contains...
+            </p>
+
+            <div class="search-form">
+                <div class="input-group">
+                    <label for="dropId" class="input-label">Your DROP ID</label>
+                    <input type="text"
+                           id="dropId"
+                           class="drop-id-input @(hasError ? "error" : "")"
+                           @bind="dropIdInput"
+                           @onkeypress="HandleKeyPress"
+                           placeholder="DROP ID example here" />
+                    <button class="submit-btn" @onclick="SearchDropRequest">
+                        Submit
+                    </button>
+                </div>
+
+                @if (hasError)
+                {
+                    <div class="text-danger">
+                        @errorMessage
+                    </div>
+                }
+            </div>
+
+        </div>
+    </div>
+
+    @if (showStatusComponent && dropRequestData != null)
+    {
+        <div class="status-section">
+            <DropStatusDisplayComponent DropRequestData="dropRequestData"
+                                        ShowModals="false"
+                                        OnBackToSite="BackToSite"
+                                        OnVerifyResidency="VerifyResidency" />
+        </div>
+    }
+</div>
+
+@code {
+    private string dropIdInput = string.Empty;
+    private bool hasError = false;
+    private string errorMessage = string.Empty;
+    private bool showStatusComponent = false;
+    private DropRequestReadDto? dropRequestData = null;
+
+    private async Task HandleKeyPress(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await SearchDropRequest();
+        }
+    }
+
+    private async Task SearchDropRequest()
+    {
+        if (string.IsNullOrWhiteSpace(dropIdInput))
+        {
+            ShowError("Enter a valid DROP ID");
+            return;
+        }
+
+        hasError = false;
+        errorMessage = string.Empty;
+        SpinnerService.Show();
+        StateHasChanged();
+
+        try
+        {
+            // Parse the input as Guid
+            if (!Guid.TryParse(dropIdInput, out Guid dropRequestGuid))
+            {
+                ShowError("Enter a valid DROP ID");
+                return;
+            }
+
+            // Get the drop request info using the new API
+            dropRequestData = await ConsumerApiClient.GetDropRequestInfoAsync(dropRequestGuid);
+
+            if (dropRequestData != null)
+            {
+                showStatusComponent = true;
+            }
+            else
+            {
+                ShowError("An error occured");
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowError("Enter a valid DROP ID");
+        }
+        finally
+        {
+            SpinnerService.Hide();
+            StateHasChanged();
+        }
+    }
+
+    private void ShowError(string message)
+    {
+        hasError = true;
+        errorMessage = message;
+        showStatusComponent = false;
+    }
+
+    private void BackToSite()
+    {
+        // Navigate back to home or main page
+        Navigation.NavigateTo("/dropstatussite");
+    }
+
+    private async Task VerifyResidency()
+    {
+        try
+        {
+            // Clear localStorage
+            await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "sessionKey");
+            await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "isLogged");
+
+            // Set a flag in sessionStorage to indicate authentication reset
+            await JSRuntime.InvokeVoidAsync("sessionStorage.setItem", "authReset", "true");
+
+            // Clear authentication cookies directly in JavaScript
+            await JSRuntime.InvokeVoidAsync("clearAuthenticationCookies");
+
+            // Navigate to check-eligibility page with parameter to skip auto-redirect
+            Navigation.NavigateTo("/check-eligibility?skipAuthCheck=true", forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            // Fallback: if any error occurs, still navigate to check-eligibility
+            Navigation.NavigateTo("/check-eligibility?skipAuthCheck=true", forceLoad: true);
+        }
+    }
+}

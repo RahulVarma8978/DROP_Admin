@@ -28,6 +28,8 @@ using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
 using Azure.Extensions.AspNetCore.DataProtection.Keys;
 using Microsoft.Azure.SignalR;
+using Microsoft.Identity.Web;
+using Microsoft.AspNetCore.Authorization;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -92,23 +94,34 @@ builder.Services.AddControllers().AddJsonOptions(options =>
     options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
 });
 // 🔐 Authentication (JWT + OAuth2 Introspection)
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
-    {
-        options.RequireHttpsMetadata = false;
-        options.Authority = builder.Configuration["AuthenticationSettings:Authority"];
-        options.Audience = builder.Configuration["AuthenticationSettings:ApiName"];
-        options.TokenValidationParameters.ValidTypes = ["at+jwt"];
-        options.ForwardDefaultSelector = TokenManagementSelector.ForwardReferenceToken("introspection");
-    })
-    .AddOAuth2Introspection("introspection", options =>
-    {
-        options.Authority = builder.Configuration["AuthenticationSettings:Authority"];
-        options.ClientId = builder.Configuration["AuthenticationSettings:ApiName"];
-        options.ClientSecret = builder.Configuration["AuthenticationSettings:ApiSecret"];
-    });
+//builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+//    .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+//    {
+//        options.RequireHttpsMetadata = false;
+//        options.Authority = builder.Configuration["AuthenticationSettings:Authority"];
+//        options.Audience = builder.Configuration["AuthenticationSettings:ApiName"];
+//        options.TokenValidationParameters.ValidTypes = ["at+jwt"];
+//        options.ForwardDefaultSelector = TokenManagementSelector.ForwardReferenceToken("introspection");
+//    })
+//    .AddOAuth2Introspection("introspection", options =>
+//    {
+//        options.Authority = builder.Configuration["AuthenticationSettings:Authority"];
+//        options.ClientId = builder.Configuration["AuthenticationSettings:ApiName"];
+//        options.ClientSecret = builder.Configuration["AuthenticationSettings:ApiSecret"];
+//    });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"));
+
+builder.Services.AddAuthorization(options =>
+{
+    //By default, all incoming requests will be authorized according to the default policy
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+
+});
+
 
 // 🔄 CORS from config
 var corsList = builder.Configuration.GetSection("AuthenticationSettings:CorsList").Get<string[]>();
@@ -125,22 +138,14 @@ builder.Services.AddCors(options =>
     });
 });
 
-if (!builder.Environment.IsDevelopment())
+
+builder.Services.AddStackExchangeRedisCache(options =>
 {
-    builder.Services.AddDistributedMemoryCache();  //This won't be sufficient in LB situations
+    options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
+    options.InstanceName = "AdminCache_";
+});
 
-    builder.Services.AddSignalR().AddAzureSignalR(options =>
-    {
-        options.ConnectionString = builder.Configuration.GetValue<string>("AzureSignalrConnectionString");
-    });
 
-    builder.Services.AddStackExchangeRedisCache(options =>
-    {
-        options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
-        options.InstanceName = "AdminCache_";
-    });
-
-}
 
 // 🧩 Register Application, Infrastructure, and Persistence layers
 builder.Services.AddApplicationServices();
@@ -288,6 +293,9 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.Configure<AzureBlobStorageOptions>(builder.Configuration.GetSection("AzureDataLakeStorage"));
 builder.Services.AddSingleton<ILogMessageHandler, AzureBlobLogHandler>();
 builder.Services.AddHostedService<ServiceBusLogSubscriber>();
+
+//builder.Services.Configure<CPPA.Infrastructure.AzureDataLakeStorage.DataPushOptions>(builder.Configuration.GetSection("DataPushOptions"));
+//builder.Services.AddSingleton<IPushStorageService, CPPA.Infrastructure.AzureDataLakeStorage.PushBlobStorageService>();
 var app = builder.Build();
 
 // 🌐 Swagger UI in development

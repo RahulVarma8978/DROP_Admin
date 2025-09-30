@@ -132,6 +132,32 @@
         })();
     </script>
 
+
+    <!-- Token Refreshing Script -->
+
+    <script>
+        function attemptTokenRefresh() {
+            // This function attempts to refresh the token by making a request to the base url of the app. Token refreshing logic happens in the backend
+            var baseUrl = window.location.origin;
+            fetch(baseUrl)
+        }
+
+        var intervalMinuteDuration = 1; // Set the interval duration in minutes. TODO: Will change in the future as prod tokens are longer lived.
+
+        setInterval(attemptTokenRefresh, intervalMinuteDuration*60*1000); // Convert minute to milliseconds)
+    </script>
+
+
+
+    <!-- Google Tag Manager event calling -->
+    <script>
+        window.trackEvent = function (eventName, eventParams) {
+            gtag('event', eventName, eventParams);
+        };
+    </script>
+
+
+
 </body>
 
 </html>
