@@ -43,45 +43,69 @@
             <p>We'll do our best to respond to you in approximately two weeks.</p>
         </div>
         <div class="mb-4">
-            <strong><sup class="text-danger">*</sup>Required fields</strong>
+            <strong><sup style="color:#b00020;">*</sup>Required fields</strong>
         </div>
         <EditForm Model="complaint" OnValidSubmit="HandleValidSubmit" FormName="ComplaintRequest">
             <DataAnnotationsValidator />
 
             <div class="mb-4">
-                <label class="form-label fw-semibold">Let us know who you are:</label>
-                <div class="row">
-                    <div class="col-auto">
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="userType" id="individual" value="individual" checked>
-                            <label class="form-check-label" for="individual">
-                                Individual
-                            </label>
+                <fieldset class="form-group">
+                    <legend class="form-label fw-semibold">Let us know who you are:</legend>
+                    <div class="row">
+                        <div class="col-auto">
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       name="userType"
+                                       id="individual"
+                                       value="individual"
+                                       checked>
+                                <label class="form-check-label" for="individual">Individual</label>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       name="userType"
+                                       id="databroker"
+                                       value="databroker"
+                                       disabled>
+                                <label class="form-check-label" for="databroker">Data broker</label>
+                            </div>
                         </div>
                     </div>
-                    <div class="col-auto">
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="userType" id="databroker" value="databroker" disabled>
-                            <label class="form-check-label" for="databroker">
-                                Data broker
-                            </label>
-                        </div>
-                    </div>
-                </div>
+                </fieldset>
             </div>
 
+
+
             <div class="mb-3">
-                <p class="small text-muted">If you're media or a general question, visit <a class="link">Contact CPPA</a></p>
+                <p class="small text-muted">
+                    If you're media or a general question, visit
+                    <a class="link"
+                       href=""
+                       target="_blank"
+                       rel="noopener">Contact CPPA</a>
+                </p>
             </div>
+
+
+
 
             <div class="mb-4">
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label for="firstName" class="form-label fw-semibold">
-                            Name<sup class="text-danger">*</sup>
+                            Name<sup style="color:#b00020;">*</sup>
                         </label>
-                        <InputText id="firstName" class="form-control" @bind-Value="complaint.ContactFirstName" />
+                        <InputText id="firstName"
+                                   class="form-control"
+                                   @bind-Value="complaint.ContactFirstName"
+                                   name="name"
+                                   autocomplete="name" />
                         <ValidationMessage For="@(() => complaint.ContactFirstName)" />
+
                     </div>
                 </div>
             </div>
@@ -91,31 +115,47 @@
                 <div class="col-md-6">
                     <div class="mb-3">
                         <label for="email" class="form-label fw-semibold">
-                            Email address<sup class="text-danger">*</sup>
+                            Email address<sup style="color:#b00020;">*</sup>
                         </label>
-                        <InputText id="email" class="form-control" @bind-Value="complaint.ContactEmail" />
+                        <InputText id="email"
+                                   class="form-control"
+                                   @bind-Value="complaint.ContactEmail"
+                                   name="email"
+                                   type="email"
+                                   inputmode="email"
+                                   autocomplete="email" />
                         <ValidationMessage For="@(() => complaint.ContactEmail)" />
+
                     </div>
                 </div>
 
                 <div class="row">
-                <div class="col-md-4">
-                    <div class="mb-3">
-                        <label for="phoneNumber" class="form-label fw-semibold">Phone number</label>
-                        <InputText id="phoneNumber" class="form-control" maxlength="10" placeholder="###-###-####" @bind-Value="complaint.ContactPhoneNumber" />
-                        <ValidationMessage For="@(() => complaint.ContactPhoneNumber)" />
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="phoneNumber" class="form-label fw-semibold">Phone number</label>
+                            <InputText id="phoneNumber"
+                                       class="form-control"
+                                       @bind-Value="complaint.ContactPhoneNumber"
+                                       name="tel"
+                                       type="tel"
+                                       inputmode="tel"
+                                       autocomplete="tel"
+                                       maxlength="10"
+                                       placeholder="###-###-####" />
+                            <ValidationMessage For="@(() => complaint.ContactPhoneNumber)" />
+
+                        </div>
                     </div>
                 </div>
-            </div>
             </div>
 
             <div class="row">
                 <div class="col-md-6">
                     <div class="mb-3">
                         <label for="reason" class="form-label fw-semibold">
-                            Reason you're contacting us<sup class="text-danger">*</sup>
+                            Reason you're contacting us<sup style="color:#b00020;">*</sup>
                         </label>
-                        <select id="reason" class="form-select" @bind="complaint.ContactReasonId">
+                        <select id="reason" class="form-select" name="reason" @bind="complaint.ContactReasonId">
                             <option selected>Choose from these options</option>
                             <option value="@ComplaintReasonIds.Issueswithidentityverification">Issues with identity verification</option>
                             <option value="@ComplaintReasonIds.Requestreviewofresidencydetermination">Request review of residency determination</option>
@@ -133,9 +173,13 @@
                 <div class="col-md-8">
                     <div class="mb-4">
                         <label for="additionalInfo" class="form-label fw-semibold">
-                            How can we help?<sup class="text-danger">*</sup>
+                            How can we help?<sup style="color:#b00020;">*</sup>
                         </label>
-                        <InputTextArea id="additionalInfo" class="form-control" @bind-Value="complaint.AdditionalInformation" rows="5" />
+                        <InputTextArea id="additionalInfo"
+                                       class="form-control"
+                                       @bind-Value="complaint.AdditionalInformation"
+                                       name="message"
+                                       rows="5" />
                         <ValidationMessage For="@(() => complaint.AdditionalInformation)" />
                     </div>
                 </div>
@@ -165,7 +209,7 @@ else
     private ComplaintDto complaint = new ComplaintDto();
     private bool isSubmitting = false;
     private bool isSubmitted = false;
-    
+
 
     protected override async Task OnInitializedAsync()
     {
@@ -232,7 +276,7 @@ else
             }
 
             complaint.StatusId = ComplaintStatusIds.PendingApproval;
-            complaint.Category = "Complaint";
+            complaint.Category = "Consumer";
 
             var result = await ConsumerApiClient.CreateComplaintAsync(complaint);
             if (consumerGuid.HasValue)
