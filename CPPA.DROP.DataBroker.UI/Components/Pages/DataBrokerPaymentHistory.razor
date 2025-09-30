@@ -350,8 +350,12 @@
     {
         if (AppState.DataBrokerUser == null)
             await AppState.LoadDatabroker(DataBorkerApiClient);
-        var broker_id = AppState.DataBrokerUser.Databroker.Id.ToString();
-        payments = await DataBorkerApiClient.GetDatabrokerPaymentsAsync(broker_id);
+        if (AppState.DataBrokerUser != null)
+        {
+            var broker_id = AppState.DataBrokerUser.Databroker.Id.ToString();
+            payments = await DataBorkerApiClient.GetDatabrokerPaymentsAsync(broker_id);
+        }
+       
 
     }
 

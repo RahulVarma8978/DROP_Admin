@@ -94,13 +94,13 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public StateCodeDto? StateCode { get; set; }
         public CountryCodeDto? CountryCode { get; set; }
         public DataBrokerReadDto? ParentDatabroker { get; set; }
-        public List<DataBrokerReadDto> ChildDataBrokers { get; set; } = new List<DataBrokerReadDto>();
-        public List<DataBrokerUserDto> DataBrokerUsers { get; set; } = new List<DataBrokerUserDto>();
+        //public List<DataBrokerReadDto> ChildDataBrokers { get; set; } = new List<DataBrokerReadDto>();
+        //public List<DataBrokerUserDto> DataBrokerUsers { get; set; } = new List<DataBrokerUserDto>();
         public List<DataBrokerKeyDto> DataBrokerKeys { get; set; } = new List<DataBrokerKeyDto>();
-        public List<DataBrokerPaymentDetailDto> DataBrokerPaymentDetails { get; set; } = new List<DataBrokerPaymentDetailDto>();
-        public List<DataBrokerPaymentMethodDetailDto> DataBrokerPaymentMethodDetails { get; set; } = new List<DataBrokerPaymentMethodDetailDto>();
-        public List<DropRequestExcludedDataBrokerDto> DropRequestExcludedDataBrokers { get; set; } = new List<DropRequestExcludedDataBrokerDto>();
-        public List<DropRequestStatusDto> DropRequestStatuses { get; set; } = new List<DropRequestStatusDto>();
+        //public List<DataBrokerPaymentDetailDto> DataBrokerPaymentDetails { get; set; } = new List<DataBrokerPaymentDetailDto>();
+        //public List<DataBrokerPaymentMethodDetailDto> DataBrokerPaymentMethodDetails { get; set; } = new List<DataBrokerPaymentMethodDetailDto>();
+        //public List<DropRequestExcludedDataBrokerDto> DropRequestExcludedDataBrokers { get; set; } = new List<DropRequestExcludedDataBrokerDto>();
+        //public List<DropRequestStatusDto> DropRequestStatuses { get; set; } = new List<DropRequestStatusDto>();
 
         // Navigation properties
     }
