@@ -6,11 +6,11 @@ using System.Threading.Tasks;
 
 namespace CPPA.Infrastructure.Storage
 {
-    public class AzureBlobStorageService : IFileStorageService
+    public class AzureBlobStorageService_OLD : IFileStorageService
     {
         private readonly BlobServiceClient _blobServiceClient;
 
-        public AzureBlobStorageService(IConfiguration configuration)
+        public AzureBlobStorageService_OLD(IConfiguration configuration)
         {
             var connectionString = configuration.GetConnectionString("AzureBlobStorage");
             _blobServiceClient = new BlobServiceClient(connectionString);
