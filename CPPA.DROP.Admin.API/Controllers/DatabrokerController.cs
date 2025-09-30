@@ -327,15 +327,18 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
 
                     dataBroker.StatusCodeId = DataBrokerStatusIds.Approved;
 
-                    var templateId = templateQueryResult.Items
-                                       .FirstOrDefault(x => string.Equals(x.TemplateName, "Welcome Email After Account Creation is Approved, with Registration Link", StringComparison.OrdinalIgnoreCase));
-                    var EmailtemplateQuery = new GetEntityByIdQuery<CommunicationTemplate, CommunicationTemplateReadDto>(templateId.Id);
+                    try
+                    {
 
-                    var emailTemplate = await _mediator.Send(EmailtemplateQuery, cancellationToken);
+                        var templateId = templateQueryResult.Items
+                                           .FirstOrDefault(x => string.Equals(x.TemplateName, "Welcome Email After Account Creation is Approved, with Registration Link", StringComparison.OrdinalIgnoreCase));
+                        var EmailtemplateQuery = new GetEntityByIdQuery<CommunicationTemplate, CommunicationTemplateReadDto>(templateId.Id);
 
-                    var formatter = new EmailTemplateFormatter(emailTemplate.Subject, emailTemplate.Body);
+                        var emailTemplate = await _mediator.Send(EmailtemplateQuery, cancellationToken);
 
-                    var placeholders = new Dictionary<string, string>
+                        var formatter = new EmailTemplateFormatter(emailTemplate.Subject, emailTemplate.Body);
+
+                        var placeholders = new Dictionary<string, string>
                     {
                         { "OrganizationName", dataBroker.OrganizationName },
                         { "BusinessName", dataBroker.BusinessName },
@@ -358,20 +361,26 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
                         { "AccessFeeLink", "YOUR_ACCESS_FEE_LINK_HERE" }
                     };
 
-                    string subject = formatter.FormatSubject(placeholders);
-                    string body = formatter.FormatBody(placeholders);
+                        string subject = formatter.FormatSubject(placeholders);
+                        string body = formatter.FormatBody(placeholders);
 
-                    var emails = _configuration["Admin:Emails"];
+                        var emails = _configuration["Admin:Emails"];
 
-                    if (!string.IsNullOrEmpty(emails))
-                    {
-                        foreach (var email in emails.Split(';'))
+                        if (!string.IsNullOrEmpty(emails))
                         {
-                            if (!string.IsNullOrEmpty(email))
+                            foreach (var email in emails.Split(';'))
                             {
-                                await _notificationService.SendEmailAsync(email, subject, body, true);
+                                if (!string.IsNullOrEmpty(email))
+                                {
+                                    await _notificationService.SendEmailAsync(email, subject, body, true);
+                                }
                             }
                         }
+                    }
+                    catch(Exception exmail)
+                    {
+                        _logger.LogError($"DataBroker Update Status failed: {exmail.Message}");
+
                     }
                 }
                 else if (dto.NewCodeName == "Deactivated")
