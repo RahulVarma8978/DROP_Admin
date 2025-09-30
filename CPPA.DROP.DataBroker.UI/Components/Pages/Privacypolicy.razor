@@ -1,0 +1,17 @@
+﻿@inject IJSRuntime JSRuntime
+@rendermode InteractiveServer
+@using CPPA.DROP.DataBroker.UI.Components.Layout
+@layout DashboardLayout
+@inject NavigationManager navigation
+@page "/privacypolicy"
+
+<h3>Privacy policy page is coming soon...</h3>
+<button class="btn btn-primary" style="background-color:#006bb7;" @onclick="ReturnToHomePage">DROP Home</button>
+
+@code {
+    private async Task ReturnToHomePage()
+    {
+        navigation.NavigateTo("/Dashboard", forceLoad: true);
+    }
+
+}

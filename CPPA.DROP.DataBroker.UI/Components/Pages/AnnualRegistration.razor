@@ -3,10 +3,12 @@
 @rendermode InteractiveServer
 
 @using System.ComponentModel.DataAnnotations
+@using CPPA.DROP.DataBroker.UI.Components.Layout
 @using CPPA.Domain.Entities.CpaaAdmin
 @using CPPA.SharedKernel.DTOs.DataBrokers
 @using Microsoft.Graph
 @using CPPA.DROP.DataBroker.UI.Components.AnnualRegistration
+@layout DashboardLayout
 
 @inject DataBrokerApiClient DataBrokerApiClient
 @inject GraphServiceClient GraphClient

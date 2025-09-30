@@ -52,14 +52,17 @@
                             <ValidationMessage For="@(() => registrationModel.AddressFields.City)" />
                         </div>
                         <div class="">
-                            <label>State <span class="text-danger">*</span></label>
+                            <label> State <span class="text-danger">*</span></label>
+                            <InputText class="form-control" @bind-Value="registrationModel.AddressFields.State" />
+                            <ValidationMessage For="@(() => registrationModel.AddressFields.State)" />
+                      @*       <label>State <span class="text-danger">*</span></label>
                             <InputSelect class="form-control" @bind-Value="registrationModel.AddressFields.State">
                                 <option value="" disabled selected>Select State</option>
                                 @foreach (var state in States)
                                 {
                                     <option value="@state">@state</option>
                                 }
-                            </InputSelect>
+                            </InputSelect> *@
                         </div>
                         <div class="">
                             <label>ZIP <span class="text-danger">*</span></label>
@@ -72,7 +75,7 @@
                     <div class="col-6" style="max-width: 35rem">
 
                         <div class="">
-                            <label>Doing business as (DBA)</label>
+                            <label>Doing business as (DBA) <span class="text-danger">*</span></label>
 
                             @foreach (var dba in _brokerEditModels?.DbaNamesModels ?? new())
                             {
@@ -80,7 +83,7 @@
                                     <InputText class="form-control mb-2" @bind-Value="dba.Name" maxlength="256" />
                                     @if (_brokerEditModels?.DbaNamesModels.Count > 1)
                                     {
-                                        <span @onclick="@(() => { var model = dba; RemoveDbaName(model); })" class="ca-gov-icon-close-line" aria-hidden="true"></span>
+                                        <span @onclick="@(() => { var model = dba; RemoveDbaName(model); })" style="margin-left: 10px;" class="ca-gov-icon-close-line" aria-hidden="true"></span>
                                     }
                                 </div>
                             }
@@ -107,7 +110,7 @@
                                     <InputText class="form-control mb-2" @bind-Value="website_url.Url" maxlength="512" />
                                     @if (_brokerEditModels?.Websites?.Count() > 1)
                                     {
-                                        <span @onclick="@(() => { var model = website_url; RemoveWebsite(model); })" class="ca-gov-icon-close-line" aria-hidden="true"></span>
+                                        <span @onclick="@(() => { var model = website_url; RemoveWebsite(model); })" style="margin-left: 10px;" class="ca-gov-icon-close-line" aria-hidden="true"></span>
                                     }
                                 </div>
 
@@ -212,12 +215,6 @@
                         <div>@(PhoneNumberModel.FromJson(@Broker.PrimaryPhoneNumber).ToString(CountryListDtos))</div>
                         <div></div>
                     </div>
-
-                    @* <div class="mb-3 m-lg-3">
-                        <div><strong>Point of contact phone number</strong></div>
-                        <div>@Broker.PointOfContactPhoneNumber</div>
-                    </div> *@
-
                     <div class="mb-2 m-lg-3">
                         <div><strong>Business address</strong></div>
                         <div>@BusinessAddress()</div>
@@ -238,11 +235,6 @@
                         <div><strong>Business email</strong></div>
                         <div>@Broker.PrimaryEmailAddress</div>
                     </div>
-
-                    @* <div class="mb-3 m-lg-3">
-                        <div><strong>Organization email</strong></div>
-                        <div>@Broker.PrimaryEmailAddress</div>
-                    </div> *@
 
                     <div class="mb-2 m-lg-3">
                         <div><strong>Business website</strong></div>
