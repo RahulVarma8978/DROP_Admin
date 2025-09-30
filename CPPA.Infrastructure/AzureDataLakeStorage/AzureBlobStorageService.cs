@@ -1,4 +1,9 @@
-﻿using Azure.Storage.Blobs;
+﻿using Azure;
+using Azure.Core;
+using Azure.Identity;
+using Azure.Messaging.ServiceBus;
+using Azure.Storage;
+using Azure.Storage.Blobs;
 using CPPA.SharedKernel.Interfaces;
 using Microsoft.Extensions.Options;
 
@@ -16,9 +21,31 @@ namespace CPPA.Infrastructure.AzureDataLakeStorage
                 ? string.Empty
                 : o.Directory.TrimEnd('/');
 
-            _container = new BlobContainerClient(
+
+
+            // Check if "ConnectionString" is a namespace or a full connection string
+
+            // In the "AzureDataLakeStorage" section, we're configuring either of these for the "ConnectionString" property:
+            // 1) A full connection string that starts with "defaultendpointsprotocol=..."
+            // 2) A full container uri like "https://<your-storage-account-name>.blob.core.windows.net" (in which case we use DefaultAzureCredential)
+            // Until we have a better way to distinguish, we'll just check if it starts with "defaultendpointsprotocol="
+
+            // IMPORTANT: For local development, use a full connection string (you shouldn't need to modify any user secrets)
+            // TODO: Setup the managed identity for this service for local credentials
+
+            if (o.ConnectionString.ToLower().StartsWith("defaultendpointsprotocol="))
+            {
+                // Full connection string provided
+                _container = new BlobContainerClient(
                 o.ConnectionString,
                 o.ContainerName);
+            }
+            else
+            {
+                var credential = new DefaultAzureCredential(); // uses container app MI
+                _container = new BlobContainerClient(new Uri(o.ConnectionString), credential); // ConnectionString will be URI in this case
+            }
+
             _container.CreateIfNotExists();
         }
 
