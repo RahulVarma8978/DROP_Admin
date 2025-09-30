@@ -45,12 +45,12 @@
                     var rowClass = i % 2 == 0 ? "table-row-white" : "table-row-gray";
                     <tr class="@rowClass">
 
-                        <td class="py-2 data-broker-name-cell-">
+                    <td class="py-2">
                             @broker?.PaymentDate.ToString("MM/dd/yyyy")
 
                         </td>
                         <td class="py-2">
-                            <span class="status-indicator">
+                            <span class="status-indicator" >
                                 @broker.Amount?.ToString("$#,##0.00")
 
                             </span>
@@ -350,8 +350,12 @@
     {
         if (AppState.DataBrokerUser == null)
             await AppState.LoadDatabroker(DataBorkerApiClient);
-        var broker_id = AppState.DataBrokerUser.Databroker.Id.ToString();
-        payments = await DataBorkerApiClient.GetDatabrokerPaymentsAsync(broker_id);
+        if (AppState.DataBrokerUser != null)
+        {
+            var broker_id = AppState.DataBrokerUser.Databroker.Id.ToString();
+            payments = await DataBorkerApiClient.GetDatabrokerPaymentsAsync(broker_id);
+        }
+       
 
     }
 

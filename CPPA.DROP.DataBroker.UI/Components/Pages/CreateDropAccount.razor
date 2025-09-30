@@ -47,9 +47,9 @@
             <div class="mb-3">
                 <label class="form-label">Did you operate as a data broker for any period of time in @DateTime.UtcNow.Year?</label>
                 <div>
-                    <InputRadioGroup @bind-Value="businessModel.OperatedAsDataBroker">
-                        <InputRadio Value="true" /> <span class="me-3">Yes</span>
-                        <InputRadio Value="false" /> <span>No</span>
+                        <InputRadioGroup class="form-check-input" @bind-Value="businessModel.OperatedAsDataBroker">
+                        <InputRadio style="transform: scale(1.5)" Value="true" /> <span class="me-3">Yes</span>
+                            <InputRadio style="transform: scale(1.5)" Value="false" /> <span>No</span>
                     </InputRadioGroup>
                 </div>
             </div>
@@ -69,7 +69,7 @@
                             <ValidationMessage For="() => businessModel.DbaNames" />
                         @if (businessModel.DbaNames.Count() > 1)
                         {
-                            <span @onclick="@(() => { var model = dba; RemoveDbaName(model); })" class="ca-gov-icon-close-line" aria-hidden="true"></span>
+                            <span @onclick="@(() => { var model = dba; RemoveDbaName(model); })" style="margin-left:10px;" class="ca-gov-icon-close-line" aria-hidden="true"> </span>
                         }
                     </div>
                 }
@@ -162,7 +162,7 @@
                         <InputText class="form-control mb-2" @bind-Value="website_url.Url" maxlength="512" />
                         @if (businessModel.WebsiteUrls.Count() > 1)
                         {
-                            <span @onclick="@(() => { var model = website_url; RemoveWebsite(model); })" class="ca-gov-icon-close-line" aria-hidden="true"></span>
+                            <span @onclick="@(() => { var model = website_url; RemoveWebsite(model); })" style="margin-left: 10px;" class="ca-gov-icon-close-line" aria-hidden="true"></span>
                         }
                     </div>
 

@@ -1,0 +1,16 @@
+﻿@inject IJSRuntime JSRuntime
+@rendermode InteractiveServer
+@layout DashboardLayout
+@page "/gethelp"
+@using CPPA.DROP.DataBroker.UI.Components.Layout
+@inject NavigationManager NavigationManager
+<h3>Get help page is coming soon...</h3>
+<button class="btn btn-primary" style="background-color:#006bb7;" @onclick="ReturnToHomePage">Go to DROP home</button>
+
+@code {
+   
+     private async Task ReturnToHomePage()
+    {
+        NavigationManager.NavigateTo("/Dashboard", forceLoad: true);
+    }
+}
