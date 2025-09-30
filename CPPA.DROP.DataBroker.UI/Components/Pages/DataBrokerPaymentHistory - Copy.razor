@@ -1,0 +1,148 @@
+﻿@page "/paymenthistory1"
+@using BlazorBootstrap
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@inject DataBrokerApiClient DataBorkerApiClient
+@inject AppState AppState
+@using CPPA.DROP.DataBroker.UI.Components.Layout
+
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+@layout DashboardLayout
+
+<h3>Payment History</h3>
+<p>You can review your payment here. Payment also include access fee. Select Transcation ID for a receipt. </p>
+
+
+@if (payments == null || !payments.Any())
+{
+    <div class="alert alert-info">No Data found.</div>
+}
+else
+{
+
+
+    <Grid TItem="DatabrokerPaymentDto"
+          Class="table table-hover table-bordered table-striped"
+          DataProvider="DataProvider"
+          AllowFiltering="true"
+          AllowRowClick="true"
+          AllowSorting="true"
+          AllowPaging=true
+          Responsive="true">
+        <GridColumns>
+            <GridColumn TItem="DatabrokerPaymentDto" HeaderText="Date" PropertyName="PaymentDate">
+                @context.PaymentDate.ToString("MM/dd/yyyy")
+            </GridColumn>
+            <GridColumn TItem="DatabrokerPaymentDto" HeaderText="Amount" PropertyName="Amount">
+                $@context.Amount
+            </GridColumn>
+            <GridColumn TItem="DatabrokerPaymentDto" HeaderText="Transcation ID" PropertyName="Id">
+                <a @onclick="@(() => OnRowClick(context))">@context.Id</a>
+            </GridColumn>
+            <GridColumn TItem="DatabrokerPaymentDto" HeaderText="Method" PropertyName="PaymentType">
+                @context.PaymentType.Name
+            </GridColumn>
+        </GridColumns>
+    </Grid>
+}
+
+<Modal @ref="modal_recipt" Title="Drop Receipt">
+    <HeaderTemplate>
+        <h2>DROP receipt</h2>
+    </HeaderTemplate>
+    <BodyTemplate>
+        @if (modal_data != null)
+        {
+
+            <p>
+                <strong>Payment type:</strong> Registration fee
+
+                <br />
+                <strong>Date:</strong> @modal_data.PaymentDate.ToShortDateString()
+                <br />
+                <strong>Amount:</strong> $@modal_data.Amount
+                <br />
+
+                <strong>Method:</strong> @modal_data.PaymentType.Name
+                <br /> <br /> <br />
+
+                <strong> Transaction ID:</strong> @modal_data.Id
+                <br /><div>
+                    <button type="button" class="btn btn-primary" onclick="printSection('print-preview-body')">Print</button>
+                    @*  <button type="button" onclick="printSection('print-preview-body')" class="btn btn-link fs-4 fw-bold p-0 text-dark shadow-none">
+                        Print
+                    <span class="ca-gov-icon-print"> </span>
+                </button>  *@
+                    <button type="button" @onclick="DownloadPdfClick" class="btn btn-link fs-4 fw-bold p-0 text-dark shadow-none">
+                        Download
+                        <span class="ca-gov-icon-file-download"></span>
+
+                    </button>
+                    <button type="button" class="btn btn-secondary" @onclick="ClosePreview">Close</button>
+                </div>
+
+            </p>
+        }
+
+
+    </BodyTemplate>
+</Modal>
+
+@code {
+    public string? DataBrokerId { get; set; }
+    private List<DatabrokerPaymentDto> payments { get; set; } = new();
+    public Modal modal_recipt { get; set; }
+    [Parameter] public EventCallback OnClosePreview { get; set; }
+    public DatabrokerPaymentDto modal_data { get; set; }
+    @inject IJSRuntime JSRuntime
+
+    private async Task ClosePreview()
+    {
+        await OnClosePreview.InvokeAsync();
+    }
+    protected override async Task OnInitializedAsync()
+    {
+        if (AppState.DataBrokerUser == null)
+            await AppState.LoadDatabroker(DataBorkerApiClient);
+        var broker_id = AppState.DataBrokerUser.Databroker.Id.ToString();
+        payments = await DataBorkerApiClient.GetDatabrokerPaymentsAsync(broker_id);
+
+    }
+
+    private async Task<GridDataProviderResult<DatabrokerPaymentDto>> DataProvider(GridDataProviderRequest<DatabrokerPaymentDto> request)
+    {
+        return await Task.FromResult(request.ApplyTo(payments));
+    }
+
+    private async Task DownloadPdfClick()
+    {
+        await DownloadPdf(modal_data.Id.ToString(), modal_data.PaymentDate.ToString("mmDDyyyy"));
+    }
+
+    private async Task DownloadPdf(string receiptNumber, string paymentDate)
+    {
+        try
+        {
+
+            var response = await DataBorkerApiClient.GetDatabrokerPaymentInvoiceAsync(receiptNumber);
+
+
+            using var streamRef = new DotNetStreamReference(new MemoryStream(response));
+            await JSRuntime.InvokeVoidAsync("downloadFileFromStream", receiptNumber + "_" + paymentDate + ".pdf", streamRef);
+
+
+
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error downloading PDF: {ex.Message}");
+        }
+    }
+
+    private async Task OnRowClick(DatabrokerPaymentDto args)
+    {
+        var transcation_id = args.Id;
+        modal_data = args;
+        await modal_recipt.ShowAsync();
+
+    }
+}
