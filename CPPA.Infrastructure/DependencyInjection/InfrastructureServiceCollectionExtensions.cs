@@ -6,7 +6,6 @@ using CPPA.Infrastructure.Messaging;
 using CPPA.Infrastructure.Notifications;
 using CPPA.Infrastructure.Payments;
 using CPPA.Infrastructure.Secrets;
-using CPPA.Infrastructure.Storage;
 using CPPA.SharedKernel.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection; // required
