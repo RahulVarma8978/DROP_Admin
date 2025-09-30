@@ -23,7 +23,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<INotificationService, AzureNotificationService>();
         services.AddHttpClient<IPaymentGateway, ElavonPaymentGateway>();
         services.AddScoped<ISecretProvider, AzureKeyVaultProvider>();
-        services.AddScoped<IFileStorageService, AzureBlobStorageService>();
+        //services.AddScoped<IFileStorageService, AzureBlobStorageService>();
         services.Configure<DataUploadOptions>(configuration.GetSection("DataUploadOptions"));
         services.AddSingleton<IBlobStorageService, BlobStorageService>();
         services.Configure<DataPushOptions>(configuration.GetSection("DataPushOptions"));
