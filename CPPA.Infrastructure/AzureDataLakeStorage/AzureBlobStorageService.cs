@@ -9,12 +9,12 @@ using Microsoft.Extensions.Options;
 
 namespace CPPA.Infrastructure.AzureDataLakeStorage
 {
-    public class BlobStorageService : IBlobStorageService
+    public class AzureBlobStorageService : IBlobStorageService
     {
         private readonly BlobContainerClient _container;
         private readonly string _directory;
 
-        public BlobStorageService(IOptions<DataUploadOptions> opts)
+        public AzureBlobStorageService(IOptions<DataUploadOptions> opts)
         {
             var o = opts.Value;
             _directory = string.IsNullOrWhiteSpace(o.Directory)
