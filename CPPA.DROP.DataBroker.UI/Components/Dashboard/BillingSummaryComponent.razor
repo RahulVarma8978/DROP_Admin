@@ -5,34 +5,37 @@
 @inject SpinnerService Spinner
 @inject IJSRuntime JSRuntime
 
-<div class="card p-3">
+<div class="card p-3 col-md-10">
     <div class="d-flex justify-content-between">
-        <h2>
-            Billing
-            @if (Snapshot?.PaymentAmount == 0)
-            {
-                <span>✅</span>
-            }
-            else
-            {
-                <span><i class="status-warning">!</i></span>
-            }
-        </h2>
+
+        @if (Snapshot?.PaymentAmount == 0)
+        {
+            <div>
+
+                <span style="font-weight:bold; font-size:1.3em;margin: 1em 0;">Recent payment</span>
+                <span style="font-size: 25px;"> ✅ </span>
+            <span class="custom-underline">Balance paid</span>
+
+            </div>
+        }
+        else
+        {
+            <h2>Payment</h2>
+            <span><i class="status-warning">!</i></span>
+        }
     </div>
+    
 
     <div class="mt-2">
-        <strong>Current balance:</strong> <span class="ms-2 @(Snapshot?.PaymentAmount == 0 ? "balance-value" : "")">
-            @($"${Snapshot?.PaymentAmount:C}")
-        </span>
-        <span class="ms-4"><strong>Due date:</strong> @Snapshot?.PaymentDueDate?.ToString("MM/dd/yyyy")</span>
+        <strong>Last Payment:</strong> @Snapshot?.LastPayment?.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("en-US"))
+        <span class="ms-4"><strong>Date:</strong> @Snapshot?.LastPaymentDate?.ToString("MM/dd/yyyy")</span>
     </div>
     <div class="mt-2">
-        <strong>Last Payment Amount:</strong> @($"${Snapshot?.LastPayment:C}")
-        <span class="ms-4"><strong>Last Payment Date:</strong> @Snapshot?.LastPaymentDate?.ToString("MM/dd/yyyy")</span>
+        <strong>Method:</strong>@Snapshot?.LastPaymentMethod
+        <span class="ms-4"><strong>Type:</strong> Annual registration</span>
     </div>
-    <div><strong>Payment Method:</strong> @Snapshot?.LastPaymentMethod</div>
-    <div>
-        <strong>Receipt Number#:</strong> @Convert.ToString(Snapshot?.LastPaymentReceiptNumber+"_")@Snapshot?.LastPaymentDate?.ToString("MMddyyyy")
+    <div style="margin-top: 5px">
+        <strong>Receipt Number#:</strong> @Convert.ToString(Snapshot?.LastPaymentReceiptNumber + "_")@Snapshot?.LastPaymentDate?.ToString("MMddyyyy")
         <button type="button" @onclick="DownloadPdfClick" class="btn btn-link fs-4 fw-bold p-0 text-dark shadow-none">
             &#10515;
         </button>
@@ -50,7 +53,7 @@
 
         @if (Broker?.DatabrokerPayments?.Count > 0)
         {
-          
+
 
             <table class="table table-bordered table-striped">
                 <thead>
@@ -77,10 +80,10 @@
                         var isFailed = entry.PaymentStatus?.Name?.ToLower() != "paid";
                         <tr>
                             <td>
-                                <input type="checkbox"  />
+                                <input type="checkbox" />
                             </td>
                             <td>@entry.ReceiptNumber</td>
-                            <td>Usd $@entry.Amount</td>
+                            <td> @entry.Amount?.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("en-US")) </td>
                             <td>@entry.PaymentType.Name</td>
                             <td><span class="@statusClass">@entry.PaymentStatus?.Name</span></td>
                             <td>@entry.PaymentDate.ToString("MM/dd/yyyy")</td>
@@ -93,7 +96,7 @@
                                 else
                                 {
                                     <button class="btn btn-sm btn-outline-primary"
-                                            @onclick='() => DownloadPdf(entry.Id.ToString(),entry.PaymentDate.ToString("MMddyyyy"))'
+                                            @onclick='() => DownloadPdf(entry.Id.ToString(), entry.PaymentDate.ToString("MMddyyyy"))'
                                             title="Download PDF">
                                         <i class="bi bi-download"></i>
                                     </button>
@@ -189,7 +192,7 @@
     {
         showPaymentHistory = !showPaymentHistory;
 
-       
+
         StateHasChanged();
     }
 }

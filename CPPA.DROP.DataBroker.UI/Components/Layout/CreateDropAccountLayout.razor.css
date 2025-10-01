@@ -36,7 +36,18 @@ main {
     text-align: left;
 }
 
+.radio-group-container {
+    padding: 0; /* Remove padding from the container */
+}
 
+    .radio-group-container label {
+        padding: 0; /* Remove padding from the labels */
+        margin: 0; /* Also consider removing margin if there's extra space */
+    }
+
+    .radio-group-container input[type="radio"] {
+        margin: 0; /* Remove default margin from radio buttons */
+    }
 
 main {
     flex: 1;
