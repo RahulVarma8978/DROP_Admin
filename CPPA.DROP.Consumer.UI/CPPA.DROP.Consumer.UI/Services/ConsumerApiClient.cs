@@ -618,7 +618,7 @@ namespace CPPA.DROP.Consumer.UI.Services
                     Suffix = n.Suffix
                 }).ToList(),
                 Emails = form.EmailAddresses.Select(e => new ConsumerEmailDto { Email = e.Email }).ToList(),
-                Phones = form.PhoneNumbers.Select(p => new ConsumerPhoneDto { PhoneNumber = p.PhoneNumber }).ToList(),
+                Phones = form.PhoneNumbers.Select(p => new ConsumerPhoneDto { PhoneNumber = p.PhoneNumber,PhoneCode=p.PhoneCode }).ToList(),
                 Devices = form.DeviceIdentifiers.Select(d => new ConsumerDeviceDto { DeviceIdentifier = d.DeviceIdentifier }).ToList(),
                 MAIDs = form.MAIDs.Select(m => new ConsumerMAIDDto { MAID = m.MAID }).ToList(),
                 TVIDs = form.TVIDs.Select(t => new ConsumerTVIDDto { TVID = t.TVID }).ToList(),

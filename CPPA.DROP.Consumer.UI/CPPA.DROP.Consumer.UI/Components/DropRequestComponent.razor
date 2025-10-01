@@ -10,6 +10,7 @@
 @using Blazored.FluentValidation
 @using CPPA.DROP.Consumer.UI.Components.DropRequestComponents
 @using CPPA.DROP.Consumer.UI.Components
+@using BlazorBootstrap
 
 @inject NavigationManager NavigationManager
 @inject SpinnerService SpinnerService
@@ -1173,8 +1174,7 @@
                 for (int i = 0; i < PhoneNumbers.Count; i++)
                 {
                     phoneVerificationMethods.Add("text"); // Default to text
-                    // Ensure PhoneCode is set to "US" for restored phone numbers
-                    
+                   
                 }
             }
             else
