@@ -6,6 +6,7 @@
 @using CPPA.DROP.DataBroker.UI.Components.Dashboard;
 @using CPPA.SharedKernel.DTOs.DataBrokers
 @using Newtonsoft.Json
+@inject DataBrokerApiClient DataBorkerApiClient
 
 @rendermode InteractiveServer
 @attribute [Authorize()]
@@ -19,31 +20,33 @@
 
 <PageTitle>Data Broker Dashboard</PageTitle>
 
-<div class="databroker-page-container">
+<div class="">
     @if (AppState.DataBrokerUser != null)
     {
-    <div class="container py-4">
-            @* <h3 class="mb-3">DROP data broker dashboard</h3> *@
-        </div>
-        <h3 class="mb-2">@AppState.DataBrokerUser.Databroker.BusinessName</h3>
+        
+        <h3>@AppState.DataBrokerUser.Databroker.BusinessName</h3>
 
-        <div >
-            <div class="mb-4">
-                <RegistrationComponent  Broker="AppState.DataBrokerUser.Databroker" Snapshot="AppState.DataBrokerSnapshot"/>
+        <div class="mb-1">
+            <div class>
+                <RegistrationComponent Broker="AppState.DataBrokerUser.Databroker" Snapshot="AppState.DataBrokerSnapshot" />
             </div>
+            @if (payments != null && payments.Any())
+            {
+                <div class="">
+                    <RequestsComponent Broker="AppState.DataBrokerUser.Databroker" />
+                </div>
+            }
 
-           @*  <div class="mb-4">
-                <RequestsComponent Broker="AppState.DataBrokerUser.Databroker" />
-            </div> *@
-
-            <div class="mb-4">
+            <div class="">
                 <AccountInformationComponent Broker="AppState.DataBrokerUser.Databroker" />
             </div>
 
-
-@*             <div>
-                <BillingSummaryComponent Broker="AppState.DataBrokerUser.Databroker" Snapshot="AppState.DataBrokerSnapshot" />
-            </div> *@
+            @if (payments != null && payments.Any())
+            {
+                <div>
+                    <BillingSummaryComponent Broker="AppState.DataBrokerUser.Databroker" Snapshot="AppState.DataBrokerSnapshot" />
+                </div>
+            }
         </div>
     }
 </div>
@@ -51,6 +54,19 @@
 @code {
 
     private bool _initialized = false;
+    private List<DatabrokerPaymentDto> payments { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {if (AppState.DataBrokerUser == null)
+                    await AppState.LoadDatabroker(DataBrokerApiClient);
+
+        if (AppState.DataBrokerUser != null)
+        {
+            var broker_id = AppState.DataBrokerUser.Databroker.Id.ToString();
+            payments = await DataBorkerApiClient.GetDatabrokerPaymentsAsync(broker_id);
+        }
+
+    }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender && !_initialized)
@@ -61,9 +77,9 @@
             try
             {
                 var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-                if ( authState != null )
-                {                     
-            
+                if (authState != null)
+                {
+
                     if (!(authState?.User?.Identity?.IsAuthenticated ?? false))
                     {
                         Navigation.NavigateTo("authentication/login");

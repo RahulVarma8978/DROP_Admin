@@ -45,7 +45,7 @@
                     }
                     <div class="cppa-nav-item px-3">
                         <NavLink class="nav-link" href="/logout" Match="NavLinkMatch.All">
-                            <span aria-hidden="true"></span> Exit Drop
+                            <span aria-hidden="true"></span> Exit DROP
                         </NavLink>
                     </div>
                 </div>
@@ -58,8 +58,8 @@
     @* <div></div> *@
     <div class="main-content">
         <div class="page-title-section">
-            <div class="page-title-container">
-                <h1 class="page-title text-left">@currentPageTitle</h1>
+            <div class="">
+                <h1 class="page-title" style="margin-left:80px;">@currentPageTitle</h1>
             </div>
 
         </div>
@@ -93,8 +93,6 @@
 
     protected override async Task OnInitializedAsync()
     {
-
-
         await AppState.LoadDatabroker(DataBrokerApiClient);
 
         if (AppState.DataBrokerUser != null)

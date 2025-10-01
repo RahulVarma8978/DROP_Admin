@@ -10,82 +10,92 @@
 @inject NavigationManager NavigationManager
 @inject AppState AppState
 
-<div class="card p-3">
+<div class="card p-3 col-md-10">
     @if (Broker != null)
     {
-        <div class="container">
-            <h2>
-                Requests
-                @if (Broker.StatusCodeId == DataBrokerStatusIds.PendingApproval)
-                {
-                    <span><i class="status-warning">!</i></span>
-                }
-                else if (IsRequestEnabled())
-                {
-                    @if (HasApiKey())
+        <div class="banner pending-approval">
+            <div>
+                <div>
+                    <span style="font-size: 1.17em; font-weight: bold; display: block; margin: 1em 0;display:inline-block">
+                        Deletion Requests
+                    </span>
+
+                    @if (Broker.StatusCodeId == DataBrokerStatusIds.PendingApproval)
                     {
-                        <span>✅</span>
+                        <span><i class="status-warning">!</i></span>
                     }
-                }
-                else
+                    else if (IsRequestEnabled())
+                    {
+                        @if (HasApiKey())
+                        {
+                            <span style="font-size: 27px;display:inline-block">✅</span>
+                            <span class="custom-underline">Active</span>
+
+                        }
+                    }
+                    else
+                    {
+                        <span><i class="status-warning">!</i></span>
+                    }
+                </div>
+
+                <div class="">
+                    <p>
+                        You can process these requests using your own system through an API key.
+                        You can also download and upload these lists manually.
+                    </p>
+                </div>
+
+
+
+                <div class="mt-4">
+                    <button class="btn btn-primary mb-2" @onclick="CreateApiKey" disabled="@(!IsRequestEnabled())">
+                        Request API key
+                    </button>
+                </div>
+
+                @if (Broker != null && HasApiKey())
                 {
-                    <span><i class="status-warning">!</i></span>
+                    <div class="mt-2">
+                        <span class="info-label">API Key: </span>
+                        <span class="info-value">@FormatApiKey()</span>
+                    </div>
+                    <div class="mt-2">
+                        <span class="date-label">Last download: </span>
+                        <span class="info-value date-value">@FormatLastDownloadDate()</span>
+                    </div>
+                    <div class="mt-2">
+                        <span class="date-label">Last upload: </span>
+                        <span class="info-value date-value">@FormatLastUploadDate()</span>
+                    </div>
+                    <div class="mt-2">
+                        <Accordion disabled="@(!HasApiKey())">
+                            <AccordionItem Title="View Curl Command To Export Data">
+                                <Content>
+                                    <pre>
+                                    <code>@GetCurlCommandToExportData()</code>
+                                                                                </pre>
+                                </Content>
+                            </AccordionItem>
+                            <AccordionItem Title="View Curl Command To Download JSON File">
+                                <Content>
+                                    <pre>
+                                    <code>@GetCurlCommandToDownloadJson()</code>
+                                                                                        </pre>
+                                </Content>
+                            </AccordionItem>
+                            <AccordionItem Title="View Curl Command To Download CSV Files">
+                                <Content>
+                                    <pre>
+                                    <code>@GetCurlCommandToDownloadCSV()</code>
+                                                                                        </pre>
+                                </Content>
+                            </AccordionItem>
+                        </Accordion>
+                    </div>
                 }
-            </h2>
 
-            <div class="mt-4">
-                <button class="btn btn-primary mb-2" @onclick="CreateApiKey" disabled="@(!IsRequestEnabled())">
-                    Request API key
-                </button>
             </div>
-
-            @if (Broker != null && HasApiKey())
-            {
-                <div class="mt-2">
-                    <span class="info-label">API Key: </span>
-                    <span class="info-value">@FormatApiKey()</span>
-                </div>
-                <div class="mt-2">
-                    <span class="date-label">Last download: </span>
-                    <span class="info-value date-value">@FormatLastDownloadDate()</span>
-                </div>
-                <div class="mt-2">
-                    <span class="date-label">Last upload: </span>
-                    <span class="info-value date-value">@FormatLastUploadDate()</span>
-                </div>
-                <div class="mt-2">
-                    <Accordion disabled="@(!HasApiKey())">
-                        <AccordionItem Title="View Curl Command To Export Data">
-                            <Content>
-                                <pre>
-                                <code>@GetCurlCommandToExportData()</code>
-                                                                </pre>
-                            </Content>
-                        </AccordionItem>
-                        <AccordionItem Title="View Curl Command To Download JSON File">
-                            <Content>
-                                <pre>
-                                <code>@GetCurlCommandToDownloadJson()</code>
-                                                                        </pre>
-                            </Content>
-                        </AccordionItem>
-                        <AccordionItem Title="View Curl Command To Download CSV Files">
-                            <Content>
-                                <pre>
-                                <code>@GetCurlCommandToDownloadCSV()</code>
-                                                                        </pre>
-                            </Content>
-                        </AccordionItem>
-                    </Accordion>
-                </div>
-            }
-
-            @* <div class="mt-2">
-                 <a class="mt-4 inline-block @(IsRequestEnabled() ? "cursor-pointer" : "disabled")"
-                    @onclick="@(IsRequestEnabled() ? ManualRequestProcess : null)">
-                    Request manual list download
-                </a>
-            </div> *@
         </div>
     }
 </div>
@@ -94,28 +104,6 @@
     [Parameter]
     public DataBrokerDto Broker { get; set; }
     private bool isLoading = true;
-
-    // protected override async Task OnInitializedAsync()
-    // {
-    //     try
-    //     {
-
-    //         var timeStampTask = DataBorkerApiClient.GetDataBrokerTimeStampsAsync(BrokerId);
-    //         var paymentTask = DataBorkerApiClient.GetPaymentHistoryAsync(BrokerId);
-
-    //         await Task.WhenAll(timeStampTask, paymentTask);
-    //         timeStampResponse = await timeStampTask;
-    //         paymentResponse = await paymentTask;
-    //     }
-    //     catch (Exception ex)
-    //     {
-    //         Console.WriteLine($"Error loading requests data: {ex.Message}");
-    //     }
-    //     finally
-    //     {
-    //         isLoading = false;
-    //     }
-    // }
 
     private string? baseUrl;
 

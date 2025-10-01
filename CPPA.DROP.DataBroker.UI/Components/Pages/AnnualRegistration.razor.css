@@ -1,7 +1,5 @@
 ﻿.stepper-wrapper {
     display: flex;
-    align-items: center;
-    justify-content: center;
     margin-bottom: 1rem;
     gap: 0;
 }
