@@ -45,7 +45,7 @@
             </div>
         }
 
-        @* Registration Status Section *@
+        @* Registration Status Section *@ 
         @if (Broker.StatusCodeId != DataBrokerStatusIds.PendingApproval)
         {
             @if (AppState?.DataBrokerSnapshot?.PaymentAmount == 0 || (AppState?.DataBrokerSnapshot != null && AppState.DataBrokerSnapshot.CurrentFinYearPaymentMade) &&
