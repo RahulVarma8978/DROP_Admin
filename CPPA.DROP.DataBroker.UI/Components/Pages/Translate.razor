@@ -1,0 +1,74 @@
+﻿@page "/translate"
+
+@inject IJSRuntime JS
+@inject NavigationManager NavigationManager
+
+@rendermode InteractiveServer
+
+<PageTitle>@(Title)</PageTitle>
+
+<HeadContent>
+
+    <!-- HTML Meta Tags -->
+    <meta name="Title" content="@Title" />
+    <meta name="Description" content="@Description" />
+    <link href="@PageUrl" rel="canonical">
+    <meta name="Keywords" content="@Keywords">
+
+    <!-- Facebook Meta Tags -->
+    <meta property="og:title" content="@Title">
+    <meta property="og:url" content="@PageUrl">
+    <meta property="og:description" content="@Description">
+
+    <!-- Twitter Meta Tags -->
+    <meta name="twitter:title" content="@Title">
+    <meta property="twitter:url" content="@PageUrl">
+    <meta name="twitter:description" content="@Description">
+
+</HeadContent>
+<PagetitleComponent Title="Translate this website"/>
+<div class="container">
+    <div id="google_translate_element" aria-label="google translate" class="standard-translate" alt="Google Translate"></div>
+
+    <br />
+    <p class="text-style">
+        Please choose the language of your choice by using the drop-down menu above. The translation tool is provided for purposes of information and convenience only.
+    </p>
+
+    <p class="text-style">
+        Google<sup>™</sup> Translate is a free third-party service, which is not controlled by the State of California. The State of California is unable to guarantee the accuracy of any translation provided by Google™ Translate and is therefore not liable for any inaccurate information or changes in the formatting of the pages resulting from the use of the translation application tool.
+    </p>
+    <p class="text-style">
+        The web pages currently in English on this website are the official and accurate sources. Any discrepancies or differences created in the translation are not binding and have no legal effect for compliance or enforcement purposes. If any questions arise related to the information contained in the translated website, please refer to the English version.
+    </p>
+</div>
+
+<script>
+
+    function googleTranslateElementInit() {
+        new google.translate.TranslateElement({
+            pageLanguage: 'en'
+        }, 'google_translate_element');
+    }
+
+</script>
+
+
+
+@code {
+
+    private string Title = "Translate";
+    private string Description = "Translate DROP to a different language"; // Need to ask UI/UX about this
+    private string PageUrl = ""; // TODO
+    private string Keywords = "California, government, translate, language"; // Need to ask UI/UX about this as well
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+
+        if (firstRender)
+        {
+            // await JS.InvokeVoidAsync("focusSkipToContent"); // TODO
+            await JS.InvokeVoidAsync("googleTranslateElementInit");
+        }
+    }
+}

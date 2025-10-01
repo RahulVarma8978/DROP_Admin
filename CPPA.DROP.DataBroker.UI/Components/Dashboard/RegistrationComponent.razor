@@ -3,13 +3,13 @@
 @using CPPA.SharedKernel.DTOs.DataBrokers;
 @inject AppState AppState
 @inject NavigationManager Navigation
-<div class="card p-3">
+<div>
     @if (Broker != null)
     {
         @* Status Banners *@
         @if (Broker.StatusCodeId == DataBrokerStatusIds.PendingApproval)
         {
-            <div class="banner pending-approval" style="background-color: #BAC98B">
+            <div class="banner pending-approval" style="background-color: #dcd6b2">
                 <div class="banner-content">
                     <i class="banner-icon">!</i>
                     @* <span>
