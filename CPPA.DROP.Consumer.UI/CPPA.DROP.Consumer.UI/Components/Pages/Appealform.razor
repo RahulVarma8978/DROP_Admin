@@ -119,21 +119,21 @@
                     </div>
                 </div>
                 <div class="row">
-                <div class="col-md-4">
-                    <div class="mb-3">
-                        <label for="phoneNumber" class="form-label fw-semibold">Phone number</label>
-                        @if (existingComplaint != null)
-                        {
-                            <div class="form-control-plaintext">@existingComplaint.ContactPhoneNumber</div>
-                        }
-                        else
-                        {
-                            <InputText id="phoneNumber" class="form-control" maxlength="10" placeholder="###-###-####" @bind-Value="complaint.ContactPhoneNumber" />
-                            <ValidationMessage For="@(() => complaint.ContactPhoneNumber)" />
-                        }
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="phoneNumber" class="form-label fw-semibold">Phone number</label>
+                            @if (existingComplaint != null)
+                            {
+                                <div class="form-control-plaintext">@existingComplaint.ContactPhoneNumber</div>
+                            }
+                            else
+                            {
+                                <InputText id="phoneNumber" class="form-control" maxlength="10" placeholder="###-###-####" @bind-Value="complaint.ContactPhoneNumber" />
+                                <ValidationMessage For="@(() => complaint.ContactPhoneNumber)" />
+                            }
+                        </div>
                     </div>
                 </div>
-            </div>
             </div>
             <div class="row">
                 <div class="col-md-6">
@@ -211,7 +211,7 @@ else
     private ComplaintDto? existingComplaint = null;
     private bool isSubmitting = false;
     private bool isSubmitted = false;
-    
+
 
     private bool isAppeal = true;
 
@@ -228,8 +228,35 @@ else
                 // Check for existing complaints
                 existingComplaint = await ConsumerApiClient.GetComplaintsByConsumerGuidAsync(consumerGuid.Value);
 
-                if (existingComplaint == null)
+                if (existingComplaint != null)
                 {
+                    // If complaint exists, check its status
+                    if (existingComplaint.StatusId == ComplaintStatusIds.PendingApproval)
+                    {
+                        // If still pending, sync with Zendesk to get latest status
+                        try
+                        {
+                            await ConsumerApiClient.SyncComplaintStatusWithZendeskAsync(existingComplaint.Id);
+                            // Refresh the complaint data after sync
+                            existingComplaint = await ConsumerApiClient.GetComplaintsByConsumerGuidAsync(consumerGuid.Value);
+                        }
+                        catch (Exception syncEx)
+                        {
+                            Console.WriteLine($"Error syncing with Zendesk: {syncEx.Message}");
+                            // Continue with existing complaint data if sync fails
+                        }
+                    }
+
+                    // If approved, redirect to drop request page
+                    if (existingComplaint?.StatusId == ComplaintStatusIds.Approved)
+                    {
+                        NavigationManager.NavigateTo("/droprequest");
+                        return;
+                    }
+                }
+                else
+                {
+                    // No existing complaint, prepare form for new submission
                     await PopulateFromClaimsAsync();
                     complaint.ContactReasonId = ComplaintReasonIds.Requestreviewofresidencydetermination;
                 }

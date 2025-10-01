@@ -56,6 +56,35 @@ namespace CPPA.Infrastructure.Zendesk
                 return new ApiResult { Error = ex.Message, Success = false };
             }
         }
+        public async Task<ApiResult<string>> GetTicketStatusAsync(string ticketId, CancellationToken ct)
+        {
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Get, $"api/v2/tickets/{ticketId}.json");
+                request.Headers.TryAddWithoutValidation("X-Request-Id", Guid.NewGuid().ToString());
+
+                using var resp = await _http.SendAsync(request, ct);
+                var body = await resp.Content.ReadAsStringAsync(ct);
+
+                if (!resp.IsSuccessStatusCode)
+                    return new ApiResult<string> { Error = $"HTTP {(int)resp.StatusCode}: {body}" };
+
+                using var doc = JsonDocument.Parse(body);
+                var ticketElement = doc.RootElement.GetProperty("ticket");
+
+                // Get ticket_status if it exists, otherwise get status
+                var ticketStatus = ticketElement.TryGetProperty("ticket_status", out var ticketStatusProp) && !ticketStatusProp.ValueKind.Equals(JsonValueKind.Null)
+                    ? ticketStatusProp.GetString()
+                    : ticketElement.GetProperty("status").GetString();
+
+                return new ApiResult<string> { Data = ticketStatus, Success = true };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Zendesk get ticket exception for ticket {TicketId}", ticketId);
+                return new ApiResult<string> { Error = ex.Message, Success = false };
+            }
+        }
 
         private void EnsureAuth()
         {

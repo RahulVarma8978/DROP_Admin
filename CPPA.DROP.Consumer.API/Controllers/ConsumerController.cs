@@ -1515,5 +1515,89 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return StatusCode(500, new { message = "An error occurred while saving subscription email", error = ex.Message });
             }
         }
+        [HttpPut("SyncComplaintStatusWithZendesk")]
+        public async Task<IActionResult> SyncComplaintStatusWithZendesk([FromQuery] Guid complaintId, CancellationToken cancellationToken)
+        {
+            try
+            {
+                // Get the complaint
+                var query = new GetEntityByIdQuery<Complaint, ComplaintDto>(complaintId);
+                var complaint = await _mediator.Send(query, cancellationToken);
+
+                if (complaint == null)
+                {
+                    return NotFound(new { message = "Complaint not found" });
+                }
+
+                // Only check Zendesk if complaint is still pending approval
+                if (complaint.StatusId != ComplaintStatusIds.PendingApproval)
+                {
+                    return Ok(new { message = "Complaint status already resolved", currentStatus = complaint.StatusId });
+                }
+
+                if (string.IsNullOrEmpty(complaint.ZendeskTicketID))
+                {
+                    return BadRequest(new { message = "No Zendesk ticket ID found for this complaint" });
+                }
+
+                // Get ticket status from Zendesk
+                var zendeskResult = await _zendeskService.GetTicketStatusAsync(complaint.ZendeskTicketID, cancellationToken);
+
+                if (!zendeskResult.Success)
+                {
+                    _logger.LogError("Failed to get Zendesk ticket status: {Error}", zendeskResult.Error);
+                    return StatusCode(500, new { message = "Failed to retrieve ticket status from Zendesk", error = zendeskResult.Error });
+                }
+
+                // Map Zendesk status to complaint status
+                Guid newStatusId;
+                switch (zendeskResult.Data?.ToLower())
+                {
+                    case "approved":
+                        newStatusId = ComplaintStatusIds.Approved;
+                        break;
+                    case "rejected":
+                        newStatusId = ComplaintStatusIds.Rejected;
+                        break;
+                    default:
+                        // Status is still pending or unknown, no update needed
+                        return Ok(new { message = "Ticket status is still pending", zendeskStatus = zendeskResult.Data });
+                }
+
+                // Update complaint status
+                var updateCommand = new UpdateComplaintStatusCommand(complaintId, newStatusId);
+                var updateResult = await _mediator.Send(updateCommand, cancellationToken);
+
+                if (!updateResult)
+                {
+                    return StatusCode(500, new { message = "Failed to update complaint status" });
+                }
+
+                await _messageBusService.PublishAsync(
+                    message: $"ComplaintStatusSyncedWithZendesk|{_actor}",
+                    payload: new { ComplaintId = complaintId, OldStatus = ComplaintStatusIds.PendingApproval, NewStatus = newStatusId, ZendeskStatus = zendeskResult.Data },
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+                return Ok(new
+                {
+                    message = "Complaint status updated successfully",
+                    newStatus = newStatusId,
+                    zendeskStatus = zendeskResult.Data
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"SyncComplaintStatusWithZendesk failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"SyncComplaintStatusWithZendeskError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+                return StatusCode(500, new { message = "An error occurred while syncing complaint status", error = ex.Message });
+            }
+        }
     }
 }
