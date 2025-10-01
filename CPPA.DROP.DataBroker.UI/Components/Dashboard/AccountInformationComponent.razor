@@ -383,9 +383,16 @@
         {
             var phone_code = CountryListDtos.FirstOrDefault(t => t.iso.ToLower() == IsoCode.ToLower())?.phonecode.ToString() ?? $"{IsoCode}";
             if (!string.IsNullOrEmpty(PhoneNumber) && PhoneNumber.Length < 10)
-             if (IsoCode == "US" && PhoneNumber.Length == 10)
-                return $"+{phone_code} {string.Join("", PhoneNumber.Take(3))}-{string.Join("", PhoneNumber.Skip(3).Take(3))}-{string.Join("", PhoneNumber.Skip(6))}";
-
+            {
+                if (IsoCode == "US" && PhoneNumber.Length == 10)
+                    return $"+{phone_code} {string.Join("", PhoneNumber.Take(3))}-{string.Join("", PhoneNumber.Skip(3).Take(3))}-{string.Join("", PhoneNumber.Skip(6))}";
+            }
+            else
+            {
+                // phone_code = string.Empty;
+                // return $"{phone_code} {PhoneNumber}";
+                return string.Empty;
+            }
             return $"+{phone_code} {PhoneNumber}";
         }
         public static PhoneNumberModel FromJson(string json_string)
