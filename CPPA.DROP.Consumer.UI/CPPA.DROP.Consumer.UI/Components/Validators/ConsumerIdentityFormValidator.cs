@@ -34,10 +34,10 @@ namespace CPPA.DROP.Consumer.UI.Components.Validators
         public ConsumerNameValidator()
         {
 
-            RuleFor(Name => Name.LastName)
-            .NotNull()
-            .NotEmpty()
-            .WithMessage("Last Name is required.");
+            //RuleFor(Name => Name.LastName)
+            //.NotNull()
+            //.NotEmpty()
+            //.WithMessage("Last Name is required.");
 
             RuleFor(Name => Name.LastName)
             .Matches(@"^[a-zA-Z\s'-]+$")
@@ -45,10 +45,10 @@ namespace CPPA.DROP.Consumer.UI.Components.Validators
             .When(Name => !Name.IsSaved())
             .WithMessage("Last Name can only contain letters, spaces, hyphens, and apostrophes.");
 
-            RuleFor(Name => Name.FirstName)
-            .NotNull()
-            .NotEmpty()
-            .WithMessage("First Name is required.");
+            //RuleFor(Name => Name.FirstName)
+            //.NotNull()
+            //.NotEmpty()
+            //.WithMessage("First Name is required.");
 
             RuleFor(Name => Name.FirstName)
             .Matches(@"^[a-zA-Z\s'-]+$")
@@ -110,7 +110,7 @@ namespace CPPA.DROP.Consumer.UI.Components.Validators
 
             RuleFor(PhoneNumber => PhoneNumber.PhoneNumber)
             .Matches(@"^\+1\d{10}$")
-            .WithMessage("Enter the Phone Number with the Country Code ")
+            .WithMessage("Enter valid phone number")
             .When(PhoneNumber => !string.IsNullOrEmpty(PhoneNumber.PhoneNumber))
             .When(PhoneNumber => !PhoneNumber.IsSaved());
 
@@ -145,7 +145,7 @@ namespace CPPA.DROP.Consumer.UI.Components.Validators
             RuleFor(EmailAddress => EmailAddress.Email)
                 .Matches(@"^[^@\s]+@[^@\s]+\.[^@\s]+$") // Basic email validation regex
                 .When(EmailAddress => !string.IsNullOrEmpty(EmailAddress.Email))
-                .WithMessage("\'Email Address\' must be a valid email.")
+                .WithMessage("\'Email Address\' must be a valid.")
                 .When(EmailAddress => !EmailAddress.IsSaved());
 
         }
