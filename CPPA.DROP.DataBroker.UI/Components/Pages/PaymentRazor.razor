@@ -1,11 +1,13 @@
 ﻿@page "/Payment/Result"
 
 @using BlazorBootstrap
+@using CPPA.DROP.DataBroker.UI.Components.Layout
 @using CPPA.DROP.DataBroker.UI.Services
 @using CPPA.DROP.DataBroker.UI.Components.Dashboard;
 @using CPPA.Domain.Entities.CpaaAdmin
 @using CPPA.SharedKernel.DTOs.DataBrokers
 @using Newtonsoft.Json
+@layout DashboardLayout
 
 @rendermode InteractiveServer
 @attribute [Authorize()]
