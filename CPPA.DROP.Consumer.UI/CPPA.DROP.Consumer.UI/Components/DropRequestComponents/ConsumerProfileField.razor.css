@@ -54,7 +54,7 @@
     text-decoration-color: #28a745;
 }
 
-@media (max-width: 640.80px) {
+@media (max-width: 1360px) {
     .row.form-group {
         flex-direction: column;
     }
