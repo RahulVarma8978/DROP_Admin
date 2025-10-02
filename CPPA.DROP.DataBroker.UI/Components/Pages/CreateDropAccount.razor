@@ -32,7 +32,7 @@
                 <b>*Required field</b>
             </p>
         </div>
-        <EditForm class="col-md-7" Model="businessModel" OnValidSubmit="HandleValidSubmit">
+        <EditForm class="col-md-7"  OnValidSubmit="HandleValidSubmit" EditContext="editContext">
             <DataAnnotationsValidator />
             <ValidationSummary />
 
@@ -60,8 +60,11 @@
                     @foreach (var dba in businessModel.DbaNames)
                     {
                         <div class="d-flex flex-row">
-                            <InputText class="form-control mb-2" @bind-Value="dba.Name" maxlength="256" />
-                            <ValidationMessage For="() => businessModel.DbaNames" />
+                            <div class="w-100">
+                                <InputText class="form-control mb-2" @bind-Value="dba.Name" maxlength="256" />
+                                <ValidationMessage For="() => dba.Name" />
+                            </div>
+                            
                             @if (businessModel.DbaNames.Count() > 1)
                             {
                                 <span @onclick="@(() => { var model = dba; RemoveDbaName(model); })" style="margin-left:10px;" class="ca-gov-icon-close-line" aria-hidden="true"> </span>
@@ -131,7 +134,7 @@
                     </div>
                 </div>
 
-                @* <div class="mb-3 col-md-4"> *@
+              
                 <div class="row mb-3">
                     <div class="col-md-4">
                         <label class="color-red">*</label><label class="form-label">Country</label>
@@ -145,7 +148,7 @@
                     </div>
                 </div>
 
-
+                
                 <div class="mb-3">
                     <label class="color-red">*</label><label class="form-label">Business website URLs</label>
                     <p>
@@ -154,7 +157,12 @@
                     @foreach (var website_url in businessModel.WebsiteUrls)
                     {
                         <div class="d-flex flex-row">
-                            <InputText class="form-control mb-2" @bind-Value="website_url.Url" maxlength="512" />
+                            <div class="w-100">
+                                <InputText class="form-control mb-2" @bind-Value="website_url.Url" maxlength="512" />
+                                <ValidationMessage For="() => website_url.Url" />
+                            </div>
+                            
+
                             @if (businessModel.WebsiteUrls.Count() > 1)
                             {
                                 <span @onclick="@(() => { var model = website_url; RemoveWebsite(model); })" style="margin-left: 10px;" class="ca-gov-icon-close-line" aria-hidden="true"></span>
@@ -210,9 +218,6 @@
                         <label class="form-check-label">Same as business phone number</label>
                     </div>
                 </div>
-
-
-
                 <h5>Secondary</h5>
                 <div class="row mb-2">
                     <div class="col-md-6">
@@ -264,11 +269,48 @@
 </div>
 
 @code {
+    private ValidationMessageStore messageStore;
+    private EditContext editContext;
+
     private BusinessModel businessModel = new BusinessModel();
     public string? sign_in_email { get; set; }
 
     private List<CountryListDto> Countries = new();
     private List<MyTextBoxItem> _textBoxItems = new List<MyTextBoxItem>();
+
+    protected override void OnInitialized()
+    {
+        //base.OnInitialized();
+        editContext = new EditContext(businessModel);
+        messageStore = new ValidationMessageStore(editContext);
+        editContext.OnValidationRequested += (sender,args) => {
+
+            messageStore.Clear();
+            ValidateDBA();
+            ValidateWebsite();
+        };
+
+    }
+    private void ValidateDBA()
+    {
+        foreach(var dba in businessModel.DbaNames)
+        {
+            if(string.IsNullOrEmpty(dba.Name))
+            {
+                messageStore.Add(()=>dba.Name,"Enter a DBA name");
+            }
+        }
+    }
+    private void ValidateWebsite()
+    {
+        foreach (var url in businessModel.WebsiteUrls)
+        {
+            if (string.IsNullOrEmpty(url.Url))
+            {
+                messageStore.Add(() => url.Url, "Enter a valid Website");
+            }
+        }
+    }
 
     // protected override void OnInitialized()
     // {
@@ -418,7 +460,9 @@
     public class DbaNamesModel
     {
         [JsonIgnore] public Guid Id { get; set; }
-        [Required] public string? Name { get; set; }
+        [Required] 
+        [StringLength(256)]
+        public string? Name { get; set; }
     }
     public class BusinessModel
     {
