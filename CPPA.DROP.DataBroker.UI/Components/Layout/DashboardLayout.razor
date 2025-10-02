@@ -9,53 +9,8 @@
 <Header />
 <div class="page">
 
-    <div class="sidebar">
-        <AuthorizeView>
-            <Authorized>
-                <div class="ps-3 navbar navbar-dark">
-                    <div class="container-fluid">
-                        <div class="logo-container" style="cursor: pointer;">
-                            <img src="/Images/CPPA lock.svg" alt="Lock Icon" class="lock-icon" />
-                            <span class="logo-text">DROP</span>
-                        </div>
-                    </div>
-                </div>
+    <Sidebar/>
 
-
-                <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-                    @* <nav class="flex-column"> *@
-                    <div class="cppa-nav-item px-3">
-                        <NavLink class="nav-link" href="/Dashboard" Match="NavLinkMatch.All">
-                            <span aria-hidden="true"></span> Home
-                        </NavLink>
-                    </div>
-                    @* </nav> *@
-                    @if (Chk)
-                    {
-                        <div class="cppa-nav-item px-3">
-                            <NavLink class="nav-link" href="/AnnualRegistration" Match="NavLinkMatch.All">
-                                <span aria-hidden="true"></span> Registration
-                            </NavLink>
-                        </div>
-                        <div class="cppa-nav-item px-3">
-                            <NavLink class="nav-link" href="/paymenthistory" Match="NavLinkMatch.All">
-                                <span aria-hidden="true"></span> Payments
-                            </NavLink>
-                        </div>
-                    }
-                    <div class="cppa-nav-item px-3">
-                        <NavLink class="nav-link" href="/logout" Match="NavLinkMatch.All">
-                            <span aria-hidden="true"></span> Exit DROP
-                        </NavLink>
-                    </div>
-                </div>
-            </Authorized>
-            <NotAuthorized>
-                <NonAuthNavMenu />
-            </NotAuthorized>
-        </AuthorizeView>
-    </div>
-    @* <div></div> *@
     <div class="main-content">
         <div class="page-title-section">
             <div class="">
@@ -87,35 +42,5 @@
 
 @code
 {
-    public bool Chk { get; set; } = false;
     private string currentPageTitle = "Data broker portal";
-
-
-    protected override async Task OnInitializedAsync()
-    {
-        await AppState.LoadDatabroker(DataBrokerApiClient);
-
-        if (AppState.DataBrokerUser != null)
-        {
-            var id = AppState.DataBrokerUser.Databroker.StatusCodeId;
-            if (DataBrokerStatusIds.PendingApproval.Equals(id))
-            {
-                Chk = false;
-            }
-            else
-            {
-                Chk = true;
-            }
-        }
-        else
-        {
-            Chk = false;
-
-        }
-        StateHasChanged();
-
-
-    }
-
-
 }
