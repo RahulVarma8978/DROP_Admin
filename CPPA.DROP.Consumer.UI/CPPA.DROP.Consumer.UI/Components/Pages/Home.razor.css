@@ -35,7 +35,9 @@
     color: #2d3748;
     margin-bottom: 0;
 }
-
+.terms-instructions{
+    margin-left:10px;
+}
 .terms-container {
     background-color: white;
     border: 1px solid #e2e8f0;

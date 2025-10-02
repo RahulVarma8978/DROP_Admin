@@ -1,16 +1,18 @@
 ﻿@page "/annualregistrationsuccess"
+@using CPPA.DROP.DataBroker.UI.Components.Layout
 @attribute [Authorize()]
 @rendermode InteractiveServer
+@layout DashboardLayout
 
 @inject IJSRuntime JS
 @inject NavigationManager NavigationManager
 
 <PageTitle>@PageTitle</PageTitle>
 
-<div class="container">
+<div class="">
 
-    <div class="text-left">
-        <h1>Registration Complete</h1>
+    <div>
+        <h4>Registration Complete</h4>
     </div>
 
     <div>
@@ -28,8 +30,8 @@
 @code {
     private string PageTitle = "Annual Registration Success";
 
-    private async Task ReturnHome()
+    private void ReturnHome()
     {
-        NavigationManager.NavigateTo("/");
+        NavigationManager.NavigateTo("/Dashboard");
     }
 }

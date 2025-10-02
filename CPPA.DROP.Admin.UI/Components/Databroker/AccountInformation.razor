@@ -67,13 +67,8 @@
                 </div>
                 <div class="col-md-2">
                     <label>State</label>
-                    <select class="form-control" @bind="DataBroker.State">
-                        <option value="" disabled selected>Select State</option>
-                        @foreach (var state in States)
-                        {
-                            <option value="@state">@state</option>
-                        }
-                    </select>
+                    <input class="form-control" @bind="DataBroker.State" />
+                        
                 </div>
                 <div class="col-md-2">
                     <label>Zip</label>

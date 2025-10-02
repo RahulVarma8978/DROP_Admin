@@ -3,28 +3,29 @@
 @using CPPA.SharedKernel.DTOs.DataBrokers;
 @inject AppState AppState
 @inject NavigationManager Navigation
-<div>
+<div class="card p-3 col-md-10">
+
+
+
     @if (Broker != null)
     {
         @* Status Banners *@
         @if (Broker.StatusCodeId == DataBrokerStatusIds.PendingApproval)
         {
-            <div class="banner pending-approval" style="background-color: #dcd6b2">
-                <div class="banner-content">
-                    <i class="banner-icon">!</i>
-                    @* <span>
-                        Account review in progress.<i class="bi bi-question-circle ms-1" @onclick="ShowLoginGovModal" style="cursor: pointer;"></i>
-                        
-                    </span> *@
-                    <span>
-                        Account review in progress.<i class="bi bi-question-circle ms-1" style="cursor: pointer;"></i>
-
-                    </span>
-                    
+            <div class="p-3">
+                <div class="banner pending-approval" style="background-color: #dcd6b2">
+                    <div class="banner-content">
+                        <i class="banner-icon">!</i>
+                        <div class="position-relative">
+                            <div class="d-flex align-items-center">
+                                Account review in progress  <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ShowModal()'></i>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         }
-        else if (Broker.StatusCodeId == DataBrokerStatusIds.Approved && Snapshot!=null && !Snapshot.AnnualRegistrationComplete)
+        else if (Broker.StatusCodeId == DataBrokerStatusIds.Approved && Snapshot != null && !Snapshot.AnnualRegistrationComplete)
         {
             <div class="banner annual-registration">
                 <div class="banner-content">
@@ -34,7 +35,7 @@
             </div>
         }
         else if (Broker.StatusCodeId == DataBrokerStatusIds.Registered || Broker.StatusCodeId == DataBrokerStatusIds.PendingPayment
-        || Snapshot?.PaymentAmount > 0 || (Snapshot !=null && !Snapshot.CurrentFinYearPaymentMade))
+        || Snapshot?.PaymentAmount > 0 || (Snapshot != null && !Snapshot.CurrentFinYearPaymentMade))
         {
             <div class="banner access-fee">
                 <div class="banner-content">
@@ -43,26 +44,51 @@
                 </div>
             </div>
         }
-
-        @* Registration Status Section *@
+         
+        @* Registration Status Section *@ 
         @if (Broker.StatusCodeId != DataBrokerStatusIds.PendingApproval)
         {
             @if (AppState?.DataBrokerSnapshot?.PaymentAmount == 0 || (AppState?.DataBrokerSnapshot != null && AppState.DataBrokerSnapshot.CurrentFinYearPaymentMade) &&
                 (Broker.StatusCodeId == DataBrokerStatusIds.Registered || Broker.StatusCodeId == DataBrokerStatusIds.Approved
-            || Broker.StatusCodeId == DataBrokerStatusIds.PendingPayment
-            || Broker.StatusCodeId == DataBrokerStatusIds.Paid || Broker.StatusCodeId == DataBrokerStatusIds.Active))
+                || Broker.StatusCodeId == DataBrokerStatusIds.PendingPayment
+                || Broker.StatusCodeId == DataBrokerStatusIds.Paid || Broker.StatusCodeId == DataBrokerStatusIds.Active))
             {
-                <h2>Registration ✅</h2>
+                
+                <span style="font-size: 1.17em; font-weight: bold; display: block; margin: 1em 0;display:inline-block">
+                    Registration
+                </span>
+              
+                <span style="font-size: 27px;display:inline-block">✅</span>
+                <span class="custom-underline">Complete</span>
             }
             else
             {
-                <h2>Registration <i class="status-warning">!</i></h2>
+                <div class="registration-row col-md-10">
+                    <span class="registration-title">Registration</span>
+                    <span class="alert-status">
+                        <span class="icon">&#9888;</span>
+                        <span class="custom-underline">Not completed</span>
+                    </span>
+
+                    @if (GetDateClass() == "00/00/0000")
+                    {
+                        <div class="section-info">
+                            <span class="info-label">Last registration date: </span>
+                            <span class="@GetDateClass()">Not registered</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="section-info">
+                            <span class="info-label">Date: </span>
+                            <span class="@GetDateClass()">@FormatRegistrationDate()</span>
+                        </div>
+                    }
+                </div>
+
             }
 
-            <div class="section-info">
-                <span class="info-label">Date: </span>
-                <span class="@GetDateClass()">@FormatRegistrationDate()</span>
-            </div>
+
         }
     }
     else
@@ -70,51 +96,57 @@
         <div class="error-message">Unable to load registration information</div>
     }
 </div>
-@if (showLoginGovModal)
+@if (IsModalVisible)
 {
-    <div class="modal-overlay" @onclick="CloseLoginGovModal">
-        <div class="modal-content" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h4>Learn more about </h4>
-                <button type="button" class="btn-close" @onclick="CloseLoginGovModal"></button>
-            </div>
-            <div class="modal-body">
-                <h4>Account review in progress</h4>
-                <p>
-                    Your account has been created, but before you register and begin using the DROP application CPPA will verify your account.
-                    <br /> You will be notified when verification process is complete.
-                </p>
-               
+    <div class="modal show d-block" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <h4 class="modal-title" style="float:left">Account pending review</h4>
+                    <button type="button" class="btn-close" style="float:right" @onclick="CloseModal"></button>
+                    <p style="font-size:small; margin-top:50px;">
+                        Your account has been created. Before you begin using DROP, we need to
+                        verify your account. You will be notified when your account has been
+                        approved by email.
+                    </p>
+                </div>
+
             </div>
         </div>
     </div>
+
+    <div class="modal-backdrop fade show"></div>
 }
+
 
 @code {
 
     [Parameter]
     public DataBrokerDto Broker { get; set; }
-    private bool showLoginGovModal = false;
 
     [Parameter]
     public DataBrokerSnapshotDto Snapshot { get; set; }
 
-    private void ShowLoginGovModal()
-    {
-        showLoginGovModal = true;
-        StateHasChanged();
-    }
 
-    private void CloseLoginGovModal()
-    {
-        showLoginGovModal = false;
-        StateHasChanged();
-    }
+    private bool IsModalVisible = false;
+
+    void ShowModal() => IsModalVisible = true;
+    void CloseModal() => IsModalVisible = false;
+
     private async Task Registration()
     {
         Navigation.NavigateTo("/AnnualRegistration");
     }
-
+    // private void ToggleTooltip(string tooltipId)
+    // {
+    //     activeTooltip = activeTooltip == tooltipId ? string.Empty : tooltipId;
+    //     StateHasChanged();
+    // }
+    // private void CloseTooltip()
+    // {
+    //     activeTooltip = string.Empty;
+    //     StateHasChanged();
+    // }
     private async Task LearnMore()
     {
         Navigation.NavigateTo("/LearnMore");
