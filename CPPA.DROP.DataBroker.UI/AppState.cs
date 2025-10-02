@@ -9,12 +9,6 @@ namespace CPPA.DROP.DataBroker.UI
 {
     public class AppState
     {
-        private readonly AuthenticationStateProvider _authStateProvider;
-
-        public AppState(AuthenticationStateProvider authStateProvider)
-        {
-            _authStateProvider = authStateProvider;
-        }
 
         public DataBrokerUserDto? DataBrokerUser { get; set; }
         public DataBrokerSnapshotDto? DataBrokerSnapshot { get; set; }
@@ -27,17 +21,9 @@ namespace CPPA.DROP.DataBroker.UI
 
         public event Action? OnChange;
 
-        private async Task<bool> IsUserAuthenticatedAsync()
-        {
-            var authState = await _authStateProvider.GetAuthenticationStateAsync();
-            return authState.User.Identity?.IsAuthenticated == true;
-        }
 
         public async Task LoadDatabroker(DataBrokerApiClient dataBorkerApiClient)
         {
-            if (!await IsUserAuthenticatedAsync())
-                throw new InvalidOperationException("User is not authenticated.");
-
             DataBrokerUser = await dataBorkerApiClient.GetDataBrokerUserAsync();
 
             if (DataBrokerUser?.Databroker?.Address != null)
@@ -48,8 +34,6 @@ namespace CPPA.DROP.DataBroker.UI
 
         public async Task LoadDataBrokerSnapshot(DataBrokerApiClient dataBorkerApiClient)
         {
-            if (!await IsUserAuthenticatedAsync())
-                throw new InvalidOperationException("User is not authenticated.");
 
             if (DataBrokerUser == null)
             {
@@ -62,17 +46,11 @@ namespace CPPA.DROP.DataBroker.UI
 
         public async Task LoadAnnualRegistrationQuestions(DataBrokerApiClient dataBorkerApiClient)
         {
-            if (!await IsUserAuthenticatedAsync())
-                throw new InvalidOperationException("User is not authenticated.");
-
             DatabrokerQuestions = await dataBorkerApiClient.GetAnnualRegistrationQuestionsAsync();
         }
 
         public async Task LoadAnnualRegistrationAnswers(DataBrokerApiClient dataBorkerApiClient)
         {
-            if (!await IsUserAuthenticatedAsync())
-                throw new InvalidOperationException("User is not authenticated.");
-
             if (DataBrokerUser == null)
             {
                 await LoadDatabroker(dataBorkerApiClient);
