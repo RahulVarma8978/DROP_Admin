@@ -9,6 +9,7 @@ using CPPA.Infrastructure.Zendesk;
 using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.DTOs.Security;
+using CPPA.SharedKernel.DTOs.Zendesk;
 using CPPA.SharedKernel.Interfaces;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -1566,23 +1567,30 @@ namespace CPPA.DROP.Consumer.API.Controllers
 
                 if (!zendeskResult.Success)
                 {
+                    // Check if it's a non-appeal status (which we should ignore)
+                    if (zendeskResult.Error?.Contains("non-appeal status") == true)
+                    {
+                        _logger.LogInformation("Ticket {TicketId} has non-appeal status, ignoring", complaint.ZendeskTicketID);
+                        return Ok(new { message = "Ticket has non-appeal status, no update needed", ticketId = complaint.ZendeskTicketID });
+                    }
+
                     _logger.LogError("Failed to get Zendesk ticket status: {Error}", zendeskResult.Error);
                     return StatusCode(500, new { message = "Failed to retrieve ticket status from Zendesk", error = zendeskResult.Error });
                 }
 
-                // Map Zendesk status to complaint status
+                // Map Zendesk appeal status to complaint status
                 Guid newStatusId;
-                switch (zendeskResult.Data?.ToLower())
+                switch (zendeskResult.Data)
                 {
-                    case "approved":
+                    case ZendeskAppealStatus.AppealApproved:
                         newStatusId = ComplaintStatusIds.Approved;
                         break;
-                    case "rejected":
+                    case ZendeskAppealStatus.AppealRejected:
                         newStatusId = ComplaintStatusIds.Rejected;
                         break;
                     default:
-                        // Status is still pending or unknown, no update needed
-                        return Ok(new { message = "Ticket status is still pending", zendeskStatus = zendeskResult.Data });
+                        // This should never happen with only two enum values
+                        return StatusCode(500, new { message = "Invalid appeal status received from Zendesk", zendeskStatus = zendeskResult.Data.ToString() });
                 }
 
                 // Update complaint status
@@ -1596,7 +1604,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
 
                 await _messageBusService.PublishAsync(
                     message: $"ComplaintStatusSyncedWithZendesk|{_actor}",
-                    payload: new { ComplaintId = complaintId, OldStatus = ComplaintStatusIds.PendingApproval, NewStatus = newStatusId, ZendeskStatus = zendeskResult.Data },
+                    payload: new { ComplaintId = complaintId, OldStatus = ComplaintStatusIds.PendingApproval, NewStatus = newStatusId, ZendeskStatus = zendeskResult.Data.ToString() },
                     topicName: _azureServiceBusOptions.TopicName
                 );
 
@@ -1604,7 +1612,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 {
                     message = "Complaint status updated successfully",
                     newStatus = newStatusId,
-                    zendeskStatus = zendeskResult.Data
+                    zendeskStatus = zendeskResult.Data.ToString()
                 });
             }
             catch (Exception ex)

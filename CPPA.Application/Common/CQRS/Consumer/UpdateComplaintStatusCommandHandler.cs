@@ -22,22 +22,27 @@ namespace CPPA.Application.Common.CQRS.Consumer
         {
             try
             {
-                var complaint = await _repository.GetByIdAsync(request.ComplaintId);
-                if (complaint == null)
+                // Use UpdateSingleAsync pattern like UpdateConsumerAgentCommandHandler
+                var updateSuccess = await _repository.UpdateSingleAsync(
+                    complaint => complaint.Id == request.ComplaintId,
+                    complaint =>
+                    {
+                        complaint.StatusId = request.StatusId;
+                        complaint.UpdatedAt = DateTime.UtcNow;
+                    },
+                    cancellationToken);
+
+                if (updateSuccess)
                 {
-                    _logger.LogWarning("Complaint with ID {ComplaintId} not found", request.ComplaintId);
+                    _logger.LogInformation("Updated complaint {ComplaintId} status to {StatusId}",
+                        request.ComplaintId, request.StatusId);
+                    return true;
+                }
+                else
+                {
+                    _logger.LogWarning("Complaint with ID {ComplaintId} not found or update failed", request.ComplaintId);
                     return false;
                 }
-
-                complaint.StatusId = request.StatusId;
-                complaint.UpdatedAt = DateTime.UtcNow;
-
-                await _repository.UpdateAsync(complaint);
-
-                _logger.LogInformation("Updated complaint {ComplaintId} status to {StatusId}",
-                    request.ComplaintId, request.StatusId);
-
-                return true;
             }
             catch (Exception ex)
             {

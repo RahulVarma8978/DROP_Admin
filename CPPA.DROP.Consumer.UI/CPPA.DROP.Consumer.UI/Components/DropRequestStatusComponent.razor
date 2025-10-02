@@ -13,8 +13,8 @@
         <div class="status-header">
             <h3>Status</h3>
             <h5 class="status-submitted">
-                <span class="status-dot @GetStatusDotClass(deletionStatusData?.DropStatus)"></span>
-                @(deletionStatusData?.DropStatus): @(DropRequestDate)
+                <span class="status-dot" style="background-color: @GetSingleStatusColor(deletionStatusData?.DropStatus)"></span>
+                <span>@(deletionStatusData?.DropStatus): @(DropRequestDate)</span>
             </h5>
         </div>
         <div class="status-circle">
@@ -177,7 +177,7 @@
                 }
             </div>
             <div class="popup-footer">
-                    <a class="link" style="cursor:pointer" @onclick="CloseDeletedModal">Close</a>
+                <a class="link" style="cursor:pointer" @onclick="CloseDeletedModal">Close</a>
             </div>
         </div>
     </div>
@@ -231,8 +231,8 @@
                                     var status = GetCurrentPageItems()[i];
                                     var rowClass = i % 2 == 0 ? "table-row-white" : "table-row-gray";
                                     <tr class="@rowClass" style="align-items:center">
-                                        <td class="py-2" >@status.DataBrokerName</td>
-                                        <td class="py-2" >
+                                        <td class="py-2">@status.DataBrokerName</td>
+                                        <td class="py-2">
                                             <span class="status-indicator status-opted-out"></span>
                                             Opted-out
                                         </td>
@@ -648,7 +648,7 @@
             <div class="popup-header">
                 <h3>Pending</h3>
             </div>
-            
+
             <div class="popup-body">
                 <p>These data brokers haven't processed your deletion request yet. Under the law, data brokers have 45 days to delete your data after they receive your request.</p>
 
@@ -1142,18 +1142,17 @@
         return "";
     }
 
-    private string GetStatusDotClass(string? dropStatus)
+    private string GetSingleStatusColor(string? dropStatus)
     {
 
-
-        return dropStatus.ToLower() switch
+        return dropStatus switch
         {
-            "deleted" => "status-deleted",
-            "exempted" => "status-exempted",
-            "optedout" => "status-opted-out",
-            "notfound" => "status-record-not-found",
-            "pending" => "status-pending",
-            _ => "status-pending"
+            "Deleted" => "#88B8CE",        // Light blue - matches StatusColorMapping
+            "Opted Out" => "#143554",      // Dark blue - matches StatusColorMapping
+            "Exempted" => "#046899",       // Medium blue - matches StatusColorMapping
+            "Not Found" => "#FDB81D",      // Yellow - matches StatusColorMapping
+            "Pending" => "#BCBBC1",        // Grey - matches StatusColorMapping
+            _ => "#BCBBC1"                 // Default grey
         };
     }
 

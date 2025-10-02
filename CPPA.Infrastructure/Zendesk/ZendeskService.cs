@@ -56,7 +56,7 @@ namespace CPPA.Infrastructure.Zendesk
                 return new ApiResult { Error = ex.Message, Success = false };
             }
         }
-        public async Task<ApiResult<string>> GetTicketStatusAsync(string ticketId, CancellationToken ct)
+        public async Task<ApiResult<ZendeskAppealStatus>> GetTicketStatusAsync(string ticketId, CancellationToken ct)
         {
             try
             {
@@ -67,23 +67,46 @@ namespace CPPA.Infrastructure.Zendesk
                 var body = await resp.Content.ReadAsStringAsync(ct);
 
                 if (!resp.IsSuccessStatusCode)
-                    return new ApiResult<string> { Error = $"HTTP {(int)resp.StatusCode}: {body}" };
+                    return new ApiResult<ZendeskAppealStatus> { Error = $"HTTP {(int)resp.StatusCode}: {body}" };
 
                 using var doc = JsonDocument.Parse(body);
                 var ticketElement = doc.RootElement.GetProperty("ticket");
 
-                // Get ticket_status if it exists, otherwise get status
-                var ticketStatus = ticketElement.TryGetProperty("ticket_status", out var ticketStatusProp) && !ticketStatusProp.ValueKind.Equals(JsonValueKind.Null)
-                    ? ticketStatusProp.GetString()
-                    : ticketElement.GetProperty("status").GetString();
+                // Get custom_status_id from the ticket
+                if (ticketElement.TryGetProperty("custom_status_id", out var customStatusProp) &&
+                    customStatusProp.ValueKind != JsonValueKind.Null)
+                {
+                    var customStatusId = customStatusProp.GetInt64();
+                    var appealStatus = MapCustomStatusToAppealStatus(customStatusId);
 
-                return new ApiResult<string> { Data = ticketStatus, Success = true };
+                    // If it's a recognized appeal status, return it
+                    if (appealStatus.HasValue)
+                    {
+                        return new ApiResult<ZendeskAppealStatus> { Data = appealStatus.Value, Success = true };
+                    }
+
+                    // If it's not an appeal status, return success but indicate no action needed
+                    return new ApiResult<ZendeskAppealStatus> { Error = "Ticket has non-appeal status, no action needed", Success = false };
+                }
+
+                // If no custom_status_id found, return error
+                return new ApiResult<ZendeskAppealStatus> { Error = "No custom_status_id found in ticket", Success = false };
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Zendesk get ticket exception for ticket {TicketId}", ticketId);
-                return new ApiResult<string> { Error = ex.Message, Success = false };
+                return new ApiResult<ZendeskAppealStatus> { Error = ex.Message, Success = false };
             }
+        }
+
+        private static ZendeskAppealStatus? MapCustomStatusToAppealStatus(long customStatusId)
+        {
+            return customStatusId switch
+            {
+                ZendeskCustomStatusIds.AppealApproved => ZendeskAppealStatus.AppealApproved,
+                ZendeskCustomStatusIds.AppealRejected => ZendeskAppealStatus.AppealRejected,
+                _ => null // Ignore other statuses, don't throw exception
+            };
         }
 
         private void EnsureAuth()
