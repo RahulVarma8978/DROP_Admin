@@ -35,9 +35,16 @@ public class ScheduleFunctions
     }
 
     [Function("DataPullNonComplianceReportFunction")]
-    public async Task RunDataPullNonComplianceReportAsync([TimerTrigger("0 * * * * *")] TimerInfo myTimer)
+    public async Task RunDataPullNonComplianceReportAsync([TimerTrigger("0 0 0 * * *")] TimerInfo myTimer)
     {
         _logger.LogInformation($"DataPullNonComplianceReportFunction triggered at {DateTime.UtcNow}");
         await _scheduleNotificationService.SendDataPullNonComplianceReportAsync();
+    }
+
+    [Function("DataPushNonComplianceReportFunction")]
+    public async Task RunDataPushNonComplianceReportAsync([TimerTrigger("0 0 0 * * *")] TimerInfo myTimer)
+    {
+        _logger.LogInformation($"DataPushNonComplianceReportFunction triggered at {DateTime.UtcNow}");
+        await _scheduleNotificationService.SendDataPushNonComplianceReportAsync();
     }
 }

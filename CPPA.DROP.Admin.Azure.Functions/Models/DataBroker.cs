@@ -5,6 +5,7 @@
         public Guid Id { get; set; }
         public string OrganizationName { get; set; }
         public string PointOfContactEmailAddress { get; set; }
+        public string PrimaryEmailAddress { get; set; }
         public Guid FinancialYearId { get; set; }
         public FinancialYear FinancialYear { get; set; }
         public Guid StatusCodeId { get; set; }
