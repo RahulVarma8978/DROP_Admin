@@ -1268,10 +1268,12 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     LastName = complaintDto.ContactLastName,
                     Message = complaintDto.AdditionalInformation,
                     MiddleName = complaintDto.ContactMiddleName,
-                    Reason = Convert.ToString(complaintDto.ContactReasonId),
+                    Reason = GetComplaintReasonText(complaintDto.ContactReasonId),
                     Phone = complaintDto.ContactPhoneNumber,
                     Suffix = complaintDto.ContactSuffix,
-                    IsAppealFlow = false
+                    IsAppealFlow = false,
+                    Subtype=complaintDto.Category,
+                    SourceOfOrigination = "Consumer"
                 }, cancellationToken);
 
                 if (response.Success)
@@ -1299,6 +1301,25 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return StatusCode(500, new { message = "An error occurred while creating complaint", error = ex.Message });
             }
         }
+
+        private string GetComplaintReasonText(Guid? reasonId)
+        {
+            if (!reasonId.HasValue)
+                return "Other";
+
+            return reasonId.Value switch
+            {
+                var id when id == ComplaintReasonIds.Issueswithidentityverification => "Issues with identity verification",
+                var id when id == ComplaintReasonIds.Requestreviewofresidencydetermination => "Request review of residency determination",
+                var id when id == ComplaintReasonIds.Databrokerdidnotdeletemydata => "Data broker did not delete my data",
+                var id when id == ComplaintReasonIds.Issueswithrequest => "Issues with request",
+                var id when id == ComplaintReasonIds.Issueswithmydataprofile => "Issues with my data profile",
+                var id when id == ComplaintReasonIds.Feedbackandsuggestions => "Feedback and suggestions",
+                var id when id == ComplaintReasonIds.Other => "Other",
+                _ => "Other"
+            };
+        }
+
         [HttpGet("GetComplaintsByConsumerGuid")]
         public async Task<IActionResult> GetComplaintsByConsumerGuid([FromQuery] Guid consumerGuid, CancellationToken cancellationToken)
         {

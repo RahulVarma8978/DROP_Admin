@@ -98,8 +98,8 @@ namespace CPPA.Infrastructure.Zendesk
         private static ZendeskTicketCreatePayload BuildCreatePayload(ContactFormModel form)
         {
             var requesterName = string.Join(' ', new[] { form.FirstName, form.MiddleName, form.LastName, form.Suffix }.Where(x => !string.IsNullOrWhiteSpace(x)));
-            var subject = $"New Contact Form Submission – {form.Reason}";
-            var description = $"Requester Name:{requesterName}\n Email Id: {form.Email} \nRole: {form.Role}\nReason: {form.Reason}\nPhone: {form.Phone}\nMessage:\n{form.Message}";
+            var subject = $"New Contact Form Submission – {requesterName}";
+            var description = $"Requester Name:{requesterName}\n Email Id: {form.Email} \nRole: {form.Role}\nReason: {form.Reason}\nPhone: {form.Phone}\nMessage:\n{form.Message}\nSubType:{form.Subtype}\nSourceOfOrigination:{form.SourceOfOrigination}";
 
             return new ZendeskTicketCreatePayload
             {
@@ -109,6 +109,8 @@ namespace CPPA.Infrastructure.Zendesk
                     comment = new ZendeskTicketCreatePayload.Comment { body = description },
                     requester = new ZendeskTicketCreatePayload.Requester { name = requesterName, email = form.Email },
                     tags = BuildTags(form.Role, form.Reason),
+                    subType =form.Subtype,
+                    sourceOfOrigination = form.SourceOfOrigination,
                     custom_fields = new()
                 }
             };

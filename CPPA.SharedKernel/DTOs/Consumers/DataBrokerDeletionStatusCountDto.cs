@@ -9,6 +9,7 @@
         public int OptedOut { get; set; }
         public int NotFound { get; set; }
         public int Pending { get; set; }
+        public string DropStatus { get; set; }
         public List<DataBrokerDeletionStatusDetails> details { get; set; }
     }
 
