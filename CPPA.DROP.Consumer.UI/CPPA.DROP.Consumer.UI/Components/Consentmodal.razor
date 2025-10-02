@@ -49,9 +49,13 @@
                         Submit
                     </button>
                 </div>
-                <a class="link" @onclick="OnCancelClick">
+                <button type="button"
+                        class="link"
+                        aria-label="Cancel"
+                        style="background:none; border:none; padding:0; cursor:pointer;"
+                        @onclick="OnCancelClick">
                     Cancel
-                </a>
+                </button>
             </div>
         </div>
     </div>

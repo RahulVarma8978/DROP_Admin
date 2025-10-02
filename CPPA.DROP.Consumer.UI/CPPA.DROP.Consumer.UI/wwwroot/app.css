@@ -510,8 +510,51 @@ input[type="password"] {
 
 
 
-.validation-message {
-    color: #7A0B0B !important; /* dark accessible red */
-    opacity: 1 !important; /* prevent framework opacity dimming */
-    background: transparent; /* avoid low-contrast background */
+
+.no-caret::after {
+    content: none !important;
+    display: none !important;
 }
+
+
+.reset-button.dropdown-toggle::after {
+    content: none !important;
+    display: none !important;
+}
+
+
+.reset-button {
+    all: unset;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+}
+
+    .reset-button:focus {
+        outline: 2px solid #000;
+        outline-offset: 2px;
+    }
+
+.modal-footer .link a,
+.modal-footer .link button,
+.modal-footer .link [role="link"],
+.modal-footer .link [role="button"] {
+    text-decoration: underline;
+    background: none;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+    .modal-footer .link a:hover,
+    .modal-footer .link a:focus,
+    .modal-footer .link button:hover,
+    .modal-footer .link button:focus-visible,
+    .modal-footer .link [role="link"]:hover,
+    .modal-footer .link [role="link"]:focus,
+    .modal-footer .link [role="button"]:hover,
+    .modal-footer .link [role="button"]:focus-visible {
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
+    }
