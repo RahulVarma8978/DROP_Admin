@@ -46,7 +46,7 @@ builder.Services.AddScoped(sp =>
     sp.GetRequiredService<IHttpClientFactory>().CreateClient("DataBrokerApi"));
 
 //Add the AppState to share data between server and client components
-builder.Services.AddSingleton<AppState>();
+builder.Services.AddScoped<AppState>();
 builder.Services.AddScoped<ElavonHppService>();
 builder.Services.Configure<ElavonConfigDto>(builder.Configuration.GetSection("Elavon"));
 
