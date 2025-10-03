@@ -43,6 +43,8 @@ namespace CPPA.DROP.DataBroker.UI
         }
 
 
+        // Session storage related gets and deletes for the statusCodeId
+
         public async Task<Guid?> GetDatabrokerStatusCodeId()
         {
 
@@ -55,6 +57,11 @@ namespace CPPA.DROP.DataBroker.UI
             }
 
             return null;
+        }
+
+        public async Task DeleteDatabrokerStatusCodeId()
+        {
+            await _sessionStorage.DeleteAsync("DataBroker");
         }
 
 

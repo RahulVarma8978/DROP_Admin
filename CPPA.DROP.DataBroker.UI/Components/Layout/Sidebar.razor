@@ -2,10 +2,12 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Components.Web
 @using CPPA.SharedKernel.DTOs.DataBrokers
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 
 @inject NavigationManager NavigationManager
 @inject AppState AppState
 @inject DataBrokerApiClient DataBrokerApiClient
+@inject ProtectedSessionStorage SessionStorage
 
 @rendermode InteractiveServer
 
@@ -80,6 +82,7 @@
     protected override async Task OnInitializedAsync()
     {
         AppState.OnChange += CheckDatabrokerStatus;
+        NavigationManager.LocationChanged += OnLocationChanged;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -116,6 +119,16 @@
             }
         }
         return false;
+    }
+
+    // Checking if user logged out
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        if (NavigationManager.Uri.Contains("logout"))
+        {
+            // clear anything saved in the session storage
+            AppState.DeleteDatabrokerStatusCodeId().Wait(5000);
+        }
     }
 
 }
