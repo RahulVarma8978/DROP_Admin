@@ -23,7 +23,7 @@
 <div class="">
     @if (AppState.DataBrokerUser != null)
     {
-        
+
         <h3>@AppState.DataBrokerUser.Databroker.BusinessName</h3>
 
         <div class="mb-1">
@@ -56,17 +56,17 @@
     private bool _initialized = false;
     private List<DatabrokerPaymentDto> payments { get; set; } = new();
 
-    protected override async Task OnInitializedAsync()
-    {if (AppState.DataBrokerUser == null)
-                    await AppState.LoadDatabroker(DataBrokerApiClient);
+    // protected override async Task OnInitializedAsync()
+    // {if (AppState.DataBrokerUser == null)
+    //                 await AppState.LoadDatabroker(DataBrokerApiClient);
 
-        if (AppState.DataBrokerUser != null)
-        {
-            var broker_id = AppState.DataBrokerUser.Databroker.Id.ToString();
-            payments = await DataBorkerApiClient.GetDatabrokerPaymentsAsync(broker_id);
-        }
+    //     if (AppState.DataBrokerUser != null)
+    //     {
+    //         var broker_id = AppState.DataBrokerUser.Databroker.Id.ToString();
+    //         payments = await DataBorkerApiClient.GetDatabrokerPaymentsAsync(broker_id);
+    //     }
 
-    }
+    // }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender && !_initialized)

@@ -3,6 +3,7 @@ using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.DROP.DataBroker.UI.Services;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Newtonsoft.Json;
 
 namespace CPPA.DROP.DataBroker.UI
@@ -21,6 +22,12 @@ namespace CPPA.DROP.DataBroker.UI
 
         public event Action? OnChange;
 
+        private ProtectedSessionStorage _sessionStorage;
+
+        public AppState(ProtectedSessionStorage storage)
+        {
+            _sessionStorage = storage;
+        }
 
         public async Task LoadDatabroker(DataBrokerApiClient dataBorkerApiClient)
         {
@@ -29,8 +36,34 @@ namespace CPPA.DROP.DataBroker.UI
             if (DataBrokerUser?.Databroker?.Address != null)
                 DataBrokerUser.Databroker.AddressFields = JsonConvert.DeserializeObject<DataBrokerAddressDto>(DataBrokerUser.Databroker.Address);
 
+            // store status id for sidebar navlink visibility
+            await _sessionStorage.SetAsync("DataBroker", DataBrokerUser!.Databroker.StatusCodeId);
+
             OnChange?.Invoke();
         }
+
+
+        // Session storage related gets and deletes for the statusCodeId
+
+        public async Task<Guid?> GetDatabrokerStatusCodeId()
+        {
+
+            // Try getting it from session storage
+            var broker = await _sessionStorage.GetAsync<Guid>("DataBroker");
+
+            if (broker.Success)
+            {
+                return broker.Value;
+            }
+
+            return null;
+        }
+
+        public async Task DeleteDatabrokerStatusCodeId()
+        {
+            await _sessionStorage.DeleteAsync("DataBroker");
+        }
+
 
         public async Task LoadDataBrokerSnapshot(DataBrokerApiClient dataBorkerApiClient)
         {
