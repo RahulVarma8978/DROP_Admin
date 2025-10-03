@@ -1,23 +1,26 @@
 ﻿.btn-primary {
     background-color: #046B99;
     color: white;
-    padding: 10px 30px;
+    padding: 12px 30px;
     font-weight: 500;
     border: none;
     cursor: pointer;
     font-size: 1rem;
     min-width: 120px;
     margin-top:10px;
-    margin-left:-20px;
+    margin-left:-23px;
+    border-radius:0px;
 }
 .btn-secondary {
-    padding: 10px 30px;
-    font-weight: 500;
-    border: none;
-    cursor: pointer;
-    font-size: 1rem;
     min-width: 120px;
     margin-top: 10px;
+    color: black;
+    padding: 12px 30px;
+    font-weight: 500;
+    border: 1px solid black;
+    cursor: pointer;
+    font-size: 1rem;
+    border-radius: 0px;
 }
 .verified-message {
     display: flex;
@@ -49,6 +52,13 @@
 @media (max-width: 640.8px) {
     .row.form-group {
         flex-direction: column !important;
+    }
+    .btn-primary{
+        margin-left:0px;
+        margin-top:0px;
+    }
+    .btn-secondary{
+        margin-top:0px;
     }
     
 }
