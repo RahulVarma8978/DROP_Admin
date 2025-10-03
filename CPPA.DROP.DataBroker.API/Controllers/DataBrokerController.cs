@@ -648,11 +648,11 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             var dataBroker = dataBrokerUserDto.Databroker;
             var placeholders = new Dictionary<string, string>
                     {
-                        { "OrganizationName", dataBroker?.BusinessName },
+                        { "BusinessName", dataBroker?.BusinessName },
                         { "Year", DateTime.UtcNow.Year.ToString() },
                         { "NextYear", (DateTime.UtcNow.Year + 1).ToString() },
-                        { "DueDate", new DateTime(DateTime.UtcNow.Year, 12, 31).ToString("MMMM dd, yyyy") },
-                        { "StartDate", new DateTime(DateTime.UtcNow.Year, 7, 1).ToString("MMMM dd, yyyy") }
+                        { "DueDate", new DateTime(DateTime.UtcNow.Year, 01, 31).ToString("MMMM dd, yyyy") },
+                        { "StartDate", new DateTime(DateTime.UtcNow.Year + 1, 8, 1).ToString("MMMM dd, yyyy") }
                     };
 
             string subject = formatter.FormatSubject(placeholders);

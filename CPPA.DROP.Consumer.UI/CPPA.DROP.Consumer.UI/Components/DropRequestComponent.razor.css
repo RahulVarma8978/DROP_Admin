@@ -1,4 +1,17 @@
-﻿.eligibility-container {
+﻿.droprequest-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+}
+
+
+@media (min-width: 1200px) {
+    .droprequest-container {
+        max-width: 1000px;
+        margin-left: 0 !important;
+        margin-right: auto !important;
+    }
+}
+.eligibility-container {
     max-width: 835px;
     min-height: 100vh;
     margin-left: 26px;

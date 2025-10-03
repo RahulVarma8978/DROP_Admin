@@ -1,60 +1,20 @@
 ﻿@inherits LayoutComponentBase
+@using CPPA.Domain.Entities.CpaaAdmin
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Components.Web
 @inject NavigationManager NavigationManager
+@inject AppState AppState
+@inject DataBrokerApiClient DataBrokerApiClient
 
 <Header />
 <div class="page">
 
-    <div class="sidebar">
-        <AuthorizeView>
-            <Authorized>
-                <div class="ps-3 navbar navbar-dark">
-                    <div class="container-fluid">
-                        <div class="logo-container" style="cursor: pointer;">
-                            <img src="/Images/CPPA lock.svg" alt="Lock Icon" class="lock-icon" />
-                            <span class="logo-text">DROP</span>
-                        </div>
-                    </div>
-                </div>
+    <Sidebar/>
 
-               
-                <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-                    @* <nav class="flex-column"> *@
-                        <div class="cppa-nav-item px-3">
-                            <NavLink class="nav-link" href="/Dashboard" Match="NavLinkMatch.All">
-                                <span aria-hidden="true"></span> Home
-                            </NavLink>
-                        </div>
-                    @* </nav> *@
-                    
-                        <div class="cppa-nav-item px-3">
-                            <NavLink class="nav-link"  Match="NavLinkMatch.All">
-                                <span aria-hidden="true"></span> Registration
-                            </NavLink>
-                        </div>
-                    <div class="cppa-nav-item px-3">
-                        <NavLink class="nav-link" href="/paymenthistory" Match="NavLinkMatch.All">
-                            <span aria-hidden="true"></span> Payments
-                        </NavLink>
-                    </div>
-                    <div class="cppa-nav-item px-3">
-                        <NavLink class="nav-link" href="/logout" Match="NavLinkMatch.All">
-                            <span aria-hidden="true"></span> Exit Drop
-                        </NavLink>
-                    </div>
-                </div>
-            </Authorized>
-            <NotAuthorized>
-                <NonAuthNavMenu />
-            </NotAuthorized>
-        </AuthorizeView>
-    </div>
-    @* <div></div> *@
     <div class="main-content">
         <div class="page-title-section">
-            <div class="page-title-container">
-                <h1 class="page-title text-left">@currentPageTitle</h1>
+            <div class="">
+                <h1 class="page-title" style="margin-left:80px;">@currentPageTitle</h1>
             </div>
 
         </div>
@@ -83,5 +43,4 @@
 @code
 {
     private string currentPageTitle = "Data broker portal";
-
 }

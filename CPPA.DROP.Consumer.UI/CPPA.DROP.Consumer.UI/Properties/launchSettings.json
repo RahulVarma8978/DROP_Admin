@@ -9,8 +9,7 @@
       },
       "dotnetRunMessages": true,
       "applicationUrl": "https://localhost:44322"
-    }
-
+    },
   },
   "$schema": "https://json.schemastore.org/launchsettings.json"
 }

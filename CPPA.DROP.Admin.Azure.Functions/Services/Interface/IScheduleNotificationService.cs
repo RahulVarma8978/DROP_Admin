@@ -6,5 +6,6 @@
         Task SendOneDayReminderAsync();
         Task SendLateRegistrationNoticeAsync();
         Task SendDataPullNonComplianceReportAsync();
+        Task SendDataPushNonComplianceReportAsync();
     }
 }

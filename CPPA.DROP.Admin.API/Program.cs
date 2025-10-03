@@ -161,6 +161,10 @@ builder.Services.AddMediatR(cfg =>
     );
 });
 
+
+builder.Services.AddScoped<IRequestHandler<UpdateEntityCommand<DataBroker, DataBrokerReadDto>, Unit>, UpdateEntityCommandHandler<DataBroker, DataBrokerReadDto>>();
+
+
 // ✅ Explicitly register open generic handler
 builder.Services.AddTransient<
     IRequestHandler<

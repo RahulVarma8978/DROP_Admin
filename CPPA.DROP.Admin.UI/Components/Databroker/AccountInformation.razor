@@ -67,13 +67,8 @@
                 </div>
                 <div class="col-md-2">
                     <label>State</label>
-                    <select class="form-control" @bind="DataBroker.State">
-                        <option value="" disabled selected>Select State</option>
-                        @foreach (var state in States)
-                        {
-                            <option value="@state">@state</option>
-                        }
-                    </select>
+                    <input class="form-control" @bind="DataBroker.State" />
+                        
                 </div>
                 <div class="col-md-2">
                     <label>Zip</label>
@@ -119,5 +114,45 @@
         isAuthorized = result.Succeeded;
 
         StateHasChanged();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            List<DbaNamesModel>? DbaNamesModels = System.Text.Json.JsonSerializer.Deserialize<List<DbaNamesModel>>(DataBroker?.OrganizationName);
+            DataBroker.OrganizationName = DbaNamesModels?.FirstOrDefault()?.Name;
+
+            var websites = System.Text.Json.JsonSerializer.Deserialize<List<WebSiteUrlModel>>(DataBroker?.PrimaryWebSite);
+            DataBroker.PrimaryWebSite = websites?.FirstOrDefault()?.Url;
+
+            var numbers = System.Text.Json.JsonSerializer.Deserialize<PhoneNumberModel>(DataBroker?.PointOfContactPhoneNumber);
+            DataBroker.PointOfContactPhoneNumber = numbers?.PhoneNumber;
+
+        }
+        catch
+        {
+
+        }
+    }
+
+    public class PhoneNumberModel
+    {
+        public string IsoCode { get; set; }
+        public string PhoneNumber { get; set; }
+    }
+
+    public class DbaNamesModel
+    {
+
+        public string? Name { get; set; }
+
+
+    }
+
+    public class WebSiteUrlModel
+    {
+
+        public string? Url { get; set; }
     }
 }
