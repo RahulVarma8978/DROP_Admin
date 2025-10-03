@@ -37,7 +37,7 @@
     @if (requestId != Guid.Empty)
     {
         <div class="drop-id-section">
-            <p>Your DROP ID is <strong>@requestId.ToString("N").ToUpperInvariant()</strong></p>
+            <p>Your DROP ID is <strong>@requestId.ToString("D").ToUpperInvariant()</strong></p>
             <p>You can use this ID to check your <a class="link" href="/dropstatus">DROP status</a>. Be sure to keep this number.</p>
         </div>
     }
@@ -305,7 +305,7 @@
         {
             SpinnerService.Show();
 
-            var confirmationMessage = $"Your DROP Request has been submitted successfully! Your request ID is: {requestId.ToString("N").ToUpperInvariant()}. We will process your request and notify you of the status updates.";
+            var confirmationMessage = $"Your DROP Request has been submitted successfully! Your request ID is: {requestId.ToString("D").ToUpperInvariant()}. We will process your request and notify you of the status updates.";
             await EmailVerificationApiService.SendConfirmationEmailAsync(userId, confirmationEmail, confirmationMessage);
             try
             {

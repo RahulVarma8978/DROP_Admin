@@ -341,7 +341,8 @@
                     <ConsumerProfileField ConsumerField="@newMAID"
                                           FilteredValue="@newMAID.GetFilteredMAIDValue()"
                                           NoWrap="true"
-                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newMAID.MAID))"
+                                          SaveButtonText="Save"
+                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newMAID.MAID) && !IsNewMAIDDuplicate(newMAID.MAID))"
                                           OnSave="@(() => SaveAddMAID())"
                                           OnRemove="@(() => CancelAddMAID())">
                         <InputForms>
@@ -404,7 +405,8 @@
                     <ConsumerProfileField ConsumerField="@newTVID"
                                           FilteredValue="@newTVID.GetFilteredTVIDValue()"
                                           NoWrap="true"
-                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newTVID.TVID))"
+                                          SaveButtonText="Save"
+                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newTVID.TVID) && !IsNewTVIDDuplicate(newTVID.TVID))"
                                           OnSave="@(() => SaveAddTVID())"
                                           OnRemove="@(() => CancelAddTVID())">
                         <InputForms>
@@ -465,7 +467,8 @@
                     <ConsumerProfileField ConsumerField="@newVIN"
                                           FilteredValue="@newVIN.GetFilteredVINValue()"
                                           NoWrap="true"
-                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newVIN.VIN))"
+                                          SaveButtonText="Save"
+                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newVIN.VIN) && !IsNewVINDuplicate(newVIN.VIN))"
                                           OnSave="@(() => SaveAddVIN())"
                                           OnRemove="@(() => CancelAddVIN())">
                         <InputForms>
@@ -519,7 +522,7 @@
                         <label for="agentLastNameDashboard" class="form-label fw-semibold">
                             Last name
                         </label>
-                        <InputText  id="agentLastNameDashboard"
+                        <InputText id="agentLastNameDashboard"
                                    @bind-Value="formDto.Agents.LastName"
                                    class="form-control" maxlength="256" required />
                         @if (string.IsNullOrWhiteSpace(formDto.Agents?.LastName) && showRequiredErrors)

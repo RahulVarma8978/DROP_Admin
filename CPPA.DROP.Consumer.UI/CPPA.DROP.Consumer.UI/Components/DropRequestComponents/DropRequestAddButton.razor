@@ -1,6 +1,6 @@
-﻿@if (VisibleCondition)
-    @if (VisibleCondition)
+﻿ @if (VisibleCondition)
     {
+      <div class="row mt-1">
         <span role="button"
               tabindex="0"
               aria-label="Add @FieldName"
@@ -8,6 +8,7 @@
               @onkeydown="HandleKeyDown">
             + Add @FieldName
         </span>
+        </div>
     }
 
 @code {
