@@ -34,6 +34,11 @@
 
     <!-- Do NOT add another <nav> landmark here because the Layout already wraps NavMenu in <nav role="navigation"> -->
     <div class="flex-column">
+        <div class="cppa-nav-item px-3">
+            <NavLink class="nav-link" href="/dropstatus">
+                <span aria-hidden="true"></span> DROP status
+            </NavLink>
+        </div>
         <AuthorizeView>
             <Authorized>
                 @if (NavigationStateService.HasRequestId)
@@ -49,11 +54,6 @@
                         </NavLink>
                     </div>
                     <div class="cppa-nav-item px-3">
-                        <NavLink class="nav-link" href="/dropstatus" @onclick="CloseMenu">
-                            <span aria-hidden="true"></span> DROP status
-                        </NavLink>
-                    </div>
-                    <div class="cppa-nav-item px-3">
                         <div class="nav-exit-drop">
                             <span aria-hidden="true"></span>
                             <!-- Exit triggers JS logout; after that we also close the menu -->
@@ -64,11 +64,6 @@
                 @if (!NavigationStateService.HasRequestId)
                 {
                     <div class="cppa-nav-item px-3">
-                        <NavLink class="nav-link" href="/dropstatus">
-                            <span aria-hidden="true"></span> DROP status
-                        </NavLink>
-                    </div>
-                    <div class="cppa-nav-item px-3">
                         <div class="nav-exit-drop">
                             <span aria-hidden="true"></span>
                             <ExitDropComponent OnExitRequested="ExitDrop" UseSideNavStyling="true" SkipConfirmation="true" />
@@ -78,17 +73,13 @@
             </Authorized>
             <NotAuthorized>
                 <div class="cppa-nav-item px-3">
-                    <NavLink class="nav-link" href="/dropstatus">
-                        <span aria-hidden="true"></span> DROP status
-                    </NavLink>
-                </div>
-                <div class="cppa-nav-item px-3">
                     <NavLink class="nav-link" href="/exitpage" @onclick="CloseMenu">
                         <span aria-hidden="true"></span> Exit Drop
                     </NavLink>
                 </div>
             </NotAuthorized>
         </AuthorizeView>
+        
     </div>
 </div>
 
