@@ -52,6 +52,31 @@ namespace CPPA.DROP.Admin.Azure.Functions.Services
             }
         }
 
+        public async Task SendEmailToMultipleRecipientAsync(IEnumerable<string> toAddresses, string subject, string body, bool isHtml = false)
+        {
+            var validRecipients = toAddresses?
+                .Where(a => !string.IsNullOrWhiteSpace(a))
+                .Select(a => a.Trim())
+                .Where(a => a.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Select(a => new EmailAddress(a))
+                .ToList();
+
+            if (validRecipients == null || validRecipients.Count == 0)
+                throw new ArgumentException("No valid recipients provided.", nameof(toAddresses));
+
+            var content = new EmailContent(subject)
+            {
+                Html = isHtml ? body : null,
+                PlainText = isHtml ? null : body
+            };
+
+            var recipients = new EmailRecipients(validRecipients);
+            var message = new EmailMessage(_senderEmail, recipients, content);
+
+            await _emailClient.SendAsync(WaitUntil.Completed, message);
+        }
+
         public async Task SendEmailWithAttachmentAsync(
              IEnumerable<string> to,
              string subject,
