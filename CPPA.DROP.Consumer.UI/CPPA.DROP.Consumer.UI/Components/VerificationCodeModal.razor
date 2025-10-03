@@ -38,9 +38,21 @@
             <div class="popup-footer">
                 <div class="popup-actions">
                     <button type="button" class="btn btn-primary" @onclick=@(() => OnSubmit.InvokeAsync(Channel))>Submit</button>
-                    <a class="link" style="@ResendButtonDisplayStyle" @onclick=@(() => OnResend.InvokeAsync(Channel))>Send another code</a>
+                    <button type="button"
+                            class="link"
+                            aria-label="Send another code"
+                            style="@ResendButtonDisplayStyle; background:none; border:none; padding:0; cursor:pointer;"
+                            @onclick=@(() => OnResend.InvokeAsync(Channel))>
+                        Send another code
+                    </button>
                 </div>
-                <a class="link" @onclick="OnCancelClick">Cancel</a>
+                <button type="button"
+                        class="link"
+                        aria-label="Cancel"
+                        style="background:none; border:none; padding:0; cursor:pointer;"
+                        @onclick="OnCancelClick">
+                    Cancel
+                </button>
             </div>
         </div>
     </div>
