@@ -218,7 +218,7 @@
 
                             <DropRequestField ConsumerField=@email
                                               CanSaveField=@(email.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
-                                          verificationComponent?.CanInitiateVerification(email.Email, false) == true &&
+                                          verificationComponent?.CanInitiateVerification(email.Email, false, HasEmailValidationErrors(email, index)) == true &&
                                           !IsEmailDuplicate(email.Email, index))
                                               SaveButtonText="Verify"
                                               OnSave=@(() => verificationComponent?.InitiateVerification("email", email.Email))
@@ -264,7 +264,7 @@
 
                             <DropRequestField ConsumerField=@number
                                               CanSaveField=@(number.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
-                                          verificationComponent?.CanInitiateVerification(number.PhoneNumber, false) == true &&
+                                          verificationComponent?.CanInitiateVerification(number.PhoneNumber, false, HasPhoneValidationErrors(number, index)) == true &&
                                           !IsPhoneDuplicate(number.PhoneNumber, index))
                                               SaveButtonText="Verify"
                                               OnSave=@(() => verificationComponent?.InitiateVerification(phoneVerificationMethods[index] == "call" ? "voice" : "phone", number.PhoneNumber))
@@ -1067,6 +1067,26 @@
             .Any(g => g.Count() > 1);
 
         return !duplicates;
+    }
+    private bool HasPhoneValidationErrors(ConsumerPhoneDto phone, int index)
+    {
+        if (editContext == null) return false;
+
+        var fieldIdentifier = FieldIdentifier.Create(() => phone.PhoneNumber);
+        bool hasEditContextErrors = editContext.GetValidationMessages(fieldIdentifier).Any();
+        bool hasDuplicateErrors = IsPhoneDuplicate(phone.PhoneNumber, index);
+
+        return hasEditContextErrors || hasDuplicateErrors;
+    }
+    private bool HasEmailValidationErrors(ConsumerEmailDto email, int index)
+    {
+        if (editContext == null) return false;
+
+        var fieldIdentifier = FieldIdentifier.Create(() => email.Email);
+        bool hasEditContextErrors = editContext.GetValidationMessages(fieldIdentifier).Any();
+        bool hasDuplicateErrors = IsEmailDuplicate(email.Email, index);
+
+        return hasEditContextErrors || hasDuplicateErrors;
     }
 
     private bool ValidateDuplicateEmailAddresses()
