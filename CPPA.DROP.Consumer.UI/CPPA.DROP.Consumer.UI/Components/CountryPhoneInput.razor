@@ -1,8 +1,8 @@
 ﻿@using CPPA.SharedKernel.DTOs.Consumers
 @using CPPA.DROP.Consumer.UI.Services
 @using System.ComponentModel
-@using Blazor.Flags
 @using BlazorBootstrap
+@using Blazor.Flags
 @inject ConsumerApiClient ConsumerApiClient
 
 
@@ -18,8 +18,7 @@
         {
             <BlazorBootstrap.DropdownItem @onclick="@(() => OnCountrySelected(country))">
                 <span style="display: inline-flex; align-items: center">
-                    <CountryFlag Country="@((Country)country.Key)" Size="FlagSize.Normal"></CountryFlag> <span>+@country.Value.phonecode @country.Value.name</span>
-
+                <CountryFlag Country="@((Country)country.Key)" Size="FlagSize.Normal"></CountryFlag> <span>+@country.Value.phonecode @country.Value.name</span>
                 </span>
             </BlazorBootstrap.DropdownItem>
         }
@@ -43,6 +42,12 @@
 
     [Parameter]
     public EventCallback<string?> SelectedCountryCodeIsoChanged { get; set; }
+
+    [Parameter]
+    public string? PhoneNumber { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> PhoneNumberChanged { get; set; }
 
     public int PhoneCode { get; set; }
 
@@ -75,6 +80,23 @@
         SelectedCountryFlag = valuePair.Key;
         PhoneCode = valuePair.Value.phonecode;
 
+        // Always update phone number with the selected country code prefix
+        var currentLocalNumber = "";
+        if (!string.IsNullOrWhiteSpace(PhoneNumber))
+        {
+            // Extract local number (remove existing country code)
+            var cleanNumber = PhoneNumber.TrimStart('+');
+            while (cleanNumber.Length > 0 && char.IsDigit(cleanNumber[0]))
+            {
+                cleanNumber = cleanNumber.Substring(1);
+            }
+            currentLocalNumber = cleanNumber;
+        }
+
+        // Create new phone number with selected country code
+        var newPhoneNumber = $"+{PhoneCode}{currentLocalNumber}";
+        PhoneNumberChanged.InvokeAsync(newPhoneNumber);
+
         StateHasChanged();
     }
 
@@ -102,8 +124,18 @@
             SelectedCountryCodeIso = "US";
         }
         var selected_country = DropDownValues.SingleOrDefault(t => t.Value.iso == SelectedCountryCodeIso);
-        this.PhoneCode = selected_country.Value.phonecode;
-        SelectedCountryFlag = selected_country.Key;
+        if (selected_country.Value != null)
+        {
+            this.PhoneCode = selected_country.Value.phonecode;
+            SelectedCountryFlag = selected_country.Key;
+
+            // Initialize phone number with default country code if empty
+            if (string.IsNullOrWhiteSpace(PhoneNumber))
+            {
+                var newPhoneNumber = $"+{PhoneCode}";
+                PhoneNumberChanged.InvokeAsync(newPhoneNumber);
+            }
+        }
         StateHasChanged();
     }
 

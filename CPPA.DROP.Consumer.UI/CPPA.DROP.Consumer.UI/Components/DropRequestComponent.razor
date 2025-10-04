@@ -261,12 +261,14 @@
                                             <label for=@numberLabel>Phone number</label>
                                         </div>
                                         <div class="input-group">
-                                            <CountryPhoneInput @bind-SelectedCountryCodeIso="@number.PhoneCode" />
+                                            <CountryPhoneInput @bind-SelectedCountryCodeIso="@number.PhoneCode"
+                                                               PhoneNumber="@number.PhoneNumber"
+                                                               PhoneNumberChanged="@((newPhoneNumber) => OnPhoneNumberUpdated(index, newPhoneNumber))" />
                                             <InputText style="width:300px"
                                                        id=@numberLabel aria-label=@numberLabel
                                                        disabled="@(number.IsVerifiedStatus != VerificationStatus.UNVERIFIED)"
                                                        @bind-Value="number.PhoneNumber"
-                                                       @bind-Value:after=CheckForDuplicatePhoneNumbers
+                                                       @bind-Value:after="@(() => OnPhoneInputChanged(index))"
                                                        class="form-control" />
                                         </div>
                                         @if (IsPhoneDuplicate(number.PhoneNumber, index))
@@ -547,8 +549,8 @@
                 </div>
             }
             <div class="col mb-5">
-                All current and future data brokers who register with our Agency are included in your<br />
-                deletion request. If you would like specific data brokers to keep your data, you can remove<br />
+                All current and future data brokers who register with our Agency are included in your
+                deletion request. If you would like specific data brokers to keep your data, you can remove
                 them in the
                 <a href="/databrokerlist" class="link" @onclick="NavigateToDataBrokerListAsync" @onclick:preventDefault>data broker list.</a>
             </div>
@@ -798,6 +800,11 @@
         showRequiredErrors = true;
         StateHasChanged();
     }
+    private void OnPhoneInputChanged(int index)
+    {
+        CheckForDuplicatePhoneNumbers();
+        StateHasChanged();
+    }
     private async Task ShowReviewModal()
     {
         // Clear previous validation message
@@ -811,7 +818,7 @@
         bool contactMethodValid = ValidateAtLeastOneContactMethod();
         bool emptyFieldsValid = ValidateEmptyAddedFields();
         bool duplicateNamesValid = ValidateDuplicateNames();
-        bool verificationValid = ValidateVerificationStatus();
+        // bool verificationValid = ValidateVerificationStatus();
         bool duplicateMAIDsValid = ValidateDuplicateMAIDs();
         bool duplicateTVIDsValid = ValidateDuplicateTVIDs();
         bool duplicateVINsValid = ValidateDuplicateVINs();
@@ -821,7 +828,7 @@
 
 
         if (requiredFieldsValid && contactMethodValid && emptyFieldsValid &&
-            duplicateNamesValid && verificationValid && duplicateMAIDsValid &&
+            duplicateNamesValid  && duplicateMAIDsValid &&
             duplicateTVIDsValid && duplicateVINsValid && duplicateEmaislValid && duplicatePhonesValid && duplicateZipcodesValid)
         {
             isReviewModalVisible = true;
@@ -954,9 +961,14 @@
     private void AddPhoneNumber()
     {
         formDto.AddPhoneNumber();
-        // Set PhoneCode to "US" for the newly added phone number
-        
         phoneVerificationMethods.Add("text"); // Default to text
+
+        // Set default PhoneCode to "US" for new phone number
+        if (PhoneNumbers.Count > 0)
+        {
+            PhoneNumbers[PhoneNumbers.Count - 1].PhoneCode = "US";
+        }
+
         StateHasChanged();
     }
 
@@ -970,6 +982,17 @@
         }
         StateHasChanged();
     }
+
+    private void OnPhoneNumberUpdated(int index, string newPhoneNumber)
+    {
+        if (index < PhoneNumbers.Count)
+        {
+            PhoneNumbers[index].PhoneNumber = newPhoneNumber;
+            CheckForDuplicatePhoneNumbers();
+            StateHasChanged();
+        }
+    }
+
     private void SetPhoneVerificationMethod(int index, string method)
     {
         if (index < phoneVerificationMethods.Count)
@@ -1151,7 +1174,7 @@
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
-        
+
         // Basic initialization only
         editContext = new EditContext(formDto);
 
@@ -1169,12 +1192,17 @@
                 formDto = storedFormData;
                 DateOfBirthInput = DateTime.TryParse(formDto.DateOfBirth, out var tempParsedDate) ? tempParsedDate : DateTime.Today;
 
-                // Restore phone verification methods and ensure PhoneCode is set to "US"
+                // Restore phone verification methods
                 phoneVerificationMethods.Clear();
                 for (int i = 0; i < PhoneNumbers.Count; i++)
                 {
                     phoneVerificationMethods.Add("text"); // Default to text
-                   
+
+                    // Ensure PhoneCode is set to "US" if not already set
+                    if (string.IsNullOrEmpty(PhoneNumbers[i].PhoneCode))
+                    {
+                        PhoneNumbers[i].PhoneCode = "US";
+                    }
                 }
             }
             else
@@ -1183,7 +1211,7 @@
                 formDto.AddName();
                 formDto.AddZipCode();
                 formDto.AddEmailAddress();
-                AddPhoneNumber(); // This will automatically set PhoneCode to "US"
+                AddPhoneNumber(); // This will automatically set country code to +1
                 formDto.AddMAID();
                 formDto.AddTVID();
                 formDto.AddVIN();
