@@ -4,6 +4,52 @@
 @rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
 <PageTitle>DROP Admin Dashboard</PageTitle>
 
-<h2>Welcome to CPPA Admin App</h2>
+<div class="Dashboard-container">
+    <h4>Dashboard</h4>
+    <div class="drop-data">
+        <h5>DROP snapshot</h5>
 
+        <div class="dashboard-grid">
+            <!-- Left Column - Ticket Metrics -->
+            <div class="left-column">
+                <div class="metric-card ticket-card">
+                    <div class="metric-label">Active tickets</div>
+                    <div class="metric-value">25</div>
+                </div>
 
+                <div class="metric-card ticket-card">
+                    <div class="metric-label">Unassigned tickets</div>
+                    <div class="metric-value">4</div>
+                </div>
+            </div>
+
+            <!-- Right Column - Data & Consumer Metrics -->
+            <div class="right-column">
+
+                <div class="metric-card data-card">
+                    <div class="card-title">Data brokers</div>
+                    <div class="metric-row">
+                        <div class="metric-label">Total data brokers</div>
+                        <div class="metric-value-large">543</div>
+                        <div class="metric-label">Registered this year</div>
+                        <div class="metric-value-large">108</div>
+                    </div>
+                </div>
+
+                <div class="metric-card consumer-card">
+                    <div class="card-title">Consumers</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Total requests</span>
+                        <span class="metric-value-large">1,400,581</span>
+                        <span class="metric-label">Requests this year</span>
+                        <span class="metric-value-large">864,792</span>
+                    </div>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn-zendesk">Go to Zendesk</button>
+                <button class="btn-reports">View reports</button>
+            </div>
+        </div>
+    </div>
+</div>

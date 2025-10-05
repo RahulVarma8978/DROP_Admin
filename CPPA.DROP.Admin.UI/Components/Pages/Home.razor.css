@@ -1,0 +1,137 @@
+﻿.Dashboard-container {
+    max-width: 750px;
+    min-height: 100vh;
+    margin-left: 26px;
+    margin-top: -50px;
+}
+
+.drop-data {
+    background-color: white;
+    border: 1px solid #e0e0e0;
+    padding: 10px;
+    margin-bottom: 5px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+    .drop-data h5 {
+        color: #046B99;
+        font-weight: 600;
+        margin-top: 10px;
+        margin-bottom: 20px;
+    }
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.left-column {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.metric-card {
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.ticket-card {
+    background-color: white;
+    border: 1px solid #FCB81E;
+    text-align: center;
+}
+
+    .ticket-card .metric-value {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #046B98;
+        margin-bottom: 5px;
+    }
+
+    .ticket-card .metric-label {
+        color: #333;
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+.data-card, .consumer-card {
+    background-color: #046B98;
+    color: white;
+}
+
+.card-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: white;
+}
+
+.metric-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+    .metric-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .metric-row .metric-label {
+        color: white;
+        font-size: 0.9rem;
+    }
+
+.metric-value-large {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #FCB81E;
+}
+
+.button-group {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.btn-zendesk {
+    background-color: #046B98;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+    .btn-zendesk:hover {
+        background-color: #035a7a;
+    }
+
+.btn-reports {
+    background-color: white;
+    color: #046B98;
+    border: 1px solid #046B98;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+    .btn-reports:hover {
+        background-color: #046B98;
+        color: white;
+    }
