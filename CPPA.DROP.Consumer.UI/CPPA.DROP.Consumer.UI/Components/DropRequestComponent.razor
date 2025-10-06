@@ -249,10 +249,10 @@
 
                             <DropRequestField ConsumerField=@number
                                               CanSaveField=@(number.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
-                                          verificationComponent?.CanInitiateVerification(number.PhoneNumber, false) == true &&
-                                          !IsPhoneDuplicate(number.PhoneNumber, index))
+                                          verificationComponent?.CanInitiateVerification(GetFullPhoneNumber(index), false) == true &&
+                                          !IsPhoneDuplicate(GetFullPhoneNumber(index), index))
                                               SaveButtonText="Verify"
-                                              OnSave=@(() => verificationComponent?.InitiateVerification(phoneVerificationMethods[index] == "call" ? "voice" : "phone", number.PhoneNumber))
+                                              OnSave=@(() => verificationComponent?.InitiateVerification(phoneVerificationMethods[index] == "call" ? "voice" : "phone", GetFullPhoneNumber(index)))
                                               FirstField=@(index == 0)
                                               OnRemove=@(() => RemovePhoneNumber(numbers, index))>
                                 <InputForms>
@@ -263,12 +263,15 @@
                                         <div class="input-group">
                                             <CountryPhoneInput @bind-SelectedCountryCodeIso="@number.PhoneCode"
                                                                PhoneNumber="@number.PhoneNumber"
-                                                               PhoneNumberChanged="@((newPhoneNumber) => OnPhoneNumberUpdated(index, newPhoneNumber))" />
-                                            <InputText style="width:300px"
+                                                               PhoneNumberChanged="@((newPhoneNumber) => OnPhoneNumberUpdated(index, newPhoneNumber))"
+                                                               CountryCodeChanged="@(async (data) => await OnCountryCodeUpdated(index, data.countryCodeIso, data.phoneCode))" />
+                                            <InputText style="width:400px"
                                                        id=@numberLabel aria-label=@numberLabel
                                                        disabled="@(number.IsVerifiedStatus != VerificationStatus.UNVERIFIED)"
                                                        @bind-Value="number.PhoneNumber"
                                                        @bind-Value:after="@(() => OnPhoneInputChanged(index))"
+                                                       placeholder="###-###-####"
+                                                       maxlength="10"
                                                        class="form-control" />
                                         </div>
                                         @if (IsPhoneDuplicate(number.PhoneNumber, index))
@@ -818,7 +821,7 @@
         bool contactMethodValid = ValidateAtLeastOneContactMethod();
         bool emptyFieldsValid = ValidateEmptyAddedFields();
         bool duplicateNamesValid = ValidateDuplicateNames();
-        // bool verificationValid = ValidateVerificationStatus();
+        bool verificationValid = ValidateVerificationStatus();
         bool duplicateMAIDsValid = ValidateDuplicateMAIDs();
         bool duplicateTVIDsValid = ValidateDuplicateTVIDs();
         bool duplicateVINsValid = ValidateDuplicateVINs();
@@ -828,7 +831,7 @@
 
 
         if (requiredFieldsValid && contactMethodValid && emptyFieldsValid &&
-            duplicateNamesValid  && duplicateMAIDsValid &&
+            duplicateNamesValid && duplicateMAIDsValid && verificationValid &&
             duplicateTVIDsValid && duplicateVINsValid && duplicateEmaislValid && duplicatePhonesValid && duplicateZipcodesValid)
         {
             isReviewModalVisible = true;
@@ -991,6 +994,28 @@
             CheckForDuplicatePhoneNumbers();
             StateHasChanged();
         }
+    }
+
+    // Method to handle country code changes from CountryPhoneInput
+    private async Task OnCountryCodeUpdated(int index, string newCountryCodeIso, int newPhoneCode)
+    {
+        if (index < PhoneNumbers.Count)
+        {
+            PhoneNumbers[index].PhoneCode = newCountryCodeIso;
+            PhoneNumbers[index].CountryCode = $"+{newPhoneCode}";
+            CheckForDuplicatePhoneNumbers();
+            StateHasChanged();
+        }
+    }
+
+
+    // Method to get the full phone number (country code + local number) for verification and saving
+    private string GetFullPhoneNumber(int index)
+    {
+        if (index >= PhoneNumbers.Count) return string.Empty;
+
+        var phoneNumber = PhoneNumbers[index];
+        return phoneNumber.GetFullPhoneNumber();
     }
 
     private void SetPhoneVerificationMethod(int index, string method)

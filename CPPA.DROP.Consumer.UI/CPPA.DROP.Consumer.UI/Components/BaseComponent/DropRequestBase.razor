@@ -168,8 +168,25 @@
                                 .ToList(),
 
                 PhoneNumbers = formDto.PhoneNumbers
-                                .Where(phone => !string.IsNullOrWhiteSpace(phone.PhoneNumber))
-                                .ToList(),
+                                    .Where(phone => !string.IsNullOrWhiteSpace(phone.PhoneNumber))
+                                    .Select(phone => new ConsumerPhoneDto
+                                    {
+                                        Id = phone.Id,
+                                        PhoneNumber = phone.GetFullPhoneNumber(), // Use full phone number (country code + local number)
+                                        PhoneCode = phone.PhoneCode,
+                                        CountryCode = phone.CountryCode,
+                                        ConsumerGuid = phone.ConsumerGuid,
+                                        DeletionStatusId = phone.DeletionStatusId,
+                                        DeletionStatus = phone.DeletionStatus,
+                                        IsVerified = phone.IsVerified,
+                                        VerifiedAt = phone.VerifiedAt,
+                                        IsVerifiedStatus = phone.IsVerifiedStatus,
+                                        isDuplicate = phone.isDuplicate,
+                                        DbId = phone.DbId,
+                                        ToDelete = phone.ToDelete,
+                                        TempId = phone.TempId
+                                    })
+                                    .ToList(),
 
                 DeviceIdentifiers = formDto.DeviceIdentifiers
                                 .Where(device => !string.IsNullOrWhiteSpace(device.DeviceIdentifier))

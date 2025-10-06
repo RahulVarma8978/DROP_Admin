@@ -18,7 +18,7 @@
         {
             <BlazorBootstrap.DropdownItem @onclick="@(() => OnCountrySelected(country))">
                 <span style="display: inline-flex; align-items: center">
-                <CountryFlag Country="@((Country)country.Key)" Size="FlagSize.Normal"></CountryFlag> <span>+@country.Value.phonecode @country.Value.name</span>
+                    <CountryFlag Country="@((Country)country.Key)" Size="FlagSize.Normal"></CountryFlag> <span>+@country.Value.phonecode @country.Value.name</span>
                 </span>
             </BlazorBootstrap.DropdownItem>
         }
@@ -49,10 +49,21 @@
     [Parameter]
     public EventCallback<string?> PhoneNumberChanged { get; set; }
 
+    [Parameter]
+    public EventCallback<(string countryCodeIso, int phoneCode)> CountryCodeChanged { get; set; }
+
     public int PhoneCode { get; set; }
 
     public Country SelectedCountryFlag { get; set; }
 
+    // Method to get the full phone number (country code + local number) for verification and saving
+    public string GetFullPhoneNumber()
+    {
+        if (string.IsNullOrWhiteSpace(PhoneNumber))
+            return string.Empty;
+
+        return $"+{PhoneCode}{PhoneNumber}";
+    }
 
     private List<CountryListDto> Countries = new List<CountryListDto>();
     private List<KeyValuePair<Country, CountryListDto>> DropDownValues = new List<KeyValuePair<Country, CountryListDto>>();
@@ -80,22 +91,30 @@
         SelectedCountryFlag = valuePair.Key;
         PhoneCode = valuePair.Value.phonecode;
 
-        // Always update phone number with the selected country code prefix
+        // Extract local number (remove existing country code)
         var currentLocalNumber = "";
         if (!string.IsNullOrWhiteSpace(PhoneNumber))
         {
-            // Extract local number (remove existing country code)
+            // Remove any existing country code prefix
             var cleanNumber = PhoneNumber.TrimStart('+');
-            while (cleanNumber.Length > 0 && char.IsDigit(cleanNumber[0]))
+            // Find the first non-digit character to determine where country code ends
+            var localNumberStart = 0;
+            for (int i = 0; i < cleanNumber.Length; i++)
             {
-                cleanNumber = cleanNumber.Substring(1);
+                if (!char.IsDigit(cleanNumber[i]))
+                {
+                    localNumberStart = i;
+                    break;
+                }
             }
-            currentLocalNumber = cleanNumber;
+            currentLocalNumber = cleanNumber.Substring(localNumberStart);
         }
 
-        // Create new phone number with selected country code
-        var newPhoneNumber = $"+{PhoneCode}{currentLocalNumber}";
-        PhoneNumberChanged.InvokeAsync(newPhoneNumber);
+        // Only pass the local number (without country code) to the input field
+        PhoneNumberChanged.InvokeAsync(currentLocalNumber);
+
+        // Notify parent component about country code change
+        CountryCodeChanged.InvokeAsync((valuePair.Value.iso, valuePair.Value.phonecode));
 
         StateHasChanged();
     }
@@ -129,12 +148,8 @@
             this.PhoneCode = selected_country.Value.phonecode;
             SelectedCountryFlag = selected_country.Key;
 
-            // Initialize phone number with default country code if empty
-            if (string.IsNullOrWhiteSpace(PhoneNumber))
-            {
-                var newPhoneNumber = $"+{PhoneCode}";
-                PhoneNumberChanged.InvokeAsync(newPhoneNumber);
-            }
+            // Don't initialize phone number with country code - let user enter local number only
+            // The concatenation will happen during verification and saving
         }
         StateHasChanged();
     }
