@@ -1,0 +1,134 @@
+﻿@using CPPA.Domain.Entities.CpaaAdmin
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Web
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+
+@inject NavigationManager NavigationManager
+@inject AppState AppState
+@inject DataBrokerApiClient DataBrokerApiClient
+@inject ProtectedSessionStorage SessionStorage
+
+@rendermode InteractiveServer
+
+<div class="sidebar">
+
+    <div class="ps-3 navbar navbar-dark">
+        <div class="container-fluid">
+            <div class="logo-container" style="cursor: pointer;">
+                <img src="/Images/CPPA lock.svg" alt="Lock Icon" class="lock-icon" />
+                <span class="logo-text">DROP</span>
+            </div>
+        </div>
+    </div>
+
+    <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+    <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+
+
+
+        <AuthorizeView>
+
+            @* TODO: Ideally we'd have a role we could use directly in Authorize attributes *@
+            <Authorized>
+
+
+                @if (dataBrokerStatusCodeId != null)
+                {
+                    <div class="cppa-nav-item px-3">
+                        <NavLink class="nav-link" href="/Dashboard" Match="NavLinkMatch.All">
+                            <span aria-hidden="true"></span> Home
+                        </NavLink>
+                    </div>
+                }
+
+                @* <nav class="flex-column"> *@
+                @if (CanUseAnnualRegistrationForm())
+                {
+
+                    <div class="cppa-nav-item px-3">
+                        <NavLink class="nav-link" href="/AnnualRegistration" Match="NavLinkMatch.All">
+                            <span aria-hidden="true"></span> Registration
+                        </NavLink>
+                    </div>
+                    <div class="cppa-nav-item px-3">
+                        <NavLink class="nav-link" href="/paymenthistory" Match="NavLinkMatch.All">
+                            <span aria-hidden="true"></span> Payments
+                        </NavLink>
+                    </div>
+                }
+
+            </Authorized>
+        </AuthorizeView>
+
+
+        <div class="cppa-nav-item px-3">
+            <NavLink class="nav-link" href="/logout" Match="NavLinkMatch.All">
+                <span aria-hidden="true"></span> Exit DROP
+            </NavLink>
+        </div>
+
+    </div>
+</div>
+
+
+
+
+
+@code {
+    public Guid? dataBrokerStatusCodeId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        AppState.OnChange += CheckDatabrokerStatus;
+        NavigationManager.LocationChanged += OnLocationChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var loadedDataBrokerGuid = await AppState.GetDatabrokerStatusCodeId();
+
+        if (loadedDataBrokerGuid != null)
+        {
+            dataBrokerStatusCodeId = loadedDataBrokerGuid;
+            StateHasChanged();
+        }
+    }
+
+
+    protected void CheckDatabrokerStatus()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        AppState.OnChange -= CheckDatabrokerStatus;
+    }
+
+    public bool CanUseAnnualRegistrationForm()
+    {
+        if (dataBrokerStatusCodeId != null)
+        {
+            if (dataBrokerStatusCodeId != DataBrokerStatusIds.Inactive
+                    && dataBrokerStatusCodeId != DataBrokerStatusIds.Suspended
+                    && dataBrokerStatusCodeId != DataBrokerStatusIds.PendingApproval)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Checking if user logged out
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        if (NavigationManager.Uri.Contains("logout"))
+        {
+            // clear anything saved in the session storage
+            AppState.DeleteDatabrokerStatusCodeId().Wait(5000);
+        }
+    }
+
+}

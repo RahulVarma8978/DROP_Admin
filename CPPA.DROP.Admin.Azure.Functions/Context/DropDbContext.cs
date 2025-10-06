@@ -16,5 +16,7 @@ namespace CPPA.DROP.Admin.Azure.Functions.Context
         public DbSet<CppaUser> CppaUsers { get; set; }
         public DbSet<LookUpCode> LookUpCode { get; set; }
         public DbSet<Status> status { get; set; }
+        public DbSet<DataExport> DataExport { get; set; }
+        public DbSet<DataUpload> DataUpload { get; set; }
     }
 }
