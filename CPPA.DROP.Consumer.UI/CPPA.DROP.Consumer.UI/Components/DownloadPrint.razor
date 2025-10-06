@@ -93,6 +93,7 @@
     [Parameter] public ConsumerIdentityFormDto? consumerIdentity { get; set; }
     private bool showErrorMessage = false;
     private string errorMessage = string.Empty;
+    private bool showSuccessMessage = false;
 
     private async Task ClosePreview()
     {
@@ -103,16 +104,27 @@
     {
         try
         {
+            // Clear previous messages
+            showErrorMessage = false;
+            showSuccessMessage = false;
+            errorMessage = string.Empty;
+
             SpinnerService.Show();
+            StateHasChanged(); // Ensure spinner is visible immediately
 
             if (consumerIdentity != null)
             {
                 var pdfBytes = await PdfGenerationService.GenerateDropRequestPdfAsync(consumerIdentity, RequestId);
                 var fileName = $"DROP_Request_{RequestId.ToString("N").ToUpperInvariant()}_{DateTime.Now:yyyyMMdd}.pdf";
 
+                // Add a small delay to ensure spinner is visible during download initiation
                 await JSRuntime.InvokeVoidAsync("downloadPdf", Convert.ToBase64String(pdfBytes), fileName);
 
-              
+                // Add a small delay to ensure the download has started before hiding spinner
+                await Task.Delay(500);
+
+                // Show success message
+                showSuccessMessage = true;
             }
             else
             {
