@@ -25,6 +25,7 @@
 
     <div class="nav-scrollable">
 
+    <div class="nav-scrollable @menuVisible">
 
 
         <AuthorizeView>
@@ -77,6 +78,9 @@
 
 @code {
     public Guid? dataBrokerStatusCodeId { get; set; }
+
+    // either empty or "nav-visible"
+    public string menuVisible { get; set; } = "nav-invisible";
 
     protected override async Task OnInitializedAsync()
     {
