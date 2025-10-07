@@ -8,6 +8,7 @@
 @inject AppState AppState
 @inject DataBrokerApiClient DataBrokerApiClient
 @inject ProtectedSessionStorage SessionStorage
+@inject IJSRuntime JS
 
 @implements IAsyncDisposable
 
@@ -165,13 +166,17 @@
         }
     }
 
-    // Checking if user logged out
-    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+
+    [JSInvokable]
+    public async Task CloseNavMenu()
     {
-        if (NavigationManager.Uri.Contains("logout"))
+        if (module is not null)
         {
-            // clear anything saved in the session storage
-            AppState.DeleteDatabrokerStatusCodeId().Wait(5000);
+            menuVisible = "nav-invisible";
+            await module.InvokeVoidAsync("makeAllOtherElementsNonInert");
+            await navHamburgerButton.FocusAsync();
+
+            StateHasChanged();
         }
     }
 
