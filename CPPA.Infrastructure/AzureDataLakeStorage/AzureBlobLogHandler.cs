@@ -1,5 +1,6 @@
 ﻿// ---------- Infrastructure: Log Handler (uses the same interface) ----------
 
+using Azure.Identity;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Specialized;
 using CPPA.Infrastructure.AzureDataLakeStorage;
@@ -29,10 +30,25 @@ namespace CPPA.Infrastructure.AzureBlobStorage
                        ? ""
                        : o.Directory.TrimEnd('/');
 
-            // Create the container client once
-            _container = new BlobContainerClient(
+            //// Create the container client once
+            //_container = new BlobContainerClient(
+            //    o.ConnectionString,
+            //    o.ContainerName);
+
+            if (o.ConnectionString.ToLower().StartsWith("defaultendpointsprotocol="))
+            {
+                // Full connection string provided
+                _container = new BlobContainerClient(
                 o.ConnectionString,
                 o.ContainerName);
+            }
+            else
+            {
+                // Managed Identity or other Azure credentials mode
+                var credential = new ManagedIdentityCredential();
+                var containerUri = new Uri($"{o.ConnectionString.TrimEnd('/')}/{o.ContainerName}");
+                _container = new BlobContainerClient(containerUri, credential);
+            }
 
             _container.CreateIfNotExists();
         }
