@@ -42,7 +42,7 @@
 
         <div class="cppa-top-level-nav">
             @* Exit button for closing sidebar in mobile view *@
-            <button @ref=@navExitButton type="button" title="Close Navigation Menu" class="nav-menu-exit-button" @onclick=@CloseNavMenu />
+            <button @ref=@navExitButton type="button" title="Close Navigation Menu" class="nav-menu-exit-button" @onclick=@(async () => await CloseNavMenu(true) )/>
         </div>
 
         <AuthorizeView>
