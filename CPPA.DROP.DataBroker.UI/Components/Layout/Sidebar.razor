@@ -209,16 +209,20 @@
     }
 
     /// <summary>
-    /// Closes the sidebar navigation menu and removes inert state.
-    /// Invokable from JS.
+    /// Closes the sidebar navigation menu and removes inert state from other elements.
+    /// Optionally focuses the hamburger button after closing.
+    /// This method can be invoked from JavaScript via JS interop.
     /// </summary>
+    /// <param name="focusButton">If true, focuses the hamburger button after closing the menu.</param>
     [JSInvokable]
-    public async Task CloseNavMenu()
+    public async Task CloseNavMenu(bool focusButton)
     {
         if (module is not null)
         {
             menuVisible = "nav-invisible";
             await module.InvokeVoidAsync("makeAllOtherElementsNonInert");
+
+            if (focusButton)
             await navHamburgerButton.FocusAsync();
 
             StateHasChanged();
