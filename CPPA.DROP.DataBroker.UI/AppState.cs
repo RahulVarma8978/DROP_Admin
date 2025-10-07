@@ -3,18 +3,13 @@ using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.DROP.DataBroker.UI.Services;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Newtonsoft.Json;
 
 namespace CPPA.DROP.DataBroker.UI
 {
     public class AppState
     {
-        private readonly AuthenticationStateProvider _authStateProvider;
-
-        public AppState(AuthenticationStateProvider authStateProvider)
-        {
-            _authStateProvider = authStateProvider;
-        }
 
         public DataBrokerUserDto? DataBrokerUser { get; set; }
         public DataBrokerSnapshotDto? DataBrokerSnapshot { get; set; }
@@ -27,29 +22,52 @@ namespace CPPA.DROP.DataBroker.UI
 
         public event Action? OnChange;
 
-        private async Task<bool> IsUserAuthenticatedAsync()
+        private ProtectedSessionStorage _sessionStorage;
+
+        public AppState(ProtectedSessionStorage storage)
         {
-            var authState = await _authStateProvider.GetAuthenticationStateAsync();
-            return authState.User.Identity?.IsAuthenticated == true;
+            _sessionStorage = storage;
         }
 
         public async Task LoadDatabroker(DataBrokerApiClient dataBorkerApiClient)
         {
-            if (!await IsUserAuthenticatedAsync())
-                throw new InvalidOperationException("User is not authenticated.");
-
             DataBrokerUser = await dataBorkerApiClient.GetDataBrokerUserAsync();
 
             if (DataBrokerUser?.Databroker?.Address != null)
                 DataBrokerUser.Databroker.AddressFields = JsonConvert.DeserializeObject<DataBrokerAddressDto>(DataBrokerUser.Databroker.Address);
 
+            if (DataBrokerUser != null && DataBrokerUser.Databroker?.StatusCodeId != null)
+                // store status id for sidebar navlink visibility
+                await _sessionStorage.SetAsync("DataBroker", DataBrokerUser!.Databroker.StatusCodeId);
+
             OnChange?.Invoke();
         }
 
+
+        // Session storage related gets and deletes for the statusCodeId
+
+        public async Task<Guid?> GetDatabrokerStatusCodeId()
+        {
+
+            // Try getting it from session storage
+            var broker = await _sessionStorage.GetAsync<Guid>("DataBroker");
+
+            if (broker.Success)
+            {
+                return broker.Value;
+            }
+
+            return null;
+        }
+
+        public async Task DeleteDatabrokerStatusCodeId()
+        {
+            await _sessionStorage.DeleteAsync("DataBroker");
+        }
+
+
         public async Task LoadDataBrokerSnapshot(DataBrokerApiClient dataBorkerApiClient)
         {
-            if (!await IsUserAuthenticatedAsync())
-                throw new InvalidOperationException("User is not authenticated.");
 
             if (DataBrokerUser == null)
             {
@@ -62,17 +80,11 @@ namespace CPPA.DROP.DataBroker.UI
 
         public async Task LoadAnnualRegistrationQuestions(DataBrokerApiClient dataBorkerApiClient)
         {
-            if (!await IsUserAuthenticatedAsync())
-                throw new InvalidOperationException("User is not authenticated.");
-
             DatabrokerQuestions = await dataBorkerApiClient.GetAnnualRegistrationQuestionsAsync();
         }
 
         public async Task LoadAnnualRegistrationAnswers(DataBrokerApiClient dataBorkerApiClient)
         {
-            if (!await IsUserAuthenticatedAsync())
-                throw new InvalidOperationException("User is not authenticated.");
-
             if (DataBrokerUser == null)
             {
                 await LoadDatabroker(dataBorkerApiClient);

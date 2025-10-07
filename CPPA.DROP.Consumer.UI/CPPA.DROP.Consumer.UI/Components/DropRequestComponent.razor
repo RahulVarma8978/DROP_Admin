@@ -23,7 +23,7 @@
 <PageTitle>Drop Request</PageTitle>
 
 
-<div class="container">
+<div class="request-container">
     <div class="eligibility-container">
         <div class="stepper-wrapper">
             <div class="step">
@@ -42,7 +42,7 @@
             </div>
         </div>
         <div>
-            <strong><sup class="text-danger mb-4">*</sup>Required fields</strong>
+            <strong><sup style="color:#b00020;">*</sup>Required fields</strong>
         </div>
         <div class="drop-requestcontent">
             <p>
@@ -54,10 +54,19 @@
         </div>
         <div class="dropdown-section mt-3">
             <div class="dropdown-header">
-                <span class="dropdown-arrow @(isSubmittingDropdownExpanded ? "expanded" : "")" @onclick="ToggleSubmittingDropdown" style="cursor: pointer;">>  </span>
-                <span class="dropdown-title">Submitting a request for someone else?</span>
+                <button type="button"
+                        class="reset-button dropdown-toggle no-caret"
+                        aria-expanded="@isSubmittingDropdownExpanded"
+                        aria-controls="submittingDropdownContent"
+                        @onclick="ToggleSubmittingDropdown">
+                    <span class="dropdown-arrow @(isSubmittingDropdownExpanded ? "expanded" : "")">></span>
+                    <span class="dropdown-title">Submitting a request for someone else?</span>
+                </button>
+
             </div>
-            <div class="dropdown-content @(isSubmittingDropdownExpanded ? "expanded" : "")">
+
+            <div id="submittingDropdownContent"
+                 class="dropdown-content @(isSubmittingDropdownExpanded ? "expanded" : "")">
                 <div class="dropdown-text">
                     <p>
                         You may submit information about another California resident who has authorized you to make a deletion request on your behalf (such as a parent submitting for a child).
@@ -66,12 +75,17 @@
                     </p>
                 </div>
             </div>
+
+
+
+
         </div>
+
         <h2 class="basic-title">Basic Information</h2>
 
         <EditForm EditContext="editContext">
             <FluentValidationValidator />
-            <h5>Name</h5>
+            <h3 class="h5">Name</h3>
             <div class="mb-4">
                 @* Removed mt-5 as it's no longer the first section after heading *@
                 <div class="row flex-nowrap">
@@ -95,7 +109,7 @@
                                 <InputForms>
                                     <div class="col-sm-6">
                                         <label for="@firstNameField" class="form-label fw-semibold">
-                                            First name<sup class="text-danger">*</sup>
+                                            First name<sup style="color:#b00020;">*</sup>
                                         </label>
                                         <InputText style="width:300px" id="@firstNameField"
                                                    @bind-Value="name.FirstName"
@@ -114,7 +128,7 @@
 
                                     <div class="col-sm-5">
                                         <label for="@lastNameField" class="form-label fw-semibold">
-                                            Last name<sup class="text-danger">*</sup>
+                                            Last name<sup style="color:#b00020;">*</sup>
                                         </label>
                                         <InputText style="width:300px" id="@lastNameField"
                                                    @bind-Value="name.LastName"
@@ -140,7 +154,7 @@
                 <div class="row flex-nowrap">
                     <div class="col-auto">
                         <label for="dateOfBirth" class="form-label fw-semibold">
-                            Date of Birth<sup class="text-danger">*</sup>
+                            Date of Birth<sup style="color:#b00020;">*</sup>
                         </label>
                         <InputDate style="width:220px" id="dateOfBirth"
                                    @bind-Value="DateOfBirthInput"
@@ -163,7 +177,8 @@
                             var zipCodes = ZipCodes;
                             var index = i;
                             var zipCode = zipCodes[index];
-                            var zipCodeLabel = index > 0 ? $"Zip Code {index + 1}" : "Zip Code";
+                            var zipCodeId = $"zipCode_{index}";
+                            var zipCodeLabelText = index > 0 ? $"Zip Code {index + 1}" : "Zip Code";
 
                             <DropRequestField ConsumerField=@zipCode
                                               CanSaveField=@false
@@ -172,9 +187,9 @@
                                 <InputForms>
                                     <div class="col-auto">
                                         <div class="d-flex align-items-center">
-                                            <label for="@zipCodeLabel">Zip/postal code</label>
+                                            <label for="@zipCodeId">Zip/postal code</label>
                                         </div>
-                                        <InputText style="width:220px" id=@zipCodeLabel @bind-Value="zipCode.ZipCode" class="form-control" maxlength="5" />
+                                        <InputText style="width:220px" id="@zipCodeId" aria-label="@zipCodeLabelText" @bind-Value="zipCode.ZipCode" class="form-control" maxlength="5" />
                                         @if (IsZipCodeDuplicate(zipCode.ZipCode, index))
                                         {
                                             <div class="text-danger small">Duplicate zip code is not allowed</div>
@@ -199,11 +214,12 @@
                             var index = i;
                             var emails = EmailAddresses;
                             var email = emails[index];
-                            var emailLabel = index > 0 ? $"Email {index + 1}" : "Email";
+                            var emailId = $"email_{index}";
+                            var emailLabelText = index > 0 ? $"Email {index + 1}" : "Email";
 
                             <DropRequestField ConsumerField=@email
                                               CanSaveField=@(email.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
-                                          verificationComponent?.CanInitiateVerification(email.Email, false) == true &&
+                                          verificationComponent?.CanInitiateVerification(email.Email, false, HasEmailValidationErrors(email, index)) == true &&
                                           !IsEmailDuplicate(email.Email, index))
                                               SaveButtonText="Verify"
                                               OnSave=@(() => verificationComponent?.InitiateVerification("email", email.Email))
@@ -212,13 +228,12 @@
                                 <InputForms>
                                     <div class="@(emails.Count(x => !string.IsNullOrWhiteSpace(x.Email)) > 1 ? "col-6" : "col wf-250px")">
                                         <div class="d-flex align-items-center">
-                                            <label for=@emailLabel>Email Addresses</label>
+                                            <label for="@emailId">Email address</label>
                                         </div>
                                         <InputText style="width:300px"
                                                    disabled="@(email.IsVerifiedStatus != VerificationStatus.UNVERIFIED)"
-                                                   id=@emailLabel aria-label=@emailLabel
+                                                   id="@emailId" aria-label="@emailLabelText"
                                                    @bind-Value="email.Email"
-                                                   @bind-Value:after=CheckForDuplicateEmails
                                                    class="form-control" />
                                         @if (IsEmailDuplicate(email.Email, index))
                                         {
@@ -245,7 +260,8 @@
                             var numbers = PhoneNumbers;
                             var index = i;
                             var number = numbers[index];
-                            var numberLabel = index > 0 ? $"Phone Number {index + 1}" : "Phone Number";
+                            var phoneId = $"phoneNumber_{index}";
+                            var phoneLabelText = index > 0 ? $"Phone Number {index + 1}" : "Phone Number";
 
                             <DropRequestField ConsumerField=@number
                                               CanSaveField=@(number.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
@@ -309,7 +325,7 @@
                     </div>
                 </div>
             </div>
-            <h5>Unique identifiers</h5>
+            <h3 class="h5">Unique identifiers</h3>
             <p>
                 A unique identifier(ID) is assigned to a specific device or item like a smartphone, smart TV, or car.
                 Data brokers use these IDs to track your habits and sell or share your data.
@@ -321,10 +337,6 @@
                 <div class="row flex-nowrap">
                     <div class="col-auto">
                         <div class="position-relative">
-                            <div class="d-flex align-items-center">
-                                <label for="maid" class="form-label fw-semibold">Mobile Advertising ID (MAID)</label>
-                                <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("maid")'></i>
-                            </div>
                             @if (activeTooltip == "maid")
                             {
                                 <div class="tooltip-box tooltip-maid" @onclick:stopPropagation="true">
@@ -340,7 +352,9 @@
                             var maids = MAIDs;
                             var index = i;
                             var maid = maids[index];
-                            var maidLabel = index > 0 ? $"MAID {index + 1}" : "MAID";
+                            var maidId = $"maid_{index}";
+                            var maidLabelText = index > 0 ? $"Mobile Advertising ID (MAID) {index + 1}" : "Mobile Advertising ID (MAID)";
+
 
                             <DropRequestField ConsumerField=@maid
                                               CanSaveField=@false
@@ -348,11 +362,17 @@
                                               OnRemove=@(() => formDto.DeleteFieldFromCollection(maids, index))>
                                 <InputForms>
                                     <div class="col wf-400px">
-                                        <InputText style="width:400px"
-                                                   id=@maidLabel
-                                                   @bind-Value=@maid.MAID
+                                        <div class="d-flex align-items-center">
+                                            <label for="@maidId" class="form-label fw-semibold">@maidLabelText</label>
+                                            <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("maid")'></i>
+                                        </div>
+                                        <InputText id="@maidId"
+                                                   style="width:400px"
+                                                   @bind-Value="@maid.MAID"
                                                    @oninput="(e => FormatMAID(e, index))"
-                                                   class="form-control" maxlength="36" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" />
+                                                   class="form-control"
+                                                   maxlength="36"
+                                                   placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" />
                                         @if (IsMAIDDuplicate(@maid.MAID, index))
                                         {
                                             <div class="text-danger small">Duplicate MAID is not allowed</div>
@@ -372,10 +392,7 @@
                 <div class="row flex-nowrap">
                     <div class="col-auto">
                         <div class="position-relative">
-                            <div class="d-flex align-items-center">
-                                <label for="tvid" class="form-label fw-semibold">Connected TV ID</label>
-                                <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("tvid")'></i>
-                            </div>
+                            
                             @if (activeTooltip == "tvid")
                             {
                                 <div class="tooltip-box tooltip-tvid" @onclick:stopPropagation="true">
@@ -390,6 +407,8 @@
                             var index = i;
                             var tvid = tvids[index];
                             var tvidLabel = index > 0 ? $"TV ID {index + 1}" : "TV ID";
+                            var tvidId = $"tvid_{index}";
+                            var tvidLabelText = index > 0 ? $"Connected TV ID {index + 1}" : "Connected TV ID";
 
                             <DropRequestField ConsumerField=@tvid
                                               CanSaveField=@false
@@ -397,8 +416,15 @@
                                               OnRemove=@(() => formDto.DeleteFieldFromCollection(tvids, index))>
                                 <InputForms>
                                     <div class="col wf-400px">
-                                        <InputText style="width:400px" id=@tvidLabel @bind-Value=@tvid.TVID
-                                                   class="form-control" maxlength="36" />
+                                        <div class="d-flex align-items-center">
+                                            <label for="@tvidId" class="form-label fw-semibold">@tvidLabelText</label>
+                                            <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("tvid")'></i>
+                                        </div>
+                                        <InputText id="@tvidId"
+                                                   style="width:400px"
+                                                   @bind-Value="@tvid.TVID"
+                                                   class="form-control"
+                                                   maxlength="36" />
                                         @if (IsTVIDDuplicate(@tvid.TVID, index))
                                         {
                                             <div class="text-danger small">Duplicate TV ID is not allowed</div>
@@ -418,10 +444,7 @@
                 <div class="row flex-nowrap">
                     <div class="col-auto">
                         <div class="position-relative">
-                            <div class="d-flex align-items-center">
-                                <label for="vin" class="form-label fw-semibold">Vehicle Identification Number (VIN)</label>
-                                <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("vin")'></i>
-                            </div>
+                           
                             @if (activeTooltip == "vin")
                             {
                                 <div class="tooltip-box tooltip-vin" @onclick:stopPropagation="true">
@@ -436,6 +459,8 @@
                             var index = i;
                             var vin = vins[index];
                             var vinLabel = index > 0 ? $"VIN {index + 1}" : "VIN";
+                            var vinId = $"vin_{index}";
+                            var vinLabelText = index > 0 ? $"Vehicle Identification Number (VIN) {index + 1}" : "Vehicle Identification Number (VIN)";
 
                             <DropRequestField ConsumerField=@vin
                                               CanSaveField=@false
@@ -443,8 +468,15 @@
                                               OnRemove=@(() => formDto.DeleteFieldFromCollection(vins, index))>
                                 <InputForms>
                                     <div class="col wf-400px">
-                                        <InputText style="width:400px" id=@vinLabel @bind-Value=@vin.VIN
-                                                   class="form-control" maxlength="17" />
+                                         <div class="d-flex align-items-center">
+                                            <label for="@vinId" class="form-label fw-semibold">@vinLabelText</label>
+                                            <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("vin")'></i>
+                                        </div>
+                                        <InputText id="@vinId"
+                                                   style="width:400px"
+                                                   @bind-Value="@vin.VIN"
+                                                   class="form-control"
+                                                   maxlength="17" />
                                         @if (IsVINDuplicate(@vin.VIN, index))
                                         {
                                             <div class="text-danger small">Duplicate VIN is not allowed</div>
@@ -469,7 +501,9 @@
             @if (AuthorizedAgent)
             {
                 <div>
-                    <h5>Full Name<sup class="text-danger">*</sup></h5>
+                    <div>
+                        <h5>Full Name<sup class="text-danger">*</sup></h5>
+                    </div>
                 </div>
                 <!-- First Name and Last Name -->
                 <div class="mb-4">
@@ -572,7 +606,7 @@
         <div class="modal-content" @onclick:stopPropagation="true">
             <div class="modal-header">
                 <h3>What will be deleted?</h3>
-                <button type="button" class="btn-close" @onclick="CloseSocureModal"></button>
+                <button type="button" class="btn-close" aria-label="Close dialog" @onclick="CloseSocureModal"></button>
             </div>
             <div class="modal-body">
                 <p>
@@ -627,6 +661,7 @@
                  Phones="@PhoneNumbers"
                  GetUserId="@(() => userId)"
                  OnMarkVerified="ClearVerifyingStates" />
+
 
 @code {
     private bool isReviewModalVisible = false;
@@ -946,18 +981,22 @@
         StateHasChanged();
         if (editContext != null)
         {
-            // Notify field changes for all email addresses (including empty ones after cancellation)
             foreach (var email in EmailAddresses)
             {
-                var fieldIdentifier = FieldIdentifier.Create(() => email.Email);
-                editContext.NotifyFieldChanged(fieldIdentifier);
+                if (!string.IsNullOrEmpty(email.Email))
+                {
+                    var fieldIdentifier = FieldIdentifier.Create(() => email.Email);
+                    editContext.NotifyFieldChanged(fieldIdentifier);
+                }
             }
 
-            // Notify field changes for all phone numbers (including empty ones after cancellation)
             foreach (var phone in PhoneNumbers)
             {
-                var fieldIdentifier = FieldIdentifier.Create(() => phone.PhoneNumber);
-                editContext.NotifyFieldChanged(fieldIdentifier);
+                if (!string.IsNullOrEmpty(phone.PhoneNumber))
+                {
+                    var fieldIdentifier = FieldIdentifier.Create(() => phone.PhoneNumber);
+                    editContext.NotifyFieldChanged(fieldIdentifier);
+                }
             }
         }
     }
@@ -1082,6 +1121,26 @@
             .Any(g => g.Count() > 1);
 
         return !duplicates;
+    }
+    private bool HasPhoneValidationErrors(ConsumerPhoneDto phone, int index)
+    {
+        if (editContext == null) return false;
+
+        var fieldIdentifier = FieldIdentifier.Create(() => phone.PhoneNumber);
+        bool hasEditContextErrors = editContext.GetValidationMessages(fieldIdentifier).Any();
+        bool hasDuplicateErrors = IsPhoneDuplicate(phone.PhoneNumber, index);
+
+        return hasEditContextErrors || hasDuplicateErrors;
+    }
+    private bool HasEmailValidationErrors(ConsumerEmailDto email, int index)
+    {
+        if (editContext == null) return false;
+
+        var fieldIdentifier = FieldIdentifier.Create(() => email.Email);
+        bool hasEditContextErrors = editContext.GetValidationMessages(fieldIdentifier).Any();
+        bool hasDuplicateErrors = IsEmailDuplicate(email.Email, index);
+
+        return hasEditContextErrors || hasDuplicateErrors;
     }
 
     private bool ValidateDuplicateEmailAddresses()

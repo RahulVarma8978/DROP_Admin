@@ -20,6 +20,7 @@
 @rendermode InteractiveServer
 
 @page "/success"
+<PageTitle>DROP – Deletion Request Submitted</PageTitle>
 <PagetitleComponent Title="Deletion request submitted" />
 
 
@@ -37,8 +38,8 @@
     @if (requestId != Guid.Empty)
     {
         <div class="drop-id-section">
-            <p>Your DROP ID is <strong>@requestId.ToString("N").ToUpperInvariant()</strong></p>
-            <p>You can use this ID to check your <a class="link">DROP status</a>. Be sure to keep this number.</p>
+            <p>Your DROP ID is <strong>@requestId.ToString("D").ToUpperInvariant()</strong></p>
+            <p>You can use this ID to check your <a class="link" href="/dropstatus">DROP status</a>. Be sure to keep this number.</p>
         </div>
     }
     <div class="action-buttons">
@@ -48,21 +49,26 @@
     </div>
     <div class="whats-next-section">
         <h3>What's next?</h3>
-        <p>After you submit your request,here what happens:</p>
+        <p>After you submit your request,here's what happens:</p>
         <ul class="next-steps-list">
             <li>Data brokers process your deletion request within 45 days, beginning August 1, 2026.</li>
             <li>You can check your DROP status to see if your data was deleted.</li>
             <li>You can add more information about yourself anytime. New data can take up to 90 days to process.</li>
-            <li>You can review the <a class="link">DROP website</a> for resources.</li>
+            <li>
+                You can review the
+                <a class="link" href="" target="_blank" rel="noopener">
+                    DROP website
+                </a> for resources.
+            </li>
         </ul>
     </div>
     <div class="reminder-section">
-        <p><strong>Reminder:</strong>Each time you use DROP, you must use the same method to verify you’re a <br /> California resident. Example: If you used Login.gov, then you must always use Login.gov.</p>
+        <p><strong>Reminder: </strong>Each time you use DROP, you must use the same method to verify you’re a <br /> California resident. Example: If you used Login.gov, then you must always use Login.gov.</p>
     </div>
     <div class="confirmation-section">
         <h3>Confirmation</h3>
         <p class="confirmation-instruction">If you'd like a copy of your request, enter your email. You can also print this page.</p>
-        
+
         <div class="email-input-group">
             <label for="confirmationEmail">Email</label>
             <p class="email-description">This email will only be used to send a confirmation of the request. It won't be stored in our system unless you sign up for DROP updates or the CPPA newsletter.</p>
@@ -97,11 +103,11 @@
                     </div>
                 }
             </div>
-            
+
 
             @if (showErrorMessage)
             {
-                <div class="text-danger small mt-2">
+                <div class="text-danger small mt-2" style="color:#b00020">
                     @errorMessage
                 </div>
             }
@@ -131,6 +137,9 @@
                 <img src="@emojiSrc"
                      alt="Rating @ratingValue"
                      class="rating-emoji @(isSelected ? "selected" : "")"
+                     role="button"
+                     tabindex="0"
+                     aria-label="Rate @ratingValue out of 5"
                      @onclick="() => SelectRating(ratingValue)"
                      style="cursor: pointer; width: 50px; height: 50px; margin: 0 10px;" />
             }
@@ -144,19 +153,19 @@
                       @bind="feedbackText"></textarea>
         </div>
         <div class="email-input-wrapper">
-        <div class="bottom-actions mb-4">
-            <button class="submit-btn" @onclick="HandleFeedbackSubmit">
-                Submit Feedback
-            </button>
-        </div>
-
-        @if (detailsSubmitted)
-        {
-            <div class="success-message inline">
-                <div class="success-icon">✓</div>
-                <span class="success-text">Feedback submitted</span>
+            <div class="bottom-actions mb-4">
+                <button class="submit-btn" @onclick="HandleFeedbackSubmit">
+                    Submit Feedback
+                </button>
             </div>
-        }
+
+            @if (detailsSubmitted)
+            {
+                <div class="success-message inline">
+                    <div class="success-icon">✓</div>
+                    <span class="success-text">Feedback submitted</span>
+                </div>
+            }
         </div>
     </div>
     <div class="bottom-actions mb-4">
@@ -317,7 +326,7 @@
             {
                 SpinnerService.Show();
 
-                var confirmationMessage = $"Your DROP Request has been submitted successfully! Your request ID is: {requestId.ToString("N").ToUpperInvariant()}. We will process your request and notify you of the status updates.";
+                var confirmationMessage = $"Your DROP Request has been submitted successfully! Your request ID is: {requestId.ToString("D").ToUpperInvariant()}. We will process your request and notify you of the status updates.";
                 //await EmailVerificationApiService.SendConfirmationEmailAsync(userId, confirmationEmail, confirmationMessage);
                 await ConsumerApiClient.SendConfirmationEmailAsync(userId, confirmationEmail, confirmationMessage);
                 try

@@ -334,8 +334,9 @@
 
     public bool CanInitiateVerification(string contact, bool isVerified)
         => !string.IsNullOrWhiteSpace(contact) && !isVerified && !isInfoBeingVerified;
-
-
+    
+    public bool CanInitiateVerification(string contact, bool isVerified, bool hasValidationErrors)
+        => !string.IsNullOrWhiteSpace(contact) && !isVerified && !isInfoBeingVerified && !hasValidationErrors;
 
     public async Task InitiateVerification(string channel, string contact)
     {

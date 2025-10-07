@@ -138,22 +138,14 @@ builder.Services.AddCors(options =>
     });
 });
 
-if (!builder.Environment.IsDevelopment())
+
+builder.Services.AddStackExchangeRedisCache(options =>
 {
-    builder.Services.AddDistributedMemoryCache();  //This won't be sufficient in LB situations
+    options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
+    options.InstanceName = "AdminCache_";
+});
 
-    builder.Services.AddSignalR().AddAzureSignalR(options =>
-    {
-        options.ConnectionString = builder.Configuration.GetValue<string>("AzureSignalrConnectionString");
-    });
 
-    builder.Services.AddStackExchangeRedisCache(options =>
-    {
-        options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
-        options.InstanceName = "AdminCache_";
-    });
-
-}
 
 // 🧩 Register Application, Infrastructure, and Persistence layers
 builder.Services.AddApplicationServices();
@@ -168,6 +160,10 @@ builder.Services.AddMediatR(cfg =>
         typeof(ListEntitiesQueryHandler<,>).Assembly
     );
 });
+
+
+builder.Services.AddScoped<IRequestHandler<UpdateEntityCommand<DataBroker, DataBrokerReadDto>, Unit>, UpdateEntityCommandHandler<DataBroker, DataBrokerReadDto>>();
+
 
 // ✅ Explicitly register open generic handler
 builder.Services.AddTransient<
@@ -301,6 +297,9 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.Configure<AzureBlobStorageOptions>(builder.Configuration.GetSection("AzureDataLakeStorage"));
 builder.Services.AddSingleton<ILogMessageHandler, AzureBlobLogHandler>();
 builder.Services.AddHostedService<ServiceBusLogSubscriber>();
+
+//builder.Services.Configure<CPPA.Infrastructure.AzureDataLakeStorage.DataPushOptions>(builder.Configuration.GetSection("DataPushOptions"));
+//builder.Services.AddSingleton<IPushStorageService, CPPA.Infrastructure.AzureDataLakeStorage.PushBlobStorageService>();
 var app = builder.Build();
 
 // 🌐 Swagger UI in development

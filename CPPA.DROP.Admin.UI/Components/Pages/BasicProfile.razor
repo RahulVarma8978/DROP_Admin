@@ -88,7 +88,7 @@ else
     <!-- Status Info -->
     <div class="d-flex justify-content-between align-items-center mb-2">
         <div>
-            <strong class="mb-3"></strong> @(dataBroker.OrganizationName ?? "N/A") <br />
+            <strong class="mb-3"></strong> @(dataBroker.BusinessName ?? "N/A") <br />
             <h5 class="mb-3">Registration <span class="text-success">✅</span></h5>
             <small class="text-muted mb-3">
                 Date: <span class="text-success fw-bold">
@@ -111,9 +111,9 @@ else
 
 
 
-        <Requests DataBroker="dataBroker" />
+        @* <Requests DataBroker="dataBroker" /> *@
         <AccountInformation DataBroker="dataBroker" OnUpdate="UpdateInformation" />
-        <Billing DataBroker="dataBroker" />
+        @* <Billing DataBroker="dataBroker" /> *@
 
 
         <!-- Notes -->
@@ -183,7 +183,7 @@ else
                 PointOfContactPhoneNumber = dataBroker.PointOfContactPhoneNumber,
                 FinancialYearId = dataBroker.FinancialYearId,
                 StatusCodeId = dataBroker.StatusCodeId,
-                LookUpTypeId = dataBroker.LookUpTypeId,
+                LookUpTypeId = dataBroker.LookUpTypeId.Value,
                 UpdatedBy = "admin",
                 UpdatedAt = DateTime.UtcNow,
                 CreatedAt = dataBroker.CreatedAt,

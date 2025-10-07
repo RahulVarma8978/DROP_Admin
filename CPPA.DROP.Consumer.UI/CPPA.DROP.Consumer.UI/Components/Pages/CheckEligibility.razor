@@ -11,6 +11,7 @@
 @using CPPA.DROP.Consumer.UI.Services
 @using CPPA.Domain.Entities.Consumer
 @using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Web
 @inject NavigationManager Navigation
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject IHttpContextAccessor HttpContextAccessor
@@ -23,6 +24,7 @@
 
 <PageTitle>Check Eligibility</PageTitle>
 <PagetitleComponent Title="Verify you're a California resident" />
+
 <div class="eligibility-container">
     <div class="stepper-wrapper">
         <div class="step">
@@ -40,19 +42,47 @@
             <div class="step-label">Submit request</div>
         </div>
     </div>
-
-
     <!-- Main Content -->
     <div class="eligibility-content">
         <div class="eligibility-text">
             <p>
 
-                You can use DROP if you're a <a href="/check-eligibility" @onclick="ShowCaliforniaResidentModal" class="california-link">California resident.</a>
+                You can use DROP if you're a <a href="/check-eligibility"
+                                                @onclick="ShowCaliforniaResidentModal"
+                                                @ref="californiaResidentLink"
+                                                class="california-link"
+                                                role="button"
+                                                aria-haspopup="dialog"
+                                                aria-controls="californiaResidentDialog"
+                                                aria-expanded="@showCaliforniaResidentModal">
+                    California resident.
+                </a>
+
             </p>
             <p>
                 Verify you're a California resident through our California Identity Gateway by entering your personal information<strong>
                 </strong> or through using <strong>
-                    <img src="Images/logingovimg.png" alt="LOGIN.GOV" style="height: 20px; vertical-align: middle;" /><i class="bi bi-question-circle ms-1" @onclick="ShowLoginGovModal" style="cursor: pointer;"></i>
+                    <img src="Images/logingovimg.png" alt="LOGIN.GOV" style="height: 20px; vertical-align: middle;" />
+                    <button type="button"
+                            class="btn btn-link p-0 align-baseline ms-1"
+                            aria-label="Learn more about Login.gov, Dialog open"
+                            aria-haspopup="dialog"
+                            aria-controls="loginGovDialog"
+                            aria-expanded="@showLoginGovModal"
+                            @ref="loginGovHelpButton"
+                            @onclick="ShowLoginGovModal">
+                        <span aria-hidden="true"
+                              style="display:inline-flex;align-items:center;justify-content:center;
+            width:1.25em;height:1.25em;border-radius:50%;
+            border:2px solid #003366;
+            color:#003366;
+            line-height:1;font-weight:700;">
+                            ?
+                        </span>
+
+                    </button>
+
+
                 </strong>
             </p>
             <p>
@@ -68,9 +98,12 @@
 
         <!-- Action Buttons -->
         <div class="eligibility-actions">
-            <button class="btn btn-primary" @onclick="ShowConsentModal">
+            <button id="usePersonalInfoBtn"
+                    class="btn btn-primary"
+                    @onclick="ShowConsentModal">
                 Use personal information
             </button>
+
             <button class="btn btn-primary" @onclick="() => LoginUser(AuthOptions[1].ConfigSection)">
                 Use Login.gov
             </button>
@@ -97,6 +130,8 @@
     </BodyContent>
 </StaticModal>
 
+
+
 <!-- California Resident Modal -->
 <StaticModal @ref="californiaResidentModal" 
              Id="californiaResidentModal" 
@@ -111,6 +146,8 @@
         </ul>
     </BodyContent>
 </StaticModal>
+
+
 
 <!-- Consent Modal -->
 <StaticModal @ref="consentModal" 
@@ -139,6 +176,9 @@
     </FooterContent>
 </StaticModal>
 
+
+
+
 @code {
     [Parameter]
     public string? skipAuthCheck { get; set; }
@@ -164,6 +204,8 @@
 
     private record AuthOption(string Display, string ConfigSection);
     @using CPPA.DROP.Consumer.UI.Components.Pages
+
+
 
     private List<AuthOption> AuthOptions = new()
     {
@@ -297,7 +339,26 @@
             {
                 var complaint = await ConsumerApiClient.GetComplaintsByConsumerGuidAsync(consumerGuid.Value);
 
-                return complaint != null && complaint.StatusId == ComplaintStatusIds.Approved;
+                if (complaint != null)
+                {
+                    // If complaint exists and is still pending, sync with Zendesk to get latest status
+                    if (complaint.StatusId == ComplaintStatusIds.PendingApproval)
+                    {
+                        try
+                        {
+                            await ConsumerApiClient.SyncComplaintStatusWithZendeskAsync(complaint.Id);
+                            // Refresh the complaint data after sync
+                            complaint = await ConsumerApiClient.GetComplaintsByConsumerGuidAsync(consumerGuid.Value);
+                        }
+                        catch (Exception syncEx)
+                        {
+                            Console.WriteLine($"Error syncing with Zendesk: {syncEx.Message}");
+                            // Continue with existing complaint data if sync fails
+                        }
+                    }
+
+                    return complaint.StatusId == ComplaintStatusIds.Approved;
+                }
             }
 
             return false;
@@ -348,6 +409,7 @@
     {
         await consentModal.HideModalAsync();
     }
+
 
     private async Task ContinueToGateway()
     {

@@ -30,6 +30,11 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public DateTime CreatedAt { get; set; }
         public string? CreatedBy { get; set; }
 
+        public string SecondaryFirstName { get; set; }
+        public string SecondaryLastName { get; set; }
+        public string SecondaryEmailAddress { get; set; }
+        public string SecondaryPhoneNumber { get; set; }
+
         public virtual List<DataBrokerKeyDto> DataBrokerKeys { get; set; } = new List<DataBrokerKeyDto>();
         public virtual List<DatabrokerPaymentDto> DatabrokerPayments { get; set; } = new List<DatabrokerPaymentDto>();
         public virtual List<DataBrokerQuestionAnswerDto> DataBrokerQuestionAnswers { get; set; } = new List<DataBrokerQuestionAnswerDto>();
@@ -39,4 +44,6 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         //Adddress will be converted to JSON string and stored in Address column
         public DataBrokerAddressDto AddressFields { get; set; }
     }
+
+
 }

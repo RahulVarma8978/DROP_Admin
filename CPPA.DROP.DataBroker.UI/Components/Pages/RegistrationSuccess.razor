@@ -1,13 +1,12 @@
-﻿
-@page "/RegistrationSuccess"
+﻿@page "/RegistrationSuccess"
+@using CPPA.DROP.DataBroker.UI.Components.Layout
 @attribute [Authorize()]
-
 @rendermode InteractiveServer
 @inject NavigationManager NavigationManager
 
 <PageTitle>@PageTitle</PageTitle>
 
-<div class="container">
+<div class="databroker-page-container">
     <div class="text-left">
         <h2>Your account is pending review</h2>
     </div>
@@ -15,22 +14,23 @@
         Your DROP account has not been approved yet
     </div>
 
-    <div>
+    <div class="col-md-7">
         <h3>
-            <strong>Next steps:</strong>
+            <h4> Next steps:</h4>
         </h3>
         <p>You will be notified when your account has been approved by email.</p>
         <div class="text-left">
             <h4>For businesses that operated as data brokers in @(DateTime.Now.Year)</h4>
+        </div><div class="pagination-container">
+            <ul>
+                <li><p>Submit your registration by January 31, @(DateTime.Now.Year + 1).</p></li>
+                <li>
+                    <p>Pay the annual registration fee.</p>
+
+                </li>
+                <li><p>By August 1, @(DateTime.Now.Year + 1), start processing deletion requests through DROP.</p></li>
+            </ul>
         </div>
-        <ul>
-            <li><p>Submit your registration by January 31, @(DateTime.Now.Year + 1).</p></li>
-            <li>
-                <p>Pay the annual registration fee.</p>
-                <p>By August 1, @(DateTime.Now.Year + 1), start processing deletion requests through DROP.</p>
-            </li>
-            <li><p>Pay the registration fees.</p></li>
-        </ul>
         <div class="text-left">
             <h4>
                 For businesses that operate as data brokers for the first time in @(DateTime.Now.Year + 1)
@@ -49,29 +49,27 @@
             </li>
         </ul>
     </div>
-    <div class="row text-left mt-3">
-        <div class="text-left">
-            <button class="btn btn-primary" @onclick="AccountHome">Account Home</button>
-        </div>
+    <div class="mb-5">
+        <button type="button" class="primary-button" @onclick="Exist">
+            Exit DROP
+        </button>
+        <button type="button" class="primary-button" @onclick="AccountHome">
+            Go to DROP home
+        </button>
     </div>
+
 </div>
 
 @code {
     private string PageTitle = "Registration Success";
 
-    // private DateTime currentDate;
-    // private DateTime futureDate;
-    // private string FormattedCurrentYear => currentDate.ToString("yyyy");
-    // private string FormattedFutureOneYear => currentDate.AddYears(1).ToString("yyyy");
-    // private string FormattedFutureYear => currentDate.AddYears(2).ToString("yyyy");
-
-    // private int CurrentYear { get; set; }
-    // protected override void OnInitialized()
-    // {
-    //     CurrentYear = DateTime.Now.Year;
-    // }
+    
     private async Task AccountHome()
     {
         NavigationManager.NavigateTo("/Dashboard", forceLoad: true);
+    }
+    private async Task Exist()
+    {
+        NavigationManager.NavigateTo("/Signout", forceLoad: true);
     }
 }

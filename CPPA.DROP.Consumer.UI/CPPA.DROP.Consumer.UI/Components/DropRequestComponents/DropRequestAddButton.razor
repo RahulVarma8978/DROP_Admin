@@ -1,12 +1,15 @@
-﻿@if (VisibleCondition)
-{
-    <div class="row mt-1">
-        <div class="fixed">
-            <div class="btn btn" @onclick="@(() => OnAdd.InvokeAsync())"><strong> + Add @FieldName </strong> </div>
+﻿ @if (VisibleCondition)
+    {
+      <div class="row mt-1">
+        <span role="button"
+              tabindex="0"
+              aria-label="Add @FieldName"
+              @onclick="HandleClick"
+              @onkeydown="HandleKeyDown">
+            + Add @FieldName
+        </span>
         </div>
-    </div>
-
-}
+    }
 
 @code {
 
@@ -18,5 +21,20 @@
 
     [Parameter]
     public bool VisibleCondition { get; set; } = false;
+
+    private async Task HandleClick()
+    {
+        if (OnAdd.HasDelegate)
+            await OnAdd.InvokeAsync();
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        // Activate with Enter or Space (Space also prevents page scroll)
+        if (e.Key == "Enter" || e.Key == " ")
+        {
+            await HandleClick();
+        }
+    }
 
 }

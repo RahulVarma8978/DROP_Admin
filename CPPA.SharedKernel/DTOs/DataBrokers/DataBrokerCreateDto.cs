@@ -58,7 +58,15 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public DateTime CreatedAt { get; set; }
         public string? CreatedBy { get; set; }
 
+        public string? SecondaryFirstName { get; set; } = null!;
+        public string? SecondaryLastName { get; set; } = null!;
+        public string? SecondaryEmailAddress { get; set; } = null!;
+        public string? SecondaryPhoneNumber { get; set; } = null!;
+
         public DateTime? RegistrationDate { get; set; }
+        public string? BusinessEINorTIN { get; set; }
+        public bool? OperatedAsDataBroker { get; set; }
+
 
         public DataBrokerAddressDto AddressFields { get; set; }
     }

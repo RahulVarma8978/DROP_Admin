@@ -1,4 +1,8 @@
-﻿.status-container {
+﻿.request-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+}
+.status-container {
     max-width: 620px;
     min-height: 100vh;
     margin-left: 70px;
@@ -70,12 +74,13 @@
 }
 
 .status-dot {
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
     border-radius: 2px;
     margin-right: 12px;
-    flex-shrink: 0;
     border: 1px solid #ddd;
+    display: inline-block;
+    vertical-align: middle;
 }
 
 .status-pending-for-submission {

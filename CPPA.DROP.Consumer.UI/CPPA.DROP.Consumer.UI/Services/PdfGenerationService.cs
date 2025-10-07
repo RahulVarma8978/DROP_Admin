@@ -81,7 +81,7 @@ namespace CPPA.DROP.Consumer.UI.Services
         private void AddDropIdSection(Document document, Guid requestId)
         {
             // DROP ID
-            Paragraph dropIdPara = new Paragraph($"Your DROP ID is {requestId.ToString("N").ToUpperInvariant()}")
+            Paragraph dropIdPara = new Paragraph($"Your DROP ID is {requestId.ToString("D").ToUpperInvariant()}")
                 .SetFontSize(14)
                 .SetBold()
                 .SetMarginBottom(10);

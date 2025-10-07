@@ -1,7 +1,7 @@
 ﻿@using Microsoft.AspNetCore.Components.Authorization
 @using CPPA.DROP.Consumer.UI.Services
 @using Microsoft.JSInterop
-@using System;
+@using System
 @using CPPA.DROP.Consumer.UI.Components
 @inject NavigationManager Navigation
 @inject ConsumerApiClient ConsumerApiClient
@@ -12,50 +12,57 @@
 
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <div class="logo-container" @onclick="@(() => Navigation.NavigateTo("/"))" style="cursor: pointer;">
+        <!-- Use a real link instead of a clickable div -->
+        <a class="logo-container" href="/" style="cursor: pointer;">
             <img src="/Images/CPPA lock.svg" alt="Lock Icon" class="lock-icon" />
             <span class="logo-text">DROP</span>
-        </div>
+        </a>
     </div>
 </div>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+<input id="navtoggle"
+       type="checkbox"
+       title="Navigation menu"
+       class="navbar-toggler"
+       aria-label="Toggle navigation"
+       aria-controls="primary-nav" />
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="flex-column">
+<div id="primary-nav"
+     class="nav-scrollable"
+     role="region"
+     aria-label="Primary navigation container">
+
+    <!-- Do NOT add another <nav> landmark here because the Layout already wraps NavMenu in <nav role="navigation"> -->
+    <div class="flex-column">
+        <div class="cppa-nav-item px-3">
+            <NavLink class="nav-link" href="/dropstatus">
+                <span aria-hidden="true"></span> DROP status
+            </NavLink>
+        </div>
         <AuthorizeView>
             <Authorized>
-            @if (NavigationStateService.HasRequestId)
-            {
-                <div class="cppa-nav-item px-3">
-                    <NavLink class="nav-link" href="/droprequest">
-                        <span aria-hidden="true"></span> My Data Profile
-                    </NavLink>
-                </div>
-                <div class="cppa-nav-item px-3">
-                        <NavLink class="nav-link" href="/databrokerlist">
-                        <span aria-hidden="true"></span> Data Broker List
-                    </NavLink>
-                </div>
-                    <div class="cppa-nav-item px-3">
-                        <NavLink class="nav-link" href="/dropstatus">
-                            <span aria-hidden="true"></span> DROP status
-                        </NavLink>
-                    </div>
-                <div class="cppa-nav-item px-3">
-                    <div class="nav-exit-drop">
-                        <span aria-hidden="true"></span>
-                            <ExitDropComponent OnExitRequested="ExitDrop" UseSideNavStyling="true" SkipConfirmation="true" />
-                    </div>
-                </div>
-            }
-                @if (!NavigationStateService.HasRequestId)
+                @if (NavigationStateService.HasRequestId)
                 {
                     <div class="cppa-nav-item px-3">
-                        <NavLink class="nav-link" href="/dropstatus">
-                            <span aria-hidden="true"></span> DROP status
+                        <NavLink class="nav-link" href="/droprequest" @onclick="CloseMenu">
+                            <span aria-hidden="true"></span> My Data Profile
                         </NavLink>
                     </div>
+                    <div class="cppa-nav-item px-3">
+                        <NavLink class="nav-link" href="/databrokerlist" @onclick="CloseMenu">
+                            <span aria-hidden="true"></span> Data Broker List
+                        </NavLink>
+                    </div>
+                    <div class="cppa-nav-item px-3">
+                        <div class="nav-exit-drop">
+                            <span aria-hidden="true"></span>
+                            <!-- Exit triggers JS logout; after that we also close the menu -->
+                            <ExitDropComponent OnExitRequested="ExitDrop" UseSideNavStyling="true" SkipConfirmation="true" />
+                        </div>
+                    </div>
+                }
+                @if (!NavigationStateService.HasRequestId)
+                {
                     <div class="cppa-nav-item px-3">
                         <div class="nav-exit-drop">
                             <span aria-hidden="true"></span>
@@ -66,18 +73,14 @@
             </Authorized>
             <NotAuthorized>
                 <div class="cppa-nav-item px-3">
-                    <NavLink class="nav-link" href="/dropstatus">
-                        <span aria-hidden="true"></span> DROP status
-                    </NavLink>
-                </div>
-                <div class="cppa-nav-item px-3">
-                    <NavLink class="nav-link" href="/exitpage">
+                    <NavLink class="nav-link" href="/exitpage" @onclick="CloseMenu">
                         <span aria-hidden="true"></span> Exit Drop
                     </NavLink>
                 </div>
             </NotAuthorized>
         </AuthorizeView>
-    </nav>
+        
+    </div>
 </div>
 
 @code {
@@ -110,7 +113,25 @@
 
     private async Task ExitDrop()
     {
+        // Perform your existing logout
         await JSRuntime.InvokeVoidAsync("logout");
+        // Then close the side menu (uncheck the checkbox toggler if present)
+        await CloseMenu();
+    }
+
+    // Close the CSS-driven drawer by unchecking/clicking the checkbox toggler
+    private async Task CloseMenu()
+    {
+        // Small, contained JS to uncheck the toggler if it's an <input>, or click it if not.
+        var script = @"
+            (function(){
+                var t = document.querySelector('.navbar-toggler');
+                if(!t) return;
+                if (t.tagName === 'INPUT') { t.checked = false; }
+                else { t.click(); }
+            })();
+        ";
+        await JSRuntime.InvokeVoidAsync("eval", script);
     }
 
     protected override async Task OnInitializedAsync()
@@ -132,7 +153,7 @@
                 if (!string.IsNullOrEmpty(guidStr))
                 {
                     var consumerGuid = Guid.Parse(guidStr);
-                    var (dropRequest,_) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumerGuid);
+                    var (dropRequest, _) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumerGuid);
 
                     if (dropRequest != null)
                     {

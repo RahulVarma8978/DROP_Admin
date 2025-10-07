@@ -305,7 +305,7 @@
     {
         var response = await DataBorkerApiClient.CreateDataBrokerUserAsync(registrationModel);
 
-        if (response == Guid.Empty)
+        if (response.DatabrokerId == Guid.Empty)
         {
             // Navigate to the success page
             NavigationManager.NavigateTo("/error");

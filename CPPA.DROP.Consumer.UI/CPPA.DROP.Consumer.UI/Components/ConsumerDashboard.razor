@@ -85,8 +85,8 @@
                             {
                                 <div class="text-danger small">Duplicate name is not allowed</div>
                             }
-                            <ValidationMessage For="@(() => newName.FirstName)" />
-                            <ValidationMessage For="@(() => newName.LastName)" />
+                            <ValidationMessage For="@(() => newName.FirstName)" class="text-danger small" />
+                            <ValidationMessage For="@(() => newName.LastName)" class="text-danger small" />
 
                         </InputForms>
                     </ConsumerProfileField>
@@ -136,7 +136,7 @@
                                           OnSave="@(() => SaveAddZip())"
                                           OnRemove="@(() => CancelAddZip())">
                         <InputForms>
-                            <div style="display: flex; width:65%">
+                            <div style="display: flex; width:80%">
                                 <InputText @bind-Value="newZip.ZipCode" class="form-control" maxlength="5" />
                             </div>
 
@@ -144,7 +144,7 @@
                             {
                                 <div class="text-danger small">Duplicate zip code is not allowed</div>
                             }
-                            <ValidationMessage For="@(() => newZip.ZipCode)" />
+                            <ValidationMessage For="@(() => newZip.ZipCode)" class="text-danger small" />
 
                         </InputForms>
                     </ConsumerProfileField>
@@ -191,11 +191,11 @@
                                           FilteredValue="@newEmail.GetFilteredEmailValue()"
                                           NoWrap="true"
                                           SaveButtonText="Verify"
-                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newEmail.Email) && !IsNewEmailDuplicate(newEmail.Email))"
+                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newEmail.Email) && !IsNewEmailDuplicate(newEmail.Email) && !HasNewEmailValidationErrors())"
                                           OnSave="@(() => SaveAddEmail())"
                                           OnRemove="@(() => CancelAddEmail())">
                         <InputForms>
-                            <div style="display: flex; width:65%">
+                            <div style="display: flex; width:80%">
                                 <InputText disabled="@(newEmail.IsVerifiedStatus == VerificationStatus.VERIFIED)"
                                            id="email1" aria-label="Email 1"
                                            @bind-Value="newEmail.Email"
@@ -207,7 +207,7 @@
                             {
                                 <div class="text-danger small">Duplicate email is not allowed</div>
                             }
-                            <ValidationMessage For="@(() => newEmail.Email)" />
+                            <ValidationMessage For="@(() => newEmail.Email)" class="text-danger small" />
 
                         </InputForms>
                     </ConsumerProfileField>
@@ -255,11 +255,11 @@
                                           FilteredValue="@newPhone.GetFilteredPhoneValue()"
                                           NoWrap="true"
                                           SaveButtonText="Verify"
-                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newPhone.PhoneNumber) && !IsNewPhoneDuplicate(newPhone.PhoneNumber))"
+                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newPhone.PhoneNumber) && !IsNewPhoneDuplicate(newPhone.PhoneNumber) && !HasNewPhoneValidationErrors())"
                                           OnSave="@(() => SaveAddPhone())"
                                           OnRemove="@(() => CancelAddPhone())">
                         <InputForms>
-                            <div style="display: flex; width:65%">
+                            <div style="display: flex; width:80%">
                                 <div class="input-group">
                                     <CountryPhoneInput @bind-SelectedCountryCodeIso="@newPhone.PhoneCode"
                                                        PhoneNumber="@newPhone.PhoneNumber"
@@ -279,7 +279,7 @@
                             {
                                 <div class="text-danger small">Duplicate phone number is not allowed</div>
                             }
-                            <ValidationMessage For="@(() => newPhone.PhoneNumber)" />
+                            <ValidationMessage For="@(() => newPhone.PhoneNumber)" class="text-danger small" />
 
                         </InputForms>
                     </ConsumerProfileField>
@@ -349,18 +349,19 @@
                     <ConsumerProfileField ConsumerField="@newMAID"
                                           FilteredValue="@newMAID.GetFilteredMAIDValue()"
                                           NoWrap="true"
-                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newMAID.MAID))"
+                                          SaveButtonText="Save"
+                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newMAID.MAID) && !IsNewMAIDDuplicate(newMAID.MAID))"
                                           OnSave="@(() => SaveAddMAID())"
                                           OnRemove="@(() => CancelAddMAID())">
                         <InputForms>
-                            <div style="display: flex; width:65%">
+                            <div style="display: flex; width:80%">
                                 <InputText @bind-Value="newMAID.MAID" @oninput="(e => FormatMAID(e))" class="form-control" maxlength="36" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" />
                             </div>
                             @if (IsNewMAIDDuplicate(newMAID.MAID))
                             {
                                 <div class="text-danger small">Duplicate MAID is not allowed</div>
                             }
-                            <ValidationMessage For="@(() => newMAID.MAID)" />
+                            <ValidationMessage For="@(() => newMAID.MAID)" class="text-danger small" />
                         </InputForms>
                     </ConsumerProfileField>
                 </div>
@@ -412,18 +413,19 @@
                     <ConsumerProfileField ConsumerField="@newTVID"
                                           FilteredValue="@newTVID.GetFilteredTVIDValue()"
                                           NoWrap="true"
-                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newTVID.TVID))"
+                                          SaveButtonText="Save"
+                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newTVID.TVID) && !IsNewTVIDDuplicate(newTVID.TVID))"
                                           OnSave="@(() => SaveAddTVID())"
                                           OnRemove="@(() => CancelAddTVID())">
                         <InputForms>
-                            <div style="display: flex; width:65%">
+                            <div style="display: flex; width:80%">
                                 <InputText @bind-Value="newTVID.TVID" class="form-control" maxlength="36" />
                             </div>
                             @if (IsNewTVIDDuplicate(newTVID.TVID))
                             {
                                 <div class="text-danger small">Duplicate TV ID is not allowed</div>
                             }
-                            <ValidationMessage For="@(() => newTVID.TVID)" />
+                            <ValidationMessage For="@(() => newTVID.TVID)" class="text-danger small" />
                         </InputForms>
                     </ConsumerProfileField>
                 </div>
@@ -473,18 +475,19 @@
                     <ConsumerProfileField ConsumerField="@newVIN"
                                           FilteredValue="@newVIN.GetFilteredVINValue()"
                                           NoWrap="true"
-                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newVIN.VIN))"
+                                          SaveButtonText="Save"
+                                          CanSaveField="@(!string.IsNullOrWhiteSpace(newVIN.VIN) && !IsNewVINDuplicate(newVIN.VIN))"
                                           OnSave="@(() => SaveAddVIN())"
                                           OnRemove="@(() => CancelAddVIN())">
                         <InputForms>
-                            <div style="display: flex; width:65%">
+                            <div style="display: flex; width:80%">
                                 <InputText @bind-Value="newVIN.VIN" class="form-control" maxlength="17" />
                             </div>
                             @if (IsNewVINDuplicate(newVIN.VIN))
                             {
                                 <div class="text-danger small">Duplicate VIN is not allowed</div>
                             }
-                            <ValidationMessage For="@(() => newVIN.VIN)" />
+                            <ValidationMessage For="@(() => newVIN.VIN)" class="text-danger small" />
                         </InputForms>
                     </ConsumerProfileField>
                 </div>
@@ -527,7 +530,7 @@
                         <label for="agentLastNameDashboard" class="form-label fw-semibold">
                             Last name
                         </label>
-                        <InputText  id="agentLastNameDashboard"
+                        <InputText id="agentLastNameDashboard"
                                    @bind-Value="formDto.Agents.LastName"
                                    class="form-control" maxlength="256" required />
                         @if (string.IsNullOrWhiteSpace(formDto.Agents?.LastName) && showRequiredErrors)
@@ -2156,5 +2159,26 @@
             ConsumerVINDto vin => vin.DeletionStatusId == DeletionStatusIds.Removed,
             _ => false
         };
+    }
+    private bool HasNewEmailValidationErrors()
+    {
+        if (editContext == null) return false;
+
+        var fieldIdentifier = FieldIdentifier.Create(() => newEmail.Email);
+        bool hasEditContextErrors = editContext.GetValidationMessages(fieldIdentifier).Any();
+        bool hasDuplicateErrors = IsNewEmailDuplicate(newEmail.Email);
+
+        return hasEditContextErrors || hasDuplicateErrors;
+    }
+
+    private bool HasNewPhoneValidationErrors()
+    {
+        if (editContext == null) return false;
+
+        var fieldIdentifier = FieldIdentifier.Create(() => newPhone.PhoneNumber);
+        bool hasEditContextErrors = editContext.GetValidationMessages(fieldIdentifier).Any();
+        bool hasDuplicateErrors = IsNewPhoneDuplicate(newPhone.PhoneNumber);
+
+        return hasEditContextErrors || hasDuplicateErrors;
     }
 }

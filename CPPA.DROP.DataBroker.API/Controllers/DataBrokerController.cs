@@ -7,7 +7,9 @@ using CPPA.SharedKernel.Filtering;
 using CPPA.SharedKernel.Interfaces;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Azure;
 using Microsoft.Extensions.Options;
 using System.Linq.Expressions;
 
@@ -24,14 +26,19 @@ namespace CPPA.DROP.DataBroker.API.Controllers
         private readonly IMessageBusService _messageBusService;
         private readonly AzureServiceBusOptions _azureServiceBusOptions;
         private readonly string _actor;
-        public DataBrokerController(IMediator mediator, ICurrentUserService currentUserService, ILogger<DataBrokerController> logger, IMessageBusService messageBusService, IOptions<AzureServiceBusOptions> azureServiceBusOptions)
+        private readonly IConfiguration _configuration;
+        private INotificationService _notificationService;
+            
+        public DataBrokerController(IMediator mediator, ICurrentUserService currentUserService, INotificationService notificationService, ILogger<DataBrokerController> logger, IConfiguration configuration, IMessageBusService messageBusService, IOptions<AzureServiceBusOptions> azureServiceBusOptions)
         {
             _mediator = mediator;
             _currentUserService = currentUserService;
             _logger = logger;
-            _messageBusService = messageBusService;
+            _configuration = configuration;
+            _messageBusService = messageBusService;            
             _azureServiceBusOptions = azureServiceBusOptions.Value;
             _actor = $"{_currentUserService.UserId}:{_currentUserService.UserName}";
+            _notificationService = notificationService;
         }
 
         [HttpGet("user")]
@@ -172,6 +179,18 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             }
             try
             {
+
+                var existingBusinessEmailQuery = new GenericQueryList<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerDto>(new List<Expression<Func<CPPA.Domain.Entities.CpaaAdmin.DataBroker, bool>>>
+                {
+                    u => u.PrimaryEmailAddress == dataBrokerUserDto.Databroker.PrimaryEmailAddress
+                });
+
+                var existingEmailDto = await _mediator.Send(existingBusinessEmailQuery, cancellationToken);
+                if (existingEmailDto != null)
+                {
+                    return BadRequest(new DataBrokerUserCreateResponseDto { Message = "Business email address already exists", BusinessEmailAlreadyExist = true, Success = false });
+                }
+
                 var predicates = new List<Expression<Func<DataBrokerUser, bool>>>
                 {
                     u => u.OrganizationEinTin == dataBrokerUserDto.OrganizationEinTin
@@ -202,6 +221,8 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                     payload: dataBrokerUserDto,
                     topicName: _azureServiceBusOptions.TopicName);
 
+                    await sendEmail(dataBrokerUserDto, cancellationToken);
+
                     return Ok(result);
                 }
                 else
@@ -219,6 +240,8 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                     message: $"DataBrokerCreatedAndLinkedToUser|{_actor}",
                     payload: dataBrokerUserDto,
                     topicName: _azureServiceBusOptions.TopicName);
+
+                    await sendEmail(dataBrokerUserDto, cancellationToken);
 
                     return Ok(result);
                 }
@@ -239,13 +262,28 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             }
             try
             {
-                var query = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerDto>(dataBrokerDto.Id);
+                var query = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerReadDto>(dataBrokerDto.Id);
                 var dataBrokerBeforeUpdate = await _mediator.Send(query, cancellationToken);
 
-                var command = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerUpdateDto>(dataBrokerDto);
+                dataBrokerBeforeUpdate.Address = dataBrokerDto.Address;
+                dataBrokerBeforeUpdate.BusinessName = dataBrokerDto.BusinessName;
+                dataBrokerBeforeUpdate.PrimaryPhoneNumber = dataBrokerDto.PrimaryPhoneNumber;
+                dataBrokerBeforeUpdate.SecondaryPhoneNumber = dataBrokerDto.SecondaryPhoneNumber;
+                dataBrokerBeforeUpdate.PointOfContactPhoneNumber = dataBrokerDto.PointOfContactPhoneNumber;
+                dataBrokerBeforeUpdate.PointOfContactFirstName = dataBrokerDto.PointOfContactFirstName;
+                dataBrokerBeforeUpdate.PointOfContactLastName = dataBrokerDto.PointOfContactLastName;
+                dataBrokerBeforeUpdate.PrimaryWebSite = dataBrokerDto.PrimaryWebSite;
+                dataBrokerBeforeUpdate.SecondaryLastName = dataBrokerDto.SecondaryLastName;
+                dataBrokerBeforeUpdate.PointOfContactMiddleName = dataBrokerDto.PointOfContactMiddleName;
+                dataBrokerBeforeUpdate.OrganizationName = dataBrokerDto.OrganizationName;
+                dataBrokerBeforeUpdate.SecondaryEmailAddress = dataBrokerDto.SecondaryEmailAddress;
+                dataBrokerBeforeUpdate.SecondaryFirstName = dataBrokerDto.SecondaryFirstName;
+                dataBrokerBeforeUpdate.SecondaryLastName = dataBrokerDto.SecondaryLastName;
+                dataBrokerBeforeUpdate.LookUpTypeId = null;
+                var command = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerReadDto>(dataBrokerBeforeUpdate);
                 var response = await _mediator.Send(command, cancellationToken);
 
-                await _messageBusService.PublishAsync<DataBrokerDto, DataBrokerUpdateDto>(
+                await _messageBusService.PublishAsync<DataBrokerReadDto, DataBrokerUpdateDto>(
                     messageType: $"DataBrokerUpdated|{_actor}",
                     oldPayload: dataBrokerBeforeUpdate,
                     newPayload: dataBrokerDto,
@@ -589,5 +627,50 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 return BadRequest(new { errorMessage = ex.Message });
             }
         }
+
+
+        private async Task sendEmail(DataBrokerUserCreateDto dataBrokerUserDto, CancellationToken cancellationToken)
+        {
+            var templateQuery = new ListEntitiesQuery<CommunicationTemplate, CommunicationTemplateReadDto>(
+              pageNumber: 1,
+              pageSize: int.MaxValue,
+              filters: null
+          );
+            var templateQueryResult = await _mediator.Send(templateQuery, cancellationToken);
+
+            var templateId = templateQueryResult.Items
+                               .FirstOrDefault(x => string.Equals(x.TemplateName, "Account creation request received", StringComparison.OrdinalIgnoreCase));
+            var EmailtemplateQuery = new GetEntityByIdQuery<CommunicationTemplate, CommunicationTemplateReadDto>(templateId.Id);
+
+            var emailTemplate = await _mediator.Send(EmailtemplateQuery, cancellationToken);
+
+            var formatter = new EmailTemplateFormatter(emailTemplate.Subject, emailTemplate.Body);
+            var dataBroker = dataBrokerUserDto.Databroker;
+            var placeholders = new Dictionary<string, string>
+                    {
+                        { "BusinessName", dataBroker?.BusinessName },
+                        { "Year", DateTime.UtcNow.Year.ToString() },
+                        { "NextYear", (DateTime.UtcNow.Year + 1).ToString() },
+                        { "DueDate", new DateTime(DateTime.UtcNow.Year, 01, 31).ToString("MMMM dd, yyyy") },
+                        { "StartDate", new DateTime(DateTime.UtcNow.Year + 1, 8, 1).ToString("MMMM dd, yyyy") }
+                    };
+
+            string subject = formatter.FormatSubject(placeholders);
+            string body = formatter.FormatBody(placeholders);
+
+            var emails = _configuration["Admin:Emails"];
+
+            if (!string.IsNullOrEmpty(emails))
+            {
+                foreach (var email in emails.Split(';'))
+                {
+                    if (!string.IsNullOrEmpty(email))
+                    {
+                        await _notificationService.SendEmailAsync(email, subject, body, true);
+                    }
+                }
+            }
+        }
+
     }
 }

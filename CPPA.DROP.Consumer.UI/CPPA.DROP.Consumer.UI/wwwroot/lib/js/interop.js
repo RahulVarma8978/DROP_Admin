@@ -80,6 +80,15 @@ function handleNavClick(event) {
     }
 }
 
+window.trackEvent = function (eventName, eventParams) {
+    if (typeof gtag === "function") {
+        gtag('event', eventName, eventParams || {});
+        console.log("GA Event Sent:", eventName, eventParams);
+    } else {
+        console.error("gtag not defined");
+    }
+};
+
 // PDF Download functionality
 window.downloadPdf = function (base64String, fileName) {
     // Convert base64 to blob

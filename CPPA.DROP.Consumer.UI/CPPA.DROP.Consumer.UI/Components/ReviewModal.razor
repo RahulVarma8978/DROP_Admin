@@ -6,7 +6,8 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Review and submit</h5>
-                <button type="button" class="btn-close" @onclick="Close"></button>
+                <button type="button" class="btn-close" aria-label="Close review dialog" @onclick="Close"></button>
+
             </div>
             <div class="stepper-wrapper">
                 <div class="step">
@@ -157,12 +158,12 @@
                                     {
                                         @foreach (var vin in VINs)
                                         {
-                                                    <div>@vin.VIN</div>
+                                            <div>@vin.VIN</div>
                                         }
                                     }
                                     else
                                     {
-                                            <div class="no-data"></div>
+                                        <div class="no-data"></div>
                                     }
                                 </div>
                             </div>
@@ -185,7 +186,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                     </div>
 
                     @if (AuthorizedAgent)
