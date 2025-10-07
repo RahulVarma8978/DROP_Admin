@@ -481,6 +481,22 @@ namespace CPPA.DROP.Consumer.UI.Services
                 throw new HttpRequestException($"Error getting drop request info: {ex.Message}");
             }
         }
+        public async Task<List<CountryListDto>> GetCountryListDataAsync()
+        {
+            var response = await SendRequestAsync<object>(
+                HttpMethod.Get,"Country/List",
+                null);
+
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<List<CountryListDto>>();
+            }
+
+            throw new HttpRequestException($"Error getting country list data: {response.ReasonPhrase}");
+        }
+
+
+
         public async Task<bool> UpdateConsumerNameDeletionStatus(Guid nameId, Guid deletionStatusId)
         {
             return await UpdateDeletionStatus(nameId, deletionStatusId, "NAME");
@@ -624,7 +640,7 @@ namespace CPPA.DROP.Consumer.UI.Services
                     Suffix = n.Suffix
                 }).ToList(),
                 Emails = form.EmailAddresses.Select(e => new ConsumerEmailDto { Email = e.Email }).ToList(),
-                Phones = form.PhoneNumbers.Select(p => new ConsumerPhoneDto { PhoneNumber = p.PhoneNumber }).ToList(),
+                Phones = form.PhoneNumbers.Select(p => new ConsumerPhoneDto { PhoneNumber = p.PhoneNumber,PhoneCode=p.PhoneCode }).ToList(),
                 Devices = form.DeviceIdentifiers.Select(d => new ConsumerDeviceDto { DeviceIdentifier = d.DeviceIdentifier }).ToList(),
                 MAIDs = form.MAIDs.Select(m => new ConsumerMAIDDto { MAID = m.MAID }).ToList(),
                 TVIDs = form.TVIDs.Select(t => new ConsumerTVIDDto { TVID = t.TVID }).ToList(),

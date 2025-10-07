@@ -42,8 +42,10 @@ namespace CPPA.Infrastructure.AzureDataLakeStorage
             }
             else
             {
-                var credential = new DefaultAzureCredential(); // uses container app MI
-                _container = new BlobContainerClient(new Uri(o.ConnectionString), credential); // ConnectionString will be URI in this case
+                // Managed Identity or other Azure credentials mode
+                var credential = new DefaultAzureCredential();
+                var containerUri = new Uri($"{o.ConnectionString.TrimEnd('/')}/{o.ContainerName}");
+                _container = new BlobContainerClient(containerUri, credential);
             }
 
             _container.CreateIfNotExists();

@@ -36,8 +36,9 @@ namespace CPPA.DROP.DataBroker.UI
             if (DataBrokerUser?.Databroker?.Address != null)
                 DataBrokerUser.Databroker.AddressFields = JsonConvert.DeserializeObject<DataBrokerAddressDto>(DataBrokerUser.Databroker.Address);
 
-            // store status id for sidebar navlink visibility
-            await _sessionStorage.SetAsync("DataBroker", DataBrokerUser!.Databroker.StatusCodeId);
+            if (DataBrokerUser != null && DataBrokerUser.Databroker?.StatusCodeId != null)
+                // store status id for sidebar navlink visibility
+                await _sessionStorage.SetAsync("DataBroker", DataBrokerUser!.Databroker.StatusCodeId);
 
             OnChange?.Invoke();
         }

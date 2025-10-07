@@ -18,6 +18,8 @@ namespace CPPA.Infrastructure.Zendesk
         private readonly ZendeskOptions _zendeskOptions;
         private readonly ILogger<ZendeskService> _logger;
         private readonly HttpClient _http;
+        private const long SourceOfOriginationFieldId = 39188796537627;
+        private const long SubtypeFieldId = 39188731346331;
 
         public ZendeskService(IOptions<ZendeskOptions> zendeskOptions, ILogger<ZendeskService> logger)
         {
@@ -123,6 +125,8 @@ namespace CPPA.Infrastructure.Zendesk
             var requesterName = string.Join(' ', new[] { form.FirstName, form.MiddleName, form.LastName, form.Suffix }.Where(x => !string.IsNullOrWhiteSpace(x)));
             var subject = $"New Contact Form Submission – {requesterName}";
             var description = $"Requester Name:{requesterName}\n Email Id: {form.Email} \nRole: {form.Role}\nReason: {form.Reason}\nPhone: {form.Phone}\nMessage:\n{form.Message}\nSubType: {form.Subtype}\nSourceOfOrigination: {form.SourceOfOrigination}";
+            var subType = form.Subtype;
+            var sourceOfOrigination = form.SourceOfOrigination;
 
             return new ZendeskTicketCreatePayload
             {
@@ -134,7 +138,13 @@ namespace CPPA.Infrastructure.Zendesk
                     tags = BuildTags(form.Role, form.Reason),
                     subType =form.Subtype,
                     sourceOfOrigination = form.SourceOfOrigination,
-                    custom_fields = new()
+                    custom_fields = new List<ZendeskTicketCreatePayload.CustomField>
+                        {
+                            new ZendeskTicketCreatePayload.CustomField 
+                            { id = SubtypeFieldId, value = subType },
+                            new ZendeskTicketCreatePayload.CustomField 
+                            { id = SourceOfOriginationFieldId, value = sourceOfOrigination }
+                        }
                 }
             };
         }
