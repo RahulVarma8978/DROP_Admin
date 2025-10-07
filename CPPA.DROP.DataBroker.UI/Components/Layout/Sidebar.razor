@@ -158,13 +158,17 @@
 
     /// <summary>
     /// Handles navigation changes to check for logout and clear session data.
+    /// Closes the nav menu whenever navigation occurs.
     /// </summary>
-    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    private async Task OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
     {
+
+        await CloseNavMenu(focusButton: false);
+
         if (NavigationManager.Uri.Contains("logout"))
         {
             // clear anything saved in the session storage
-            AppState.DeleteDatabrokerStatusCodeId().Wait(5000);
+            await AppState.DeleteDatabrokerStatusCodeId();
         }
     }
 
@@ -223,7 +227,7 @@
             await module.InvokeVoidAsync("makeAllOtherElementsNonInert");
 
             if (focusButton)
-            await navHamburgerButton.FocusAsync();
+                await navHamburgerButton.FocusAsync();
 
             StateHasChanged();
         }
