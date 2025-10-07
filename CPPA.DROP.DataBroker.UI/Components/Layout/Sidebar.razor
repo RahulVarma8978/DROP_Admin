@@ -17,10 +17,10 @@
 <div class="sidebar">
 
 
-    <div class="logo-container" role="button" title="Navigate to home" @onclick=@(() => NavigationManager.NavigateTo("/") ) >
-        <img class="image-container" src="/Images/CPPA lock.svg" alt="Lock Icon"/>
-        <div class="logo-text">DROP</div>
-    </div>
+    <a class="logo-container" href="/" aria-label="DROP Home" @onclick=@(() => NavigationManager.NavigateTo("/") ) >
+        <div class="image-container"/>
+        <div class="logo-text" aria-label="Logo Text DROP" inert>DROP</div>
+    </a>
 
 
 
