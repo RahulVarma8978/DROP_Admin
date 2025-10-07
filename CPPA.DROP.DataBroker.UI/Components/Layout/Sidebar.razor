@@ -151,6 +151,20 @@
         return false;
     }
 
+
+    public async Task OpenNavMenu()
+    {
+        if (module is not null)
+        {
+
+            menuVisible = "nav-visible";
+            await module.InvokeVoidAsync("makeAllOtherElementsInert");
+            // Focus the close button
+            await navExitButton.FocusAsync();
+
+        }
+    }
+
     // Checking if user logged out
     private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
     {
