@@ -48,7 +48,7 @@ export function handleResize(inDotNetRef) {
             // For simplicity I'll change the class here and not invoke the function in the component
             const navScrollable = document.querySelector('.nav-scrollable');
             if (navScrollable) {
-                dotNetRef.invokeMethodAsync('CloseNavMenu');
+                dotNetRef.invokeMethodAsync('CloseNavMenu', true);
             }
         }
     }
@@ -75,7 +75,7 @@ export function handleClicksOutside(inDotNetRef, event) {
             const withinBoundaries = event.composedPath().includes(target)
 
             if (!withinBoundaries) {
-                dotNetRef.invokeMethodAsync('CloseNavMenu');
+                dotNetRef.invokeMethodAsync('CloseNavMenu', true);
             } 
         }
     }
@@ -123,7 +123,7 @@ export function handleTabbingOut(inDotNetRef, event) {
     function handleFocusOut(event) {
 
         if (tabPressed) {
-            dotNetRef.invokeMethodAsync('CloseNavMenu');
+            dotNetRef.invokeMethodAsync('CloseNavMenu', true);
         }
     }
 
