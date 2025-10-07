@@ -260,7 +260,7 @@
                                           OnRemove="@(() => CancelAddPhone())">
                         <InputForms>
                             <div style="display: flex; width:80%">
-                                <div class="input-group">
+                                
                                     <CountryPhoneInput @bind-SelectedCountryCodeIso="@newPhone.PhoneCode"
                                                        PhoneNumber="@newPhone.PhoneNumber"
                                                        PhoneNumberChanged="@((newPhoneNumber) => OnNewPhoneNumberUpdated(newPhoneNumber))"
@@ -272,7 +272,7 @@
                                                placeholder="###-###-####"
                                                maxlength="10"
                                                class="form-control" />
-                                </div>
+                                
                             </div>
 
                             @if (IsNewPhoneDuplicate(newPhone.PhoneNumber))
@@ -1514,14 +1514,17 @@
 
         // Check if the new phone number duplicates any existing phone numbers
         var newPhoneValue = newPhone.PhoneNumber?.Trim();
+        var newFullPhoneValue = newPhone.GetFullPhoneNumber()?.Trim();
 
         var existingPhones = formDto.PhoneNumbers
             .Where(p => !string.IsNullOrWhiteSpace(p.PhoneNumber))
-            .Select(p => p.PhoneNumber?.Trim())
             .ToList();
 
         var isDuplicate = existingPhones.Any(existing =>
-            string.Equals(existing, newPhoneValue, StringComparison.OrdinalIgnoreCase));
+            string.Equals(existing.PhoneNumber?.Trim(), newPhoneValue, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(existing.GetFullPhoneNumber()?.Trim(), newPhoneValue, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(existing.PhoneNumber?.Trim(), newFullPhoneValue, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(existing.GetFullPhoneNumber()?.Trim(), newFullPhoneValue, StringComparison.OrdinalIgnoreCase));
 
         return !isDuplicate;
     }
@@ -1822,7 +1825,8 @@
         // Check against existing phones in Consumer
         var existingPhones = Consumer?.PhoneNumbers ?? new List<ConsumerPhoneDto>();
         return existingPhones.Any(p => !string.IsNullOrWhiteSpace(p.PhoneNumber) &&
-                                     p.PhoneNumber.Equals(phone, StringComparison.OrdinalIgnoreCase));
+                                     (p.PhoneNumber.Equals(phone, StringComparison.OrdinalIgnoreCase) ||
+                                      p.GetFullPhoneNumber().Equals(phone, StringComparison.OrdinalIgnoreCase)));
     }
     private bool IsNewMAIDDuplicate(string maid)
     {

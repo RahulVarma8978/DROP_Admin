@@ -1,18 +1,18 @@
 ﻿.btn-primary {
     background-color: #046B99;
     color: white;
-    padding: 18px 30px;
+    padding: 12px 30px;
     font-weight: 500;
     cursor: pointer;
     font-size: 1rem;
     min-width: 80px;
     margin-top:-10px;
-    margin-left:-83px;
+    margin-left:-93px;
     border-radius:0px;
 }
 .btn-secondary {
     color: black;
-    padding: 18px 30px;
+    padding: 12px 30px;
     font-weight: 500;
     border: 1px solid black;
     cursor: pointer;

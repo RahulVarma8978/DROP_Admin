@@ -340,11 +340,22 @@
 
     public async Task InitiateVerification(string channel, string contact)
     {
-        infoBeingVerified = contact;
+        // For phone verification, ensure we use the full phone number format
+        string contactToUse = contact;
+        if (channel == "phone" || channel == "voice")
+        {
+            var phoneTarget = FindTarget(channel, contact);
+            if (phoneTarget is ConsumerPhoneDto phone)
+            {
+                contactToUse = phone.GetFullPhoneNumber();
+            }
+        }
+
+        infoBeingVerified = contactToUse;
         isInfoBeingVerified = true;
         currentVerificationChannel = channel;
 
-        var target = FindTarget(channel, contact);
+        var target = FindTarget(channel, contactToUse);
         targetBeingVerified = target; // Store reference to the target object
 
         if (target is ConsumerEmailDto email)
@@ -358,7 +369,7 @@
 
         // Show consent modal first
         await consentModal!.SetChannel(channel);
-        await consentModal.SetContact(contact);
+        await consentModal.SetContact(contactToUse);
         await consentModal.ShowpopupAsync();
     }
 
