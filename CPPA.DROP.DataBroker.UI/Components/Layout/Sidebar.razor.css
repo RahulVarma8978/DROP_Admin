@@ -146,6 +146,9 @@
         padding: 0;
         height: 100%;
         width: 307px;
+
+        max-width: 85%;
+
         overflow-y: auto;
         background: var(--sidebar-gradient);
         z-index: 100;
