@@ -24,12 +24,17 @@
 
 
 
-    <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+    <button @ref=@navHamburgerButton type="button" title="Toggle Navigation menu" class="navbar-toggler" @onclick=@OpenNavMenu />
 
     <div class="nav-scrollable">
 
     <div class="nav-scrollable @menuVisible">
 
+        <div class="cppa-top-level-nav">
+
+            <button @ref=@navExitButton type="button" title="Close Navigation Menu" class="nav-menu-exit-button" @onclick=@CloseNavMenu />
+
+        </div>
 
         <AuthorizeView>
 
