@@ -77,6 +77,15 @@
 
 
 @code {
+
+    // JS module reference (Sidebar.razor.js)
+    private IJSObjectReference? module;
+    private DotNetObjectReference<Sidebar>? objRef;
+
+    // Element reference for the two buttons that control sidebar visibility in mobile view
+    private ElementReference navHamburgerButton;
+    private ElementReference navExitButton;
+
     public Guid? dataBrokerStatusCodeId { get; set; }
 
     // either empty or "nav-visible"
