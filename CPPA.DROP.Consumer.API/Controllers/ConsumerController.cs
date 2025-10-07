@@ -9,6 +9,7 @@ using CPPA.Infrastructure.Zendesk;
 using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.DTOs.Security;
+using CPPA.SharedKernel.DTOs.Zendesk;
 using CPPA.SharedKernel.Interfaces;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -1268,10 +1269,12 @@ namespace CPPA.DROP.Consumer.API.Controllers
                     LastName = complaintDto.ContactLastName,
                     Message = complaintDto.AdditionalInformation,
                     MiddleName = complaintDto.ContactMiddleName,
-                    Reason = Convert.ToString(complaintDto.ContactReasonId),
+                    Reason = GetComplaintReasonText(complaintDto.ContactReasonId),
                     Phone = complaintDto.ContactPhoneNumber,
                     Suffix = complaintDto.ContactSuffix,
-                    IsAppealFlow = false
+                    IsAppealFlow = false,
+                    Subtype=complaintDto.Category,
+                    SourceOfOrigination = "Consumer"
                 }, cancellationToken);
 
                 if (response.Success)
@@ -1299,6 +1302,25 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return StatusCode(500, new { message = "An error occurred while creating complaint", error = ex.Message });
             }
         }
+
+        private string GetComplaintReasonText(Guid? reasonId)
+        {
+            if (!reasonId.HasValue)
+                return "Other";
+
+            return reasonId.Value switch
+            {
+                var id when id == ComplaintReasonIds.Issueswithidentityverification => "Issues with identity verification",
+                var id when id == ComplaintReasonIds.Requestreviewofresidencydetermination => "Request review of residency determination",
+                var id when id == ComplaintReasonIds.Databrokerdidnotdeletemydata => "Data broker did not delete my data",
+                var id when id == ComplaintReasonIds.Issueswithrequest => "Issues with request",
+                var id when id == ComplaintReasonIds.Issueswithmydataprofile => "Issues with my data profile",
+                var id when id == ComplaintReasonIds.Feedbackandsuggestions => "Feedback and suggestions",
+                var id when id == ComplaintReasonIds.Other => "Other",
+                _ => "Other"
+            };
+        }
+
         [HttpGet("GetComplaintsByConsumerGuid")]
         public async Task<IActionResult> GetComplaintsByConsumerGuid([FromQuery] Guid consumerGuid, CancellationToken cancellationToken)
         {
@@ -1513,6 +1535,97 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 );
 
                 return StatusCode(500, new { message = "An error occurred while saving subscription email", error = ex.Message });
+            }
+        }
+        [HttpPut("SyncComplaintStatusWithZendesk")]
+        public async Task<IActionResult> SyncComplaintStatusWithZendesk([FromQuery] Guid complaintId, CancellationToken cancellationToken)
+        {
+            try
+            {
+                // Get the complaint
+                var query = new GetEntityByIdQuery<Complaint, ComplaintDto>(complaintId);
+                var complaint = await _mediator.Send(query, cancellationToken);
+
+                if (complaint == null)
+                {
+                    return NotFound(new { message = "Complaint not found" });
+                }
+
+                // Only check Zendesk if complaint is still pending approval
+                if (complaint.StatusId != ComplaintStatusIds.PendingApproval)
+                {
+                    return Ok(new { message = "Complaint status already resolved", currentStatus = complaint.StatusId });
+                }
+
+                if (string.IsNullOrEmpty(complaint.ZendeskTicketID))
+                {
+                    return BadRequest(new { message = "No Zendesk ticket ID found for this complaint" });
+                }
+
+                // Get ticket status from Zendesk
+                var zendeskResult = await _zendeskService.GetTicketStatusAsync(complaint.ZendeskTicketID, cancellationToken);
+
+                if (!zendeskResult.Success)
+                {
+                    // Check if it's a non-appeal status (which we should ignore)
+                    if (zendeskResult.Error?.Contains("non-appeal status") == true)
+                    {
+                        _logger.LogInformation("Ticket {TicketId} has non-appeal status, ignoring", complaint.ZendeskTicketID);
+                        return Ok(new { message = "Ticket has non-appeal status, no update needed", ticketId = complaint.ZendeskTicketID });
+                    }
+
+                    _logger.LogError("Failed to get Zendesk ticket status: {Error}", zendeskResult.Error);
+                    return StatusCode(500, new { message = "Failed to retrieve ticket status from Zendesk", error = zendeskResult.Error });
+                }
+
+                // Map Zendesk appeal status to complaint status
+                Guid newStatusId;
+                switch (zendeskResult.Data)
+                {
+                    case ZendeskAppealStatus.AppealApproved:
+                        newStatusId = ComplaintStatusIds.Approved;
+                        break;
+                    case ZendeskAppealStatus.AppealRejected:
+                        newStatusId = ComplaintStatusIds.Rejected;
+                        break;
+                    default:
+                        // This should never happen with only two enum values
+                        return StatusCode(500, new { message = "Invalid appeal status received from Zendesk", zendeskStatus = zendeskResult.Data.ToString() });
+                }
+
+                // Update complaint status
+                var updateCommand = new UpdateComplaintStatusCommand(complaintId, newStatusId);
+                var updateResult = await _mediator.Send(updateCommand, cancellationToken);
+
+                if (!updateResult)
+                {
+                    return StatusCode(500, new { message = "Failed to update complaint status" });
+                }
+
+                await _messageBusService.PublishAsync(
+                    message: $"ComplaintStatusSyncedWithZendesk|{_actor}",
+                    payload: new { ComplaintId = complaintId, OldStatus = ComplaintStatusIds.PendingApproval, NewStatus = newStatusId, ZendeskStatus = zendeskResult.Data.ToString() },
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+                return Ok(new
+                {
+                    message = "Complaint status updated successfully",
+                    newStatus = newStatusId,
+                    zendeskStatus = zendeskResult.Data.ToString()
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"SyncComplaintStatusWithZendesk failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"SyncComplaintStatusWithZendeskError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+                return StatusCode(500, new { message = "An error occurred while syncing complaint status", error = ex.Message });
             }
         }
     }
