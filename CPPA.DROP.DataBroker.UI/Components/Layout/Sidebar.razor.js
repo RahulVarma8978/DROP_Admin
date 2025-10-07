@@ -42,10 +42,6 @@ export function handleResize(inDotNetRef) {
         }
     }
     mediaQuery.addEventListener('change', handleMediaQueryChange);
-    // Cleanup function to remove the event listener when not needed
-    return () => {
-        mediaQuery.removeEventListener('change', handleMediaQueryChange);
-    };
 }
 
 
