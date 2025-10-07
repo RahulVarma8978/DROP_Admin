@@ -9,6 +9,8 @@
 @inject DataBrokerApiClient DataBrokerApiClient
 @inject ProtectedSessionStorage SessionStorage
 
+@implements IAsyncDisposable
+
 @rendermode InteractiveServer
 
 <div class="sidebar">
@@ -159,4 +161,24 @@
         }
     }
 
+
+
+
+    public async ValueTask DisposeAsync()
+    {
+        AppState.OnChange -= CheckDatabrokerStatus;
+        NavigationManager.LocationChanged -= OnLocationChanged;
+
+        if (module is not null)
+        {
+            try
+            {
+                await module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // SignalR circuit disconnected, don't need to do anything here
+            }
+        }
+    }
 }
