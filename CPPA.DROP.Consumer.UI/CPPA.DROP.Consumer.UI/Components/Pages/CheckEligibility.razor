@@ -7,7 +7,6 @@
 @using Microsoft.JSInterop
 @using CPPA.DROP.Consumer.UI.Components.Pages
 @using CPPA.DROP.Consumer.UI.Components
-@using CPPA.DROP.Consumer.UI.Components.Templates
 @using CPPA.DROP.Consumer.UI.Services
 @using CPPA.Domain.Entities.Consumer
 @using System.Security.Claims
@@ -119,62 +118,177 @@
 
 
 <!-- Login.gov Modal -->
-<StaticModal @ref="loginGovModal" 
-             Id="loginGovModal" 
-             Title="Learn more about Login.gov"
-             OnClose="CloseLoginGovModal">
-    <BodyContent>
-        <h4>What's Login.gov?</h4>
-        <p>Login.gov is used by many government agencies for identity verification. They're a trusted identification service provider. If you don't already have an account, you'll have to create one.</p>
-        <p>For more information on Login.gov, please visit the <a class="modal-link">Login.gov Help Center</a></p>
-    </BodyContent>
-</StaticModal>
+@if (showLoginGovModal)
+{
+    <div class="modal-overlay" @onclick="CloseLoginGovModal">
+        <div id="loginGovDialog"
+             class="modal-content"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="loginGovTitle"
+             aria-describedby="loginGovDesc"
+             tabindex="-1"
+             @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <h3 id="loginGovTitle">
+                    Learn more about
+                    <img src="Images/logingovimg.png" alt="LOGIN.GOV" style="height: 24px; vertical-align: middle; margin-left: 8px;" />
+                </h3>
+                <button type="button" class="btn-close" @onclick="CloseLoginGovModal" aria-label="Close dialog"></button>
+            </div>
+            <div class="modal-body" id="loginGovDesc">
+                <h4>What's Login.gov?</h4>
+                <p>Login.gov is used by many government agencies for identity verification. They're a trusted identification service provider. If you don't already have an account, you’ll have to create one.</p>
+                <p>
+                    For more information on Login.gov, please visit the
+                    <a class="modal-link" href="https://login.gov/help/" target="_blank" rel="noopener">Login.gov Help Center</a>
+                </p>
+            </div>
+        </div>
+    </div>
+}
 
 
 
 <!-- California Resident Modal -->
-<StaticModal @ref="californiaResidentModal" 
-             Id="californiaResidentModal" 
-             Title="California residency"
-             OnClose="CloseCaliforniaResidentModal">
-    <BodyContent>
-        <p>Generally, if you live in California, you're probably a California resident.</p>
-        <p>You're a resident if:</p>
-        <ul>
-            <li>Present in California for other than a temporary or transitory purpose.</li>
-            <li>Domiciled in California, but outside California for a temporary or transitory purpose.</li>
-        </ul>
-    </BodyContent>
-</StaticModal>
+@if (showCaliforniaResidentModal)
+{
+    <div class="modal-overlay" @onclick="CloseCaliforniaResidentModal">
+        <div id="californiaResidentDialog"
+             class="modal-content"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="californiaResidentTitle"
+             aria-describedby="californiaResidentDesc"
+             tabindex="-1"
+             @onclick:stopPropagation="true">
+
+            <div class="modal-header">
+                <h3 id="californiaResidentTitle">California residency</h3>
+                <button type="button"
+                        class="btn-close"
+                        aria-label="Close dialog"
+                        title="Close dialog"
+                        @onclick="CloseCaliforniaResidentModal">
+                </button>
+
+
+            </div>
+
+            <div class="modal-body" id="californiaResidentDesc">
+                <p>Generally, if you live in California, you're probably a California resident.</p>
+                <p>You're a resident if:</p>
+                <ul>
+                    <li>Present in California for other than a temporary or transitory purpose.</li>
+                    <li>Domiciled in California, but outside California for a temporary or transitory purpose.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+}
 
 
 
 <!-- Consent Modal -->
-<StaticModal @ref="consentModal" 
-             Id="consentModal" 
-             Title=""
-             OnClose="CloseConsentModal">
-    <BodyContent>
-        <p>The personal information you enter into the California Identity Gateway will only be used to verify you're' a California resident. This information won't be shared with DROP.</p>
-        <div class="consent-checkbox">
-            <input type="checkbox" id="consentCheckbox" @bind="consentChecked" class="consent-checkbox-input" />
-            <label for="consentCheckbox" class="consent-checkbox-label">
-                I consent to provide my personal information to the California Identity Gateway.
-            </label>
+@* @if (showConsentModal)
+{
+    <div class="modal-overlay" @onclick="CloseConsentModal">
+        <div id="consentDialog"
+             class="modal-content"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="consentTitle"
+             aria-describedby="consentDesc"
+             tabindex="-1"
+             @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <h3 id="consentTitle">Consent notice</h3>
+                <button type="button"
+                        class="btn-close"
+                        aria-label="Close dialog"
+                        title="Close dialog"
+                        @onclick="CloseConsentModal">
+                </button>
+            </div>
+            <div class="modal-body" id="consentDesc">
+                <p>The personal information you enter into the California Identity Gateway will only be used to verify you're a California resident. This information won't be shared with DROP.</p>
+                <div class="consent-checkbox">
+                    <input type="checkbox" id="consentCheckbox" @bind="consentChecked" class="consent-checkbox-input" />
+                    <label for="consentCheckbox" class="consent-checkbox-label">
+                        I consent to provide my personal information to the California Identity Gateway.
+                    </label>
+                </div>
+                <div class="text-danger small" style="display: @(showConsentError ? "block" : "none")">To continue, select the consent box</div>
+                <div class="modal-actions">
+                    <button class="btn btn-primary" @onclick="ContinueToGateway">
+                        Continue to Identity Gateway
+                    </button>
+                    <button class="btn btn-secondary" @onclick="CloseConsentModal">
+                        Cancel
+                    </button>
+                </div>
+            </div>
         </div>
-        <div class="text-danger small" style="display: @(showConsentError ? "block" : "none")">To continue, select the consent box</div>
-    </BodyContent>
-    <FooterContent>
-        <div class="modal-actions">
-            <button class="btn btn-primary" @onclick="ContinueToGateway">
-                Continue to Identity Gateway
-            </button>
-            <button class="btn btn-secondary" @onclick="CloseConsentModal">
-                Cancel
-            </button>
+    </div>
+} *@
+
+@if (showConsentModal)
+{
+    <div class="modal-overlay" @onclick="CloseConsentModal">
+        <div id="consentDialog"
+             class="modal-content"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="consentTitle"
+             aria-describedby="consentDesc"
+             tabindex="-1"
+             @onclick:stopPropagation="true"
+             @onkeydown="HandleConsentKeyDown">
+            <div class="modal-header">
+                <h3 id="consentTitle">Consent required</h3>
+                <button id="consentCloseBtn"
+                        type="button"
+                        class="btn-close"
+                        aria-label="Close dialog"
+                        title="Close dialog"
+                        @onclick="CloseConsentModal">
+                    <span aria-hidden="true"></span>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <p id="consentDesc">
+                    The personal information you enter into the California Identity Gateway will only be used to verify you’re a California resident. This information won’t be shared with DROP.
+                </p>
+
+                <div class="consent-checkbox">
+                    <input type="checkbox" id="consentCheckbox" @bind="consentChecked" class="consent-checkbox-input" />
+                    <label for="consentCheckbox" class="consent-checkbox-label">
+                        I consent to provide my personal information to the California Identity Gateway.
+                    </label>
+                </div>
+
+                <div class="text-danger small"
+                     role="alert"
+                     style="display: @(showConsentError ? "block" : "none")">
+                    To continue, select the consent box
+                </div>
+
+                <div class="modal-actions">
+                    <button id="consentPrimaryBtn"
+                            class="btn btn-primary"
+                            @onclick="ContinueToGateway"
+                            disabled="@(!consentChecked)">
+                        Continue to Identity Gateway
+                    </button>
+                    <button class="btn btn-secondary" @onclick="CloseConsentModal">
+                        Cancel
+                    </button>
+                </div>
+            </div>
         </div>
-    </FooterContent>
-</StaticModal>
+    </div>
+}
 
 
 
@@ -196,11 +310,6 @@
     private bool showConsentModal = false;
     private bool consentChecked = false;
     private bool showConsentError = false;
-
-    // Modal references
-    private StaticModal loginGovModal = default!;
-    private StaticModal californiaResidentModal = default!;
-    private StaticModal consentModal = default!;
 
     private record AuthOption(string Display, string ConfigSection);
     @using CPPA.DROP.Consumer.UI.Components.Pages
@@ -378,36 +487,110 @@
 
     // Modal methods
 
+    private ElementReference loginGovHelpButton;
+
     private async Task ShowLoginGovModal()
     {
-        await loginGovModal.ShowModalAsync();
+        showLoginGovModal = true;
+        StateHasChanged();
+        // Move keyboard focus into the dialog for assistive tech & keyboard users
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("eval", "document.getElementById('loginGovDialog')?.focus()");
+        }
+        catch { }
     }
 
     private async Task CloseLoginGovModal()
     {
-        await loginGovModal.HideModalAsync();
+        showLoginGovModal = false;
+        StateHasChanged();
+        // Return focus to the trigger
+        try
+        {
+            await loginGovHelpButton.FocusAsync();
+        }
+        catch { }
     }
+
+
+    private ElementReference californiaResidentLink;
 
     private async Task ShowCaliforniaResidentModal()
     {
-        await californiaResidentModal.ShowModalAsync();
+        showCaliforniaResidentModal = true;
+        StateHasChanged();
+
+        // Move focus to the dialog title so JAWS announces it
+        var js = @"
+        (function(){
+            var t = document.getElementById('californiaResidentTitle');
+            if (t) { t.setAttribute('tabindex','-1'); t.focus(); }
+        })();";
+        try { await JSRuntime.InvokeVoidAsync("eval", js); } catch { }
     }
 
-    private async Task CloseCaliforniaResidentModal()
+    private void CloseCaliforniaResidentModal()
     {
-        await californiaResidentModal.HideModalAsync();
+        showCaliforniaResidentModal = false;
+        StateHasChanged();
+
+        // Return focus to the trigger link
+        _ = JSRuntime.InvokeVoidAsync("eval", "document.querySelector('.california-link')?.focus()");
     }
+
 
     private async Task ShowConsentModal()
     {
-        consentChecked = false; // Reset consent check
-        showConsentError = false; // Hide error
-        await consentModal.ShowModalAsync();
+        showConsentModal = true;
+        consentChecked = false;
+        showConsentError = false;
+        StateHasChanged();
+
+        // Wait for render, then move focus in and trap it
+        await Task.Yield();
+
+        try
+        {
+            // Prefer a real control to speak (close button); fallback to dialog
+            await JSRuntime.InvokeVoidAsync("eval",
+                "document.getElementById('consentCloseBtn')?.focus()" +
+                "|| document.getElementById('consentDialog')?.focus()");
+        }
+        catch { }
+
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("dialogTrap.activate", "consentDialog");
+        }
+        catch { }
     }
+
 
     private async Task CloseConsentModal()
     {
-        await consentModal.HideModalAsync();
+        try { await JSRuntime.InvokeVoidAsync("dialogTrap.deactivate"); } catch { }
+
+        showConsentModal = false;
+        StateHasChanged();
+
+        // Restore focus to launcher
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("eval",
+                "document.getElementById('usePersonalInfoBtn')?.focus()");
+        }
+        catch { }
+    }
+
+
+
+    private void HandleConsentKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape" || e.Key == "Esc")
+        {
+            CloseConsentModal();
+        }
     }
 
 
@@ -415,7 +598,7 @@
     {
         if (consentChecked)
         {
-            await consentModal.HideModalAsync();
+            showConsentModal = false;
             await LoginUser(AuthOptions[0].ConfigSection);
         }
         else
