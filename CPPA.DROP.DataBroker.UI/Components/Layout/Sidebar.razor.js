@@ -1,11 +1,10 @@
-﻿
-
-
-// Other parent elements are the Header, Main Content, and Footer
-// Header class: "utlity-header"
-// Main Content class: "main-content"
-// Footer class: "global-footer"
-
+﻿/**
+ * Makes all other main layout elements (header, main content, footer) inert, disabling interaction for accessibility purposes.
+ * Elements affected:
+ *  - Header: class "utility-header"
+ *  - Main Content: class "main-content"
+ *  - Footer: class "global-footer"
+ */
 export function makeAllOtherElementsInert() {
     const header = document.querySelector('.utility-header');
     const mainContent = document.querySelector('.main-content');
@@ -16,6 +15,13 @@ export function makeAllOtherElementsInert() {
     if (footer) footer.inert = true;
 }
 
+/**
+ * Removes inert attribute from all other main layout elements, restoring their interactivity.
+ * Elements affected:
+ *  - Header: class "utility-header"
+ *  - Main Content: class "main-content"
+ *  - Footer: class "global-footer"
+ */
 export function makeAllOtherElementsNonInert() {
     const header = document.querySelector('.utility-header');
     const mainContent = document.querySelector('.main-content');
@@ -26,7 +32,12 @@ export function makeAllOtherElementsNonInert() {
     if (footer) footer.removeAttribute('inert');
 }
 
-// Close the nav menu when resizing the screen
+/**
+ * Handles closing the navigation menu when the screen is resized above a certain breakpoint.
+ * Registers a media query listener for min-width: 991px.
+ * If triggered, invokes the .NET method 'CloseNavMenu' via the provided reference.
+ * @param {any} inDotNetRef - Reference to the .NET object for invoking methods.
+ */
 export function handleResize(inDotNetRef) {
 
     var dotNetRef = inDotNetRef;    
@@ -44,15 +55,16 @@ export function handleResize(inDotNetRef) {
     mediaQuery.addEventListener('change', handleMediaQueryChange);
 }
 
-
-
-// method to detect clicks outside of the sidebar
-
+/**
+ * Detects clicks outside of the sidebar navigation.
+ * If the sidebar is visible and a click occurs outside its boundaries, invokes the .NET method 'CloseNavMenu'.
+ * @param {any} inDotNetRef - Reference to the .NET object for invoking methods.
+ * @param {Event} event - The event object (not used in this implementation).
+ */
 export function handleClicksOutside(inDotNetRef, event) {
 
     var dotNetRef = inDotNetRef;
     const target = document.querySelector('.nav-scrollable')
-
 
     function handleClick(event) {
 
@@ -71,11 +83,15 @@ export function handleClicksOutside(inDotNetRef, event) {
     document.addEventListener('click', handleClick)
 }
 
-
-
+/**
+ * Handles closing the navigation menu when tabbing out of the last navigation link in the sidebar.
+ * Tracks Tab key presses and listens for focusout events on the last navigation link.
+ * If Tab is pressed and focus leaves the last link, invokes the .NET method 'CloseNavMenu'.
+ * @param {any} inDotNetRef - Reference to the .NET object for invoking methods.
+ * @param {Event} event - The event object (not used in this implementation).
+ */
 export function handleTabbingOut(inDotNetRef, event) {
     var dotNetRef = inDotNetRef;
-
 
     // tracking if Tab key is pressed
     var tabPressed = false;
@@ -93,7 +109,6 @@ export function handleTabbingOut(inDotNetRef, event) {
             tabPressed = false;
         }
     });
-
 
     const parent = document.querySelector('.nav-scrollable');
     // just to be safe, but this is being called after render from blazor so these elements should be there
