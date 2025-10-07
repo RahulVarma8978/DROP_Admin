@@ -22,16 +22,25 @@ namespace CPPA.Application.Common.CQRS.DataDownload
 
         public async Task<DataBrokerKeyDto?> Handle(ValidateApiKeyQuery request, CancellationToken cancellationToken)
         {
+            var excludedStatusIds = new Guid[]
+                {
+                    DataBrokerStatusIds.Inactive,
+                    DataBrokerStatusIds.PendingApproval,
+                    DataBrokerStatusIds.Suspended
+                };
+
             var query = await _apiKeyRepository.GetQueryable();
-            query = query.Include(e => e.DataBrokerKeyPreferences)
-                        .Include(e => e.DataBroker).AsNoTracking();
+            query = query.Include(e => e.DataBroker);
 
             var todaysDate = DateTime.UtcNow;
             var dataBrokerKey = query.Where(b => b.BrokerKey == request.ApiKey
-                && b.StartDate.Date <= todaysDate.Date && b.EndDate.Date >= todaysDate.Date
-                //&& (b.DataBroker.StatusCodeId == DataBrokerStatusIds.Paid) //TODO: update the allowed statuses based on the requirements
+                && b.StartDate <= todaysDate && b.EndDate == null && !excludedStatusIds.Contains(b.DataBroker.StatusCodeId)
                 ).OrderByDescending(k => k.CreatedAt).FirstOrDefault();
 
+            if (dataBrokerKey is null)
+            {
+                return null;
+            }
             var dataBrokerKeyDto = _mapper.Map<DataBrokerKeyDto>(dataBrokerKey);
 
             var query2 = await _paymentRepository.GetQueryable();
