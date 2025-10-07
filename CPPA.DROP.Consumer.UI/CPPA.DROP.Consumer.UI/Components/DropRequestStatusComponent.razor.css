@@ -74,12 +74,13 @@
 }
 
 .status-dot {
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
     border-radius: 2px;
     margin-right: 12px;
-    flex-shrink: 0;
     border: 1px solid #ddd;
+    display: inline-block;
+    vertical-align: middle;
 }
 
 .status-pending-for-submission {

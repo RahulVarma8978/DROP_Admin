@@ -405,6 +405,28 @@ namespace CPPA.DROP.Consumer.UI.Services
                 throw new HttpRequestException($"Error getting complaints: {ex.Message}");
             }
         }
+        public async Task<object?> SyncComplaintStatusWithZendeskAsync(Guid complaintId)
+        {
+            try
+            {
+                var response = await SendRequestAsync<string>(HttpMethod.Put, $"Consumer/SyncComplaintStatusWithZendesk?complaintId={complaintId}", null);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (!string.IsNullOrEmpty(result))
+                    {
+                        return await response.Content.ReadFromJsonAsync<object>();
+                    }
+                }
+
+                throw new HttpRequestException($"Error syncing complaint status: {response.ReasonPhrase}");
+            }
+            catch (Exception ex)
+            {
+                throw new HttpRequestException($"Error syncing complaint status: {ex.Message}");
+            }
+        }
         public async Task<DataBrokerDeletionStatusCountDto> GetDataBrokerDeletionStatuses(Guid requestId, CancellationToken cancellationToken = default)
         {
             //var client = _httpClientFactory.CreateClient("ConsumerApi");

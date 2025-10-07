@@ -146,7 +146,7 @@ builder.Services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
     })
     .EnableTokenAcquisitionToCallDownstreamApi(new[] { builder.Configuration["Api:Scopes"] })
     .AddDownstreamApi("DataBrokerApi", builder.Configuration.GetSection("Api"))
-    .AddInMemoryTokenCaches();
+    .AddDistributedTokenCaches();
 
 builder.Services.AddAuthorization(options =>
 {

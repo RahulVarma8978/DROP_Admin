@@ -64,7 +64,7 @@
                     <img src="Images/logingovimg.png" alt="LOGIN.GOV" style="height: 20px; vertical-align: middle;" />
                     <button type="button"
                             class="btn btn-link p-0 align-baseline ms-1"
-                            aria-label="Learn more about Login.gov"
+                            aria-label="Learn more about Login.gov, Dialog open"
                             aria-haspopup="dialog"
                             aria-controls="loginGovDialog"
                             aria-expanded="@showLoginGovModal"
@@ -72,8 +72,10 @@
                             @onclick="ShowLoginGovModal">
                         <span aria-hidden="true"
                               style="display:inline-flex;align-items:center;justify-content:center;
-             width:1.25em;height:1.25em;border-radius:50%;
-             border:2px solid currentColor;line-height:1;font-weight:700;">
+            width:1.25em;height:1.25em;border-radius:50%;
+            border:2px solid #003366;
+            color:#003366;
+            line-height:1;font-weight:700;">
                             ?
                         </span>
 
@@ -250,7 +252,7 @@
                         aria-label="Close dialog"
                         title="Close dialog"
                         @onclick="CloseConsentModal">
-                    <span aria-hidden="true">×</span>
+                    <span aria-hidden="true"></span>
                 </button>
             </div>
 
@@ -446,7 +448,26 @@
             {
                 var complaint = await ConsumerApiClient.GetComplaintsByConsumerGuidAsync(consumerGuid.Value);
 
-                return complaint != null && complaint.StatusId == ComplaintStatusIds.Approved;
+                if (complaint != null)
+                {
+                    // If complaint exists and is still pending, sync with Zendesk to get latest status
+                    if (complaint.StatusId == ComplaintStatusIds.PendingApproval)
+                    {
+                        try
+                        {
+                            await ConsumerApiClient.SyncComplaintStatusWithZendeskAsync(complaint.Id);
+                            // Refresh the complaint data after sync
+                            complaint = await ConsumerApiClient.GetComplaintsByConsumerGuidAsync(consumerGuid.Value);
+                        }
+                        catch (Exception syncEx)
+                        {
+                            Console.WriteLine($"Error syncing with Zendesk: {syncEx.Message}");
+                            // Continue with existing complaint data if sync fails
+                        }
+                    }
+
+                    return complaint.StatusId == ComplaintStatusIds.Approved;
+                }
             }
 
             return false;

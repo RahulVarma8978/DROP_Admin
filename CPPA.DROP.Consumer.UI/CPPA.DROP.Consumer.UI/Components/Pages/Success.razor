@@ -39,7 +39,7 @@
     {
         <div class="drop-id-section">
             <p>Your DROP ID is <strong>@requestId.ToString("D").ToUpperInvariant()</strong></p>
-            <p>You can use this ID to check your <a class="link">DROP status</a>. Be sure to keep this number.</p>
+            <p>You can use this ID to check your <a class="link" href="/dropstatus">DROP status</a>. Be sure to keep this number.</p>
         </div>
     }
     <div class="action-buttons">
@@ -49,16 +49,21 @@
     </div>
     <div class="whats-next-section">
         <h3>What's next?</h3>
-        <p>After you submit your request,here what happens:</p>
+        <p>After you submit your request,here's what happens:</p>
         <ul class="next-steps-list">
             <li>Data brokers process your deletion request within 45 days, beginning August 1, 2026.</li>
             <li>You can check your DROP status to see if your data was deleted.</li>
             <li>You can add more information about yourself anytime. New data can take up to 90 days to process.</li>
-            <li>You can review the <a class="link">DROP website</a> for resources.</li>
+            <li>
+                You can review the
+                <a class="link" href="" target="_blank" rel="noopener">
+                    DROP website
+                </a> for resources.
+            </li>
         </ul>
     </div>
     <div class="reminder-section">
-        <p><strong>Reminder:</strong>Each time you use DROP, you must use the same method to verify you’re a <br /> California resident. Example: If you used Login.gov, then you must always use Login.gov.</p>
+        <p><strong>Reminder: </strong>Each time you use DROP, you must use the same method to verify you’re a <br /> California resident. Example: If you used Login.gov, then you must always use Login.gov.</p>
     </div>
     <div class="confirmation-section">
         <h3>Confirmation</h3>
@@ -102,7 +107,7 @@
 
             @if (showErrorMessage)
             {
-                <div class="text-danger small mt-2">
+                <div class="text-danger small mt-2" style="color:#b00020">
                     @errorMessage
                 </div>
             }
@@ -132,6 +137,9 @@
                 <img src="@emojiSrc"
                      alt="Rating @ratingValue"
                      class="rating-emoji @(isSelected ? "selected" : "")"
+                     role="button"
+                     tabindex="0"
+                     aria-label="Rate @ratingValue out of 5"
                      @onclick="() => SelectRating(ratingValue)"
                      style="cursor: pointer; width: 50px; height: 50px; margin: 0 10px;" />
             }
