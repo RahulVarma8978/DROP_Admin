@@ -95,10 +95,26 @@
     {
         AppState.OnChange += CheckDatabrokerStatus;
         NavigationManager.LocationChanged += OnLocationChanged;
+
+        objRef = DotNetObjectReference.Create(this);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+
+        if (firstRender)
+        {
+            module = await JS.InvokeAsync<IJSObjectReference>("import", "./Components/Layout/Sidebar.razor.js");
+
+            if (module is not null)
+            {
+                await module.InvokeVoidAsync("handleResize", objRef);
+                await module.InvokeVoidAsync("handleClicksOutside", objRef);
+                await module.InvokeVoidAsync("handleTabbingOut", objRef);
+            }
+        }
+
+
         var loadedDataBrokerGuid = await AppState.GetDatabrokerStatusCodeId();
 
         if (loadedDataBrokerGuid != null)
