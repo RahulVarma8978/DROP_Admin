@@ -1,5 +1,23 @@
 ﻿
 
+/**
+ * Sidebar.razor.css
+ * 
+ * This stylesheet defines the layout and styles for the sidebar component, including responsive behavior,
+ * navigation menu toggles, navigation links, logo containers, and overlay effects for mobile navigation.
+ * 
+ * Key Sections:
+ * - Main Sidebar container: Styles for sidebar positioning and appearance on desktop and mobile.
+ * - Nav Menu Toggle Buttons: Styles for hamburger and exit buttons for mobile navigation.
+ * - Navigation containers and links: Styles for navigation items, active states, and scrollable containers.
+ * - Logo containers: Styles for the logo and lock icon.
+ * - Overlay: Styles for the background overlay when the mobile menu is open.
+ * 
+ * Responsive breakpoints:
+ * - max-width: 990.98px (mobile/tablet)
+ * - min-width: 991px (desktop)
+ */
+
 /* -------------------------------------- Main Sidebar container -------------------------------------------------- */
 
 .sidebar {
@@ -29,7 +47,7 @@
 }
 
 
-/* --------------------------------------NAV MENU TOGGLE BUTTONS-------------------------------------------------- */
+/* -------------------------------------- Nav Menu Toggle Buttons -------------------------------------------------- */
 
 /* navbar toggler button */
 
