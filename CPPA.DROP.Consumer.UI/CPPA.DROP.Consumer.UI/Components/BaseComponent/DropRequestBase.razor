@@ -369,8 +369,8 @@
         channel switch
         {
             "email" => Emails.FirstOrDefault(e => e.Email == contact),
-            "phone" => Phones.FirstOrDefault(p => p.PhoneNumber == contact),
-            "voice" => Phones.FirstOrDefault(p => p.PhoneNumber == contact),
+            "phone" => Phones.FirstOrDefault(p => p.PhoneNumber == contact || p.GetFullPhoneNumber() == contact),
+            "voice" => Phones.FirstOrDefault(p => p.PhoneNumber == contact || p.GetFullPhoneNumber() == contact),
             _ => null
         };
 
