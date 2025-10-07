@@ -1,26 +1,25 @@
 ﻿
 
+/* -------------------------------------- Main Sidebar container -------------------------------------------------- */
+
 .sidebar {
     background: var(--sidebar-gradient);
 }
 
-
-@media (max-width: 640.98px) {
-
-
+@media (max-width: 990.98px) {
     .sidebar {
         margin-top: 0px;
-        z-index: 10;
+        z-index: 100;
         background: var(--sidebar-gradient);
     }
 }
 
-@media (min-width: 641px) {
+@media (min-width: 991px) {
 
     .sidebar {
         width: 250px;
         height: 100%;
-        position: sticky;
+        position: sticky; /* sticky allows for the menu to scroll with the user */
         top: 0px;
         padding-top: 24px;
         padding-bottom: 24px;
@@ -30,29 +29,41 @@
 }
 
 
+/* --------------------------------------NAV MENU TOGGLE BUTTONS-------------------------------------------------- */
+
+/* navbar toggler button */
+
 .navbar-toggler {
-    appearance: none;
-    cursor: pointer;
-    width: 3.5rem;
-    height: 2.5rem;
-    color: white;
+    width: 22px;
+    height: 18px;
     position: absolute;
     top: 0.5rem;
     right: 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.55%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") no-repeat center/1.75rem rgba(255, 255, 255, 0.1);
-}
-
-.navbar-toggler:checked {
-    background-color: rgba(255, 255, 255, 0.5);
+    background-image: url(/Images/NavMenu-Hamburger-Icon.svg);
+    background-repeat: no-repeat; /* prevents the svg from repeating if the container's aspect ratio isn't exactly the same */
 }
 
 
-.cppa-nav-item {
-    font-size: 18px;
-    font-weight: 400;
-    margin-bottom: 16px;
+@media (min-width: 991px) {
+    .navbar-toggler {
+        display: none;
+    }
 }
+
+
+/* close button when mobile nav menu is open */
+.nav-menu-exit-button {
+    width: 17px;
+    height: 16px;
+    border: none;
+    margin-right: 12px;
+    background-color: transparent;
+    background-image: url(/Images/NavMenu-Exit-Icon.svg);
+    background-repeat: no-repeat; /* prevents the svg from repeating if the container's aspect ratio isn't exactly the same */
+}
+
+
+/* ------------------------------ Containers for all links (nav-scrollable), specific nav item (cppa-nav-item), and each individual nav link (nav-link) ----------------------------------------- */
 
 .cppa-nav-item ::deep .nav-link {
     color: #d7d7d7;
@@ -64,27 +75,23 @@
     text-decoration-line: none;
 }
 
+.cppa-nav-item ::deep .nav-link {
+    padding-left: 16px;
+}
+
 .cppa-nav-item ::deep .nav-link:hover {
     background: rgba(217,217,217,0.30);
 }
 
 .cppa-nav-item ::deep a.active {
     background: rgba(217,217,217,0.30);
-    border-left: 3px solid var(--oceanside-p1); /* oceanside highlight */
-}
-
-.nav-scrollable {
-    display: none;
 }
 
 .navbar-toggler:checked ~ .nav-scrollable {
     display: block;
 }
 
-@media (min-width: 641px) {
-    .navbar-toggler {
-        display: none;
-    }
+@media (min-width: 991px) {
 
     .nav-scrollable {
         display: block;
@@ -93,27 +100,94 @@
         padding-bottom: 48px;
         overflow-y: auto;
     }
+
+    /* top level nav is the element on the top of the mobile menu that contains the close button */
+    /* display none here since we don't want it on the desktop view of the sidebar */
+    .cppa-top-level-nav {
+        display: none;
+    }
+
+    .cppa-nav-item {
+        margin-bottom: 16px;
+        font-size: 18px;
+        font-weight: 400;
+    }
+
+    .cppa-nav-item ::deep a.active {
+        border-left: 3px solid var(--oceanside-p1); /* oceanside highlight */
+    }
 }
 
-.cppa-nav-item ::deep .nav-link {
-    padding-left: 16px;
+
+@media (max-width: 990.98px) {
+    .nav-scrollable {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        margin-right: 0;
+        padding: 0;
+        height: 100%;
+        width: 307px;
+        overflow-y: auto;
+        background: var(--sidebar-gradient);
+        z-index: 100;
+    }
+
+    .nav-visible {
+        opacity: 1;
+        right: 0;
+    }
+
+    .nav-invisible {
+        display: none;
+    }
+
+    .cppa-top-level-nav {
+        height: 53px;
+        width: 100%;
+        display: flex;
+        justify-content: end;
+        align-items: center;
+        border-bottom: 1px solid var(--gray-200,#d4d4d7);
+    }
+
+    .cppa-nav-item {
+        margin-bottom: 0px;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 32px;
+        border-bottom: 1px solid var(--gray-200,#d4d4d7);
+    }
+
+    .nav-link {
+        height: 56px;
+        width: 100%;
+    }
 }
 
 
 
-/* Containers for DROP Lock Icon and text */
+
+
+
+/*------------------------------------------------------------ Containers for DROP Lock Icon and text ---------------------------------------------------------------------*/
 
 
 .logo-container {
     height: 48px;
-    width: 180px;
-    display: flex;
+    width: 190px; /* Width adjusted +10px from the wireframe to fit both the image and the DROP text, since the image contains the vertical line as well */
+    display: flex; /* flex allows for the image and DROP text to be side by side */
+    cursor: pointer;
+    text-decoration: none; /* Underlining not needed for the logo (using an anchor tag) */
 }
 
 .image-container {
-    padding-right: 5px; /* Adding right padding because the Image also includes the vertical line */
+    margin-right: 5px; /* Adding right margin because the Image also includes the vertical line */
     position: relative; /* Position relative + top to align the image and line with the DROP text */
-    top: 2px;
+    top: 3.5px;
+    width: 48px;
+    height: 47px;
+    background-image: url(/Images/CPPA-lock.svg);
 }
 
 .logo-text {
@@ -124,10 +198,11 @@
 }
 
 
-@media (max-width: 640.98px) {
+@media (max-width: 990.98px) {
     .image-container {
         width: 32px;
         height: 32px;
+        top: 2px;
     }
 
     .logo-text {
@@ -138,9 +213,28 @@
     .cppa-nav-item:first-of-type {
         padding-top: 1rem;
     }
+}
 
-    .cppa-nav-item ::deep .nav-link {
-        width: 40%;
-        padding: 15px;
-    }
+
+/*------------------------------------------------------------ overlay when menu is opened ---------------------------------------------------------------------*/
+
+.menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 50;
+}
+
+
+.menu-overlay.nav-visible {
+    display: block;
+    opacity: 1;
+}
+
+.menu-overlay.nav-invisible {
+    display: none;
+    opacity: 0;
 }
