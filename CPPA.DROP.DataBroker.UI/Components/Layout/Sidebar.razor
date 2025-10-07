@@ -127,6 +127,16 @@
         }
     }
 
+    // Checking if user logged out
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        if (NavigationManager.Uri.Contains("logout"))
+        {
+            // clear anything saved in the session storage
+            AppState.DeleteDatabrokerStatusCodeId().Wait(5000);
+        }
+    }
+
 
     protected void CheckDatabrokerStatus()
     {
