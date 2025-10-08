@@ -13,7 +13,7 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public Guid DataBrokerId { get; set; }
         public string? BrokerKey { get; set; }
         public DateTime StartDate { get; set; }
-        public DateTime EndDate { get; set; }
+        public DateTime? EndDate { get; set; }
         public Guid StatusCodeId { get; set; }
 
         public string CreatedBy { get; set; } = null!;
@@ -28,13 +28,13 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
 
     public class DataBrokerKeyCreateDto
     {
-        public Guid Id { get; set; }
+        public Guid? Id { get; set; }
         public Guid DataBrokerId { get; set; }
         public string? BrokerKey { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
         public Guid? StatusCodeId { get; set; }
 
-        public List<DataBrokerKeyPreferenceDto> DataBrokerKeyPreferences { get; set; } = new List<DataBrokerKeyPreferenceDto>();
+        public List<DataBrokerKeyPreferenceDto>? DataBrokerKeyPreferences { get; set; } = new List<DataBrokerKeyPreferenceDto>();
     }
 }
