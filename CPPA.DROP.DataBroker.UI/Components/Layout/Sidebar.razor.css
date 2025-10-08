@@ -83,6 +83,14 @@
 
 /* ------------------------------ Containers for all links (nav-scrollable), specific nav item (cppa-nav-item), and each individual nav link (nav-link) ----------------------------------------- */
 
+
+/* remove all styling from the ul element */
+.nav-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
 .cppa-nav-item ::deep .nav-link {
     color: #d7d7d7;
     height: 3rem;
