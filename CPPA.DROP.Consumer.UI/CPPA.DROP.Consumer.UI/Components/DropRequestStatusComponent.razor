@@ -13,8 +13,8 @@
         <div class="status-header">
             <h3>Status</h3>
             <h5 class="status-submitted">
-                <span class="status-indicator @GetStatusClass(CurrentDropRequestStatusId)"></span>
-                @CurrentDropRequestStatus: @(DropRequestDate)
+                <span class="status-dot" style="background-color: @GetSingleStatusColor(deletionStatusData?.DropStatus)"></span>
+                <span>@(deletionStatusData?.DropStatus): @(DropRequestDate)</span>
             </h5>
         </div>
         <div class="status-circle">
@@ -177,7 +177,7 @@
                 }
             </div>
             <div class="popup-footer">
-                    <a class="link" style="cursor:pointer" @onclick="CloseDeletedModal">Close</a>
+                <a class="link" style="cursor:pointer" @onclick="CloseDeletedModal">Close</a>
             </div>
         </div>
     </div>
@@ -231,8 +231,8 @@
                                     var status = GetCurrentPageItems()[i];
                                     var rowClass = i % 2 == 0 ? "table-row-white" : "table-row-gray";
                                     <tr class="@rowClass" style="align-items:center">
-                                        <td class="py-2" >@status.DataBrokerName</td>
-                                        <td class="py-2" >
+                                        <td class="py-2">@status.DataBrokerName</td>
+                                        <td class="py-2">
                                             <span class="status-indicator status-opted-out"></span>
                                             Opted-out
                                         </td>
@@ -648,7 +648,7 @@
             <div class="popup-header">
                 <h3>Pending</h3>
             </div>
-            
+
             <div class="popup-body">
                 <p>These data brokers haven't processed your deletion request yet. Under the law, data brokers have 45 days to delete your data after they receive your request.</p>
 
@@ -870,8 +870,6 @@
     public EventCallback<bool> IsVisibleSatatusChanged { get; set; }
 
     private string DropRequestDate { get; set; } = string.Empty;
-    private string CurrentDropRequestStatus { get; set; } = string.Empty;
-    private string CurrentDropRequestStatusId { get; set; } = string.Empty;
     private int TotalDataBrokers { get; set; }
     private List<StatusCountDto> StatusCounts { get; set; } = new();
     private List<Donutchartcomponent.DonutChartData> DonutChartData { get; set; } = new();
@@ -956,10 +954,6 @@
                 errorMessage = "No drop request found for the consumer.";
                 return;
             }
-
-            // Store the main drop request status (above circle)
-            CurrentDropRequestStatusId = dropRequest.DropRequestStatusId.ToString();
-            CurrentDropRequestStatus = GetDropRequestStatusLabel(dropRequest.DropRequestStatusId.ToString());
 
             // Format date to MM/dd/yyyy
             if (DateTime.TryParse(dropRequest.CreatedAt.ToString(), out var parsedDate))
@@ -1148,23 +1142,18 @@
         return "";
     }
 
-    private string GetDropRequestStatusLabel(string statusId)
+    private string GetSingleStatusColor(string? dropStatus)
     {
-        // For main status (above donut chart) - use DropRequestStatusIds
-        if (statusId == DropRequestStatusIds.PendingforSubmission.ToString())
-            return "Pending for submission";
-        if (statusId == DropRequestStatusIds.PostedByConsumer.ToString())
-            return "Posted by consumer";
-        if (statusId == DropRequestStatusIds.PulledByDataBroker.ToString())
-            return "Pulled by databroker";
-        if (statusId == DropRequestStatusIds.AcknowledgedByDataBroker.ToString())
-            return "Acknowledged by databroker";
-        if (statusId == DropRequestStatusIds.CompletedByDataBroker.ToString())
-            return "Completed by databroker";
-        if (statusId == DropRequestStatusIds.WithDrawByConsumer.ToString())
-            return "Withdraw by consumer";
 
-        return "";
+        return dropStatus switch
+        {
+            "Deleted" => "#88B8CE",        // Light blue - matches StatusColorMapping
+            "Opted Out" => "#143554",      // Dark blue - matches StatusColorMapping
+            "Exempted" => "#046899",       // Medium blue - matches StatusColorMapping
+            "Not Found" => "#FDB81D",      // Yellow - matches StatusColorMapping
+            "Pending" => "#BCBBC1",        // Grey - matches StatusColorMapping
+            _ => "#BCBBC1"                 // Default grey
+        };
     }
 
     private void ShowStatusTooltip()

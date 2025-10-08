@@ -8,62 +8,75 @@
 @inject AppState AppState
 @inject DataBrokerApiClient DataBrokerApiClient
 @inject ProtectedSessionStorage SessionStorage
+@inject IJSRuntime JS
+
+@implements IAsyncDisposable
 
 @rendermode InteractiveServer
 
+@* 
+    Sidebar.razor
+    This component renders the sidebar navigation for the DROP application.
+    It provides navigation links based on the user's authentication and DataBroker status.
+    The sidebar supports mobile navigation toggling and accessibility features.
+    JS interop is used for handling resize, clicks outside, and tabbing out for accessibility.
+    The sidebar visibility is managed via menuVisible property.
+*@
+
 <div class="sidebar">
 
-    <div class="ps-3 navbar navbar-dark">
-        <div class="container-fluid">
-            <div class="logo-container" style="cursor: pointer;">
-                <img src="/Images/CPPA lock.svg" alt="Lock Icon" class="lock-icon" />
-                <span class="logo-text">DROP</span>
-            </div>
+    @* Logo and Home navigation *@
+    <a class="logo-container" href="/" aria-label="DROP Home" @onclick=@(() => NavigationManager.NavigateTo("/") ) >
+        <img class="image-container" src="/Images/CPPA-lock.svg" aria-label="Drop Home Lock Logo" alt="DROP Home Lock Logo"/>
+        <div class="logo-text" aria-label="Logo Text DROP" inert>DROP</div>
+    </a>
+
+    @* Hamburger button for opening sidebar in mobile view *@
+    <button @ref=@navHamburgerButton type="button" title="Toggle Navigation menu" class="navbar-toggler" @onclick=@OpenNavMenu />
+
+    @* Overlay for menu visibility *@
+    <div class="menu-overlay @menuVisible" />
+
+    @* Scrollable navigation area *@
+    <div class="nav-scrollable @menuVisible">
+
+        <div class="cppa-top-level-nav">
+            @* Exit button for closing sidebar in mobile view *@
+            <button @ref=@navExitButton type="button" title="Close Navigation Menu" class="nav-menu-exit-button" @onclick=@(async () => await CloseNavMenu(true) )/>
         </div>
-    </div>
-
-    <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
-
-    <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-
-
 
         <AuthorizeView>
-
             @* TODO: Ideally we'd have a role we could use directly in Authorize attributes *@
             <Authorized>
-
-
+                @* Home navigation visible if DataBroker status is set *@
                 @if (dataBrokerStatusCodeId != null)
                 {
-                    <div class="cppa-nav-item px-3">
+                    <div class="cppa-nav-item">
                         <NavLink class="nav-link" href="/Dashboard" Match="NavLinkMatch.All">
                             <span aria-hidden="true"></span> Home
                         </NavLink>
                     </div>
                 }
 
-                @* <nav class="flex-column"> *@
+                @* Registration and Payments navigation if allowed by DataBroker status *@
                 @if (CanUseAnnualRegistrationForm())
                 {
-
-                    <div class="cppa-nav-item px-3">
+                    <div class="cppa-nav-item">
                         <NavLink class="nav-link" href="/AnnualRegistration" Match="NavLinkMatch.All">
                             <span aria-hidden="true"></span> Registration
                         </NavLink>
                     </div>
-                    <div class="cppa-nav-item px-3">
+                    <div class="cppa-nav-item">
                         <NavLink class="nav-link" href="/paymenthistory" Match="NavLinkMatch.All">
                             <span aria-hidden="true"></span> Payments
                         </NavLink>
                     </div>
                 }
-
             </Authorized>
         </AuthorizeView>
 
-
-        <div class="cppa-nav-item px-3">
+        @* Exit navigation always visible *@
+        <div class="cppa-nav-item">
             <NavLink class="nav-link" href="/logout" Match="NavLinkMatch.All">
                 <span aria-hidden="true"></span> Exit DROP
             </NavLink>
@@ -72,21 +85,68 @@
     </div>
 </div>
 
-
-
-
-
 @code {
+
+    /// <summary>
+    /// JS module reference for Sidebar.razor.js interop.
+    /// </summary>
+    private IJSObjectReference? module;
+
+    /// <summary>
+    /// DotNetObjectReference for JS interop callbacks.
+    /// </summary>
+    private DotNetObjectReference<Sidebar>? objRef;
+
+    /// <summary>
+    /// Element reference for hamburger button (open sidebar).
+    /// </summary>
+    private ElementReference navHamburgerButton;
+
+    /// <summary>
+    /// Element reference for exit button (close sidebar).
+    /// </summary>
+    private ElementReference navExitButton;
+
+    /// <summary>
+    /// The current DataBroker status code Guid.
+    /// </summary>
     public Guid? dataBrokerStatusCodeId { get; set; }
 
+    /// <summary>
+    /// Sidebar menu visibility state ("nav-visible" or "nav-invisible").
+    /// </summary>
+    public string menuVisible { get; set; } = "nav-invisible";
+
+    /// <summary>
+    /// Initializes the component, subscribes to AppState and navigation events, and sets up JS interop.
+    /// </summary>
     protected override async Task OnInitializedAsync()
     {
         AppState.OnChange += CheckDatabrokerStatus;
-        NavigationManager.LocationChanged += OnLocationChanged;
+        NavigationManager.LocationChanged += async (sender, args) => await OnLocationChanged(sender, args);
+
+        objRef = DotNetObjectReference.Create(this);
     }
 
+    /// <summary>
+    /// Handles first render to import JS module and set up event handlers.
+    /// Loads DataBroker status from AppState.
+    /// </summary>
+    /// <param name="firstRender">True if this is the first render.</param>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            module = await JS.InvokeAsync<IJSObjectReference>("import", "./Components/Layout/Sidebar.razor.js");
+
+            if (module is not null)
+            {
+                await module.InvokeVoidAsync("handleResize", objRef);
+                await module.InvokeVoidAsync("handleClicksOutside", objRef);
+                await module.InvokeVoidAsync("handleTabbingOut", objRef);
+            }
+        }
+
         var loadedDataBrokerGuid = await AppState.GetDatabrokerStatusCodeId();
 
         if (loadedDataBrokerGuid != null)
@@ -96,17 +156,34 @@
         }
     }
 
+    /// <summary>
+    /// Handles navigation changes to check for logout and clear session data.
+    /// Closes the nav menu whenever navigation occurs.
+    /// </summary>
+    private async Task OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
 
+        await CloseNavMenu(focusButton: false);
+
+        if (NavigationManager.Uri.Contains("logout"))
+        {
+            // clear anything saved in the session storage
+            await AppState.DeleteDatabrokerStatusCodeId();
+        }
+    }
+
+    /// <summary>
+    /// Invokes StateHasChanged when DataBroker status changes.
+    /// </summary>
     protected void CheckDatabrokerStatus()
     {
         InvokeAsync(StateHasChanged);
     }
 
-    public void Dispose()
-    {
-        AppState.OnChange -= CheckDatabrokerStatus;
-    }
-
+    /// <summary>
+    /// Determines if the user can access the annual registration form based on DataBroker status.
+    /// </summary>
+    /// <returns>True if allowed, otherwise false.</returns>
     public bool CanUseAnnualRegistrationForm()
     {
         if (dataBrokerStatusCodeId != null)
@@ -121,14 +198,59 @@
         return false;
     }
 
-    // Checking if user logged out
-    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    /// <summary>
+    /// Opens the sidebar navigation menu and sets inert state for accessibility.
+    /// </summary>
+    public async Task OpenNavMenu()
     {
-        if (NavigationManager.Uri.Contains("logout"))
+        if (module is not null)
         {
-            // clear anything saved in the session storage
-            AppState.DeleteDatabrokerStatusCodeId().Wait(5000);
+            menuVisible = "nav-visible";
+            await module.InvokeVoidAsync("makeAllOtherElementsInert");
+            // Focus the close button
+            await navExitButton.FocusAsync();
         }
     }
 
+    /// <summary>
+    /// Closes the sidebar navigation menu and removes inert state from other elements.
+    /// Optionally focuses the hamburger button after closing.
+    /// This method can be invoked from JavaScript via JS interop.
+    /// </summary>
+    /// <param name="focusButton">If true, focuses the hamburger button after closing the menu.</param>
+    [JSInvokable]
+    public async Task CloseNavMenu(bool focusButton)
+    {
+        if (module is not null)
+        {
+            menuVisible = "nav-invisible";
+            await module.InvokeVoidAsync("makeAllOtherElementsNonInert");
+
+            if (focusButton)
+                await navHamburgerButton.FocusAsync();
+
+            StateHasChanged();
+        }
+    }
+
+    /// <summary>
+    /// Disposes resources and unsubscribes from events.
+    /// </summary>
+    public async ValueTask DisposeAsync()
+    {
+        AppState.OnChange -= CheckDatabrokerStatus;
+        NavigationManager.LocationChanged -= async (sender, args) => await OnLocationChanged(sender, args);
+
+        if (module is not null)
+        {
+            try
+            {
+                await module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // SignalR circuit disconnected, don't need to do anything here
+            }
+        }
+    }
 }

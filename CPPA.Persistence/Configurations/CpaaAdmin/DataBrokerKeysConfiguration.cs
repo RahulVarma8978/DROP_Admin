@@ -22,7 +22,7 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
                 .HasColumnType("datetime");
 
             builder.Property(x => x.EndDate)
-                .IsRequired()
+                //.IsRequired()
                 .HasColumnType("datetime");
 
             builder.Property(x => x.StatusCodeId)
