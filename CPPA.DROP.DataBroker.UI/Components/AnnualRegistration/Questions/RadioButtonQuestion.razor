@@ -3,7 +3,7 @@
         @((MarkupString)Label)
     </label>
     <br />
-    <InputRadioGroup @bind-Value="BoundValue" class="form-check-input">
+    <InputRadioGroup @bind-Value="BoundValue" Name="@input_name" class="form-check-input">
         <InputRadio style="transform: scale(1.5);margin-left:8px;margin-right:8px;" Value="RadioButtonValues.Yes" /> <span class="me-5">Yes</span>
         <InputRadio style="transform: scale(1.5);margin-left:8px;margin-right:8px;" Value="RadioButtonValues.No" /> <span>No</span>
     </InputRadioGroup>
@@ -27,6 +27,7 @@
 </style>
 
 @code {
+    public string input_name { get; set; } = Guid.NewGuid().ToString();
     [Parameter]
     public object Value { get; set; }
 
