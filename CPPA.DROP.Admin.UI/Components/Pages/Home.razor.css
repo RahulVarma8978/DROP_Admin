@@ -47,18 +47,18 @@
 .ticket-card {
     background-color: white;
     border: 1px solid #FCB81E;
-    text-align: center;
+    text-align: left;
+    height:140px;
 }
 
     .ticket-card .metric-value {
-        font-size: 2.5rem;
+        font-size: 1.5rem;
         font-weight: bold;
         color: #046B98;
         margin-bottom: 5px;
     }
 
     .ticket-card .metric-label {
-        color: #333;
         font-size: 1rem;
         font-weight: 500;
     }
@@ -78,18 +78,36 @@
 .metric-row {
     display: flex;
     justify-content: space-between;
-    align-items: center;
     margin-bottom: 10px;
+    flex-direction: row;
 }
 
-    .metric-row:last-child {
-        margin-bottom: 0;
-    }
+.metric-columns {
+    display: flex;
+    justify-content: space-between;
+}
 
-    .metric-row .metric-label {
-        color: white;
-        font-size: 0.9rem;
-    }
+.metric-labels {
+    display: flex;
+    flex-direction: column;
+    font-size:14px;
+}
+
+.metric-values {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 14px;
+}
+
+.metric-row:last-child {
+    margin-bottom: 0;
+}
+
+.metric-row .metric-label {
+    color: white;
+    font-size: 0.9rem;
+}
 
 .metric-value-large {
     font-size: 1.5rem;
