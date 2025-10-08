@@ -49,41 +49,41 @@
 
             <ul class="nav-list" aria-label="Main Navigation">
 
-        <AuthorizeView>
-            @* TODO: Ideally we'd have a role we could use directly in Authorize attributes *@
-            <Authorized>
-                @* Home navigation visible if DataBroker status is set *@
-                @if (dataBrokerStatusCodeId != null)
-                {
+                <AuthorizeView>
+                    @* TODO: Ideally we'd have a role we could use directly in Authorize attributes *@
+                    <Authorized>
+                        @* Home navigation visible if DataBroker status is set *@
+                        @if (dataBrokerStatusCodeId != null)
+                        {
                             <li class="cppa-nav-item">
-                        <NavLink class="nav-link" href="/Dashboard" Match="NavLinkMatch.All">
-                            <span aria-hidden="true"></span> Home
-                        </NavLink>
+                                <NavLink class="nav-link" href="/Dashboard" Match="NavLinkMatch.All">
+                                    <span aria-hidden="true"></span> Home
+                                </NavLink>
                             </li>
-                }
+                        }
 
-                @* Registration and Payments navigation if allowed by DataBroker status *@
-                @if (CanUseAnnualRegistrationForm())
-                {
+                        @* Registration and Payments navigation if allowed by DataBroker status *@
+                        @if (CanUseAnnualRegistrationForm())
+                        {
                             <li class="cppa-nav-item">
-                        <NavLink class="nav-link" href="/AnnualRegistration" Match="NavLinkMatch.All">
-                            <span aria-hidden="true"></span> Registration
-                        </NavLink>
+                                <NavLink class="nav-link" href="/AnnualRegistration" Match="NavLinkMatch.All">
+                                    <span aria-hidden="true"></span> Registration
+                                </NavLink>
                             </li>
                             <li class="cppa-nav-item">
-                        <NavLink class="nav-link" href="/paymenthistory" Match="NavLinkMatch.All">
-                            <span aria-hidden="true"></span> Payments
-                        </NavLink>
+                                <NavLink class="nav-link" href="/paymenthistory" Match="NavLinkMatch.All">
+                                    <span aria-hidden="true"></span> Payments
+                                </NavLink>
                             </li>
-                }
-            </Authorized>
-        </AuthorizeView>
+                        }
+                    </Authorized>
+                </AuthorizeView>
 
-        @* Exit navigation always visible *@
+                @* Exit navigation always visible *@
                 <li class="cppa-nav-item">
-            <NavLink class="nav-link" href="/logout" Match="NavLinkMatch.All">
-                <span aria-hidden="true"></span> Exit DROP
-            </NavLink>
+                    <NavLink class="nav-link" href="/logout" Match="NavLinkMatch.All">
+                        <span aria-hidden="true"></span> Exit DROP
+                    </NavLink>
                 </li>
 
             </ul>
