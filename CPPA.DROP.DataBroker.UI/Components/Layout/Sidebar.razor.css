@@ -203,8 +203,6 @@
 
 
 .logo-container {
-    height: 48px;
-    width: 190px; /* Width adjusted +10px from the wireframe to fit both the image and the DROP text, since the image contains the vertical line as well */
     display: flex; /* flex allows for the image and DROP text to be side by side */
     cursor: pointer;
     text-decoration: none; /* Underlining not needed for the logo (using an anchor tag) */
