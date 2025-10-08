@@ -598,7 +598,6 @@ namespace CPPA.DROP.DataBroker.API.Controllers
         //    }
         //}
 
-        [AllowAnonymous]
         [HttpPost("createrequestkey")]
         public async Task<IActionResult> CreateRequestKey([
            FromBody] DataBrokerKeyCreateDto brokerKeyDto,
@@ -650,7 +649,6 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             }
         }
 
-        [AllowAnonymous]
         [HttpPut("updatedatapreferenceoptions")]
         public async Task<IActionResult> CreateOrUpdateDataBrokerListPreferenecs([FromBody] DataBrokerKeyPreferencesUpdateDto brokerKeyPreferencesUpdateDto, CancellationToken cancellationToken = default)
         {
