@@ -23,7 +23,7 @@
     The sidebar visibility is managed via menuVisible property.
 *@
 
-<div class="sidebar">
+<aside class="sidebar">
 
     @* Logo and Home navigation *@
     <a class="logo-container" href="/" aria-label="DROP Home" @onclick=@(() => NavigationManager.NavigateTo("/") ) >
@@ -45,45 +45,53 @@
             <button @ref=@navExitButton type="button" title="Close Navigation Menu" class="nav-menu-exit-button" @onclick=@(async () => await CloseNavMenu(true) )/>
         </div>
 
+        <nav>
+
+            <ul class="nav-list" aria-label="Main Navigation">
+
         <AuthorizeView>
             @* TODO: Ideally we'd have a role we could use directly in Authorize attributes *@
             <Authorized>
                 @* Home navigation visible if DataBroker status is set *@
                 @if (dataBrokerStatusCodeId != null)
                 {
-                    <div class="cppa-nav-item">
+                            <li class="cppa-nav-item">
                         <NavLink class="nav-link" href="/Dashboard" Match="NavLinkMatch.All">
                             <span aria-hidden="true"></span> Home
                         </NavLink>
-                    </div>
+                            </li>
                 }
 
                 @* Registration and Payments navigation if allowed by DataBroker status *@
                 @if (CanUseAnnualRegistrationForm())
                 {
-                    <div class="cppa-nav-item">
+                            <li class="cppa-nav-item">
                         <NavLink class="nav-link" href="/AnnualRegistration" Match="NavLinkMatch.All">
                             <span aria-hidden="true"></span> Registration
                         </NavLink>
-                    </div>
-                    <div class="cppa-nav-item">
+                            </li>
+                            <li class="cppa-nav-item">
                         <NavLink class="nav-link" href="/paymenthistory" Match="NavLinkMatch.All">
                             <span aria-hidden="true"></span> Payments
                         </NavLink>
-                    </div>
+                            </li>
                 }
             </Authorized>
         </AuthorizeView>
 
         @* Exit navigation always visible *@
-        <div class="cppa-nav-item">
+                <li class="cppa-nav-item">
             <NavLink class="nav-link" href="/logout" Match="NavLinkMatch.All">
                 <span aria-hidden="true"></span> Exit DROP
             </NavLink>
-        </div>
+                </li>
+
+            </ul>
+
+        </nav>
 
     </div>
-</div>
+</aside>
 
 @code {
 
