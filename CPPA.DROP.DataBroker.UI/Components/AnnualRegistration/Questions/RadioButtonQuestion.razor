@@ -1,0 +1,85 @@
+﻿<div class="form-check">
+    <label class="form-check-label question-checkbox">
+        @((MarkupString)Label)
+    </label>
+    <br />
+    <InputRadioGroup @bind-Value="BoundValue" class="form-check-input">
+        <InputRadio style="transform: scale(1.5);margin-left:8px;margin-right:8px;" Value="RadioButtonValues.Yes" /> <span class="me-5">Yes</span>
+        <InputRadio style="transform: scale(1.5);margin-left:8px;margin-right:8px;" Value="RadioButtonValues.No" /> <span>No</span>
+    </InputRadioGroup>
+    @* <ValidationMessage For="@(() => BoundValue)" /> *@
+   @*  @if (IsRequired)
+    {
+        <span class="text-danger me-2">*</span>
+    } *@
+</div>
+
+
+<style>
+    .question-checkbox {
+        font-size: unset !important;
+        font-weight: unset !important;
+    }
+
+    .form-check-input[type=checkbox] {
+        border-color: black;
+    }
+</style>
+
+@code {
+    [Parameter]
+    public object Value { get; set; }
+
+    [Parameter]
+    public string Label { get; set; }
+
+    [Parameter]
+    public bool IsRequired { get; set; }
+
+    [Parameter]
+    public EventCallback<object> ValueChanged { get; set; }
+
+    private RadioButtonValues? BoundValue
+    {
+        get => GetValues(Value);
+        set => SetValue(value);
+    }
+
+    private RadioButtonValues? GetValues(object value)
+    {
+        var str_val = value as string;
+        if(string.IsNullOrEmpty(str_val))
+        {
+            return null;
+        }
+        return str_val switch
+        {
+            "Yes" => RadioButtonValues.Yes,
+            "No" => RadioButtonValues.No,
+            _ => null
+        };
+    }
+
+    private void SetValue(object? value)
+    {
+        RadioButtonValues? selected_radio_val = value as RadioButtonValues?;
+        switch(selected_radio_val)
+        {
+            case RadioButtonValues.Yes:
+                Value = "Yes";
+                break;
+            case RadioButtonValues.No:
+                Value = "No";
+                break;
+            default:
+                Value = "";
+                break;
+        }
+        ValueChanged.InvokeAsync(Value);
+    }
+
+    private enum RadioButtonValues
+    {
+        No, Yes
+    }
+}
