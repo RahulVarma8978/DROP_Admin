@@ -11,7 +11,7 @@
 @inject DataBrokerApiClient DataBorkerApiClient
 @rendermode InteractiveServer
 
-<div class="card col-md-12" style="padding-left: 25px;">
+<div class="card col-md-12" style="padding: 25px;">
     @if (Broker != null)
     {
         <div class="d-flex align-items-center">
@@ -19,7 +19,7 @@
         </div>
         @if (isEditing)
         {
-            <EditForm EditContext="editContext" OnValidSubmit="HandleValidSubmit">
+            <EditForm EditContext="editContext" OnValidSubmit="HandleValidSubmit" class="">
                 <FluentValidationValidator />
                 @* <ValidationSummary /> *@
                
@@ -200,97 +200,112 @@
         }
         else
         {
-            <div class="d-flex align-items-center">
-                <h4 class="m-lg-3">Business information </h4>
-            </div>
-            <div class="row mb-2">
-                <div class="col-md-4">
-                    <div class="mb-3 m-lg-3">
-                        <div><strong>Business name</strong></div>
-                        <div>@Broker.BusinessName</div>
-                    </div>
 
-                    <div class="mb-3 m-lg-3">
-                        <div><strong>Business phone</strong></div>
-                        <div>@(PhoneNumberModel.FromJson(@Broker.PrimaryPhoneNumber).ToString(CountryListDtos))</div>
-                        <div></div>
+            @if(Broker != null)
+            {
+                <div class="border mb-4">
+                    <div class="d-flex align-items-center">
+                        <h4 class="m-lg-3">Business information </h4>
                     </div>
-                    <div class="mb-2 m-lg-3">
-                        <div><strong>Business address</strong></div>
-                        <div>@BusinessAddress()</div>
-                      
+                    <div class="row mb-2">
+                        <div class="col-md-4">
+                            <div class="mb-3 m-lg-3">
+                                <div><strong>Business name</strong></div>
+                                <div>@Broker.BusinessName</div>
+                            </div>
+
+                            <div class="mb-3 m-lg-3">
+                                <div><strong>Business phone</strong></div>
+                                <div>@(PhoneNumberModel.FromJson(Broker.PrimaryPhoneNumber).ToString(CountryListDtos))</div>
+                                <div></div>
+                            </div>
+                            <div class="mb-2 m-lg-3">
+                                <div><strong>Business address</strong></div>
+                                <div>@BusinessAddress()</div>
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3 m-lg-3">
+                                <div><strong>Doing Business As (DBA)</strong></div>
+                                @foreach (var dba in System.Text.Json.JsonSerializer.Deserialize<List<DbaNamesModel>>(this.Broker.OrganizationName) ?? new())
+                                {
+                                    <div>@dba</div>
+                                }
+                            </div>
+
+                            <div class="mb-3 m-lg-3">
+                                <div><strong>Business email</strong></div>
+                                <div>@Broker.PrimaryEmailAddress</div>
+                            </div>
+
+                            <div class="mb-2 m-lg-3">
+                                <div><strong>Business website</strong></div>
+                                @foreach (var ws in System.Text.Json.JsonSerializer.Deserialize<List<WebSiteUrlModel>>(this.Broker.PrimaryWebSite) ?? new())
+                                {
+                                    <div>@ws</div>
+                                }
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="col-md-6">
-                    <div class="mb-3 m-lg-3">
-                        <div><strong>Doing Business As (DBA)</strong></div>
-                        @foreach (var dba in System.Text.Json.JsonSerializer.Deserialize<List<DbaNamesModel>>(this.Broker.OrganizationName) ?? new())
-                        {
-                            <div>@dba</div>
-                        }
+                @* contact Information *@
+
+                <div class="border mt-4 mb-4">
+                    <div class="d-flex align-items-center">
+                        <h4 class="m-lg-3">Contact information </h4>
                     </div>
 
-                    <div class="mb-3 m-lg-3">
-                        <div><strong>Business email</strong></div>
-                        <div>@Broker.PrimaryEmailAddress</div>
+                    <div class="row mb-2">
+                        <div class="col-md-4">
+                            <div class="mb-3 m-lg-3">
+                                <div><strong>Point of contact</strong></div>
+                                <div>@FormatName()</div>
+                            </div>
+
+                            <div class="mb-3 m-lg-3">
+                                <div><strong>Point of contact phone number</strong></div>
+                                <div>@(PhoneNumberModel.FromJson(@Broker.PointOfContactPhoneNumber).ToString(CountryListDtos))</div>
+                                
+                            </div>
+                            <div class="mb-2 m-lg-3">
+                                <div><strong>Point of contact email</strong></div>
+                                <div>@Broker.PointOfContactEmailAddress</div>
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3 m-lg-3">
+                                <div><strong>Secondary contact</strong></div>
+                                <div>@SecondaryName()</div>
+                            </div>
+
+                            <div class="mb-3 m-lg-3">
+                                <div><strong>Secondary contact phone number</strong></div>
+                                <div>@(PhoneNumberModel.FromJson(@Broker.SecondaryPhoneNumber).ToString(CountryListDtos))</div>
+                            </div>
+                            <div class="mb-2 m-lg-3">
+                                <div><strong>Secondary contact email</strong></div>
+                                <div>@Broker.SecondaryEmailAddress</div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="mb-2 m-lg-3">
-                        <div><strong>Business website</strong></div>
-                        @foreach (var ws in System.Text.Json.JsonSerializer.Deserialize<List<WebSiteUrlModel>>(this.Broker.PrimaryWebSite) ?? new())
-                        {
-                            <div>@ws</div>
-                        }
-                    </div>
-                </div>
-            </div>
-            @* contact Information *@
-
-            <div class="d-flex align-items-center">
-                <h4 class="m-lg-3">Contact information </h4>
-            </div>
-
-            <div class="row mb-2">
-                <div class="col-md-4">
-                    <div class="mb-3 m-lg-3">
-                        <div><strong>Point of contact</strong></div>
-                        <div>@FormatName()</div>
-                    </div>
-
-                    <div class="mb-3 m-lg-3">
-                        <div><strong>Point of contact phone number</strong></div>
-                        <div>@(PhoneNumberModel.FromJson(@Broker.PointOfContactPhoneNumber).ToString(CountryListDtos))</div>
-
-                    </div>
-                    <div class="mb-2 m-lg-3">
-                        <div><strong>Point of contact email</strong></div>
-                        <div>@Broker.PointOfContactEmailAddress</div>
-                        
-                    </div>
-                </div>
-
-                <div class="col-md-6">
-                    <div class="mb-3 m-lg-3">
-                        <div><strong>Secondary contact</strong></div>
-                        <div>@SecondaryName()</div>
-                    </div>
-
-                    <div class="mb-3 m-lg-3">
-                        <div><strong>Secondary contact phone number</strong></div>
-                        <div>@(PhoneNumberModel.FromJson(@Broker.SecondaryPhoneNumber).ToString(CountryListDtos))</div>
-                    </div>
-                    <div class="mb-2 m-lg-3">
-                        <div><strong>Secondary contact email</strong></div>
-                        <div>@Broker.SecondaryEmailAddress</div>
+                    <div class="mb-5">
+                        <button class="primary-button" @onclick="ToggleEdit">Update Information</button>
+                        <span class="text-success">@successMessage</span>
                     </div>
                 </div>
-            </div>
 
-            <div class="mb-5">
-                <button class="primary-button" @onclick="ToggleEdit">Update Information</button>
-                <span class="text-success">@successMessage</span>
-            </div>
+
+            } else
+            {
+                <p>Broker data is null</p>
+            }
+
         }
     }
 </div>
@@ -424,7 +439,6 @@
     {
         //return base.OnInitializedAsync();
         this.CountryListDtos = await DataBorkerApiClient.GetCountryListDataAsync();
-
     }
 
 
@@ -438,10 +452,10 @@
             Countries = countries.Select(s => s.Description).ToList();
 
 
-            registrationModel = new DataBrokerDto
-            {
-                PrimaryAddressComments = string.Empty,
-            };
+            // registrationModel = new DataBrokerDto
+            // {
+            //     PrimaryAddressComments = string.Empty,
+            // };
 
             editContext = new EditContext(registrationModel);
             StateHasChanged();
@@ -598,10 +612,11 @@
             var updateModel = new DataBrokerUpdateDto
             {
                 Id = registrationModel.Id,
-                Address = registrationModel.Address,
+                Address = System.Text.Json.JsonSerializer.Serialize(registrationModel.AddressFields),
                 AddressFields = registrationModel.AddressFields,
+                
                 BusinessName = registrationModel.BusinessName,
-
+                
                 FinancialYearId = registrationModel.FinancialYearId,
                 OrganizationName = System.Text.Json.JsonSerializer.Serialize(_brokerEditModels.DbaNamesModels),
                 PointOfContactEmailAddress = registrationModel.PointOfContactEmailAddress,
@@ -635,7 +650,11 @@
             {
                 successMessage = "Databroker updated successfully!";
 
-                NavigationManager.NavigateTo("/Dashboard",true);
+                //NavigationManager.NavigateTo("/Dashboard",true);
+                //Broker = registrationModel;
+
+                //StateHasChanged();
+                NavigationManager.NavigateTo("/AnnualRegistration",true);
 
             }
         }

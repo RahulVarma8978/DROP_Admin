@@ -35,6 +35,8 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public string SecondaryEmailAddress { get; set; }
         public string SecondaryPhoneNumber { get; set; }
 
+        public bool OperatedAsDataBroker { get; set; }
+
         public virtual List<DataBrokerKeyDto> DataBrokerKeys { get; set; } = new List<DataBrokerKeyDto>();
         public virtual List<DatabrokerPaymentDto> DatabrokerPayments { get; set; } = new List<DatabrokerPaymentDto>();
         public virtual List<DataBrokerQuestionAnswerDto> DataBrokerQuestionAnswers { get; set; } = new List<DataBrokerQuestionAnswerDto>();

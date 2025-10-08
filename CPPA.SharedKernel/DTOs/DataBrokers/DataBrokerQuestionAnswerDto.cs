@@ -13,9 +13,9 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public Guid QuestionId { get; set; }
         public string QuestionAnswers { get; set; }
         public Guid StatusCodeId { get; set; }
-        public string Comments { get; set; }
+        public string? Comments { get; set; }
         public DateTime CreatedAt { get; set; }
-        public string CreatedBy { get; set; }
+        public string? CreatedBy { get; set; }
 
         public byte[]? RowVersion { get; set; }
 
