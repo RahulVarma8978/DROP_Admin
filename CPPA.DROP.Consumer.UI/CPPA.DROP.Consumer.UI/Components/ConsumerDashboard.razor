@@ -260,7 +260,7 @@
                                           OnRemove="@(() => CancelAddPhone())">
                         <InputForms>
                             <div style="display: flex; width:80%">
-                                
+                                <div class="input-group">
                                     <CountryPhoneInput @bind-SelectedCountryCodeIso="@newPhone.PhoneCode"
                                                        PhoneNumber="@newPhone.PhoneNumber"
                                                        PhoneNumberChanged="@((newPhoneNumber) => OnNewPhoneNumberUpdated(newPhoneNumber))"
@@ -271,8 +271,8 @@
                                                @bind-Value:after="CheckForDuplicatePhoneNumbers"
                                                placeholder="###-###-####"
                                                maxlength="10"
-                                               class="form-control" />
-                                
+                                               class="form-control responsive-phone-field" />
+                                </div> 
                             </div>
 
                             @if (IsNewPhoneDuplicate(newPhone.PhoneNumber))
@@ -1386,7 +1386,24 @@
                     AuthorizedAgent = formDto.AuthorizedAgent,
                     Names = formDto.Names.Where(n => n.TempId.HasValue && newlyAddedFieldIds.Contains(n.TempId.Value)).ToList(),
                     EmailAddresses = formDto.EmailAddresses.Where(e => e.TempId.HasValue && newlyAddedFieldIds.Contains(e.TempId.Value)).ToList(),
-                    PhoneNumbers = formDto.PhoneNumbers.Where(p => p.TempId.HasValue && newlyAddedFieldIds.Contains(p.TempId.Value)).ToList(),
+                    PhoneNumbers = formDto.PhoneNumbers.Where(p => p.TempId.HasValue && newlyAddedFieldIds.Contains(p.TempId.Value))
+                            .Select(p => new ConsumerPhoneDto
+                            {
+                                Id = p.Id,
+                                PhoneNumber = p.GetFullPhoneNumber(), 
+                                PhoneCode = p.PhoneCode,
+                                CountryCode = p.CountryCode,
+                                ConsumerGuid = p.ConsumerGuid,
+                                DeletionStatusId = p.DeletionStatusId,
+                                DeletionStatus = p.DeletionStatus,
+                                IsVerified = p.IsVerified,
+                                VerifiedAt = p.VerifiedAt,
+                                IsVerifiedStatus = p.IsVerifiedStatus,
+                                isDuplicate = p.isDuplicate,
+                                DbId = p.DbId,
+                                ToDelete = p.ToDelete,
+                                TempId = p.TempId
+                            }).ToList(),
                     ZipCodes = formDto.ZipCodes.Where(z => z.TempId.HasValue && newlyAddedFieldIds.Contains(z.TempId.Value)).ToList(),
                     DeviceIdentifiers = formDto.DeviceIdentifiers.Where(d => d.TempId.HasValue && newlyAddedFieldIds.Contains(d.TempId.Value)).ToList(),
                     MAIDs = formDto.MAIDs.Where(m => m.TempId.HasValue && newlyAddedFieldIds.Contains(m.TempId.Value)).ToList(),
@@ -1943,7 +1960,8 @@
             {
                 Consumer.DateOfBirth = formDto.DateOfBirth;
             }
-            await ConsumerApiClient.CreateConsumerWithDropRequestAsync(formDto);
+            var processedFormDto = CloneIdGraphWithoutNullOrEmptyValues();
+            await ConsumerApiClient.CreateConsumerWithDropRequestAsync(processedFormDto);
 
             var (dropRequest, _) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(Consumer.ConsumerGuid);
             if (dropRequest != null)

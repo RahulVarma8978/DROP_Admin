@@ -98,7 +98,7 @@
                                     {
                                         @foreach (var phone in PhoneNumbers)
                                         {
-                                            <div>@phone.PhoneNumber</div>
+                                            <div>@phone.GetValue()</div>
                                         }
                                     }
                                     else
