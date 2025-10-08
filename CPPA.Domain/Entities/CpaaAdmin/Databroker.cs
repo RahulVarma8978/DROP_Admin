@@ -87,6 +87,7 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         public virtual ICollection<DataBrokerUser> DataBrokerUsers { get; set; } = new List<DataBrokerUser>();
         public virtual ICollection<DropRequestExcludedDataBroker> DropRequestExcludedDataBrokers { get; set; } = new List<DropRequestExcludedDataBroker>();
         public virtual ICollection<DatabrokerPayment> DatabrokerPayments { get; set; } = new List<DatabrokerPayment>();
+        public virtual ICollection<DataBrokerKeyPreference> DataBrokerKeyPreferences { get; set; } = new List<DataBrokerKeyPreference>();
 
         [ForeignKey("FinancialYearId")]
         public virtual FinancialYear? FinancialYear { get; set; }

@@ -40,6 +40,7 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         public virtual List<DataBrokerKeyDto> DataBrokerKeys { get; set; } = new List<DataBrokerKeyDto>();
         public virtual List<DatabrokerPaymentDto> DatabrokerPayments { get; set; } = new List<DatabrokerPaymentDto>();
         public virtual List<DataBrokerQuestionAnswerDto> DataBrokerQuestionAnswers { get; set; } = new List<DataBrokerQuestionAnswerDto>();
+        public virtual List<DataBrokerKeyPreferenceDto> DataBrokerKeyPreferences { get; set; } = new List<DataBrokerKeyPreferenceDto>();
 
         public virtual LookUpCodeDto StatusCode { get; set; } = null!;
 
