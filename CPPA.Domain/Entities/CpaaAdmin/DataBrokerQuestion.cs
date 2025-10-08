@@ -65,5 +65,6 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         public static readonly Guid Number = new Guid("cc656f94-5832-4ec8-bba5-dc642721a62d");
         public static readonly Guid Textarea = new Guid("452d8697-4e15-47e8-a1b1-a838cffd0b0e");
         public static readonly Guid Textbox = new Guid("1b7bea06-dd3b-4683-8415-652533bd6596");
+        public static readonly Guid RadioButton = new Guid("1B7BEA06-DD3B-4683-8415-652533BD6599");
     }
 }
