@@ -18,7 +18,7 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         public DateTime StartDate { get; set; }
 
         [Column(TypeName = "datetime")]
-        public DateTime EndDate { get; set; }
+        public DateTime? EndDate { get; set; }
 
         public Guid StatusCodeId { get; set; }      
 

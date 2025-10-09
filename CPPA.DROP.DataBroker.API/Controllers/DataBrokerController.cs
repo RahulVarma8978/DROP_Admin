@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Azure;
 using Microsoft.Extensions.Options;
 using System.Linq.Expressions;
+using static iText.StyledXmlParser.Jsoup.Select.Evaluator;
 
 namespace CPPA.DROP.DataBroker.API.Controllers
 {
@@ -77,6 +78,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                        userDto.Databroker.DataBrokerKeys.Any())
                     {
                         userDto.Databroker.DataBrokerKeys = userDto.Databroker.DataBrokerKeys
+                            .Where(k => k.EndDate == null)
                             .OrderByDescending(k => k.CreatedAt) // or CreatedAt if available
                             .Take(1)
                             .ToList();
@@ -526,72 +528,124 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             return Ok(result);
         }
 
+        //[HttpPost("createrequestkey")]
+        //public async Task<IActionResult> CreateRequestKey([
+        //   FromBody] DataBrokerKeyCreateDto brokerKeyDto,
+        //   CancellationToken cancellationToken = default)
+        //{
+        //    if (brokerKeyDto == null || brokerKeyDto.DataBrokerKeyPreferences.Count == 0)
+        //        return BadRequest(new { errorMessage = "No preferences found." });
+
+        //    try
+        //    {
+        //        if (brokerKeyDto.Id != Guid.Empty)
+        //        {
+        //            var downloadSnapshot = await _mediator.Send(
+        //            new GenericQueryList<DataDownload, DataDownloadStatusDto>(
+        //                predicates: new List<Expression<Func<DataDownload, bool>>>
+        //                {
+        //                    d => d.DataBrokerKey.DataBrokerId == brokerKeyDto.DataBrokerId
+        //                    && d.StatusId != DownloadStatusIds.DownloadCompleted
+        //                }));
+
+        //            if (downloadSnapshot != null)
+        //            {
+        //                _logger.LogInformation("Please download previous files");
+        //                return BadRequest(new { errorMessage = "A previous export hasn't finished. Try again later." });
+        //            }
+        //        }
+
+        //        // Map and generate new key
+        //        var newApiKeyId = Guid.NewGuid();
+
+        //        foreach (var preference in brokerKeyDto.DataBrokerKeyPreferences)
+        //        {
+        //            preference.Id = Guid.NewGuid();
+        //            preference.DataBrokerKeyId = newApiKeyId;
+        //        }
+
+        //        var newApiKey = new DataBrokerKeyCreateDto
+        //        {
+        //            Id = newApiKeyId,
+        //            BrokerKey = Guid.NewGuid().ToString(),
+        //            StartDate = DateTime.UtcNow,
+        //            EndDate = new DateTime(DateTime.UtcNow.Year, 12, 31), // need to decide on this
+        //            DataBrokerId = brokerKeyDto.DataBrokerId,
+        //            StatusCodeId = DataBrokerStatusIds.Approved,
+        //            DataBrokerKeyPreferences = brokerKeyDto.DataBrokerKeyPreferences
+        //        };
+
+        //        // Persist the key
+        //        var newKeyId = await _mediator.Send(
+        //            new CreateEntityCommand<DataBrokerKey, DataBrokerKeyCreateDto, Guid>(newApiKey),
+        //            cancellationToken);
+
+        //        var downloadDto = new DataDownloadStatusDto
+        //        {
+        //            DataBrokerKeyId = newKeyId,
+        //            StatusId = DownloadStatusIds.ReadyForExport,
+        //        };
+        //        await _mediator.Send(
+        //            new CreateEntityCommand<DataDownload, DataDownloadStatusDto, Guid>(downloadDto),
+        //            cancellationToken);
+
+        //        return Ok(newKeyId);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError(ex, "CreateRequestKey failed for BrokerId={BrokerId}", brokerKeyDto.DataBrokerId);
+        //        return BadRequest(new { errorMessage = ex.Message });
+        //    }
+        //}
+
+        [AllowAnonymous]
         [HttpPost("createrequestkey")]
         public async Task<IActionResult> CreateRequestKey([
            FromBody] DataBrokerKeyCreateDto brokerKeyDto,
            CancellationToken cancellationToken = default)
         {
-            if (brokerKeyDto == null || brokerKeyDto.DataBrokerKeyPreferences.Count == 0)
-                return BadRequest(new { errorMessage = "No preferences found." });
+            if(brokerKeyDto is null ||  brokerKeyDto.DataBrokerId == Guid.Empty)
+            {
+                return BadRequest("DataBrokerId is required");
+            }
 
             try
             {
-                if (brokerKeyDto.Id != Guid.Empty)
+                var isCreateFirstKey = ( brokerKeyDto.Id == null || brokerKeyDto.Id == Guid.Empty);
+
+                if (!isCreateFirstKey && brokerKeyDto.Id.HasValue)
                 {
-                    var downloadSnapshot = await _mediator.Send(
-                    new GenericQueryList<DataDownload, DataDownloadStatusDto>(
-                        predicates: new List<Expression<Func<DataDownload, bool>>>
-                        {
-                            d => d.DataBrokerKey.DataBrokerId == brokerKeyDto.DataBrokerId
-                            && d.StatusId != DownloadStatusIds.DownloadCompleted
-                        }));
+                    var query = new GetEntityByIdQuery<DataBrokerKey, DataBrokerKeyDto>((Guid)brokerKeyDto.Id);
+                    var updateApiKey = await _mediator.Send(query, cancellationToken);
 
-                    if (downloadSnapshot != null)
-                    {
-                        _logger.LogInformation("Please download previous files");
-                        return BadRequest(new { errorMessage = "A previous export hasn't finished. Try again later." });
-                    }
-                }
-
-                // Map and generate new key
-                var newApiKeyId = Guid.NewGuid();
-
-                foreach (var preference in brokerKeyDto.DataBrokerKeyPreferences)
-                {
-                    preference.Id = Guid.NewGuid();
-                    preference.DataBrokerKeyId = newApiKeyId;
+                    updateApiKey.EndDate = DateTime.UtcNow;
+                    var command = new UpdateEntityCommand<DataBrokerKey, DataBrokerKeyDto>(updateApiKey);
+                    var result = await _mediator.Send(command, cancellationToken);
                 }
 
                 var newApiKey = new DataBrokerKeyCreateDto
                 {
-                    Id = newApiKeyId,
+                    Id = Guid.NewGuid(),
+                    DataBrokerId = brokerKeyDto.DataBrokerId,
                     BrokerKey = Guid.NewGuid().ToString(),
                     StartDate = DateTime.UtcNow,
-                    EndDate = new DateTime(DateTime.UtcNow.Year, 12, 31), // need to decide on this
-                    DataBrokerId = brokerKeyDto.DataBrokerId,
-                    StatusCodeId = DataBrokerStatusIds.Approved,
-                    DataBrokerKeyPreferences = brokerKeyDto.DataBrokerKeyPreferences
+                    EndDate = null,
+                    StatusCodeId = DataBrokerStatusIds.Approved
                 };
 
-                // Persist the key
                 var newKeyId = await _mediator.Send(
-                    new CreateEntityCommand<DataBrokerKey, DataBrokerKeyCreateDto, Guid>(newApiKey),
-                    cancellationToken);
+                new CreateEntityCommand<DataBrokerKey, DataBrokerKeyCreateDto, Guid>(newApiKey),
+                cancellationToken);
 
-                var downloadDto = new DataDownloadStatusDto
-                {
-                    DataBrokerKeyId = newKeyId,
-                    StatusId = DownloadStatusIds.ReadyForExport,
-                };
-                await _mediator.Send(
-                    new CreateEntityCommand<DataDownload, DataDownloadStatusDto, Guid>(downloadDto),
-                    cancellationToken);
+                await _messageBusService.PublishAsync(
+                message: $"NewApiKeyCreated|{_actor}",
+                payload: newApiKey,
+                topicName: _azureServiceBusOptions.TopicName);
 
                 return Ok(newKeyId);
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "CreateRequestKey failed for BrokerId={BrokerId}", brokerKeyDto.DataBrokerId);
+            catch (Exception ex) {
+                _logger.LogError($"DataBroker Key Creation failed: {ex.Message}");
                 return BadRequest(new { errorMessage = ex.Message });
             }
         }

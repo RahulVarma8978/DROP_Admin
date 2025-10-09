@@ -26,5 +26,13 @@
 
             return $"{CountryCode}{PhoneNumber}";
         }
+        public string GetTrimmedFullPhoneNumber()
+        {
+            if (string.IsNullOrWhiteSpace(PhoneNumber))
+                return string.Empty;
+            var trimmedCode = CountryCode?.TrimStart('+') ?? string.Empty;
+            
+            return $"{trimmedCode}{PhoneNumber}";
+        }
     }
 }
