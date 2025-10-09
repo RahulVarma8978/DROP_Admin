@@ -598,7 +598,6 @@ namespace CPPA.DROP.DataBroker.API.Controllers
         //    }
         //}
 
-        [AllowAnonymous]
         [HttpPost("createrequestkey")]
         public async Task<IActionResult> CreateRequestKey([
            FromBody] DataBrokerKeyCreateDto brokerKeyDto,
@@ -646,6 +645,83 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             }
             catch (Exception ex) {
                 _logger.LogError($"DataBroker Key Creation failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
+
+        [HttpPut("updatedatapreferenceoptions")]
+        public async Task<IActionResult> CreateOrUpdateDataBrokerListPreferenecs([FromBody] DataBrokerKeyPreferencesUpdateDto brokerKeyPreferencesUpdateDto, CancellationToken cancellationToken = default)
+        {
+            if (brokerKeyPreferencesUpdateDto is null || brokerKeyPreferencesUpdateDto.DataBrokerId == Guid.Empty) {
+                return BadRequest("Valid DataBrokerId and Payload are required");
+;            }
+
+            try
+            {
+                var newDataBorkerPrefereneceCodes = brokerKeyPreferencesUpdateDto
+                .DataBrokerKeyPreferences
+                .Select(p => p.DataPreferenceCodeId)
+                .Distinct()
+                .ToHashSet();
+
+                var filters = new List<FilterCondition>
+            {
+                new FilterCondition
+                {
+                    PropertyName = "DataBrokerId",
+                    Operator = FilterOperator.Equals,
+                    Value = brokerKeyPreferencesUpdateDto.DataBrokerId,
+                    LogicalConnector = ""
+                }
+            };
+
+                var listQuery = new ListEntitiesNoTrackingQuery<DataBrokerKeyPreference, DataBrokerKeyPreferenceDto>(
+                    pageNumber: 1,
+                    pageSize: 100,
+                    filters: filters,
+                    includes: null);
+
+                var queryResult = await _mediator.Send(listQuery, cancellationToken);
+                var existing = queryResult.Items ?? new List<DataBrokerKeyPreferenceDto>();
+
+                var existingDataBrokerPreferenceByCode = existing.ToDictionary(e => e.DataPreferenceCodeId, e => e);
+
+                var existingDataBrokerPreferenceCodes = existingDataBrokerPreferenceByCode
+                    .Keys.ToHashSet();
+
+                var dataBrokerPreferencesToDelete = existingDataBrokerPreferenceCodes.Except(newDataBorkerPrefereneceCodes).ToList();
+                var dataBrokerPreferenceIdsToDelete = dataBrokerPreferencesToDelete.Select(code => existingDataBrokerPreferenceByCode[code].Id).ToList();
+
+                var dataBrokerPreferencesToAdd = newDataBorkerPrefereneceCodes.Except(existingDataBrokerPreferenceCodes).ToList();
+                var dataBrokerPreferencesToAddDtos = dataBrokerPreferencesToAdd.Select(
+                    code => new DataBrokerKeyPreferenceDto
+                    {
+                        DataBrokerId = brokerKeyPreferencesUpdateDto.DataBrokerId,
+                        DataPreferenceCodeId = code,
+                        DataBrokerKeyId = null
+                    }
+                    );
+
+                foreach (var id in dataBrokerPreferenceIdsToDelete)
+                {
+                    await _mediator.Send(new DeleteEntityCommand<DataBrokerKeyPreference>((Guid)id), cancellationToken);
+                }
+
+                foreach (var dto in dataBrokerPreferencesToAddDtos)
+                {
+                    var result = await _mediator.Send(
+                        new CreateEntityCommand<DataBrokerKeyPreference, DataBrokerKeyPreferenceDto, Guid>(dto), cancellationToken);
+                }
+
+                await _messageBusService.PublishAsync(
+                    message: $"NewApiKeyCreated|{_actor}",
+                    payload: brokerKeyPreferencesUpdateDto,
+                    topicName: _azureServiceBusOptions.TopicName);
+
+                return Ok("DataBrokerPreferencesUpdatedSuccessfully");
+            }
+            catch (Exception ex) {
+                _logger.LogError($"DataBroker List Preferences Update Failed: {ex.Message}");
                 return BadRequest(new { errorMessage = ex.Message });
             }
         }

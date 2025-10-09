@@ -27,6 +27,10 @@ else if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.Checkbox)
 {
     <CheckboxQuestion Label="@Question.QuestionText" Value="FieldValue" IsRequired="@Question.IsRequired" ValueChanged="OnValueChanged" />
 }
+else if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.RadioButton)
+{
+    <RadioButtonQuestion Label="@Question.QuestionText" Value="FieldValue" IsRequired="@Question.IsRequired" ValueChanged="OnValueChanged" />
+}
 else
 {
     <div>@((MarkupString)Question.QuestionText)</div>

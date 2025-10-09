@@ -9,13 +9,20 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         [Key]
         public Guid Id { get; set; }
 
-        public Guid DataBrokerKeyId { get; set; }
+        [Required]
+        public Guid DataBrokerId { get; set; }
+
+        public Guid? DataBrokerKeyId { get; set; }
 
         public Guid DataPreferenceCodeId { get; set; }
 
+        [ForeignKey("DataBrokerId")]
+        [InverseProperty("DataBrokerKeyPreferences")]
+        public virtual DataBroker DataBroker { get; set; } = null!;
+
         [ForeignKey("DataBrokerKeyId")]
         [InverseProperty("DataBrokerKeyPreferences")]
-        public virtual DataBrokerKey DataBrokerKey { get; set; } = null!;
+        public virtual DataBrokerKey? DataBrokerKey { get; set; }
     }
 
     public class DataPreferenceCodeIds
