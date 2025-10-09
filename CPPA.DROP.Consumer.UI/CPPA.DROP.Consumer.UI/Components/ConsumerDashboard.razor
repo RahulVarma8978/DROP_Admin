@@ -1048,7 +1048,7 @@
                 PhoneNumbers = original.PhoneNumbers.Select(p => new ConsumerPhoneDto
                 {
                     Id = p.Id,
-                    PhoneNumber = p.GetFullPhoneNumber(),
+                    PhoneNumber = p.GetTrimmedFullPhoneNumber(),
                     PhoneCode = p.PhoneCode,
                     CountryCode = p.CountryCode,
                     ConsumerGuid = p.ConsumerGuid,
@@ -1198,7 +1198,7 @@
         {
             return;
         }
-        var phoneToSave = newPhone.PhoneNumber;
+        var phoneToSave = newPhone.GetFullPhoneNumber();
         var tempId = Guid.NewGuid();
         newPhone.TempId = tempId;
         newlyAddedFieldIds.Add(tempId);
@@ -1390,7 +1390,7 @@
                             .Select(p => new ConsumerPhoneDto
                             {
                                 Id = p.Id,
-                                PhoneNumber = p.GetFullPhoneNumber(), 
+                                PhoneNumber = p.GetTrimmedFullPhoneNumber(), 
                                 PhoneCode = p.PhoneCode,
                                 CountryCode = p.CountryCode,
                                 ConsumerGuid = p.ConsumerGuid,
@@ -1531,7 +1531,7 @@
 
         // Check if the new phone number duplicates any existing phone numbers
         var newPhoneValue = newPhone.PhoneNumber?.Trim();
-        var newFullPhoneValue = newPhone.GetFullPhoneNumber()?.Trim();
+        var newFullPhoneValue = newPhone.GetTrimmedFullPhoneNumber()?.Trim();
 
         var existingPhones = formDto.PhoneNumbers
             .Where(p => !string.IsNullOrWhiteSpace(p.PhoneNumber))
@@ -1539,9 +1539,9 @@
 
         var isDuplicate = existingPhones.Any(existing =>
             string.Equals(existing.PhoneNumber?.Trim(), newPhoneValue, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(existing.GetFullPhoneNumber()?.Trim(), newPhoneValue, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(existing.GetTrimmedFullPhoneNumber()?.Trim(), newPhoneValue, StringComparison.OrdinalIgnoreCase) ||
             string.Equals(existing.PhoneNumber?.Trim(), newFullPhoneValue, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(existing.GetFullPhoneNumber()?.Trim(), newFullPhoneValue, StringComparison.OrdinalIgnoreCase));
+            string.Equals(existing.GetTrimmedFullPhoneNumber()?.Trim(), newFullPhoneValue, StringComparison.OrdinalIgnoreCase));
 
         return !isDuplicate;
     }
@@ -1843,7 +1843,7 @@
         var existingPhones = Consumer?.PhoneNumbers ?? new List<ConsumerPhoneDto>();
         return existingPhones.Any(p => !string.IsNullOrWhiteSpace(p.PhoneNumber) &&
                                      (p.PhoneNumber.Equals(phone, StringComparison.OrdinalIgnoreCase) ||
-                                      p.GetFullPhoneNumber().Equals(phone, StringComparison.OrdinalIgnoreCase)));
+                                      p.GetTrimmedFullPhoneNumber().Equals(phone, StringComparison.OrdinalIgnoreCase)));
     }
     private bool IsNewMAIDDuplicate(string maid)
     {
@@ -1947,7 +1947,17 @@
         isReviewModalVisible = isVisible;
         StateHasChanged();
     }
-
+    private void ProcessPhoneNumbersForDatabase(ConsumerIdentityFormDto formDto)
+    {
+        // Process all phone numbers to use trimmed format for database storage
+        foreach (var phone in formDto.PhoneNumbers)
+        {
+            if (!string.IsNullOrWhiteSpace(phone.PhoneNumber))
+            {
+                phone.PhoneNumber = phone.GetTrimmedFullPhoneNumber();
+            }
+        }
+    }
     private async Task HandleReviewModalSubmit()
     {
         try
@@ -1960,8 +1970,8 @@
             {
                 Consumer.DateOfBirth = formDto.DateOfBirth;
             }
-            var processedFormDto = CloneIdGraphWithoutNullOrEmptyValues();
-            await ConsumerApiClient.CreateConsumerWithDropRequestAsync(processedFormDto);
+            ProcessPhoneNumbersForDatabase(formDto);
+            await ConsumerApiClient.CreateConsumerWithDropRequestAsync(formDto);
 
             var (dropRequest, _) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(Consumer.ConsumerGuid);
             if (dropRequest != null)

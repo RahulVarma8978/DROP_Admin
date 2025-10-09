@@ -172,7 +172,7 @@
                                     .Select(phone => new ConsumerPhoneDto
                                     {
                                         Id = phone.Id,
-                                        PhoneNumber = phone.GetFullPhoneNumber(), // Use full phone number (country code + local number)
+                                        PhoneNumber = phone.GetTrimmedFullPhoneNumber(), // Use full phone number (country code + local number)
                                         PhoneCode = phone.PhoneCode,
                                         CountryCode = phone.CountryCode,
                                         ConsumerGuid = phone.ConsumerGuid,
