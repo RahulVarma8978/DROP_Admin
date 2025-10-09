@@ -1,144 +1,279 @@
 ﻿
 
+/**
+ * Sidebar.razor.css
+ * 
+ * This stylesheet defines the layout and styles for the sidebar component, including responsive behavior,
+ * navigation menu toggles, navigation links, logo containers, and overlay effects for mobile navigation.
+ * 
+ * Key Sections:
+ * - Main Sidebar container: Styles for sidebar positioning and appearance on desktop and mobile.
+ * - Nav Menu Toggle Buttons: Styles for hamburger and exit buttons for mobile navigation.
+ * - Navigation containers and links: Styles for navigation items, active states, and scrollable containers.
+ * - Logo containers: Styles for the logo and lock icon.
+ * - Overlay: Styles for the background overlay when the mobile menu is open.
+ * 
+ * Responsive breakpoints:
+ * - max-width: 990.98px (mobile/tablet)
+ * - min-width: 991px (desktop)
+ */
+
+/* -------------------------------------- Main Sidebar container -------------------------------------------------- */
+
 .sidebar {
     background: var(--sidebar-gradient);
 }
 
-
-@media (max-width: 640.98px) {
-
-
+@media (max-width: 990.98px) {
     .sidebar {
         margin-top: 0px;
-        z-index: 10;
-        background: var(--sidebar-gradient);
-    }
-}
+        z-index: 100;
 
-@media (min-width: 641px) {
+        height: 56px;
+        width: 100%;
 
-    .sidebar {
-        width: 200px;
-        height: 100vh;
-        position: sticky;
-        top: 0px;
-    }
-}
-
-
-.navbar-toggler {
-    appearance: none;
-    cursor: pointer;
-    width: 3.5rem;
-    height: 2.5rem;
-    color: white;
-    position: absolute;
-    top: 0.5rem;
-    right: 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.55%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") no-repeat center/1.75rem rgba(255, 255, 255, 0.1);
-}
-
-.navbar-toggler:checked {
-    background-color: rgba(255, 255, 255, 0.5);
-}
-
-
-.logo-container {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-left: -1pc;
-}
-
-.lock-icon {
-    width: 50px;
-    height: 78px;
-}
-
-.logo-text {
-    color: #FFFFFF;
-    font-size: 40px;
-    font-weight: 600;
-    line-height: 31.5px;
-    text-transform: uppercase;
-}
-
-.cppa-nav-item {
-    font-size: 0.9rem;
-    padding-bottom: 0.5rem;
-}
-
-    .cppa-nav-item:first-of-type {
-        padding-top: 2rem;
-    }
-
-    .cppa-nav-item:last-of-type {
-        padding-bottom: 1rem;
-    }
-
-    .cppa-nav-item ::deep .nav-link {
-        color: #d7d7d7;
-        border-radius: 4px;
-        height: 3rem;
         display: flex;
         align-items: center;
-        line-height: 3rem;
-        width: 100%;
-        margin-left: 18px;
-        text-decoration-line: none;
+
+        padding-inline: 16px;
     }
 
-        .cppa-nav-item ::deep .nav-link:hover {
-            background-color: #50667C;
-        }
-
-    .cppa-nav-item ::deep a.active {
-        background-color: #50667C;
+    .navbar-toggler  {
+        margin-left: auto;
+        margin-right: 5px;
     }
+}
 
-.nav-scrollable {
-    display: none;
+@media (min-width: 991px) {
+
+    .sidebar {
+        width: 250px;
+        height: 100%;
+        position: sticky; /* sticky allows for the menu to scroll with the user */
+        top: 0px;
+        padding-top: 24px;
+        padding-bottom: 24px;
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}
+
+
+/* -------------------------------------- Nav Menu Toggle Buttons -------------------------------------------------- */
+
+/* navbar toggler button */
+
+.navbar-toggler {
+    width: 22px;
+    height: 18px;
+    background-image: url(/Images/NavMenu-Hamburger-Icon.svg);
+    background-repeat: no-repeat; /* prevents the svg from repeating if the container's aspect ratio isn't exactly the same */
+}
+
+
+@media (min-width: 991px) {
+    .navbar-toggler {
+        display: none;
+    }
+}
+
+
+/* close button when mobile nav menu is open */
+.nav-menu-exit-button {
+    width: 17px;
+    height: 16px;
+    border: none;
+    margin-right: 12px;
+    background-color: transparent;
+    background-image: url(/Images/NavMenu-Exit-Icon.svg);
+    background-repeat: no-repeat; /* prevents the svg from repeating if the container's aspect ratio isn't exactly the same */
+}
+
+
+/* ------------------------------ Containers for all links (nav-scrollable), specific nav item (cppa-nav-item), and each individual nav link (nav-link) ----------------------------------------- */
+
+
+/* remove all styling from the ul element */
+.nav-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.cppa-nav-item ::deep .nav-link {
+    color: #d7d7d7;
+    height: 3rem;
+    display: flex;
+    align-items: center;
+    line-height: 3rem;
+    width: 100%;
+    text-decoration-line: none;
+}
+
+.cppa-nav-item ::deep .nav-link {
+    padding-left: 16px;
+}
+
+.cppa-nav-item ::deep .nav-link:hover {
+    background: rgba(217,217,217,0.30);
+}
+
+.cppa-nav-item ::deep a.active {
+    background: rgba(217,217,217,0.30);
 }
 
 .navbar-toggler:checked ~ .nav-scrollable {
     display: block;
 }
 
-@media (min-width: 641px) {
-    .navbar-toggler {
-        display: none;
-    }
+@media (min-width: 991px) {
 
     .nav-scrollable {
         display: block;
         height: calc(100vh - 3.5rem);
+        padding-top: 48px;
+        padding-bottom: 48px;
         overflow-y: auto;
+    }
+
+    /* top level nav is the element on the top of the mobile menu that contains the close button */
+    /* display none here since we don't want it on the desktop view of the sidebar */
+    .cppa-top-level-nav {
+        display: none;
+    }
+
+    .cppa-nav-item {
+        margin-bottom: 16px;
+        font-size: 18px;
+        font-weight: 400;
+    }
+
+    .cppa-nav-item ::deep a.active {
+        border-left: 3px solid var(--oceanside-p1); /* oceanside highlight */
     }
 }
 
-.cppa-nav-item ::deep .nav-link {
-    width: 90%;
-    padding: 15px;
+
+@media (max-width: 990.98px) {
+    .nav-scrollable {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        margin-right: 0;
+        padding: 0;
+        height: 100%;
+        width: 307px;
+
+        max-width: 85%;
+
+        overflow-y: auto;
+        background: var(--sidebar-gradient);
+        z-index: 100;
+    }
+
+    .nav-visible {
+        opacity: 1;
+        right: 0;
+    }
+
+    .nav-invisible {
+        display: none;
+    }
+
+    .cppa-top-level-nav {
+        height: 53px;
+        width: 100%;
+        display: flex;
+        justify-content: end;
+        align-items: center;
+        border-bottom: 1px solid var(--gray-200,#d4d4d7);
+    }
+
+    .cppa-nav-item {
+        margin-bottom: 0px;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 32px;
+        border-bottom: 1px solid var(--gray-200,#d4d4d7);
+    }
+
+    .nav-link {
+        height: 56px;
+        width: 100%;
+    }
 }
 
-@media (max-width: 640.98px) {
-    .lock-icon {
-        width: 30px;
-        height: 42px;
+
+
+
+
+
+/*------------------------------------------------------------ Containers for DROP Lock Icon and text ---------------------------------------------------------------------*/
+
+
+.logo-container {
+    display: flex; /* flex allows for the image and DROP text to be side by side */
+    cursor: pointer;
+    text-decoration: none; /* Underlining not needed for the logo (using an anchor tag) */
+}
+
+.image-container {
+    margin-right: 5px; /* Adding right margin because the Image also includes the vertical line */
+    position: relative; /* Position relative + top to align the image and line with the DROP text */
+    top: 3.5px;
+    width: 48px;
+    height: 47px;
+}
+
+.logo-text {
+    color: #FFFFFF;
+    font-size: 47px;
+    font-weight: 700;
+    line-height: 58.8px;
+}
+
+@media (min-width: 991px) {
+    .logo-container {
+        height: 48px;
+        width: 190px; /* Width adjusted +10px from the wireframe to fit both the image and the DROP text, since the image contains the vertical line as well */
+    }
+}
+
+
+@media (max-width: 990.98px) {
+    .image-container {
+        width: 32px;
+        height: 32px;
+        top: 2px;
     }
 
     .logo-text {
-        font-size: 24px;
-        line-height: 15px;
+        font-size: 26px;
+        line-height: 39px;
     }
 
-    .cppa-nav-item:first-of-type {
-        padding-top: 1rem;
-    }
+}
 
-    .cppa-nav-item ::deep .nav-link {
-        width: 40%;
-        padding: 15px;
-    }
+
+/*------------------------------------------------------------ overlay when menu is opened ---------------------------------------------------------------------*/
+
+.menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 50;
+}
+
+
+.menu-overlay.nav-visible {
+    display: block;
+    opacity: 1;
+}
+
+.menu-overlay.nav-invisible {
+    display: none;
+    opacity: 0;
 }

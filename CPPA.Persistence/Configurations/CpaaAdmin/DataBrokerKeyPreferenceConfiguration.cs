@@ -20,8 +20,10 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
             builder.Property(e => e.Id)
                 .IsRequired();
 
-            builder.Property(e => e.DataBrokerKeyId)
+            builder.Property(e => e.DataBrokerId)
                 .IsRequired();
+
+            builder.Property(e => e.DataBrokerKeyId);
 
             builder.Property(e => e.DataPreferenceCodeId)
                 .IsRequired();
@@ -43,6 +45,11 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
                 .IsConcurrencyToken();
 
             builder.HasOne(e => e.DataBrokerKey)
+                .WithMany(k => k.DataBrokerKeyPreferences)
+                .HasForeignKey(e => e.DataBrokerKeyId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasOne(e => e.DataBroker)
                 .WithMany(k => k.DataBrokerKeyPreferences)
                 .HasForeignKey(e => e.DataBrokerKeyId)
                 .OnDelete(DeleteBehavior.Cascade);
