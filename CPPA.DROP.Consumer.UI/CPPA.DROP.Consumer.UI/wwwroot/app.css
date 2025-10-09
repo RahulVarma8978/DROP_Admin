@@ -558,3 +558,16 @@ input[type="password"] {
         text-decoration-thickness: 2px;
         text-underline-offset: 3px;
     }
+.btn-group > .btn,
+.btn-group-vertical > .btn {
+    position: relative;
+    flex: 1 1 auto;
+    height: 47px;
+}
+
+.btn-group,
+.btn-group-vertical {
+    position: relative;
+    display: inline-flex;
+    height: 47px;
+}

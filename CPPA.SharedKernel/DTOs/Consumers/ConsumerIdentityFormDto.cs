@@ -222,13 +222,13 @@ namespace CPPA.SharedKernel.DTOs.Consumers
     {
         public static string GetValue(this ConsumerPhoneDto phone)
         {
-            return phone.PhoneNumber;
+            return phone.GetFullPhoneNumber();
         }
 
         public static string GetFilteredPhoneValue(this ConsumerPhoneDto phone)
         {
             return !string.IsNullOrEmpty(phone.PhoneNumber) && phone.PhoneNumber.Length > 1
-            ? $"{phone.PhoneNumber[0]}********{phone.PhoneNumber[^1]}"
+            ? $"+{phone.PhoneNumber[0]}********{phone.PhoneNumber[^1]}"
             : "*";
         }
 
