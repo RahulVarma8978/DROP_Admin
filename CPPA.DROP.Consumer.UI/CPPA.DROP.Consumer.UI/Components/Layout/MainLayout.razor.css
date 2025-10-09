@@ -43,8 +43,6 @@ main {
     flex: 1;
 }
 
-    background: var(--sidebar-gradient);
-}
 
 .top-row {
     background-color: #f7f7f7;
