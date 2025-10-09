@@ -43,7 +43,6 @@ main {
     flex: 1;
 }
 
-.sidebar {
     background: var(--sidebar-gradient);
 }
 
@@ -76,11 +75,6 @@ main {
         flex-direction: column;
     }
 
-    .sidebar {
-        margin-top: 0px;
-        z-index: 10;
-        background: var(--sidebar-gradient);
-    }
 
     .top-row {
         justify-content: space-between;
@@ -115,14 +109,6 @@ main {
 @media (min-width: 641px) {
     .page {
         flex-direction: row;
-    }
-
-    .sidebar {
-        width: 200px;
-
-        height: 100vh;
-        position: sticky;
-        top: 0px;
     }
 
     .top-row {
