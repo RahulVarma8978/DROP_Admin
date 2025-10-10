@@ -14,7 +14,7 @@
             <h3>Status</h3>
             <h5 class="status-submitted">
                 <span class="status-dot" style="background-color: @GetSingleStatusColor(deletionStatusData?.DropStatus)"></span>
-                <span>@(deletionStatusData?.DropStatus): @(DropRequestDate)</span>
+                <span>@DisplayStatus: @(DropRequestDate)</span>
             </h5>
         </div>
         <div class="status-circle">
@@ -1359,5 +1359,23 @@
         currentStatusPage = 1; // Reset to first page
         CloseFilterModal();
         StateHasChanged();
+    }
+    private string DisplayStatus
+    {
+        get
+        {
+            // If we have deletion status data and it has a DropStatus, use it
+            if (deletionStatusData != null && !string.IsNullOrEmpty(deletionStatusData.DropStatus))
+            {
+                return deletionStatusData.DropStatus;
+            }
+
+            if (deletionStatusData != null)
+            {
+                return "Pending";
+            }
+
+            return "";
+        }
     }
 }
