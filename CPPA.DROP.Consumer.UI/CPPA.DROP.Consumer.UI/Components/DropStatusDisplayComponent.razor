@@ -11,7 +11,7 @@
 {
     <div class="status-container">
         <div class="status-header">
-            <h4>Status: @CurrentDropRequestStatus</h4>
+            <h4>Status: @DisplayStatus</h4>
             <h5 class="status-submitted">
                 Last request submitted: @(DropRequestDate)
             </h5>
@@ -301,5 +301,23 @@
     {
         IsStatusTooltipVisible = false;
         StateHasChanged();
+    }
+    private string DisplayStatus
+    {
+        get
+        {
+            // If we have deletion status data and it has a DropStatus, use it
+            if (deletionStatusData != null && !string.IsNullOrEmpty(deletionStatusData.DropStatus))
+            {
+                return deletionStatusData.DropStatus;
+            }
+
+            if (deletionStatusData != null)
+            {
+                return "Pending";
+            }
+
+            return "";
+        }
     }
 }
