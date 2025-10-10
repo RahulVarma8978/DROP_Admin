@@ -168,8 +168,25 @@
                                 .ToList(),
 
                 PhoneNumbers = formDto.PhoneNumbers
-                                .Where(phone => !string.IsNullOrWhiteSpace(phone.PhoneNumber))
-                                .ToList(),
+                                    .Where(phone => !string.IsNullOrWhiteSpace(phone.PhoneNumber))
+                                    .Select(phone => new ConsumerPhoneDto
+                                    {
+                                        Id = phone.Id,
+                                        PhoneNumber = phone.GetTrimmedFullPhoneNumber(), // Use full phone number (country code + local number)
+                                        PhoneCode = phone.PhoneCode,
+                                        CountryCode = phone.CountryCode,
+                                        ConsumerGuid = phone.ConsumerGuid,
+                                        DeletionStatusId = phone.DeletionStatusId,
+                                        DeletionStatus = phone.DeletionStatus,
+                                        IsVerified = phone.IsVerified,
+                                        VerifiedAt = phone.VerifiedAt,
+                                        IsVerifiedStatus = phone.IsVerifiedStatus,
+                                        isDuplicate = phone.isDuplicate,
+                                        DbId = phone.DbId,
+                                        ToDelete = phone.ToDelete,
+                                        TempId = phone.TempId
+                                    })
+                                    .ToList(),
 
                 DeviceIdentifiers = formDto.DeviceIdentifiers
                                 .Where(device => !string.IsNullOrWhiteSpace(device.DeviceIdentifier))
@@ -323,11 +340,22 @@
 
     public async Task InitiateVerification(string channel, string contact)
     {
-        infoBeingVerified = contact;
+        // For phone verification, ensure we use the full phone number format
+        string contactToUse = contact;
+        if (channel == "phone" || channel == "voice")
+        {
+            var phoneTarget = FindTarget(channel, contact);
+            if (phoneTarget is ConsumerPhoneDto phone)
+            {
+                contactToUse = phone.GetFullPhoneNumber();
+            }
+        }
+
+        infoBeingVerified = contactToUse;
         isInfoBeingVerified = true;
         currentVerificationChannel = channel;
 
-        var target = FindTarget(channel, contact);
+        var target = FindTarget(channel, contactToUse);
         targetBeingVerified = target; // Store reference to the target object
 
         if (target is ConsumerEmailDto email)
@@ -341,7 +369,7 @@
 
         // Show consent modal first
         await consentModal!.SetChannel(channel);
-        await consentModal.SetContact(contact);
+        await consentModal.SetContact(contactToUse);
         await consentModal.ShowpopupAsync();
     }
 
@@ -353,8 +381,8 @@
         channel switch
         {
             "email" => Emails.FirstOrDefault(e => e.Email == contact),
-            "phone" => Phones.FirstOrDefault(p => p.PhoneNumber == contact),
-            "voice" => Phones.FirstOrDefault(p => p.PhoneNumber == contact),
+            "phone" => Phones.FirstOrDefault(p => p.PhoneNumber == contact || p.GetFullPhoneNumber() == contact),
+            "voice" => Phones.FirstOrDefault(p => p.PhoneNumber == contact || p.GetFullPhoneNumber() == contact),
             _ => null
         };
 

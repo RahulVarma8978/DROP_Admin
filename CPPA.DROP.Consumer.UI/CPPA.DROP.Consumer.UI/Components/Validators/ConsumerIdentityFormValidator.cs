@@ -109,8 +109,8 @@ namespace CPPA.DROP.Consumer.UI.Components.Validators
                 .When(PhoneNumber => !PhoneNumber.IsSaved());
 
             RuleFor(PhoneNumber => PhoneNumber.PhoneNumber)
-            .Matches(@"^\+1\d{10}$")
-            .WithMessage("Enter valid phone number")
+            .Matches(@"^\d{10}$")
+            .WithMessage("Enter a valid Phone Number")
             .When(PhoneNumber => !string.IsNullOrEmpty(PhoneNumber.PhoneNumber))
             .When(PhoneNumber => !PhoneNumber.IsSaved());
 
