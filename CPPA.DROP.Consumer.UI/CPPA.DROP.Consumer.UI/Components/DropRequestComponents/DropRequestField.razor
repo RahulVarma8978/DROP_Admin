@@ -8,7 +8,7 @@
     }
     <div class="row form-group @noWrapClass">
         @InputForms
-        <div class="col-12 @(HasUniqueIdentifiers ? "" : "d-flex") align-items-center justify-content-start @(HasValidationErrors ? "" : "mt-4")">
+        <div class="col-12 @(HasUniqueIdentifiers ? "" : "d-flex") align-items-start justify-content-start @(HasValidationErrors ? "" : "mt-4")">
             @if (GetIsVerifiedStatus() == VerificationStatus.UNVERIFIED)
             {
                 @if (CanSaveField)
