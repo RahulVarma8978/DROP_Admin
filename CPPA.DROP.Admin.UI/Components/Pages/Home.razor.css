@@ -1,0 +1,88 @@
+﻿.Dashboard-container {
+    max-width: 750px;
+    min-height: 100vh;
+    margin-left: 26px;
+    margin-top: -50px;
+}
+.data-card, .consumer-card {
+    background-color: #046B98;
+    color: white;
+}
+.data-card-consumer {
+    background-color: #046B98;
+    color: white;
+    height:137px;
+}
+.data-card-databroker {
+    background-color: #046B98;
+    color: white;
+    height: 295px;
+}
+
+.card-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: white;
+}
+
+.metric-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    flex-direction: row;
+}
+
+.metric-columns {
+    display: flex;
+    justify-content: space-between;
+}
+.metric-columns-databroker {
+    display: flex;
+    justify-content: space-between;
+    margin-top:65px;
+}
+
+.metric-labels {
+    display: flex;
+    flex-direction: column;
+    font-size:14px;
+    width:44%;
+}
+
+.metric-values {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 14px;
+}
+.metric-values-hashing {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 14px;
+    margin-right:44px;
+}
+
+.metric-row:last-child {
+    margin-bottom: 0;
+}
+
+.metric-row .metric-label {
+    color: white;
+    font-size: 0.9rem;
+}
+
+.metric-value-large-consumer {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #FCB81E;
+    margin-top:20px;
+}
+.metric-value-large-databroker {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #FCB81E;
+    margin-top: 20px;
+}
+

@@ -392,7 +392,7 @@
                 <div class="row flex-nowrap">
                     <div class="col-auto">
                         <div class="position-relative">
-                            
+
                             @if (activeTooltip == "tvid")
                             {
                                 <div class="tooltip-box tooltip-tvid" @onclick:stopPropagation="true">
@@ -444,7 +444,7 @@
                 <div class="row flex-nowrap">
                     <div class="col-auto">
                         <div class="position-relative">
-                           
+
                             @if (activeTooltip == "vin")
                             {
                                 <div class="tooltip-box tooltip-vin" @onclick:stopPropagation="true">
@@ -468,7 +468,7 @@
                                               OnRemove=@(() => formDto.DeleteFieldFromCollection(vins, index))>
                                 <InputForms>
                                     <div class="col wf-400px">
-                                         <div class="d-flex align-items-center">
+                                        <div class="d-flex align-items-center">
                                             <label for="@vinId" class="form-label fw-semibold">@vinLabelText</label>
                                             <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("vin")'></i>
                                         </div>

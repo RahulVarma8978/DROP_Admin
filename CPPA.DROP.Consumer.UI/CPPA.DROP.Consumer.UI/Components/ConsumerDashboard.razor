@@ -272,7 +272,7 @@
                                                placeholder="###-###-####"
                                                maxlength="10"
                                                class="form-control responsive-phone-field" />
-                                </div> 
+                                </div>
                             </div>
 
                             @if (IsNewPhoneDuplicate(newPhone.PhoneNumber))
@@ -1387,23 +1387,23 @@
                     Names = formDto.Names.Where(n => n.TempId.HasValue && newlyAddedFieldIds.Contains(n.TempId.Value)).ToList(),
                     EmailAddresses = formDto.EmailAddresses.Where(e => e.TempId.HasValue && newlyAddedFieldIds.Contains(e.TempId.Value)).ToList(),
                     PhoneNumbers = formDto.PhoneNumbers.Where(p => p.TempId.HasValue && newlyAddedFieldIds.Contains(p.TempId.Value))
-                            .Select(p => new ConsumerPhoneDto
-                            {
-                                Id = p.Id,
-                                PhoneNumber = p.GetTrimmedFullPhoneNumber(), 
-                                PhoneCode = p.PhoneCode,
-                                CountryCode = p.CountryCode,
-                                ConsumerGuid = p.ConsumerGuid,
-                                DeletionStatusId = p.DeletionStatusId,
-                                DeletionStatus = p.DeletionStatus,
-                                IsVerified = p.IsVerified,
-                                VerifiedAt = p.VerifiedAt,
-                                IsVerifiedStatus = p.IsVerifiedStatus,
-                                isDuplicate = p.isDuplicate,
-                                DbId = p.DbId,
-                                ToDelete = p.ToDelete,
-                                TempId = p.TempId
-                            }).ToList(),
+                                .Select(p => new ConsumerPhoneDto
+                                {
+                                    Id = p.Id,
+                                    PhoneNumber = p.GetTrimmedFullPhoneNumber(),
+                                    PhoneCode = p.PhoneCode,
+                                    CountryCode = p.CountryCode,
+                                    ConsumerGuid = p.ConsumerGuid,
+                                    DeletionStatusId = p.DeletionStatusId,
+                                    DeletionStatus = p.DeletionStatus,
+                                    IsVerified = p.IsVerified,
+                                    VerifiedAt = p.VerifiedAt,
+                                    IsVerifiedStatus = p.IsVerifiedStatus,
+                                    isDuplicate = p.isDuplicate,
+                                    DbId = p.DbId,
+                                    ToDelete = p.ToDelete,
+                                    TempId = p.TempId
+                                }).ToList(),
                     ZipCodes = formDto.ZipCodes.Where(z => z.TempId.HasValue && newlyAddedFieldIds.Contains(z.TempId.Value)).ToList(),
                     DeviceIdentifiers = formDto.DeviceIdentifiers.Where(d => d.TempId.HasValue && newlyAddedFieldIds.Contains(d.TempId.Value)).ToList(),
                     MAIDs = formDto.MAIDs.Where(m => m.TempId.HasValue && newlyAddedFieldIds.Contains(m.TempId.Value)).ToList(),
