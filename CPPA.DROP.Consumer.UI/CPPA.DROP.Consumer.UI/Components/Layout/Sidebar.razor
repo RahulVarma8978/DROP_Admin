@@ -1,0 +1,287 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@using CPPA.DROP.Consumer.UI.Services
+@using Microsoft.JSInterop
+@using System
+@using CPPA.DROP.Consumer.UI.Components
+@inject NavigationManager Navigation
+@inject ConsumerApiClient ConsumerApiClient
+@inject NavigationStateService NavigationStateService
+@inject IJSRuntime JSRuntime
+
+@rendermode InteractiveServer
+
+
+
+
+<aside class="sidebar">
+
+    @* Logo and Home navigation *@
+    <a class="logo-container" href="/" aria-label="DROP Home" @onclick=@(() => Navigation.NavigateTo("/") )>
+        <img class="image-container" src="/Images/CPPA lock.svg" aria-label="Drop Home Lock Logo" alt="DROP Home Lock Logo" />
+        <div class="logo-text" aria-label="Logo Text DROP" inert>DROP</div>
+    </a>
+
+
+    @* Hamburger button for opening sidebar in mobile view *@
+    <button @ref=@navHamburgerButton type="button" aria-label="Open Navigation menu" class="navbar-toggler" @onclick=@OpenNavMenu />
+
+    @* Overlay for menu visibility *@
+    <div class="menu-overlay @menuVisible" />
+
+
+    @* Scrollable navigation area *@
+    <div class="nav-scrollable @menuVisible">
+
+        <div class="cppa-top-level-nav">
+            @* Exit button for closing sidebar in mobile view *@
+            <button @ref=@navExitButton type="button" aria-label="Close Navigation menu" class="nav-menu-exit-button" @onclick=@(async () => await CloseNavMenu(true) ) />
+        </div>
+
+        <nav>
+
+            <ul class="nav-list" aria-label="Main Navigation">
+
+                <li class="cppa-nav-item">
+                    <NavLink class="nav-link" href="/dropstatus">
+                        <span aria-hidden="true"></span> DROP status
+                    </NavLink>
+                </li>
+                <AuthorizeView>
+                    <Authorized>
+                        @if (NavigationStateService.HasRequestId)
+                        {
+                            <li class="cppa-nav-item">
+                                <NavLink class="nav-link" href="/droprequest" >
+                                    <span aria-hidden="true"></span> My Data Profile
+                                </NavLink>
+                            </li>
+                            <li class="cppa-nav-item">
+                                <NavLink class="nav-link" href="/databrokerlist" >
+                                    <span aria-hidden="true"></span> Data Broker List
+                                </NavLink>
+                            </li>
+                        }
+
+                        <li class="cppa-nav-item">
+                            <div class="nav-exit-drop">
+                                <span aria-hidden="true"></span>
+                                <!-- Exit triggers JS logout; after that we also close the menu -->
+                                <ExitDropComponent OnExitRequested="ExitDrop" UseSideNavStyling="true" SkipConfirmation="true" />
+                            </div>
+                        </li>
+
+                    </Authorized>
+                    <NotAuthorized>
+                        <li class="cppa-nav-item">
+                            <NavLink class="nav-link" href="/exitpage" >
+                                <span aria-hidden="true"></span> Exit Drop
+                            </NavLink>
+                        </li>
+                    </NotAuthorized>
+                </AuthorizeView>
+        
+            </ul>
+        </nav>
+    </div>
+</aside>
+
+@code {
+
+
+    /// <summary>
+    /// JS module reference for Sidebar.razor.js interop.
+    /// </summary>
+    private IJSObjectReference? module;
+
+    /// <summary>
+    /// DotNetObjectReference for JS interop callbacks.
+    /// </summary>
+    private DotNetObjectReference<Sidebar>? objRef;
+
+    /// <summary>
+    /// Element reference for hamburger button (open sidebar).
+    /// </summary>
+    private ElementReference navHamburgerButton;
+
+    /// <summary>
+    /// Element reference for exit button (close sidebar).
+    /// </summary>
+    private ElementReference navExitButton;
+
+    /// <summary>
+    /// The current DataBroker status code Guid.
+    /// </summary>
+    public Guid? dataBrokerStatusCodeId { get; set; }
+
+    /// <summary>
+    /// Sidebar menu visibility state ("nav-visible" or "nav-invisible").
+    /// </summary>
+    public string menuVisible { get; set; } = "nav-invisible";
+
+
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private bool isAuthenticationReady = false;
+
+
+
+    /// <summary>
+    /// Initializes the component, subscribes to AppState and navigation events, and sets up JS interop.
+    /// </summary>
+    protected override async Task OnInitializedAsync()
+    {
+        // Subscribe to navigation state changes
+        NavigationStateService.OnRequestIdChanged += OnRequestIdChangedHandler;
+        Navigation.LocationChanged += async (sender, args) => await OnLocationChanged(sender, args);
+
+        objRef = DotNetObjectReference.Create(this);
+
+
+        if (AuthState != null)
+        {
+            var authState = await AuthState;
+            var user = authState.User;
+
+            // Mark authentication as ready
+            isAuthenticationReady = true;
+
+            var californiaResident = user.FindFirst("res_us_ca")?.Value ?? string.Empty;
+
+            // Check if user has a requestId (same logic as Success.razor)
+            try
+            {
+                string? guidStr = user.FindFirst("sub")?.Value;
+                if (!string.IsNullOrEmpty(guidStr))
+                {
+                    var consumerGuid = Guid.Parse(guidStr);
+                    var (dropRequest, _) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumerGuid);
+
+                    if (dropRequest != null)
+                    {
+                        NavigationStateService.SetRequestIdStatus(true);
+                    }
+                    else
+                    {
+                        NavigationStateService.SetRequestIdStatus(false);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error checking for requestId in NavMenu: {ex.Message}");
+                NavigationStateService.SetRequestIdStatus(false);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Closes the nav menu whenever navigation occurs.
+    /// </summary>
+    private async Task OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        await CloseNavMenu(focusButton: false);
+    }
+
+
+    /// <summary>
+    /// Handles first render to import JS module and set up event handlers.
+    /// Loads DataBroker status from AppState.
+    /// </summary>
+    /// <param name="firstRender">True if this is the first render.</param>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./Components/Layout/Sidebar.razor.js");
+
+            if (module is not null)
+            {
+                await module.InvokeVoidAsync("handleResize", objRef);
+                await module.InvokeVoidAsync("handleClicksOutside", objRef);
+                await module.InvokeVoidAsync("handleTabbingOut", objRef);
+            }
+        }
+
+    }
+
+    /// <summary>
+    /// Disposes resources and unsubscribes from events.
+    /// </summary>
+    public async ValueTask DisposeAsync()
+    {
+        Navigation.LocationChanged -= async (sender, args) => await OnLocationChanged(sender, args);
+        // Unsubscribe to prevent memory leaks
+        NavigationStateService.OnRequestIdChanged -= OnRequestIdChangedHandler;
+
+        if (module is not null)
+        {
+            try
+            {
+                await module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // SignalR circuit disconnected, don't need to do anything here
+            }
+        }
+    }
+
+    private async void OnRequestIdChangedHandler()
+    {
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (InvalidOperationException)
+        {
+            StateHasChanged();
+        }
+    }
+
+    private async Task ExitDrop()
+    {
+        // Perform your existing logout
+        await JSRuntime.InvokeVoidAsync("logout");
+        // Then close the side menu (uncheck the checkbox toggler if present)
+        await CloseNavMenu(focusButton: false);
+    }
+
+
+
+
+    /// <summary>
+    /// Opens the sidebar navigation menu and sets inert state for accessibility.
+    /// </summary>
+    public async Task OpenNavMenu()
+    {
+        if (module is not null)
+        {
+            menuVisible = "nav-visible";
+            await module.InvokeVoidAsync("makeAllOtherElementsInert");
+            // Focus the close button
+            await navExitButton.FocusAsync();
+        }
+    }
+
+
+    /// <summary>
+    /// Closes the sidebar navigation menu and removes inert state from other elements.
+    /// Optionally focuses the hamburger button after closing.
+    /// This method can be invoked from JavaScript via JS interop.
+    /// </summary>
+    /// <param name="focusButton">If true, focuses the hamburger button after closing the menu.</param>
+    [JSInvokable]
+    public async Task CloseNavMenu(bool focusButton)
+    {
+        if (module is not null)
+        {
+            menuVisible = "nav-invisible";
+            await module.InvokeVoidAsync("makeAllOtherElementsNonInert");
+
+            if (focusButton)
+                await navHamburgerButton.FocusAsync();
+
+            StateHasChanged();
+        }
+    }
+}
