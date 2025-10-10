@@ -558,3 +558,98 @@ input[type="password"] {
         text-decoration-thickness: 2px;
         text-underline-offset: 3px;
     }
+.metric-card {
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.ticket-card {
+    background-color: white;
+    border: 1px solid #FCB81E;
+    text-align: left;
+    height: 140px;
+}
+
+    .ticket-card .metric-value {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #046B98;
+        margin-bottom: 5px;
+    }
+
+    .ticket-card .metric-label {
+        font-size: 1rem;
+        font-weight: 500;
+    }
+.left-column {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+.metric-value-large {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #FCB81E;
+}
+.drop-data {
+    background-color: white;
+    border: 1px solid #e0e0e0;
+    padding: 10px;
+    margin-bottom: 5px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+    .drop-data h5 {
+        color: #046B99;
+        font-weight: 600;
+        margin-top: 10px;
+        margin-bottom: 20px;
+        margin-left:20px;
+    }
+
+    .drop-data h6 {
+        font-weight: 500;
+        margin-left: 20px;
+    }
+.button-group {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.btn-zendesk {
+    background-color: #046B98;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.btn-reports {
+    background-color: white;
+    color: #046B98;
+    border: 1px solid #046B98;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+    margin-left:20px;
+    margin-right:70px;
+}
