@@ -110,15 +110,12 @@ export function handleTabbingOut(inDotNetRef, event) {
         }
     });
 
-    const parent = document.querySelector('.nav-scrollable');
+    const parent = document.querySelector('.nav-list');
     // just to be safe, but this is being called after render from blazor so these elements should be there
     if (!parent) return;
 
     const lastNavItem = parent.lastElementChild;
     if (!lastNavItem) return;
-
-    const lastNavLink = lastNavItem.querySelector('a');
-    if (!lastNavLink) return;
 
     function handleFocusOut(event) {
 
@@ -127,5 +124,5 @@ export function handleTabbingOut(inDotNetRef, event) {
         }
     }
 
-    lastNavLink.addEventListener('focusout', handleFocusOut);
+    lastNavItem.addEventListener('focusout', handleFocusOut);
 }
