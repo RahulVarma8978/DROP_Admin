@@ -69,7 +69,7 @@ builder.Services.AddScoped<SpinnerService>();
 builder.Services.AddScoped<SharedRequestService>();
 builder.Services.AddScoped<EmailVerificationApiService>();
 builder.Services.AddScoped<PhoneVerificationApiService>();
-builder.Services.AddScoped<NavigationStateService>();
+builder.Services.AddSingleton<NavigationStateService>();
 builder.Services.AddSingleton<EmailService>();
 builder.Services.AddSingleton<PageTitleService>();
 builder.Services.AddScoped<PdfGenerationService>();
