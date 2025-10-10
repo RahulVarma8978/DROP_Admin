@@ -1,4 +1,4 @@
-﻿<div class="form-check">
+﻿<div class="form-check my-div">
     <label class="form-check-label question-checkbox">
         @((MarkupString)Label)
     </label>
@@ -23,6 +23,11 @@
 
     .form-check-input[type=checkbox] {
         border-color: black;
+    }
+
+    .my-div {
+        position: relative; /* or absolute, fixed, sticky */
+        left: -28px; /* Moves the div 20 pixels to the left */
     }
 </style>
 

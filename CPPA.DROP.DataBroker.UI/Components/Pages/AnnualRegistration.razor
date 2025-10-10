@@ -136,7 +136,7 @@
 @code {
 	//private int CurrentStep = 1;
 	private int CurrentYear { get; set; }
-	private int TotalSteps => 8;
+	private int TotalSteps => 10;
 
 	private AccountInformation accountInfo;
 	private DataCollection dataCollection;
@@ -145,11 +145,13 @@
 	private RequestInformation3 requestInfo3;
 	private RequestInformation4 requestInfo4;
 	private RequestInformation5 requestInfo5;
+	private RequestInformation5 requestInfo6;
+	private RequestInformation5 requestInfo7;
 	private FinalSteps finalSteps;
 	private bool databrokerCheck;
 
 	private string[] StepLabels = new[] { "Account Information", "Data Collection", 
-		"Request Information", "Request Information", "Request Information", "Request Information", "Request Information",
+		"Data collection, sales and sharing practices", "Request Information", "Request Information", "Request Information", "Request Information", "Request Information", "Request Information",
 
 	};
 
@@ -240,6 +242,12 @@
 			case (int)AnnualRegistrationStepEnum.RequestInformation5:
 				isFormValid = requestInfo5.ValidateQuestions() ?? false;
 				break;
+			// case (int)AnnualRegistrationStepEnum.RequestInformation6:
+			// 	isFormValid = requestInfo6.ValidateQuestions() ?? false;
+			// 	break;
+			// case (int)AnnualRegistrationStepEnum.RequestInformation7:
+			// 	isFormValid = requestInfo7.ValidateQuestions() ?? false;
+			// 	break;
 			case (int)AnnualRegistrationStepEnum.FinalSteps:
 				isFormValid = finalSteps.ValidateQuestions() ?? false;
 				break;
@@ -305,22 +313,6 @@
 			}
 		}
 	}
-
-	// private async Task LoadDatabrokerQuestions()
-	// {
-
-	// 	AppState.DatabrokerQuestions = await DataBrokerApiClient.GetAnnualRegistrationQuestionsAsync();
-
-	// 	if()
-
-	// 	AppState.DatabrokerQuestionAnswers = await DataBrokerApiClient.GetAnnualRegistrationAnswersAsync(AppState.DataBrokerUser.DatabrokerId);
-
-	// 	if (AppState.DatabrokerQuestionAnswers == null || AppState.DatabrokerQuestionAnswers.Count == 0)
-	// 	{
-	// 		InitializeDefaultAnswers();
-	// 	}
-	// }
-
 	private void InitializeDefaultAnswers()
 	{
 		foreach (var question in AppState.DatabrokerQuestions)
@@ -371,6 +363,8 @@
 		RequestInformation3 = 5,
 		RequestInformation4 = 6,
 		RequestInformation5 = 7,
-		FinalSteps = 8
+		RequestInformation6 = 8,
+		RequestInformation7= 9,
+		FinalSteps = 10
 	}
 }
