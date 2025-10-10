@@ -19,6 +19,9 @@
         margin-top: 10px;
         margin-bottom: 20px;
     }
+    .drop-data h6{
+        font-weight:500;
+    }
 
 .dashboard-grid {
     display: grid;
@@ -67,6 +70,16 @@
     background-color: #046B98;
     color: white;
 }
+.data-card-consumer {
+    background-color: #046B98;
+    color: white;
+    height:137px;
+}
+.data-card-databroker {
+    background-color: #046B98;
+    color: white;
+    height: 295px;
+}
 
 .card-title {
     font-size: 1.2rem;
@@ -86,11 +99,17 @@
     display: flex;
     justify-content: space-between;
 }
+.metric-columns-databroker {
+    display: flex;
+    justify-content: space-between;
+    margin-top:65px;
+}
 
 .metric-labels {
     display: flex;
     flex-direction: column;
     font-size:14px;
+    width:44%;
 }
 
 .metric-values {
@@ -98,6 +117,13 @@
     flex-direction: column;
     align-items: flex-start;
     font-size: 14px;
+}
+.metric-values-hashing {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 14px;
+    margin-right:44px;
 }
 
 .metric-row:last-child {
@@ -113,6 +139,18 @@
     font-size: 1.5rem;
     font-weight: bold;
     color: #FCB81E;
+}
+.metric-value-large-consumer {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #FCB81E;
+    margin-top:20px;
+}
+.metric-value-large-databroker {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #FCB81E;
+    margin-top: 20px;
 }
 
 .button-group {
@@ -133,10 +171,6 @@
     cursor: pointer;
 }
 
-    .btn-zendesk:hover {
-        background-color: #035a7a;
-    }
-
 .btn-reports {
     background-color: white;
     color: #046B98;
@@ -146,10 +180,4 @@
     font-size: 1rem;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-    .btn-reports:hover {
-        background-color: #046B98;
-        color: white;
-    }
+} 

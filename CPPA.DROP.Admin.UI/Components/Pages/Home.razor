@@ -8,9 +8,7 @@
     <h4>Dashboard</h4>
     <div class="drop-data">
         <h5>DROP snapshot</h5>
-
         <div class="dashboard-grid">
-            <!-- Left Column - Ticket Metrics -->
             <div class="left-column">
                 <div class="metric-card ticket-card">
                     <div class="metric-label">Active tickets</div>
@@ -22,10 +20,7 @@
                     <div class="metric-value">4</div>
                 </div>
             </div>
-
-            <!-- Right Column - Data & Consumer Metrics -->
             <div class="right-column">
-
                 <div class="metric-card data-card">
                     <div class="card-title">Data brokers</div>
                     <div class="metric-columns">
@@ -55,8 +50,120 @@
                 </div>
             </div>
             <div class="button-group">
-                <button class="btn-zendesk">Go to Zendesk</button>
+                <button class="btn-zendesk" onclick="window.open('https://californiaprivacyprotectionagency.zendesk.com/agent/filters/38276584077979', '_blank')">Go to Zendesk</button>
                 <button class="btn-reports">View reports</button>
+            </div>
+        </div>
+    </div>
+    <div class="drop-data">
+        <h5>Data brokers</h5>
+        <h6>Overview</h6>
+        <div class="dashboard-grid">
+            <div class="left-column">
+                <div class="metric-card ticket-card">
+                    <div class="metric-label">Late registration</div>
+                    <div class="metric-value">15</div>
+                </div>
+
+                <div class="metric-card ticket-card">
+                    <div class="metric-label">Deletion list not download timely</div>
+                    <div class="metric-value">45</div>
+                </div>
+            </div>
+
+            <!-- Right Column - Data & Consumer Metrics -->
+            <div class="right-column">
+                <div class="metric-card ticket-card">
+                    <div class="metric-label">Account approvals needed</div>
+                    <div class="metric-value">11</div>
+                </div>
+
+                <div class="metric-card ticket-card">
+                    <div class="metric-label">Deletion list not uploaded timely</div>
+                    <div class="metric-value">45</div>
+                </div>
+            </div>
+        </div>
+    
+        <h6>Data broker tickets</h6>
+        <div class="dashboard-grid">
+            <!-- Left Column - Ticket Metrics -->
+            <div class="left-column">
+                <div class="metric-card ticket-card">
+                    <div class="metric-label">Active tickets</div>
+                    <div class="metric-value">15</div>
+                </div>
+
+                <div class="metric-card ticket-card">
+                    <div class="metric-label">Unassigned</div>
+                    <div class="metric-value">4</div>
+                </div>
+            </div>
+            <div class="right-column">
+                <div class="metric-card data-card-databroker">
+                    <div class="metric-columns">
+                        <div class="metric-labels">
+                            <div class="metric-label">Account creation</div>
+                            <div class="metric-value-large-databroker">2</div>
+                        </div>
+                        <div class="metric-values">
+                            <div class="metric-label">Payment/registration</div>
+                            <div class="metric-value-large-databroker">5</div>
+                        </div>
+                    </div>
+                
+                    <div class="metric-columns-databroker">
+                        <div class="metric-labels">
+                            <div class="metric-label">API/manual list issues</div>
+                            <div class="metric-value-large">5</div>
+                        </div>
+                        <div class="metric-values-hashing">
+                            <div class="metric-label">Hashing issue</div>
+                            <div class="metric-value-large-databroker">2</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn-zendesk">Data brokers</button>
+                <button class="btn-reports" onclick="window.open('https://californiaprivacyprotectionagency.zendesk.com/agent/filters/38276584077979', '_blank')">Zendesk</button>
+            </div>
+        </div>
+    </div>
+    <div class="drop-data">
+        <h5>Consumers</h5>
+        <h6>Consumer Tickets</h6>
+
+        <div class="dashboard-grid">
+            <!-- Left Column - Ticket Metrics -->
+            <div class="left-column">
+                <div class="metric-card ticket-card">
+                    <div class="metric-label">Active tickets</div>
+                    <div class="metric-value">25</div>
+                </div>
+
+                <div class="metric-card ticket-card">
+                    <div class="metric-label">Unassigned</div>
+                    <div class="metric-value">4</div>
+                </div>
+            </div>
+            <div class="right-column">
+                <div class="metric-card data-card-consumer">
+                    <div class="metric-columns">
+                        <div class="metric-labels">
+                            <div class="metric-label">Residency</div>
+                            <div class="metric-value-large-consumer">543</div>
+                        </div>
+                        <div class="metric-values">
+                            <div class="metric-label">Deletion requests</div>
+                            <div class="metric-value-large-consumer">108</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn-zendesk">Consumers</button>
+                <button class="btn-reports" onclick="window.open('https://californiaprivacyprotectionagency.zendesk.com/agent/filters/38276584077979', '_blank')">Zendesk</button>
             </div>
         </div>
     </div>
