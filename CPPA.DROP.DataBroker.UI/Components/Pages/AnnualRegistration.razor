@@ -110,6 +110,14 @@
 			{
 				<RequestInformation5 @ref="requestInfo5" />
 			}
+			else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.RequestInformation6)
+			{
+				<RequestInformation5 @ref="requestInfo6" />
+			}
+			else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.RequestInformation7)
+			{
+				<RequestInformation5 @ref="requestInfo7" />
+			}
 			else if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.FinalSteps)
 			{
 				<FinalSteps @ref="finalSteps" />
@@ -159,7 +167,7 @@
 
 	private void Next()
 	{
-		ValidateCurrentStep();
+		//ValidateCurrentStep();
 
 		if (isFormValid && AppState.CurrentStep < TotalSteps)
 			AppState.CurrentStep++;
@@ -222,34 +230,34 @@
 		switch (AppState.CurrentStep)
 		{
 			case (int)AnnualRegistrationStepEnum.AccountInformation:
-				isFormValid = accountInfo.ValidateQuestions() ?? false;
+				isFormValid = accountInfo.ValidateQuestions() ?? true;
 				break;
 			case (int)AnnualRegistrationStepEnum.DataCollection:
-				isFormValid = dataCollection.ValidateQuestions() ?? false;
+				isFormValid = dataCollection.ValidateQuestions() ?? true;
 				break;
 			case (int)AnnualRegistrationStepEnum.RequestInformation1:
-				isFormValid = requestInfo1.ValidateQuestions() ?? false;
+				isFormValid = requestInfo1.ValidateQuestions() ?? true;
 				break;
 			case (int)AnnualRegistrationStepEnum.RequestInformation2:
-				isFormValid = requestInfo2.ValidateQuestions() ?? false;
+				isFormValid = requestInfo2.ValidateQuestions() ?? true;
 				break;
 			case (int)AnnualRegistrationStepEnum.RequestInformation3:
-				isFormValid = requestInfo3.ValidateQuestions() ?? false;
+				isFormValid = requestInfo3.ValidateQuestions() ?? true;
 				break;
 			case (int)AnnualRegistrationStepEnum.RequestInformation4:
-				isFormValid = requestInfo4.ValidateQuestions() ?? false;
+				isFormValid = requestInfo4.ValidateQuestions() ?? true;
 				break;
 			case (int)AnnualRegistrationStepEnum.RequestInformation5:
-				isFormValid = requestInfo5.ValidateQuestions() ?? false;
+				isFormValid = requestInfo5.ValidateQuestions() ?? true;
 				break;
-			// case (int)AnnualRegistrationStepEnum.RequestInformation6:
-			// 	isFormValid = requestInfo6.ValidateQuestions() ?? false;
-			// 	break;
-			// case (int)AnnualRegistrationStepEnum.RequestInformation7:
-			// 	isFormValid = requestInfo7.ValidateQuestions() ?? false;
-			// 	break;
+			case (int)AnnualRegistrationStepEnum.RequestInformation6:
+				isFormValid = requestInfo6.ValidateQuestions() ?? true;
+				break;
+			case (int)AnnualRegistrationStepEnum.RequestInformation7:
+				isFormValid = requestInfo7.ValidateQuestions() ?? true;
+				break;
 			case (int)AnnualRegistrationStepEnum.FinalSteps:
-				isFormValid = finalSteps.ValidateQuestions() ?? false;
+				isFormValid = finalSteps.ValidateQuestions() ?? true;
 				break;
 		}
 	}
