@@ -2,6 +2,7 @@
 @attribute [Authorize()]
 @using CPPA.DROP.Admin.UI.Services
 @using CPPA.SharedKernel.DTOs.Zendesk
+@using CPPA.Domain.Entities.CpaaAdmin
 @inject DropAdminApiCaller ApiCaller
 @inject SpinnerService SpinnerService
 
@@ -80,7 +81,7 @@
             <div class="left-column">
                 <div class="metric-card ticket-card">
                     <div class="metric-label">Account approvals needed</div>
-                    <div class="metric-value">N/A</div>
+                    <div class="metric-value">@accountApprovalsNeededCount</div>
                 </div>
 
                 <div class="metric-card ticket-card">
@@ -182,6 +183,7 @@
     private int registeredThisYearCount = 0;
     private int totalConsumersCount = 0;
     private int consumersRegisteredThisYearCount = 0;
+    private int accountApprovalsNeededCount = 0;
     private bool isLoading = true;
     private bool hasRendered = false;
 
@@ -251,6 +253,12 @@
                 registeredThisYearCount = dataBrokers.Items
                     .Count(db => db.RegistrationDate.HasValue &&
                                  db.RegistrationDate.Value.Year == currentYear);
+
+                // Count data brokers pending approval (Pending Registration, Registered, Pending Approval statuses)
+                accountApprovalsNeededCount = dataBrokers.Items
+                    .Count(db => db.StatusCodeId == DataBrokerStatusIds.PendingRegistration ||
+                                 db.StatusCodeId == DataBrokerStatusIds.Registered ||
+                                 db.StatusCodeId == DataBrokerStatusIds.PendingApproval);
             }
         }
         catch (Exception ex)
