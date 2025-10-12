@@ -1,6 +1,8 @@
 ﻿using CPPA.DROP.Admin.UI.Services.Databroker.Models;
+using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.CppaUsers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
+using CPPA.SharedKernel.DTOs.Zendesk;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Identity.Abstractions;
 using Newtonsoft.Json;
@@ -136,6 +138,21 @@ namespace CPPA.DROP.Admin.UI.Services
         public async Task<byte[]> GetDatabrokerPaymentInvoiceAsync(string id)
         {
             return await sendDownloadRequestAsync(HttpMethod.Get, $"api/invoice/receipt/{id}");
+        }
+        public async Task<TicketStatisticsDto?> GetTicketStatisticsAsync()
+        {
+            var url = "api/Tickets/statistics";
+            return await sendRequestAsync<object, TicketStatisticsDto>(HttpMethod.Get, url, null);
+        }
+        public async Task<int> GetUnassignedTicketsCountAsync()
+        {
+            var url = "api/Tickets/unassigned/count";
+            return await sendRequestAsync<object, int>(HttpMethod.Get, url, null);
+        }
+        public async Task<ConsumerListResponseDto?> GetConsumerStatisticsAsync()
+        {
+            var url = "api/Tickets/consumers/statistics";
+            return await sendRequestAsync<object, ConsumerListResponseDto>(HttpMethod.Get, url, null);
         }
 
         //public async Task<Databroker.Models.FinancialYearDto> GetDueAmountAsync()

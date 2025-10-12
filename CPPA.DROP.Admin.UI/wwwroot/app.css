@@ -585,12 +585,14 @@ input[type="password"] {
     display: flex;
     flex-direction: column;
     gap: 15px;
+    width:30%;
 }
 
 .right-column {
     display: flex;
     flex-direction: column;
     gap: 15px;
+    width:70%;
 }
 .metric-value-large {
     font-size: 1.5rem;
@@ -619,9 +621,9 @@ input[type="password"] {
     }
 .button-group {
     display: flex;
-    justify-content: space-between;
-    gap: 10px;
+    gap: 70px;
     margin-top: 10px;
+    margin-left:15px;
 }
 
 .btn-zendesk {
@@ -646,9 +648,9 @@ input[type="password"] {
     cursor: pointer;
 }
 .dashboard-grid {
-    display: grid;
+    display: flex;
     grid-template-columns: 1fr 1fr;
-    gap: 20px;
+    gap: 10px;
     margin-top: 20px;
     margin-left:20px;
     margin-right:70px;

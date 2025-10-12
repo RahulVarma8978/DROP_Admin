@@ -100,7 +100,118 @@ namespace CPPA.Infrastructure.Zendesk
                 return new ApiResult<ZendeskAppealStatus> { Error = ex.Message, Success = false };
             }
         }
+        public async Task<ApiResult<TicketStatisticsDto>> GetTicketStatisticsAsync(CancellationToken ct)
+        {
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Get, "api/v2/search.json?query=type:ticket");
+                request.Headers.TryAddWithoutValidation("X-Request-Id", Guid.NewGuid().ToString());
 
+                using var resp = await _http.SendAsync(request, ct);
+                var body = await resp.Content.ReadAsStringAsync(ct);
+
+                if (!resp.IsSuccessStatusCode)
+                    return new ApiResult<TicketStatisticsDto> { Error = $"HTTP {(int)resp.StatusCode}: {body}" };
+
+                using var doc = JsonDocument.Parse(body);
+                var results = doc.RootElement.GetProperty("results");
+
+                var statistics = new TicketStatisticsDto
+                {
+                    TotalTickets = results.GetArrayLength()
+                };
+
+                foreach (var ticket in results.EnumerateArray())
+                {
+                    if (ticket.TryGetProperty("status", out var status))
+                    {
+                        var statusValue = status.GetString()?.ToLower();
+                        switch (statusValue)
+                        {
+                            case "open":
+                                statistics.OpenTickets++;
+                                break;
+                            case "pending":
+                                statistics.PendingTickets++;
+                                break;
+                            case "solved":
+                                statistics.SolvedTickets++;
+                                break;
+                            case "closed":
+                                statistics.ClosedTickets++;
+                                break;
+                            case "new":
+                                statistics.NewTickets++;
+                                break;
+                        }
+                    }
+
+                    if (ticket.TryGetProperty("priority", out var priority))
+                    {
+                        var priorityValue = priority.GetString()?.ToLower();
+                        switch (priorityValue)
+                        {
+                            case "high":
+                                statistics.HighPriorityTickets++;
+                                break;
+                            case "urgent":
+                                statistics.UrgentPriorityTickets++;
+                                break;
+                        }
+                    }
+                }
+
+                return new ApiResult<TicketStatisticsDto> { Data = statistics, Success = true };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Zendesk get ticket statistics exception");
+                return new ApiResult<TicketStatisticsDto> { Error = ex.Message, Success = false };
+            }
+        }
+        public async Task<ApiResult<int>> GetUnassignedTicketsCountAsync(CancellationToken ct)
+        {
+            try
+            {
+                // Search for tickets where assignee_id is null (unassigned)
+                using var request = new HttpRequestMessage(HttpMethod.Get, "api/v2/search.json?query=type:ticket assignee:none");
+                request.Headers.TryAddWithoutValidation("X-Request-Id", Guid.NewGuid().ToString());
+
+                using var resp = await _http.SendAsync(request, ct);
+                var body = await resp.Content.ReadAsStringAsync(ct);
+
+                if (!resp.IsSuccessStatusCode)
+                    return new ApiResult<int> { Error = $"HTTP {(int)resp.StatusCode}: {body}" };
+
+                using var doc = JsonDocument.Parse(body);
+                var results = doc.RootElement.GetProperty("results");
+
+                // Count tickets where assignee_id is null
+                var unassignedCount = 0;
+                foreach (var ticket in results.EnumerateArray())
+                {
+                    if (ticket.TryGetProperty("assignee_id", out var assigneeId))
+                    {
+                        if (assigneeId.ValueKind == JsonValueKind.Null)
+                        {
+                            unassignedCount++;
+                        }
+                    }
+                    else
+                    {
+                        // If assignee_id property doesn't exist, count it as unassigned
+                        unassignedCount++;
+                    }
+                }
+
+                return new ApiResult<int> { Data = unassignedCount, Success = true };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Zendesk get unassigned tickets count exception");
+                return new ApiResult<int> { Error = ex.Message, Success = false };
+            }
+        }
         private static ZendeskAppealStatus? MapCustomStatusToAppealStatus(long customStatusId)
         {
             return customStatusId switch

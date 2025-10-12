@@ -173,6 +173,7 @@ builder.Services.AddAuthorization(options =>
 // Add the GraphUserService to the DI container
 builder.Services.AddScoped<GraphUserService>();
 builder.Services.AddScoped<GraphUserServices>();
+builder.Services.AddScoped<SpinnerService>();
 
 var graphScopes = builder.Configuration.GetValue<string>("DownstreamApi:Scopes")?.Split(' ');
 builder.Services.AddScoped<IAuthenticationProvider>(sp =>
