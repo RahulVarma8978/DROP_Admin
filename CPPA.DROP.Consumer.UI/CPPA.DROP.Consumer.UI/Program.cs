@@ -143,18 +143,36 @@ builder.Services.Configure<CookiePolicyOptions>(options =>
 });
 
 builder.Services.AddDistributedMemoryCache();
-if (!builder.Environment.IsDevelopment())
+
+//if (!builder.Environment.IsDevelopment())
+//{
+
+//    builder.Services.AddSignalR().AddAzureSignalR(options =>
+//    {
+//        options.ConnectionString = builder.Configuration.GetValue<string>("AzureSignalrConnectionString");
+//    });
+
+//    builder.Services.AddStackExchangeRedisCache(options =>
+//    {
+//        options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
+//        options.InstanceName = "ConsumerCache_";
+//    });
+
+//}
+
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration["RedisCacheConnectionString"];
+    options.InstanceName = "ConsumerCache_";
+});
+
+var production = builder.Configuration["Production"];
+if (production == "Y")
 {
 
     builder.Services.AddSignalR().AddAzureSignalR(options =>
     {
         options.ConnectionString = builder.Configuration.GetValue<string>("AzureSignalrConnectionString");
-    });
-
-    builder.Services.AddStackExchangeRedisCache(options =>
-    {
-        options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
-        options.InstanceName = "ConsumerCache_";
     });
 
 }
