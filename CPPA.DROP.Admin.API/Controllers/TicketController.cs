@@ -94,6 +94,33 @@ namespace CPPA.DROP.Admin.API.Controllers
             }
         }
         [AllowAnonymous]
+        [HttpGet("unassigned")]
+        public async Task<IActionResult> GetUnassignedTickets(CancellationToken cancellationToken)
+        {
+            try
+            {
+                var result = await _zendeskService.GetUnassignedTicketsAsync(cancellationToken);
+
+                if (!result.Success)
+                {
+                    _logger.LogError($"Failed to get unassigned tickets: {result.Error}");
+                    return BadRequest(new { errorMessage = result.Error });
+                }
+
+                await _messageBusService.PublishAsync(
+                    message: $"UnassignedTicketsFetched|{_actor}",
+                    payload: new { Count = result.Data?.Count ?? 0 },
+                    topicName: _azureServiceBusOptions.TopicName);
+
+                return Ok(result.Data);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Exception occurred while getting unassigned tickets");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
+        [AllowAnonymous]
         [HttpGet("consumers/statistics")]
         public async Task<IActionResult> GetConsumerStatistics(CancellationToken cancellationToken)
         {

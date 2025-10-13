@@ -212,6 +212,91 @@ namespace CPPA.Infrastructure.Zendesk
                 return new ApiResult<int> { Error = ex.Message, Success = false };
             }
         }
+        public async Task<ApiResult<List<ZendeskTicketDto>>> GetUnassignedTicketsAsync(CancellationToken ct)
+        {
+            try
+            {
+                // Search for tickets where assignee_id is null (unassigned)
+                using var request = new HttpRequestMessage(HttpMethod.Get, "api/v2/search.json?query=type:ticket assignee:none");
+                request.Headers.TryAddWithoutValidation("X-Request-Id", Guid.NewGuid().ToString());
+
+                using var resp = await _http.SendAsync(request, ct);
+                var body = await resp.Content.ReadAsStringAsync(ct);
+
+                if (!resp.IsSuccessStatusCode)
+                    return new ApiResult<List<ZendeskTicketDto>> { Error = $"HTTP {(int)resp.StatusCode}: {body}" };
+
+                using var doc = JsonDocument.Parse(body);
+                var results = doc.RootElement.GetProperty("results");
+
+                var tickets = new List<ZendeskTicketDto>();
+
+                foreach (var ticket in results.EnumerateArray())
+                {
+                    var ticketDto = new ZendeskTicketDto
+                    {
+                        id = ticket.TryGetProperty("id", out var id) ? id.GetInt64() : 0,
+                        url = ticket.TryGetProperty("url", out var url) ? url.GetString() : null,
+                        external_id = ticket.TryGetProperty("external_id", out var extId) && extId.ValueKind != JsonValueKind.Null ? extId.GetString() : null,
+                        subject = ticket.TryGetProperty("subject", out var subject) ? subject.GetString() : null,
+                        description = ticket.TryGetProperty("description", out var desc) ? desc.GetString() : null,
+                        priority = ticket.TryGetProperty("priority", out var priority) && priority.ValueKind != JsonValueKind.Null ? priority.GetString() : null,
+                        status = ticket.TryGetProperty("status", out var status) ? status.GetString() : null,
+                        requester_id = ticket.TryGetProperty("requester_id", out var reqId) && reqId.ValueKind != JsonValueKind.Null ? reqId.GetInt64() : null,
+                        submitter_id = ticket.TryGetProperty("submitter_id", out var subId) && subId.ValueKind != JsonValueKind.Null ? subId.GetInt64() : null,
+                        assignee_id = ticket.TryGetProperty("assignee_id", out var assigneeId) && assigneeId.ValueKind != JsonValueKind.Null ? assigneeId.GetInt64() : null,
+                        organization_id = ticket.TryGetProperty("organization_id", out var orgId) && orgId.ValueKind != JsonValueKind.Null ? orgId.GetInt64() : null,
+                        group_id = ticket.TryGetProperty("group_id", out var groupId) && groupId.ValueKind != JsonValueKind.Null ? groupId.GetInt64() : null,
+                        created_at = ticket.TryGetProperty("created_at", out var createdAt) ? createdAt.GetDateTime() : DateTime.MinValue,
+                        updated_at = ticket.TryGetProperty("updated_at", out var updatedAt) ? updatedAt.GetDateTime() : DateTime.MinValue,
+                        custom_status_id = ticket.TryGetProperty("custom_status_id", out var customStatusId) && customStatusId.ValueKind != JsonValueKind.Null ? customStatusId.GetInt64() : null,
+                        tags = new List<string>()
+                    };
+
+                    // Parse tags
+                    if (ticket.TryGetProperty("tags", out var tags) && tags.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var tag in tags.EnumerateArray())
+                        {
+                            ticketDto.tags.Add(tag.GetString() ?? string.Empty);
+                        }
+                    }
+
+                    // Parse custom fields to extract SourceOfOrigination and Subtype
+                    if (ticket.TryGetProperty("custom_fields", out var customFields) && customFields.ValueKind == JsonValueKind.Array)
+                    {
+                        var customFieldsList = new List<ZendeskTicketDto.CustomField>();
+                        foreach (var field in customFields.EnumerateArray())
+                        {
+                            var fieldId = field.TryGetProperty("id", out var fid) ? fid.GetInt64() : 0;
+                            var fieldValue = field.TryGetProperty("value", out var fval) && fval.ValueKind != JsonValueKind.Null ? fval.GetString() : null;
+
+                            customFieldsList.Add(new ZendeskTicketDto.CustomField { id = fieldId, value = fieldValue });
+
+                            // Extract SourceOfOrigination and Subtype
+                            if (fieldId == SourceOfOriginationFieldId)
+                            {
+                                ticketDto.SourceOfOrigination = fieldValue;
+                            }
+                            else if (fieldId == SubtypeFieldId)
+                            {
+                                ticketDto.Subtype = fieldValue;
+                            }
+                        }
+                        ticketDto.custom_fields = customFieldsList;
+                    }
+
+                    tickets.Add(ticketDto);
+                }
+
+                return new ApiResult<List<ZendeskTicketDto>> { Data = tickets, Success = true };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Zendesk get unassigned tickets exception");
+                return new ApiResult<List<ZendeskTicketDto>> { Error = ex.Message, Success = false };
+            }
+        }
         private static ZendeskAppealStatus? MapCustomStatusToAppealStatus(long customStatusId)
         {
             return customStatusId switch

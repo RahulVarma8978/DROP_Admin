@@ -149,6 +149,11 @@ namespace CPPA.DROP.Admin.UI.Services
             var url = "api/Tickets/unassigned/count";
             return await sendRequestAsync<object, int>(HttpMethod.Get, url, null);
         }
+        public async Task<List<ZendeskTicketDto>> GetUnassignedTicketsAsync()
+        {
+            var url = "api/Tickets/unassigned";
+            return await sendRequestAsync<object, List<ZendeskTicketDto>>(HttpMethod.Get, url, null);
+        }
         public async Task<ConsumerListResponseDto?> GetConsumerStatisticsAsync()
         {
             var url = "api/Tickets/consumers/statistics";
