@@ -25,7 +25,7 @@
             </div>
             @foreach (var status in StatusCounts)
             {
-                <label class="status-item @(ShowModals ? "clickable" : "")" @onclick="() => HandleStatusClick(status.Status)">
+                <label class="status-item">
                     <span class="status-dot @GetStatusColor(status.Status)"></span>
                     <span class="status-label">@GetDisplayLabel(status.Status): @status.Count/@TotalDataBrokers</span>
                 </label>
@@ -241,17 +241,7 @@
     private string GetStatusColor(string statusName)
         => StatusColors.TryGetValue(statusName, out var color) ? color : "status-pending";
 
-    private void HandleStatusClick(string status)
-    {
-        if (!ShowModals)
-        {
-            // Don't open modals when ShowModals is false
-            return;
-        }
-
-        // If ShowModals is true, you can implement modal opening logic here
-        // For now, we'll just do nothing since the requirement is to not show modals
-    }
+    
 
     private string GetStatusClass(string statusId)
     {
