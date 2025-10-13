@@ -288,8 +288,10 @@ builder.Services.Configure<RecaptchaSettings>(builder.Configuration.GetSection("
 // 🔄 Redis Caching
 builder.Services.AddStackExchangeRedisCache(options =>
 {
-    options.Configuration = builder.Configuration.GetConnectionString("Redis");
+    options.Configuration = builder.Configuration.GetConnectionString("RedisCacheConnectionString");
+    options.InstanceName = "AdminCache_";
 });
+
 builder.Services.Configure<AzureServiceBusOptions>(builder.Configuration.GetSection("AzureServiceBus"));
 builder.Services.AddSingleton<IMessageBusService, AzureServiceBusService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
