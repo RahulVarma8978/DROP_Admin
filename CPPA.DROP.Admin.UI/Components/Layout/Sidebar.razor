@@ -1,0 +1,246 @@
+﻿@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IAuthorizationService AuthorizationService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+
+
+
+
+<aside class="sidebar">
+
+    @* Logo and Home navigation *@
+    <a class="logo-container" href="/" aria-label="DROP Home" @onclick=@(() => Navigation.NavigateTo("/") )>
+        <img class="image-container" src="/Images/CPPA lock.svg" aria-label="Drop Home Lock Logo" alt="DROP Home Lock Logo" />
+        <div class="logo-text" aria-label="Logo Text DROP" inert>DROP</div>
+    </a>
+
+
+    @* Hamburger button for opening sidebar in mobile view *@
+    <button @ref=@navHamburgerButton type="button" aria-label="Open Navigation menu" class="navbar-toggler" @onclick=@OpenNavMenu />
+
+    @* Overlay for menu visibility *@
+    <div class="menu-overlay @menuVisible" />
+
+
+    @* Scrollable navigation area *@
+    <div class="nav-scrollable @menuVisible">
+
+        <div class="cppa-top-level-nav">
+            @* Exit button for closing sidebar in mobile view *@
+            <button @ref=@navExitButton type="button" aria-label="Close Navigation menu" class="nav-menu-exit-button" @onclick=@(async () => await CloseNavMenu(true) ) />
+        </div>
+
+        <nav>
+
+            <ul class="nav-list" aria-label="Main Navigation">
+
+                <li class="cppa-nav-item">
+                    <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                        <span aria-hidden="true"></span> Home
+                    </NavLink>
+                </li>
+
+                <li class="cppa-nav-item">
+                    <NavLink class="nav-link" href="tickets">
+                        <span aria-hidden="true"></span> Consumer
+                    </NavLink>
+                </li>
+
+                <li class="cppa-nav-item">
+                    <NavLink class="nav-link" href="databrokers" @onclick:stopPropagation>
+                        <span aria-hidden="true"></span> Data Brokers
+                    </NavLink>
+                </li>
+                <li class="cppa-nav-item">
+                    <NavLink class="nav-link" href="reports">
+                        <span aria-hidden="true"></span> Reports
+                    </NavLink>
+                </li>
+                <li class="cppa-nav-item">
+                    <NavLink class="nav-link" href="fees">
+                        <span aria-hidden="true"></span> System admin
+                    </NavLink>
+                </li>
+                @if (showAdminMenu)
+                {
+                    <li class="cppa-nav-item">
+                        <NavLink class="nav-link" href="useraccount">
+                            <span aria-hidden="true"></span> Accounts
+                        </NavLink>
+                    </li>
+                }
+                <li class="cppa-nav-item">
+                    <NavLink class="nav-link" href="Signout">
+                        <span aria-hidden="true"></span> Signout
+                    </NavLink>
+                </li>
+        
+            </ul>
+        </nav>
+    </div>
+</aside>
+
+@code {
+
+
+    /// <summary>
+    /// JS module reference for Sidebar.razor.js interop.
+    /// </summary>
+    private IJSObjectReference? module;
+
+    /// <summary>
+    /// DotNetObjectReference for JS interop callbacks.
+    /// </summary>
+    private DotNetObjectReference<Sidebar>? objRef;
+
+    /// <summary>
+    /// Element reference for hamburger button (open sidebar).
+    /// </summary>
+    private ElementReference navHamburgerButton;
+
+    /// <summary>
+    /// Element reference for exit button (close sidebar).
+    /// </summary>
+    private ElementReference navExitButton;
+
+    /// <summary>
+    /// Sidebar menu visibility state ("nav-visible" or "nav-invisible").
+    /// </summary>
+    public string menuVisible { get; set; } = "nav-invisible";
+
+
+
+    private bool showAdminMenu = false;
+    private string userDisplayName = string.Empty;
+
+
+    /// <summary>
+    /// Initializes the component, subscribes to AppState and navigation events, and sets up JS interop.
+    /// </summary>
+    protected override async Task OnInitializedAsync()
+    {
+        // Subscribe to navigation state changes
+        Navigation.LocationChanged += async (sender, args) => await OnLocationChanged(sender, args);
+
+        objRef = DotNetObjectReference.Create(this);
+
+
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity?.IsAuthenticated == true)
+            {
+                userDisplayName = user.Identity.Name
+                                  ?? user.Claims.FirstOrDefault(c => c.Type == "name")?.Value
+                                  ?? user.Claims.FirstOrDefault(c => c.Type.Contains("email"))?.Value
+                                  ?? "User";
+            }
+
+
+            var result = await AuthorizationService.AuthorizeAsync(user, "AdminAccess");
+            showAdminMenu = result.Succeeded;
+
+        }
+        catch (Exception ex)
+        {
+
+        }
+    }
+
+
+
+    /// <summary>
+    /// Closes the nav menu whenever navigation occurs.
+    /// </summary>
+    private async Task OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        await CloseNavMenu(focusButton: false);
+    }
+
+
+    /// <summary>
+    /// Handles first render to import JS module and set up event handlers.
+    /// Loads DataBroker status from AppState.
+    /// </summary>
+    /// <param name="firstRender">True if this is the first render.</param>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./Components/Layout/Sidebar.razor.js");
+
+            if (module is not null)
+            {
+                await module.InvokeVoidAsync("handleResize", objRef);
+                await module.InvokeVoidAsync("handleClicksOutside", objRef);
+                await module.InvokeVoidAsync("handleTabbingOut", objRef);
+            }
+        }
+
+    }
+
+    /// <summary>
+    /// Disposes resources and unsubscribes from events.
+    /// </summary>
+    public async ValueTask DisposeAsync()
+    {
+        Navigation.LocationChanged -= async (sender, args) => await OnLocationChanged(sender, args);
+        // Unsubscribe to prevent memory leaks
+
+        if (module is not null)
+        {
+            try
+            {
+                await module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // SignalR circuit disconnected, don't need to do anything here
+            }
+        }
+    }
+
+
+
+    /// <summary>
+    /// Opens the sidebar navigation menu and sets inert state for accessibility.
+    /// </summary>
+    public async Task OpenNavMenu()
+    {
+        if (module is not null)
+        {
+            menuVisible = "nav-visible";
+            await module.InvokeVoidAsync("makeAllOtherElementsInert");
+            // Focus the close button
+            await navExitButton.FocusAsync();
+        }
+    }
+
+
+    /// <summary>
+    /// Closes the sidebar navigation menu and removes inert state from other elements.
+    /// Optionally focuses the hamburger button after closing.
+    /// This method can be invoked from JavaScript via JS interop.
+    /// </summary>
+    /// <param name="focusButton">If true, focuses the hamburger button after closing the menu.</param>
+    [JSInvokable]
+    public async Task CloseNavMenu(bool focusButton)
+    {
+        if (module is not null)
+        {
+            menuVisible = "nav-invisible";
+            await module.InvokeVoidAsync("makeAllOtherElementsNonInert");
+
+            if (focusButton)
+                await navHamburgerButton.FocusAsync();
+
+            StateHasChanged();
+        }
+    }
+}
