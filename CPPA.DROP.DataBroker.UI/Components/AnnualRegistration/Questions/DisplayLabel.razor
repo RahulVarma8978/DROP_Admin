@@ -1,0 +1,32 @@
+﻿<div>
+    <div>@((MarkupString)Label)</div>
+    <div class="d-flex justify-content-start">
+        @if (IsRequired)
+        {
+            <span class="text-danger me-2">*</span>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public object Value { get; set; }
+
+    [Parameter]
+    public string Label { get; set; }
+
+    [Parameter]
+    public EventCallback<object> ValueChanged { get; set; }
+
+    [Parameter]
+    public bool IsRequired { get; set; }
+
+    [Parameter]
+    public string? Placeholder { get; set; }
+
+    private string BoundValue
+    {
+        get => Value as string ?? string.Empty;
+        set => ValueChanged.InvokeAsync(value);
+    }
+}

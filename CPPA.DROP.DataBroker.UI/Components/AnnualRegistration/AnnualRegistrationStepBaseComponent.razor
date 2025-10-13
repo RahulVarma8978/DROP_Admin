@@ -18,7 +18,7 @@
 
 	protected override async void OnInitialized()
 	{
-		Questions = AppState.DatabrokerQuestions.Where(x => x.PageNumber == AppState.CurrentStep).ToList();
+		Questions = AppState.DatabrokerQuestions.Where(x => x.PageNumber == AppState.CurrentStep).OrderBy(x => x.Orderby).ToList();
 		for (int i = 0; i < Questions.Count; i++)
 		{
 			Questions[i].PropertyName = $"Q_{Questions[i].Id}";
@@ -43,7 +43,19 @@
 		{
 			var questionId = Guid.Parse(answer.Key.Split('_')[1]);
 			var index = AppState.DatabrokerQuestionAnswers.FindIndex(a => a.QuestionId == questionId);
-			var answerValue = answer.Value != null ? answer.Value.ToString() : "";
+			var question_typeid = AppState.DatabrokerQuestions.SingleOrDefault(t => t.Id == questionId)?.QuestionTypeId;
+
+			string? answerValue = null;
+			if (question_typeid == DataBrokerQuestionTypeIds.Hyperlink)
+			{
+				answerValue = System.Text.Json.JsonSerializer.Serialize(answer.Value);
+
+			} else
+			{
+				answerValue = answer.Value != null ? answer.Value.ToString() : "";
+
+			}
+
 
 			if (index >= 0)
 			{
@@ -70,7 +82,7 @@
 	private object GetValue(DataBrokerQuestionDto question)
 	{
 		var answer = AppState.DatabrokerQuestionAnswers.FirstOrDefault(a => a.QuestionId == question.Id);
-		if (answer != null)
+		if (answer != null && question.QuestionTypeId != DataBrokerQuestionTypeIds.Hyperlink)
 		{
 			return answer.QuestionAnswers;
 		}
@@ -87,9 +99,36 @@
 		{
 			return (DateTime?)null;
 		}
-		else
+		else if (question.QuestionTypeId == DataBrokerQuestionTypeIds.Hyperlink)
 		{
-			return string.Empty;
+			if(!string.IsNullOrEmpty(answer.QuestionAnswers))
+			{
+				try
+				{
+					return System.Text.Json.JsonSerializer.Deserialize<List<HyperLinkTextbox>>(answer.QuestionAnswers);
+				}
+				catch (Exception)
+				{
+
+
+				}
+			}
+			return new List<HyperLinkTextbox>() { new HyperLinkTextbox() { } };
 		}
+		else if (question.QuestionTypeId == DataBrokerQuestionTypeIds.RadioButton)
+		{
+			return false;
+		}
+		else if (question.QuestionTypeId == DataBrokerQuestionTypeIds.Textarea)
+		{
+			if (!string.IsNullOrEmpty(answer.QuestionAnswers))
+			{
+				return answer.QuestionAnswers;
+			}
+		}
+		
+		
+			return string.Empty;
+		
 	}
 }

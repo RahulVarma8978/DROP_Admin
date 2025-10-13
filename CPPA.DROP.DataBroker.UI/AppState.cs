@@ -81,6 +81,7 @@ namespace CPPA.DROP.DataBroker.UI
         public async Task LoadAnnualRegistrationQuestions(DataBrokerApiClient dataBorkerApiClient)
         {
             DatabrokerQuestions = await dataBorkerApiClient.GetAnnualRegistrationQuestionsAsync();
+            DatabrokerQuestions = DatabrokerQuestions.OrderBy(x => x.Orderby).ToList();
         }
 
         public async Task LoadAnnualRegistrationAnswers(DataBrokerApiClient dataBorkerApiClient)
