@@ -1,4 +1,6 @@
-﻿using Azure.Identity;
+﻿using Azure.Core;
+using Azure.Extensions.AspNetCore.DataProtection.Keys;
+using Azure.Identity;
 using CPPA.Application.Common.CQRS;
 using CPPA.Application.DependencyInjection;
 using CPPA.CrossCutting.Middleware;
@@ -21,15 +23,15 @@ using IdentityModel.AspNetCore;
 using IdentityModel.AspNetCore.OAuth2Introspection;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Azure.SignalR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Web;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using StackExchange.Redis;
 using System.Text.Json.Serialization;
-using Azure.Extensions.AspNetCore.DataProtection.Keys;
-using Microsoft.Azure.SignalR;
-using Microsoft.Identity.Web;
-using Microsoft.AspNetCore.Authorization;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -137,14 +139,6 @@ builder.Services.AddCors(options =>
         policy.AllowAnyMethod().AllowAnyHeader();
     });
 });
-
-
-builder.Services.AddStackExchangeRedisCache(options =>
-{
-    options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
-    options.InstanceName = "AdminCache_";
-});
-
 
 
 // 🧩 Register Application, Infrastructure, and Persistence layers
@@ -286,10 +280,39 @@ builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 builder.Services.Configure<RecaptchaSettings>(builder.Configuration.GetSection("Recaptcha"));
 
 // 🔄 Redis Caching
+//builder.Services.AddStackExchangeRedisCache(options =>
+//{
+//    options.Configuration = builder.Configuration.GetConnectionString("RedisCacheConnectionString");
+//    options.InstanceName = "AdminCache_";
+//});
+
 builder.Services.AddStackExchangeRedisCache(options =>
 {
-    options.Configuration = builder.Configuration.GetConnectionString("Redis");
+    var config = builder.Configuration;
+    var env = builder.Environment;
+    var redisConnection = config.GetConnectionString("RedisCacheConnectionString");
+    var redisHost = config.GetValue<string>("RedisHost"); // e.g. mycache.redis.cache.windows.net
+
+
+    if (!string.IsNullOrEmpty(redisHost))
+    {
+        // Case 1: Managed Identity / Azure AD token auth
+        options.ConfigurationOptions = GetRedisConfigurationWithToken(redisHost, env);
+        options.InstanceName = "AdminCache_";
+    }
+    else if (!string.IsNullOrEmpty(redisConnection) &&
+        redisConnection.Contains("password=", StringComparison.OrdinalIgnoreCase))
+    {
+        // Case 2: full connection string (local dev or key-based)
+        options.Configuration = redisConnection;
+        options.InstanceName = "AdminCache_";
+    }
+    else
+    {
+        throw new InvalidOperationException("Neither Redis connection string nor host is configured.");
+    }
 });
+
 builder.Services.Configure<AzureServiceBusOptions>(builder.Configuration.GetSection("AzureServiceBus"));
 builder.Services.AddSingleton<IMessageBusService, AzureServiceBusService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
@@ -321,3 +344,26 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+
+static ConfigurationOptions GetRedisConfigurationWithToken(string host, IHostEnvironment env)
+{
+    TokenCredential credential;
+
+    if (env.IsDevelopment())
+        credential = new AzureCliCredential();           // Local dev (uses az login)
+    else
+        credential = new ManagedIdentityCredential();    // Azure environment (uses MI)
+
+    var tokenRequestContext = new TokenRequestContext(new[] { "https://redis.azure.com/.default" });
+    var token = credential.GetToken(tokenRequestContext, default);
+
+    var options = new ConfigurationOptions
+    {
+        EndPoints = { { host, 6380 } },
+        Ssl = true,
+        Password = token.Token
+    };
+
+    return options;
+}
