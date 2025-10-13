@@ -126,6 +126,49 @@ namespace CPPA.Persistence.Repositories
             return new PaginatedResult<T>(items, totalItems, pageNumber, pageSize);
         }
 
+        public async Task<PaginatedResult<T>> ListNoTrackingAsync(
+         int pageNumber,
+         int pageSize,
+         IList<FilterCondition>? filters = null,
+         CancellationToken cancellationToken = default,
+         params Expression<Func<T, object>>[] includes)
+        {
+            IQueryable<T> query = _dbSet.AsNoTracking();
+
+            // Apply includes from both the provider and direct method call
+            if (_includeProvider != null)
+            {
+                foreach (var include in _includeProvider.GetIncludes())
+                {
+                    query = query.Include(include);
+                }
+            }
+
+            // Apply method-level includes
+            if (includes != null && includes.Any())
+            {
+                foreach (var include in includes)
+                {
+                    query = query.Include(include);
+                }
+            }
+
+            if (filters != null && filters.Any())
+            {
+                var predicate = ExpressionBuilder.BuildPredicate<T>(filters);
+                query = query.Where(predicate);
+            }
+
+            var totalItems = await query.CountAsync(cancellationToken);
+
+            var items = await query
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(cancellationToken);
+
+            return new PaginatedResult<T>(items, totalItems, pageNumber, pageSize);
+        }
+
 
         public async Task<object> AddAsync(T entity, CancellationToken cancellationToken = default)
         {

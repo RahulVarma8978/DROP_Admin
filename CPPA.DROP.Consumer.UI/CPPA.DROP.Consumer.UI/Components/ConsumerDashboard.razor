@@ -260,11 +260,19 @@
                                           OnRemove="@(() => CancelAddPhone())">
                         <InputForms>
                             <div style="display: flex; width:80%">
-                                <InputText disabled="@(newPhone.IsVerifiedStatus == VerificationStatus.VERIFIED)"
-                                           id="phone1" aria-label="Phone 1"
-                                           @bind-Value="newPhone.PhoneNumber"
-                                           @bind-Value:after="CheckForDuplicatePhoneNumbers"
-                                           class="form-control" />
+                                <div class="input-group">
+                                    <CountryPhoneInput @bind-SelectedCountryCodeIso="@newPhone.PhoneCode"
+                                                       PhoneNumber="@newPhone.PhoneNumber"
+                                                       PhoneNumberChanged="@((newPhoneNumber) => OnNewPhoneNumberUpdated(newPhoneNumber))"
+                                                       CountryCodeChanged="@(async (data) => await OnNewCountryCodeUpdated(data.countryCodeIso, data.phoneCode))" />
+                                    <InputText disabled="@(newPhone.IsVerifiedStatus == VerificationStatus.VERIFIED)"
+                                               id="phone1" aria-label="Phone 1"
+                                               @bind-Value="newPhone.PhoneNumber"
+                                               @bind-Value:after="CheckForDuplicatePhoneNumbers"
+                                               placeholder="###-###-####"
+                                               maxlength="10"
+                                               class="form-control responsive-phone-field" />
+                                </div>
                             </div>
 
                             @if (IsNewPhoneDuplicate(newPhone.PhoneNumber))
@@ -1040,7 +1048,9 @@
                 PhoneNumbers = original.PhoneNumbers.Select(p => new ConsumerPhoneDto
                 {
                     Id = p.Id,
-                    PhoneNumber = p.PhoneNumber,
+                    PhoneNumber = p.GetTrimmedFullPhoneNumber(),
+                    PhoneCode = p.PhoneCode,
+                    CountryCode = p.CountryCode,
                     ConsumerGuid = p.ConsumerGuid,
                     DeletionStatusId = p.DeletionStatusId,
                     DeletionStatus = p.DeletionStatus,
@@ -1095,7 +1105,14 @@
     private void StartAddName() { isAddingName = true; newName = new(); }
     private void StartAddZip() { isAddingZip = true; newZip = new(); }
     private void StartAddEmail() { isAddingEmail = true; newEmail = new(); }
-    private void StartAddPhone() { isAddingPhone = true; newPhone = new(); newPhoneVerificationMethod = "text"; }
+    private void StartAddPhone()
+    {
+        isAddingPhone = true;
+        newPhone = new();
+        newPhone.PhoneCode = "US"; // Set default country code
+        newPhone.CountryCode = "+1"; // Set default country code
+        newPhoneVerificationMethod = "text";
+    }
     private void StartAddMAID() { isAddingMaid = true; newMAID = new(); }
     private void StartAddTVID() { isAddingTvid = true; newTVID = new(); }
     private void StartAddVIN() { isAddingVin = true; newVIN = new(); }
@@ -1103,7 +1120,14 @@
     private void CancelAddName() { isAddingName = false; newName = new(); }
     private void CancelAddZip() { isAddingZip = false; newZip = new(); }
     private void CancelAddEmail() { isAddingEmail = false; newEmail = new(); }
-    private void CancelAddPhone() { isAddingPhone = false; newPhone = new(); newPhoneVerificationMethod = "text"; }
+    private void CancelAddPhone()
+    {
+        isAddingPhone = false;
+        newPhone = new();
+        newPhone.PhoneCode = "US"; // Set default country code
+        newPhone.CountryCode = "+1"; // Set default country code
+        newPhoneVerificationMethod = "text";
+    }
     private void CancelAddMAID() { isAddingMaid = false; newMAID = new(); }
     private void CancelAddTVID() { isAddingTvid = false; newTVID = new(); }
     private void CancelAddVIN() { isAddingVin = false; newVIN = new(); }
@@ -1174,7 +1198,7 @@
         {
             return;
         }
-        var phoneToSave = newPhone.PhoneNumber;
+        var phoneToSave = newPhone.GetFullPhoneNumber();
         var tempId = Guid.NewGuid();
         newPhone.TempId = tempId;
         newlyAddedFieldIds.Add(tempId);
@@ -1362,7 +1386,24 @@
                     AuthorizedAgent = formDto.AuthorizedAgent,
                     Names = formDto.Names.Where(n => n.TempId.HasValue && newlyAddedFieldIds.Contains(n.TempId.Value)).ToList(),
                     EmailAddresses = formDto.EmailAddresses.Where(e => e.TempId.HasValue && newlyAddedFieldIds.Contains(e.TempId.Value)).ToList(),
-                    PhoneNumbers = formDto.PhoneNumbers.Where(p => p.TempId.HasValue && newlyAddedFieldIds.Contains(p.TempId.Value)).ToList(),
+                    PhoneNumbers = formDto.PhoneNumbers.Where(p => p.TempId.HasValue && newlyAddedFieldIds.Contains(p.TempId.Value))
+                                .Select(p => new ConsumerPhoneDto
+                                {
+                                    Id = p.Id,
+                                    PhoneNumber = p.GetTrimmedFullPhoneNumber(),
+                                    PhoneCode = p.PhoneCode,
+                                    CountryCode = p.CountryCode,
+                                    ConsumerGuid = p.ConsumerGuid,
+                                    DeletionStatusId = p.DeletionStatusId,
+                                    DeletionStatus = p.DeletionStatus,
+                                    IsVerified = p.IsVerified,
+                                    VerifiedAt = p.VerifiedAt,
+                                    IsVerifiedStatus = p.IsVerifiedStatus,
+                                    isDuplicate = p.isDuplicate,
+                                    DbId = p.DbId,
+                                    ToDelete = p.ToDelete,
+                                    TempId = p.TempId
+                                }).ToList(),
                     ZipCodes = formDto.ZipCodes.Where(z => z.TempId.HasValue && newlyAddedFieldIds.Contains(z.TempId.Value)).ToList(),
                     DeviceIdentifiers = formDto.DeviceIdentifiers.Where(d => d.TempId.HasValue && newlyAddedFieldIds.Contains(d.TempId.Value)).ToList(),
                     MAIDs = formDto.MAIDs.Where(m => m.TempId.HasValue && newlyAddedFieldIds.Contains(m.TempId.Value)).ToList(),
@@ -1490,14 +1531,17 @@
 
         // Check if the new phone number duplicates any existing phone numbers
         var newPhoneValue = newPhone.PhoneNumber?.Trim();
+        var newFullPhoneValue = newPhone.GetTrimmedFullPhoneNumber()?.Trim();
 
         var existingPhones = formDto.PhoneNumbers
             .Where(p => !string.IsNullOrWhiteSpace(p.PhoneNumber))
-            .Select(p => p.PhoneNumber?.Trim())
             .ToList();
 
         var isDuplicate = existingPhones.Any(existing =>
-            string.Equals(existing, newPhoneValue, StringComparison.OrdinalIgnoreCase));
+            string.Equals(existing.PhoneNumber?.Trim(), newPhoneValue, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(existing.GetTrimmedFullPhoneNumber()?.Trim(), newPhoneValue, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(existing.PhoneNumber?.Trim(), newFullPhoneValue, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(existing.GetTrimmedFullPhoneNumber()?.Trim(), newFullPhoneValue, StringComparison.OrdinalIgnoreCase));
 
         return !isDuplicate;
     }
@@ -1798,7 +1842,8 @@
         // Check against existing phones in Consumer
         var existingPhones = Consumer?.PhoneNumbers ?? new List<ConsumerPhoneDto>();
         return existingPhones.Any(p => !string.IsNullOrWhiteSpace(p.PhoneNumber) &&
-                                     p.PhoneNumber.Equals(phone, StringComparison.OrdinalIgnoreCase));
+                                     (p.PhoneNumber.Equals(phone, StringComparison.OrdinalIgnoreCase) ||
+                                      p.GetTrimmedFullPhoneNumber().Equals(phone, StringComparison.OrdinalIgnoreCase)));
     }
     private bool IsNewMAIDDuplicate(string maid)
     {
@@ -1902,7 +1947,17 @@
         isReviewModalVisible = isVisible;
         StateHasChanged();
     }
-
+    private void ProcessPhoneNumbersForDatabase(ConsumerIdentityFormDto formDto)
+    {
+        // Process all phone numbers to use trimmed format for database storage
+        foreach (var phone in formDto.PhoneNumbers)
+        {
+            if (!string.IsNullOrWhiteSpace(phone.PhoneNumber))
+            {
+                phone.PhoneNumber = phone.GetTrimmedFullPhoneNumber();
+            }
+        }
+    }
     private async Task HandleReviewModalSubmit()
     {
         try
@@ -1915,6 +1970,7 @@
             {
                 Consumer.DateOfBirth = formDto.DateOfBirth;
             }
+            ProcessPhoneNumbersForDatabase(formDto);
             await ConsumerApiClient.CreateConsumerWithDropRequestAsync(formDto);
 
             var (dropRequest, _) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(Consumer.ConsumerGuid);
@@ -2085,7 +2141,19 @@
         }
         return true;
     }
-
+    private void OnNewPhoneNumberUpdated(string newPhoneNumber)
+    {
+        newPhone.PhoneNumber = newPhoneNumber;
+        CheckForDuplicatePhoneNumbers();
+        StateHasChanged();
+    }
+    private async Task OnNewCountryCodeUpdated(string newCountryCodeIso, int newPhoneCode)
+    {
+        newPhone.PhoneCode = newCountryCodeIso;
+        newPhone.CountryCode = $"+{newPhoneCode}";
+        CheckForDuplicatePhoneNumbers();
+        StateHasChanged();
+    }
     private string GetProcessDate()
     {
         if (currentDropRequestStatusId == null || currentDropRequestStatusId == DropRequestStatusIds.WithDrawByConsumer || currentDropRequestCreatedAt == null)

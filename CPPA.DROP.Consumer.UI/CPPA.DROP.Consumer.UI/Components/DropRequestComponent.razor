@@ -10,6 +10,7 @@
 @using Blazored.FluentValidation
 @using CPPA.DROP.Consumer.UI.Components.DropRequestComponents
 @using CPPA.DROP.Consumer.UI.Components
+@using BlazorBootstrap
 
 @inject NavigationManager NavigationManager
 @inject SpinnerService SpinnerService
@@ -264,30 +265,36 @@
 
                             <DropRequestField ConsumerField=@number
                                               CanSaveField=@(number.IsVerifiedStatus == VerificationStatus.UNVERIFIED &&
-                                          verificationComponent?.CanInitiateVerification(number.PhoneNumber, false, HasPhoneValidationErrors(number, index)) == true &&
-                                          !IsPhoneDuplicate(number.PhoneNumber, index))
+                                          verificationComponent?.CanInitiateVerification(GetFullPhoneNumber(index), false) == true &&
+                                          !IsPhoneDuplicate(GetFullPhoneNumber(index), index))
                                               SaveButtonText="Verify"
-                                              OnSave=@(() => verificationComponent?.InitiateVerification(phoneVerificationMethods[index] == "call" ? "voice" : "phone", number.PhoneNumber))
+                                              OnSave=@(() => verificationComponent?.InitiateVerification(phoneVerificationMethods[index] == "call" ? "voice" : "phone", GetFullPhoneNumber(index)))
                                               FirstField=@(index == 0)
                                               OnRemove=@(() => RemovePhoneNumber(numbers, index))>
                                 <InputForms>
                                     <div class="@(numbers.Count(x => !string.IsNullOrWhiteSpace(x.PhoneNumber)) > 1 ? "col-6" : "col wf-250px")">
                                         <div class="d-flex align-items-center">
-                                            <label for="@phoneId">Phone number</label>
-
+                                            <label for=@phoneId>Phone number</label>
                                         </div>
-                                        <InputText style="width:300px"
-                                                   id="@phoneId" aria-label="@phoneLabelText"
-                                                   disabled="@(number.IsVerifiedStatus != VerificationStatus.UNVERIFIED)"
-                                                   @bind-Value="number.PhoneNumber"
-                                                   @bind-Value:after=CheckForDuplicatePhoneNumbers
-                                                   class="form-control" />
+                                        <div class="input-group">
+                                            <CountryPhoneInput @bind-SelectedCountryCodeIso="@number.PhoneCode"
+                                                               PhoneNumber="@number.PhoneNumber"
+                                                               PhoneNumberChanged="@((newPhoneNumber) => OnPhoneNumberUpdated(index, newPhoneNumber))"
+                                                               CountryCodeChanged="@(async (data) => await OnCountryCodeUpdated(index, data.countryCodeIso, data.phoneCode))" />
+                                            <InputText style="width:400px"
+                                                       id=@phoneId aria-label=@phoneId
+                                                       disabled="@(number.IsVerifiedStatus != VerificationStatus.UNVERIFIED)"
+                                                       @bind-Value="number.PhoneNumber"
+                                                       @bind-Value:after="@(() => OnPhoneInputChanged(index))"
+                                                       placeholder="###-###-####"
+                                                       maxlength="10"
+                                                       class="form-control" />
+                                        </div>
                                         @if (IsPhoneDuplicate(number.PhoneNumber, index))
                                         {
                                             <div class="text-danger small">Duplicate phone number is not allowed</div>
                                         }
                                         <ValidationMessage For=@(() => number.PhoneNumber) />
-
                                     </div>
                                 </InputForms>
                             </DropRequestField>
@@ -385,7 +392,7 @@
                 <div class="row flex-nowrap">
                     <div class="col-auto">
                         <div class="position-relative">
-                            
+
                             @if (activeTooltip == "tvid")
                             {
                                 <div class="tooltip-box tooltip-tvid" @onclick:stopPropagation="true">
@@ -437,7 +444,7 @@
                 <div class="row flex-nowrap">
                     <div class="col-auto">
                         <div class="position-relative">
-                           
+
                             @if (activeTooltip == "vin")
                             {
                                 <div class="tooltip-box tooltip-vin" @onclick:stopPropagation="true">
@@ -461,7 +468,7 @@
                                               OnRemove=@(() => formDto.DeleteFieldFromCollection(vins, index))>
                                 <InputForms>
                                     <div class="col wf-400px">
-                                         <div class="d-flex align-items-center">
+                                        <div class="d-flex align-items-center">
                                             <label for="@vinId" class="form-label fw-semibold">@vinLabelText</label>
                                             <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("vin")'></i>
                                         </div>
@@ -579,8 +586,8 @@
                 </div>
             }
             <div class="col mb-5">
-                All current and future data brokers who register with our Agency are included in your<br />
-                deletion request. If you would like specific data brokers to keep your data, you can remove<br />
+                All current and future data brokers who register with our Agency are included in your
+                deletion request. If you would like specific data brokers to keep your data, you can remove
                 them in the
                 <a href="/databrokerlist" class="link" @onclick="NavigateToDataBrokerListAsync" @onclick:preventDefault>data broker list.</a>
             </div>
@@ -831,6 +838,11 @@
         showRequiredErrors = true;
         StateHasChanged();
     }
+    private void OnPhoneInputChanged(int index)
+    {
+        CheckForDuplicatePhoneNumbers();
+        StateHasChanged();
+    }
     private async Task ShowReviewModal()
     {
         // Clear previous validation message
@@ -854,7 +866,7 @@
 
 
         if (requiredFieldsValid && contactMethodValid && emptyFieldsValid &&
-            duplicateNamesValid && verificationValid && duplicateMAIDsValid &&
+            duplicateNamesValid && duplicateMAIDsValid && verificationValid &&
             duplicateTVIDsValid && duplicateVINsValid && duplicateEmaislValid && duplicatePhonesValid && duplicateZipcodesValid)
         {
             isReviewModalVisible = true;
@@ -992,6 +1004,13 @@
     {
         formDto.AddPhoneNumber();
         phoneVerificationMethods.Add("text"); // Default to text
+
+        // Set default PhoneCode to "US" for new phone number
+        if (PhoneNumbers.Count > 0)
+        {
+            PhoneNumbers[PhoneNumbers.Count - 1].PhoneCode = "US";
+        }
+
         StateHasChanged();
     }
 
@@ -1005,6 +1024,39 @@
         }
         StateHasChanged();
     }
+
+    private void OnPhoneNumberUpdated(int index, string newPhoneNumber)
+    {
+        if (index < PhoneNumbers.Count)
+        {
+            PhoneNumbers[index].PhoneNumber = newPhoneNumber;
+            CheckForDuplicatePhoneNumbers();
+            StateHasChanged();
+        }
+    }
+
+    // Method to handle country code changes from CountryPhoneInput
+    private async Task OnCountryCodeUpdated(int index, string newCountryCodeIso, int newPhoneCode)
+    {
+        if (index < PhoneNumbers.Count)
+        {
+            PhoneNumbers[index].PhoneCode = newCountryCodeIso;
+            PhoneNumbers[index].CountryCode = $"+{newPhoneCode}";
+            CheckForDuplicatePhoneNumbers();
+            StateHasChanged();
+        }
+    }
+
+
+    // Method to get the full phone number (country code + local number) for verification and saving
+    private string GetFullPhoneNumber(int index)
+    {
+        if (index >= PhoneNumbers.Count) return string.Empty;
+
+        var phoneNumber = PhoneNumbers[index];
+        return phoneNumber.GetFullPhoneNumber();
+    }
+
     private void SetPhoneVerificationMethod(int index, string method)
     {
         if (index < phoneVerificationMethods.Count)
@@ -1206,8 +1258,10 @@
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
+
         // Basic initialization only
         editContext = new EditContext(formDto);
+
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -1227,6 +1281,12 @@
                 for (int i = 0; i < PhoneNumbers.Count; i++)
                 {
                     phoneVerificationMethods.Add("text"); // Default to text
+
+                    // Ensure PhoneCode is set to "US" if not already set
+                    if (string.IsNullOrEmpty(PhoneNumbers[i].PhoneCode))
+                    {
+                        PhoneNumbers[i].PhoneCode = "US";
+                    }
                 }
             }
             else
@@ -1235,7 +1295,7 @@
                 formDto.AddName();
                 formDto.AddZipCode();
                 formDto.AddEmailAddress();
-                AddPhoneNumber();
+                AddPhoneNumber(); // This will automatically set country code to +1
                 formDto.AddMAID();
                 formDto.AddTVID();
                 formDto.AddVIN();

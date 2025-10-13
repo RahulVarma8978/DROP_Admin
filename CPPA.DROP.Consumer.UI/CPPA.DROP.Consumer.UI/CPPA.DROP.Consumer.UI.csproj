@@ -14,8 +14,12 @@
     <ProjectReference Include="..\..\CPPA.SharedKernel\CPPA.SharedKernel.csproj" />
     <ProjectReference Include="..\CPPA.DROP.Consumers.Client\CPPA.DROP.Consumers.Client.csproj" />
     <PackageReference Include="Azure.Extensions.AspNetCore.DataProtection.Keys" Version="1.6.1" />
+    <PackageReference Include="Blazor.Bootstrap" Version="3.3.1" />
     <PackageReference Include="Blazor.Flags" Version="1.0.0.1" />
     <PackageReference Include="Blazored.FluentValidation" Version="2.2.0" />
+    <PackageReference Include="Blazorise.Bootstrap5" Version="1.7.4" />
+    <PackageReference Include="Blazorise.Icons.FontAwesome" Version="1.7.7" />
+    <PackageReference Include="BootstrapBlazor" Version="8.5.7" />
     <PackageReference Include="FluentValidation" Version="12.0.0" />
     <PackageReference Include="itext" Version="8.0.2" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Cookies" Version="2.3.0" />
@@ -38,6 +42,7 @@
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
 	<PackageReference Include="itext7" Version="8.0.2" />
 	<PackageReference Include="itext7.bouncy-castle-adapter" Version="8.0.2" />
+	<PackageReference Include="PhoneInputComponent" Version="1.0.8" />
   </ItemGroup>
 
   <ItemGroup>

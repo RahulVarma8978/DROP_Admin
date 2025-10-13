@@ -5,36 +5,133 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
-    <link rel="stylesheet" href="bootstrap/bootstrap.min.css" />
-    <link rel="stylesheet" href="app.css" />
-    <link rel="stylesheet" href="CPPA.DROP.Admin.UI.styles.css" />
+    <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["ca_state_template/css/cagov.core.css"]" />
+    <link rel="stylesheet" href="@Assets["ca_state_template/css/cagov.core.min.css"]" />
+    <link rel="stylesheet" href="@Assets["ca_state_template/css/colortheme-oceanside.css"]" />
+    <link rel="stylesheet" href="@Assets["ca_state_template/css/colortheme-sacramento.css"]" />
+    <link rel="stylesheet" href="@Assets["CPPA.DROP.Admin.UI.styles.css"]" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <ImportMap />
     <link rel="icon" type="image/png" href="favicon.png" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-    <link href="_content/Blazor.Bootstrap/blazor.bootstrap.css" rel="stylesheet" />
-    <title>DROP</title>
     <HeadOutlet />
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    <link type="text/css" rel="stylesheet" charset="UTF-8" href="https://www.gstatic.com/_/translate_http/_/ss/k=translate_http.tr.pgV-E-68K-A.L.W.O/am=AMA/d=0/rs=AN8SPfo2HeflihKMbfgwV84pq3lzEm8ziw/m=el_main_css">
+    <script type="text/javascript" charset="UTF-8" src="https://translate.googleapis.com/_/translate_http/_/js/k=translate_http.tr.en_GB.hWQsFyle12o.O/am=AAAE/d=1/exm=el_conf/ed=1/rs=AN8SPfqNmQDjikqqgzNaQiWjVgXSI8V42Q/m=el_main"></script>
 </head>
 
 
 <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-5G7YEEL36C"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-9NXX7F8SX1"></script>
 
 <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
 
-    gtag('config', 'G-5G7YEEL36C');
+    gtag('config', 'G-9NXX7F8SX1');
 </script>
 
 
 <body>
     <Routes />
+    @* <script src="_framework/blazor.webassembly.js"></script> *@
+    <script src="lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="_framework/blazor.web.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="lib/Js/interop.js"></script>
+    <script type="text/javascript" src="https://translate.google.com/translate_a/element.js"></script>
+    
+    
+    <script>
+        (function () {
+          // Only touch these exact elements; never remove the widget itself.
+          const HIDE_IDS = [
+            'goog-gt-votingInputSrcLang',
+            'goog-gt-votingInputTrgLang',
+            'goog-gt-votingInputSrcText',
+            'goog-gt-votingInputTrgText',
+            'goog-gt-votingInputVote'
+          ];
+          const HIDE_QUERY = '#goog-gt-voting, #goog-gt-tt, .goog-te-banner-frame, .goog-te-balloon-frame';
 
-    <script src="_content/Blazor.Bootstrap/blazor.bootstrap.js"></script>
-    <script src="js/downloadFileFromStream.js"></script>
+          function apply() {
+            // Hide the feedback/voting containers (don’t remove—just hide)
+            document.querySelectorAll(HIDE_QUERY).forEach(el => {
+              el.setAttribute('hidden', '');
+              el.style.display = 'none';
+              el.style.visibility = 'hidden';
+            });
+
+            // Convert the 5 inputs to hidden so audits stop complaining
+            HIDE_IDS.forEach(id => {
+              const el = document.getElementById(id);
+              if (!el) return;
+              if (el.tagName === 'INPUT' && el.type !== 'hidden') el.type = 'hidden';
+              el.setAttribute('aria-hidden', 'true');
+              el.setAttribute('tabindex', '-1');
+              el.style.display = 'none';
+            });
+          }
+
+          // Run now and whenever Google injects more nodes
+          apply();
+          if ('MutationObserver' in window) {
+            new MutationObserver(() => apply())
+              .observe(document.body, { childList: true, subtree: true });
+          }
+        })();
+    </script>
+    <script>
+        (function () {
+          function hideRecaptchaTextareas() {
+            document
+              .querySelectorAll('textarea[name="g-recaptcha-response"]')
+              .forEach(function (el) {
+                el.setAttribute('aria-hidden', 'true');
+                el.setAttribute('tabindex', '-1');
+                el.setAttribute('aria-label', 'reCAPTCHA response token (auto-generated)');
+              });
+          }
+          // Run on load (covers prerender + interactive)
+          window.addEventListener('DOMContentLoaded', hideRecaptchaTextareas);
+          window.addEventListener('load', hideRecaptchaTextareas);
+          // Re-run if Google injects later
+          if ('MutationObserver' in window) {
+            new MutationObserver(hideRecaptchaTextareas).observe(document.body, {
+              childList: true,
+              subtree: true
+            });
+          }
+        })();
+    </script>
+
+
+    <!-- Token Refreshing Script -->
+
+    <script>
+        function attemptTokenRefresh() {
+            // This function attempts to refresh the token by making a request to the base url of the app. Token refreshing logic happens in the backend
+            var baseUrl = window.location.origin;
+            fetch(baseUrl)
+        }
+
+        var intervalMinuteDuration = 1; // Set the interval duration in minutes. TODO: Will change in the future as prod tokens are longer lived.
+
+        setInterval(attemptTokenRefresh, intervalMinuteDuration*60*1000); // Convert minute to milliseconds)
+    </script>
+
+
+
+    <!-- Google Tag Manager event calling -->
+    <script>
+        window.trackEvent = function (eventName, eventParams) {
+            gtag('event', eventName, eventParams);
+        };
+    </script>
+
+
 
 </body>
 
