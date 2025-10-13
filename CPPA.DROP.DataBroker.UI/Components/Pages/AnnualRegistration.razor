@@ -139,7 +139,7 @@
 			}
 			@if (AppState.CurrentStep > 1)
 			{
-				<button class="btn btn-outline-info" style="background-color:#046B99;" type="button" @onclick="Previous">Save Changes</button>
+				<button class="primary-button" style="background-color:#046B99;" type="button" @onclick="SaveChanges">Save Changes</button>
 			}
 		</div>
 	</EditForm>
@@ -171,7 +171,7 @@
 
 	private void Next()
 	{
-		//ValidateCurrentStep();
+		ValidateCurrentStep();
 
 		if (isFormValid && AppState.CurrentStep < TotalSteps)
 			AppState.CurrentStep++;
@@ -234,34 +234,34 @@
 		switch (AppState.CurrentStep)
 		{
 			case (int)AnnualRegistrationStepEnum.AccountInformation:
-				isFormValid = accountInfo.ValidateQuestions() ?? true;
+				isFormValid = accountInfo.ValidateQuestions() ?? false;
 				break;
 			case (int)AnnualRegistrationStepEnum.DataCollection:
-				isFormValid = dataCollection.ValidateQuestions() ?? true;
+				isFormValid = dataCollection.ValidateQuestions() ?? false;
 				break;
 			case (int)AnnualRegistrationStepEnum.RequestInformation1:
-				isFormValid = requestInfo1.ValidateQuestions() ?? true;
+				isFormValid = requestInfo1.ValidateQuestions() ?? false;
 				break;
 			case (int)AnnualRegistrationStepEnum.RequestInformation2:
-				isFormValid = requestInfo2.ValidateQuestions() ?? true;
+				isFormValid = requestInfo2.ValidateQuestions() ?? false;
 				break;
 			case (int)AnnualRegistrationStepEnum.RequestInformation3:
-				isFormValid = requestInfo3.ValidateQuestions() ?? true;
+				isFormValid = requestInfo3.ValidateQuestions() ?? false;
 				break;
 			case (int)AnnualRegistrationStepEnum.RequestInformation4:
-				isFormValid = requestInfo4.ValidateQuestions() ?? true;
+				isFormValid = requestInfo4.ValidateQuestions() ?? false;
 				break;
 			case (int)AnnualRegistrationStepEnum.RequestInformation5:
-				isFormValid = requestInfo5.ValidateQuestions() ?? true;
+				isFormValid = requestInfo5.ValidateQuestions() ?? false;
 				break;
 			case (int)AnnualRegistrationStepEnum.RequestInformation6:
-				isFormValid = requestInfo6.ValidateQuestions() ?? true;
+				isFormValid = requestInfo6.ValidateQuestions() ?? false;
 				break;
 			case (int)AnnualRegistrationStepEnum.RequestInformation7:
-				isFormValid = requestInfo7.ValidateQuestions() ?? true;
+				isFormValid = requestInfo7.ValidateQuestions() ?? false;
 				break;
 			case (int)AnnualRegistrationStepEnum.FinalSteps:
-				isFormValid = finalSteps.ValidateQuestions() ?? true;
+				isFormValid = finalSteps.ValidateQuestions() ?? false;
 				break;
 		}
 	}
@@ -290,15 +290,15 @@
 				if (AppState.DataBrokerUser != null)
 				{
 					databrokerCheck = AppState.DataBrokerUser.Databroker.OperatedAsDataBroker;
-					
+
 				}
 				if (AppState.DataBrokerUser == null)
-                    await AppState.LoadDatabroker(DataBrokerApiClient);
+					await AppState.LoadDatabroker(DataBrokerApiClient);
 
 				if (AppState.DataBrokerSnapshot == null)
-                    await AppState.LoadDataBrokerSnapshot(DataBrokerApiClient);
-				
-                // Make sure LoadDatabroker() is called before running this, as it sets the DataBrokerUser that's used in this check
+					await AppState.LoadDataBrokerSnapshot(DataBrokerApiClient);
+
+				// Make sure LoadDatabroker() is called before running this, as it sets the DataBrokerUser that's used in this check
 				if (!AppState.CanUseAnnualRegistrationForm())
 					NavigationManager.NavigateTo("/error");
 
@@ -378,5 +378,52 @@
 		RequestInformation6 = 8,
 		RequestInformation7= 9,
 		FinalSteps = 10
+	}
+
+
+	public async Task SaveChanges()
+	{
+		ValidateCurrentStep();
+
+		if (isFormValid)
+		{
+			try
+			{
+				SpinnerService.Show();
+
+				//Submit Annual Registration
+				var response = await DataBrokerApiClient.SaveAnnualRegistrationAnswersAsync(AppState.DatabrokerQuestionAnswers);
+
+				//FormDataService.AnnualRegistrationModel = null;
+
+				if (response)
+				{
+					await AppState.LoadAnnualRegistrationQuestions(DataBrokerApiClient);
+					await AppState.LoadAnnualRegistrationAnswers(DataBrokerApiClient);
+					await AppState.LoadDatabroker(DataBrokerApiClient);
+					await AppState.LoadDataBrokerSnapshot(DataBrokerApiClient);
+
+					//reset to first step
+					//AppState.CurrentStep = 1;
+
+					// Navigate to the success page
+					//NavigationManager.NavigateTo("/annualregistrationsuccess");
+				}
+				else
+				{
+					// Handle error
+					// Show error message to the user
+					NavigationManager.NavigateTo("/error");
+				}
+			}
+			catch (Exception ex)
+			{
+				NavigationManager.NavigateTo("/error");
+			}
+			finally
+			{
+				SpinnerService.Hide();
+			}
+		}
 	}
 }

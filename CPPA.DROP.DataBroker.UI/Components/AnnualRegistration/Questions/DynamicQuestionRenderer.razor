@@ -41,9 +41,9 @@ else if(Question.QuestionTypeId == DataBrokerQuestionTypeIds.Label)
 {
     <DisplayLabel Label="@Question.QuestionText" Value="FieldValue" IsRequired="@Question.IsRequired"
                         ValueChanged="OnValueChanged" />
-} else
+} 
 
-@* @if (Question.QuestionTypeId != DataBrokerQuestionTypeIds.Label) *@
+@if (Question.QuestionTypeId != DataBrokerQuestionTypeIds.Label)
 {
     <DynamicValidationMessage FieldName="@Question.PropertyName" />
 }
@@ -79,6 +79,10 @@ else if(Question.QuestionTypeId == DataBrokerQuestionTypeIds.Label)
         else if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.Date)
         {
             return (DateTime?)null;
+        }
+        else if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.Hyperlink)
+        {
+            return new List<HyperLinkTextbox>() { new HyperLinkTextbox() { } };
         }
         else
         {

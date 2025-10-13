@@ -5,28 +5,32 @@
         {
             <span class="text-danger me-2">*</span>
         }
-        @foreach(var link in DataValues)
+        @if(Value is not null)
         {
+            @foreach(var link in (Value as List<HyperLinkTextbox>) )
+        {   
             <div class="d-flex flex-row m-1">
                 <div class="w-100">
                     <input type="text" class="form-control" placeholder="@Placeholder" maxlength="512" value="@link.Value"
-                    @onchange="@( async val => {
-                    var _link = link; _link.Value = val.Value.ToString();  await SetValue(_DataValues);})"
+                    @onchange="@(  val => {
+                    var _link = link; _link.Value = val.Value.ToString(); ValueChanged.InvokeAsync(Value);})"
                     />
                     <ValidationMessage For="() => link.Value" />
                 </div>
-                @if (DataValues.Count > 1)
+                @if ((Value as List<HyperLinkTextbox>).Count > 1)
                 {
                     <span @onclick="@(() => { var model = link; RemoveHyperLink(model); })" style="margin-left: 10px;" class="ca-gov-icon-close-line" aria-hidden="true"></span>
                 }
             </div>
 
         }
-        @if(DataValues.Count <= 24)
+        @if((Value as List<HyperLinkTextbox>).Count<= 24)
         {
             <a onclick="@AddHyperlink" style="color: black">+ Add another link</a>
 
         }
+        }
+        
     </div>
 </div>
 
@@ -46,59 +50,22 @@
     [Parameter]
     public string? Placeholder { get; set; }
 
-    public List<HyperLinkTextbox> DataValues { get => GetValue(); set => SetValue(value); } 
 
-    public List<HyperLinkTextbox>? _DataValues { get; set; }
-
-    public List<HyperLinkTextbox>  GetValue()
-    {
-
-        return _DataValues;
-    }
-
-    public async Task SetValue(List<HyperLinkTextbox> _value)
-    {
-        Value = System.Text.Json.JsonSerializer.Serialize(_value) ?? "[]";
-        _DataValues = _value;
-        await ValueChanged.InvokeAsync(Value);
-    }
-
-    protected override void OnParametersSet()
-    {
-        if (string.IsNullOrEmpty(Value as string))
-        {
-            Value = System.Text.Json.JsonSerializer.Serialize(new List<HyperlinksQuestion>() { new HyperlinksQuestion()});
-        }
-        try
-        {
-            _DataValues = System.Text.Json.JsonSerializer.Deserialize<List<HyperLinkTextbox>>(Value as string);
-        }
-        catch (Exception)
-        {
-            _DataValues = new(); _DataValues.Add(new HyperLinkTextbox());
-            Value = System.Text.Json.JsonSerializer.Serialize(_DataValues);
-        }
-        
-
-    }
-
-    public class HyperLinkTextbox
-    {
-        public string? Value { get; set; }
-    }
 
     private void AddHyperlink()
     {
-        if (DataValues.Count <= 24)
+        var obj = Value as List<HyperLinkTextbox>;
+        if (obj.Count <= 24)
         {
-            DataValues.Add(new HyperLinkTextbox());
+            obj.Add(new HyperLinkTextbox());
             StateHasChanged();
         }
     }
 
-    private void RemoveHyperLink(HyperLinkTextbox obj)
+    private void RemoveHyperLink(HyperLinkTextbox hyperlink)
     {
-        if(DataValues.Count >= 1)
-                DataValues.Remove(obj);
+        var obj = Value as List<HyperLinkTextbox>;
+        if(obj.Count >= 1)
+                obj.Remove(hyperlink);
     }
 }
