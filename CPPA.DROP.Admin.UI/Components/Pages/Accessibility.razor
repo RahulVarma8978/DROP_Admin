@@ -1,0 +1,17 @@
+﻿@inject IJSRuntime JSRuntime
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+@using CPPA.DROP.Admin.UI.Components.Layout
+
+@page "/accessibility"
+@inject NavigationManager NavigationManager
+
+
+<h3>Accessibility page is coming soon...</h3>
+<button class="btn btn-primary" style="background-color:#006bb7;" @onclick="ReturnToHomePage">DROP Home</button>
+
+@code {
+    private async Task ReturnToHomePage()
+    {
+        NavigationManager.NavigateTo("/", forceLoad: true);
+    }
+}
