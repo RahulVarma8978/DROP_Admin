@@ -35,10 +35,15 @@ else if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.Hyperlink)
 {
     <HyperlinksQuestion Label="@Question.QuestionText" Value="FieldValue" IsRequired="@Question.IsRequired"
                   Placeholder="Enter URL"
-                  ValueChanged="OnValueChanged" />
-}
+    ValueChanged="OnValueChanged" />
+} 
+else if(Question.QuestionTypeId == DataBrokerQuestionTypeIds.Label)
+{
+    <DisplayLabel Label="@Question.QuestionText" Value="FieldValue" IsRequired="@Question.IsRequired"
+                        ValueChanged="OnValueChanged" />
+} else
 
-@if (Question.QuestionTypeId != DataBrokerQuestionTypeIds.Label)
+@* @if (Question.QuestionTypeId != DataBrokerQuestionTypeIds.Label) *@
 {
     <DynamicValidationMessage FieldName="@Question.PropertyName" />
 }

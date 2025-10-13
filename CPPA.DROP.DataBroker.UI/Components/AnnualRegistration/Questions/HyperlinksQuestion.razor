@@ -9,7 +9,10 @@
         {
             <div class="d-flex flex-row m-1">
                 <div class="w-100">
-                    <InputText class="form-control" placeholder="@Placeholder" maxlength="512" @bind-Value="link.Value" />
+                    <input type="text" class="form-control" placeholder="@Placeholder" maxlength="512" value="@link.Value"
+                    @onchange="@( async val => {
+                    var _link = link; _link.Value = val.Value.ToString();  await SetValue(_DataValues);})"
+                    />
                     <ValidationMessage For="() => link.Value" />
                 </div>
                 @if (DataValues.Count > 1)
@@ -49,41 +52,33 @@
 
     public List<HyperLinkTextbox>  GetValue()
     {
-        if (string.IsNullOrEmpty(Value as string))
-        {
-            Value = "[]";
-        }
-        if(_DataValues is null)
-            _DataValues = System.Text.Json.JsonSerializer.Deserialize<List<HyperLinkTextbox>>(Value as string);
-        if (!_DataValues.Any())
-        {
-            _DataValues.Add(new HyperLinkTextbox { });
-            Value = System.Text.Json.JsonSerializer.Serialize(_DataValues);
-            //ValueChanged.InvokeAsync(Value);
-        }
 
         return _DataValues;
     }
 
-    public void SetValue(List<HyperLinkTextbox> _value)
+    public async Task SetValue(List<HyperLinkTextbox> _value)
     {
         Value = System.Text.Json.JsonSerializer.Serialize(_value) ?? "[]";
         _DataValues = _value;
-        ValueChanged.InvokeAsync(Value);
+        await ValueChanged.InvokeAsync(Value);
     }
 
     protected override void OnParametersSet()
     {
         if (string.IsNullOrEmpty(Value as string))
         {
-            Value = "[]";
+            Value = System.Text.Json.JsonSerializer.Serialize(new List<HyperlinksQuestion>() { new HyperlinksQuestion()});
         }
-        var _DataValues = System.Text.Json.JsonSerializer.Deserialize<List<HyperLinkTextbox>>(Value as string);
-        if (!_DataValues.Any())
+        try
         {
-            _DataValues.Add(new HyperLinkTextbox { });
-            //ValueChanged.InvokeAsync(Value);
+            _DataValues = System.Text.Json.JsonSerializer.Deserialize<List<HyperLinkTextbox>>(Value as string);
         }
+        catch (Exception)
+        {
+            _DataValues = new(); _DataValues.Add(new HyperLinkTextbox());
+            Value = System.Text.Json.JsonSerializer.Serialize(_DataValues);
+        }
+        
 
     }
 

@@ -137,6 +137,10 @@
 			{
 				<button class="primary-button" style="background-color:#046B99;" @onclick="Finish">Submit registration</button>
 			}
+			@if (AppState.CurrentStep > 1)
+			{
+				<button class="btn btn-outline-info" style="background-color:#046B99;" type="button" @onclick="Previous">Save Changes</button>
+			}
 		</div>
 	</EditForm>
 </div>
