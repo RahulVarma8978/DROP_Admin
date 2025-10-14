@@ -1,0 +1,21 @@
+﻿@page "/consumer"
+@attribute [Authorize(Policy = "ReadAccess")]
+@using BlazorBootstrap
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using CPPA.SharedKernel.DTOs.Consumers
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using CPPA.DROP.Admin.UI.Services
+@using CPPA.DROP.Admin.UI.Services.Databroker.Models
+@inject DropAdminApiCaller DropAdminApiCaller
+@inject NavigationManager Navigation
+@inject IHttpClientFactory HttpClientFactory
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+
+
+<h3>Consumer</h3>
+
+@code {
+
+}

@@ -579,7 +579,7 @@ input[type="password"] {
 
     .ticket-card .metric-label {
         font-size: 1rem;
-        font-weight: 500;
+        font-weight: 600;
     }
 .left-column {
     display: flex;
@@ -616,7 +616,7 @@ input[type="password"] {
     }
 
     .drop-data h6 {
-        font-weight: 500;
+        font-weight: 600;
         margin-left: 20px;
     }
 .button-group {

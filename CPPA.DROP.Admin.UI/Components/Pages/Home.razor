@@ -5,6 +5,7 @@
 @using CPPA.Domain.Entities.CpaaAdmin
 @inject DropAdminApiCaller ApiCaller
 @inject SpinnerService SpinnerService
+@inject NavigationManager Navigation
 
 @rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
 <PageTitle>DROP Admin Dashboard</PageTitle>
@@ -68,7 +69,7 @@
             <div class="left-column">
                 <div class="metric-card ticket-card">
                     <div class="metric-label">Late registration</div>
-                    <div class="metric-value">N/A</div>
+                    <div class="metric-value">@lateRegistrationCount</div>
                 </div>
 
                 <div class="metric-card ticket-card">
@@ -132,7 +133,7 @@
             </div>
         </div>
         <div class="button-group">
-            <button class="btn-zendesk">Data brokers</button>
+            <button class="btn-zendesk" @onclick="NavigatetoDataBroker">Data brokers</button>
             <button class="btn-reports" onclick="window.open('https://californiaprivacyprotectionagency.zendesk.com/agent/filters/38276584077979', '_blank')">Zendesk</button>
         </div>
     </div>
@@ -158,11 +159,11 @@
                     <div class="metric-columns">
                         <div class="metric-labels">
                             <div class="metric-label">Residency</div>
-                            <div class="metric-value-large-consumer">N/A</div>
+                            <div class="metric-value-large-consumer">@consumerResidencyCount</div>
                         </div>
                         <div class="metric-values">
                             <div class="metric-label">Deletion requests</div>
-                            <div class="metric-value-large-consumer">N/A</div>
+                            <div class="metric-value-large-consumer">@consumerDeletionRequestsCount</div>
                         </div>
                     </div>
                 </div>
@@ -170,7 +171,7 @@
 
         </div>
         <div class="button-group">
-            <button class="btn-zendesk">Consumers</button>
+            <button class="btn-zendesk" @onclick="NavigatetoConsumer">Consumers</button>
             <button class="btn-reports" onclick="window.open('https://californiaprivacyprotectionagency.zendesk.com/agent/filters/38276584077979', '_blank')">Zendesk</button>
         </div>
     </div>
@@ -191,7 +192,10 @@
     private int dataBrokerApiIssueCount = 0;
     private int dataBrokerHashingIssueCount = 0;
     private int consumerActiveTicketsCount = 0;
+    private int consumerResidencyCount = 0;
+    private int consumerDeletionRequestsCount = 0;
     private int consumerUnassignedTicketsCount = 0;
+    private int lateRegistrationCount = 0;
     private bool isLoading = true;
     private bool hasRendered = false;
 
@@ -286,6 +290,25 @@
                 // Consumer Unassigned tickets: assignee_id is null
                 consumerUnassignedTicketsCount = consumerTickets
                     .Count(t => t.assignee_id == null);
+                foreach (var ticket in consumerTickets)
+                {
+                    // Residency count: Check if Subtype is "Appeal"
+                    if (!string.IsNullOrEmpty(ticket.Subtype) &&
+                        ticket.Subtype.Equals("appeal", StringComparison.OrdinalIgnoreCase))
+                    {
+                        consumerResidencyCount++;
+                    }
+
+                    // Deletion Requests count: Check if Reason contains "data broker did not delete my data"
+                    var reason = ExtractReasonFromDescription(ticket.description);
+                    if (!string.IsNullOrEmpty(reason) &&
+                        (reason.Contains("data broker did not delete", StringComparison.OrdinalIgnoreCase) ||
+                         reason.Contains("databroker did not delete", StringComparison.OrdinalIgnoreCase) ||
+                         reason.Contains("did not delete my data", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        consumerDeletionRequestsCount++;
+                    }
+                }
             }
 
             // Load data brokers statistics
@@ -329,9 +352,11 @@
 
                 // Count data brokers pending approval (Pending Registration, Registered, Pending Approval statuses)
                 accountApprovalsNeededCount = dataBrokers.Items
-                    .Count(db => db.StatusCodeId == DataBrokerStatusIds.PendingRegistration ||
-                                 db.StatusCodeId == DataBrokerStatusIds.Registered ||
-                                 db.StatusCodeId == DataBrokerStatusIds.PendingApproval);
+                    .Count(db =>  db.StatusCodeId == DataBrokerStatusIds.PendingApproval);
+                lateRegistrationCount = dataBrokers.Items
+                    .Count(db => db.RegistrationDate.HasValue &&
+                                 (db.RegistrationDate.Value.Month > 1 ||
+                                  (db.RegistrationDate.Value.Month == 1 && db.RegistrationDate.Value.Day > 30)));
             }
         }
         catch (Exception ex)
@@ -379,5 +404,13 @@
         }
 
         return null;
+    }
+    private void NavigatetoDataBroker()
+    {
+        Navigation.NavigateTo("/databrokers");
+    }
+    private void NavigatetoConsumer()
+    {
+        Navigation.NavigateTo("/consumer");
     }
 }
