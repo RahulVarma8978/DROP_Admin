@@ -112,7 +112,7 @@ export function handleTabbingOut(inDotNetRef, event) {
         if (event.key === 'Tab') {
             tabPressed = true;
 
-            if (document.activeElement.isSameNode(lastNavItem.lastElementChild)) {
+            if (window.outerWidth <= 991 && document.activeElement.isSameNode(lastNavItem.lastElementChild)) {
                 event.preventDefault();
                 openButton.focus();
             }
