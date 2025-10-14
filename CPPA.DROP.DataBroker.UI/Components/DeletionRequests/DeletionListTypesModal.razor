@@ -1,0 +1,294 @@
+﻿@* DeletionListTypesModal.razor (preselects reliably after refresh) *@
+@inherits ComponentBase
+@inject AppState AppState
+@inject CPPA.DROP.DataBroker.UI.Services.DataBrokerApiClient Api
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using CPPA.Domain.Entities.CpaaAdmin   @* for DataPreferenceCodeIds only *@
+
+@if (Open)
+{
+  <div class="drp-modal-backdrop" @onkeydown="HandleKeyDown" tabindex="-1">
+    <section class="drp-modal" role="dialog" aria-modal="true" aria-labelledby="drp-modal-title" @onclick:stopPropagation>
+
+      @if (!ShowSuccess)
+      {
+        <header class="drp-modal-header">
+          <h2 id="drp-modal-title" class="drp-modal-title">Select deletion request lists types</h2>
+          <button type="button" class="drp-close" aria-label="Close" @onclick="Close">×</button>
+        </header>
+
+        <div class="drp-modal-body">
+          <p class="drp-modal-intro">
+            You must select the list(s) that will match the most records within your system.
+            However, if two lists would result in entirely redundant matches, you only need to 
+            select one. You may change lists, select an additional list, or deselct a list once
+            every 45 days. Throughout the year, you must've selected the list(s) that will
+            generate the most matches within your system and keep that selection up to date.
+            Failure to select all lists that will generate the most matches within your system could
+            result in administrative action against your business.
+          </p>
+          <p class="drp-modal-intro">
+            These list types are included in your API key and download list. You can change them here.
+          </p>
+
+          <p class="drp-modal-note">
+            <strong>Note:</strong> When you change your lists, you can still use your current API key.
+            However, you’ll need to download your new lists.
+          </p>
+
+          <div class="drp-grid">
+            <!-- Left: Current list types -->
+            <div class="drp-panel" aria-labelledby="current-types-title">
+              <h3 id="current-types-title" class="drp-h3">Current list types</h3>
+              <div class="drp-current">
+                @if (WorkingSelection.Count == 0)
+                {
+                  <div class="drp-empty">None are selected.</div>
+                }
+                else
+                {
+                  <ul class="drp-bullets">
+                    @foreach (var id in Ordered(WorkingSelection))
+                    {
+                      <li>@LabelFor(id)</li>
+                    }
+                  </ul>
+                }
+              </div>
+            </div>
+
+            <!-- Right: Select list types -->
+            <div class="drp-panel" aria-labelledby="select-types-title">
+              <h3 id="select-types-title" class="drp-h3">Select the types of lists you need</h3>
+              <fieldset class="drp-checks">
+                @foreach (var t in Items)
+                {
+                  var cid = $"chk-{t.Id}";
+                  <div class="drp-check-row">
+                    <input id="@cid"
+                           type="checkbox"
+                           class="drp-checkbox"
+                           checked="@WorkingSelection.Contains(t.Id)"
+                           @onchange="(e)=>Toggle(t.Id,(bool)e.Value!)" />
+                    <label for="@cid">@t.Label</label>
+                  </div>
+                }
+              </fieldset>
+            </div>
+          </div>
+        </div>
+
+        <footer class="drp-modal-footer">
+          <button class="btn btn-primary drp-btn-primary" type="button" @onclick="Save" disabled="@Saving">
+            @(Saving ? "Saving…" : "Select list types")
+          </button>
+          <button class="btn drp-btn-secondary" type="button" @onclick="Close">Cancel</button>
+
+          @if (ShowError)
+          {
+            <div class="drp-error" role="alert">You must select at least one list.</div>
+          }
+          @if (!string.IsNullOrWhiteSpace(ServerError))
+          {
+            <div class="drp-error" role="alert">@ServerError</div>
+          }
+        </footer>
+      }
+      else
+      {
+        <header class="drp-modal-header">
+          <h2 id="drp-modal-title" class="drp-modal-title">Select deletion request lists types</h2>
+          <button type="button" class="drp-close" aria-label="Close" @onclick="Close">×</button>
+        </header>
+
+        <div class="drp-modal-body">
+            <p class="drp-modal-intro">
+            You must select the list(s) that will match the most records within your system.
+            However, if two lists would result in entirely redundant matches, you only need to 
+            select one. You may change lists, select an additional list, or deselct a list once
+            every 45 days. Throughout the year, you must've selected the list(s) that will
+            generate the most matches within your system and keep that selection up to date.
+            Failure to select all lists that will generate the most matches within your system could
+            result in administrative action against your business.
+          </p>
+          <p class="drp-modal-intro">
+            These list types are included in your API key and download list. You can change them here.
+          </p>
+          <p class="drp-modal-note">
+            <strong>Note:</strong> When you change your lists, you can still use your current API key.
+            However, you’ll need to download your new lists.
+          </p>
+            <div class="drp-success-box" aria-live="polite">
+              <h3 class="drp-h3 m-0">Updated list type selections</h3>
+              <ul class="drp-bullets m-t-10">
+                @foreach (var id in Ordered(SavedSelection))
+                {
+                  <li>@LabelFor(id)</li>
+                }
+              </ul>
+            </div>
+
+            <div class="drp-success-row" role="status" aria-live="polite">
+              <!-- Filled green circle with white check (inline SVG, accessible) -->
+              <svg class="drp-success-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="12" />
+                <path d="M17.5 8.5l-7 7-4-4" />
+              </svg>
+              <span class="drp-success-text">List types updated</span>
+            </div>
+        </div>
+      }
+    </section>
+  </div>
+}
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+
+    private sealed record TypeItem(Guid Id, string Label);
+
+    // Display order + labels
+    private static readonly TypeItem[] Items = new[]
+    {
+    new TypeItem(DataPreferenceCodeIds.Name,               "Name, date of birth, ZIP/postal code"),
+    new TypeItem(DataPreferenceCodeIds.Email,              "Email"),
+    new TypeItem(DataPreferenceCodeIds.PhoneNumber,        "Phone number"),
+    new TypeItem(DataPreferenceCodeIds.MobileAdvertizingId,"Mobile Advertising ID (MAID)"),
+    new TypeItem(DataPreferenceCodeIds.NameVin,            "Name, Vehicle Identification Number (VIN)"),
+    new TypeItem(DataPreferenceCodeIds.Tvid,               "Connected TV ID")
+  };
+
+    private static string LabelFor(Guid id) =>
+      Items.FirstOrDefault(i => i.Id == id)?.Label ?? id.ToString();
+
+    private static IEnumerable<Guid> Ordered(IEnumerable<Guid> ids) =>
+      Items.Where(i => ids.Contains(i.Id)).Select(i => i.Id);
+
+    private HashSet<Guid> WorkingSelection = new();
+    private List<Guid>    SavedSelection   = new();
+
+    private bool ShowError = false;
+    private bool ShowSuccess = false;
+    private bool Saving = false;
+    private string? ServerError;
+
+    private bool _wasOpen;   // detect edge when modal opens
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Open && !_wasOpen)
+        {
+            await LoadWorkingSelectionAsync();
+            ShowError = false;
+            ShowSuccess = false;
+            ServerError = null;
+            Saving = false;
+            await InvokeAsync(StateHasChanged);
+        }
+
+        _wasOpen = Open;
+    }
+
+    private async Task LoadWorkingSelectionAsync()
+    {
+        IEnumerable<Guid>? ids = AppState.DataBrokerUser?.Databroker?.DataBrokerKeyPreferences?
+            .Select(p => p.DataPreferenceCodeId);
+
+        if (ids == null || !ids.Any())
+        {
+            try
+            {
+                var fresh = await Api.GetDataBrokerUserAsync();
+                if (fresh != null)
+                {
+                    AppState.DataBrokerUser = fresh;
+                    ids = fresh.Databroker?.DataBrokerKeyPreferences?
+                             .Select(p => p.DataPreferenceCodeId) ?? Enumerable.Empty<Guid>();
+                }
+                else
+                {
+                    ids = Enumerable.Empty<Guid>();
+                }
+            }
+            catch
+            {
+                ids = Enumerable.Empty<Guid>();
+            }
+        }
+
+        var knownIds = Items.Select(i => i.Id).ToHashSet();
+        WorkingSelection = ids.Where(id => knownIds.Contains(id)).Distinct().ToHashSet();
+    }
+
+    private void Toggle(Guid id, bool isChecked)
+    {
+        if (isChecked) WorkingSelection.Add(id);
+        else WorkingSelection.Remove(id);
+    }
+
+    private async Task Save()
+    {
+        ShowError = WorkingSelection.Count == 0;
+        if (ShowError) return;
+
+        Saving = true;
+        ServerError = null;
+
+        try
+        {
+            var dbUser = AppState.DataBrokerUser;
+            var db = dbUser?.Databroker;
+            if (db != null)
+            {
+                var dto = new DataBrokerKeyPreferencesUpdateDto
+        {
+          DataBrokerId = dbUser!.DatabrokerId,
+          DataBrokerKeyPreferences = Ordered(WorkingSelection)
+            .Select(id => new DataBrokerKeyPreferenceDto
+            {
+              DataBrokerId = dbUser!.DatabrokerId,
+              DataPreferenceCodeId = id,
+              DataBrokerKeyId = null
+            })
+            .ToList()
+        };
+
+                // Persist to API
+        var resp = await Api.UpdateDataPreferenceOptionsAsync(dto);
+        if (!resp)
+        {
+          ServerError = "Could not update list preferences.";
+          Saving = false;
+          return;
+        }
+
+        // Update local AppState with the same DTO list
+        db.DataBrokerKeyPreferences = dto.DataBrokerKeyPreferences;
+      }
+
+      SavedSelection = Ordered(WorkingSelection).ToList();
+      ShowSuccess = true;
+    }
+    catch
+    {
+      ServerError = "An error occurred while saving. Please try again.";
+    }
+    finally
+    {
+      Saving = false;
+    }
+  }
+
+  private async Task Close()
+  {
+    ShowError = false;
+    ShowSuccess = false;
+    ServerError = null;
+    Saving = false;
+    await OpenChanged.InvokeAsync(false);
+  }
+
+  private Task HandleKeyDown(KeyboardEventArgs e)
+    => e.Key == "Escape" ? Close() : Task.CompletedTask;
+}

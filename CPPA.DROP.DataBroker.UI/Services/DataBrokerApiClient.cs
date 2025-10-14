@@ -566,6 +566,30 @@ namespace CPPA.DROP.DataBroker.UI.Services
             //}
             throw new HttpRequestException($"Error fetching invoice");
         }
+
+        // DataBrokerApiClient.cs (add at the end with the other calls)
+        public async Task<bool> UpdateDataPreferenceOptionsAsync(DataBrokerKeyPreferencesUpdateDto update)
+        {
+            var response = await _downstreamApi.CallApiForUserAsync(
+                "DataBrokerApi",
+                options =>
+                {
+                    options.RelativePath = "api/databroker/updatedatapreferenceoptions";
+                    options.HttpMethod = "Put";
+                },
+                content: JsonContent.Create(update)
+            );
+
+            if (response.IsSuccessStatusCode)
+            {
+                return true;
+            }
+
+            // optional: bubble up server message for debugging
+            var msg = await response.Content.ReadAsStringAsync();
+            throw new HttpRequestException($"Update data preferences failed: {response.StatusCode} {msg}");
+        }
+
     }
 }
 

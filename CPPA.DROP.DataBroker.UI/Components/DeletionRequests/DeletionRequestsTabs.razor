@@ -1,0 +1,37 @@
+﻿@inject IJSRuntime JS
+
+<div class="drp-tabs-card">
+    <div class="tabs">
+        <ul>
+            <li><a href="#section1" aria-disabled="@Disabled">API key</a></li>
+            <li><a href="#section2" aria-disabled="@Disabled">Manual download</a></li>
+            <li><a href="#section3" aria-disabled="@Disabled">Manual upload</a></li>
+            <li><a href="#section4" aria-disabled="@Disabled">Manual Update</a></li>
+        </ul>
+
+        <section id="section1" aria-labelledby="apikey-tab">
+            <ApiKeyPanel Disabled="@Disabled" />
+        </section>
+
+        <section id="section2">
+            <ManualDownloadPanel Disabled="@Disabled" />
+        </section>
+
+        <section id="section3">
+            <ManualUploadPanel Disabled="@Disabled" />
+        </section>
+
+        <section id="section4">
+            <AmendRecordsPanel Disabled="@Disabled" />
+        </section>
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool Disabled { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await JS.InvokeVoidAsync("cagovTabsInit");
+    }
+}

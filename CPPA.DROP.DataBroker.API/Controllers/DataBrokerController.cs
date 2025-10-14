@@ -69,6 +69,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                         e => e.DataBrokerKeys,
                         e => e.DatabrokerPayments,
                         e => e.DataBrokerQuestionAnswers,
+                        e => e.DataBrokerKeyPreferences
                     };
 
                     var query2 = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerDto>(userDto.DatabrokerId, includes);

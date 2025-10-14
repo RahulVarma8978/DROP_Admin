@@ -1,0 +1,80 @@
+﻿.drp-tabs-card {
+    background: #fff;
+    border: none !important; 
+    border-radius: 0;
+    padding: 0;
+    margin: 0 0 16px;
+    box-shadow: none !important;
+}
+
+    .drp-tabs-card .tabs section {
+        padding: 16px;
+        border: 1px solid #e5e7eb; /* thin, light gray */
+        border-radius: 0;
+        box-shadow: none !important;
+    }
+
+    .drp-tabs-card .tabs > ul {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: 28px;
+        list-style: none;
+        margin: 0;
+        padding: 0 0 6px 0;
+        border-bottom: none !important; 
+        box-shadow: none !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+        .drp-tabs-card .tabs > ul::-webkit-scrollbar {
+            height: 0;
+        }
+
+        .drp-tabs-card .tabs > ul > li {
+            margin: 0;
+            padding: 0;
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+        }
+
+            .drp-tabs-card .tabs > ul > li > a,
+            .drp-tabs-card .tabs [role="tab"] {
+                color: #046899 !important;
+                text-decoration: none !important;
+                background: transparent !important;
+                border: none !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                padding: 0 0 6px 0;
+                white-space: nowrap;
+            }
+
+            .drp-tabs-card .tabs > ul > li > a {
+                border-bottom: 3px solid transparent !important;
+            }
+
+                .drp-tabs-card .tabs > ul > li > a[aria-selected="true"] {
+                    color: #046899 !important;
+                    border-bottom: 3px solid #FDB81E !important;
+                    box-shadow: none !important;
+                }
+
+    .drp-tabs-card .tabs [aria-selected="true"]::before,
+    .drp-tabs-card .tabs [aria-selected="true"]::after {
+        content: none !important;
+        display: none !important;
+    }
+
+    .drp-tabs-card .tabs ul li a:focus,
+    .drp-tabs-card .tabs ul li a:focus-visible,
+    .drp-tabs-card .tabs [role="tab"]:focus,
+    .drp-tabs-card .tabs [role="tab"]:focus-visible {
+        outline: none !important;
+        box-shadow: none !important;
+    }
+
+    .drp-tabs-card .tabs ul li a::-moz-focus-inner {
+        border: 0 !important;
+    }
