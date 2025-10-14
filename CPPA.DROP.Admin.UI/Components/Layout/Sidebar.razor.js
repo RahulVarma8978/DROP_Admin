@@ -93,6 +93,17 @@ export function handleClicksOutside(inDotNetRef, event) {
 export function handleTabbingOut(inDotNetRef, event) {
     var dotNetRef = inDotNetRef;
 
+    const parent = document.querySelector('.nav-list');
+    // just to be safe, but this is being called after render from blazor so these elements should be there
+    if (!parent) return;
+
+    const lastNavItem = parent.lastElementChild;
+    if (!lastNavItem) return;
+
+    const openButton = document.querySelector('.navbar-toggler');
+    if (!openButton) return;
+
+
     // tracking if Tab key is pressed
     var tabPressed = false;
 
@@ -100,6 +111,11 @@ export function handleTabbingOut(inDotNetRef, event) {
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Tab') {
             tabPressed = true;
+
+            if (document.activeElement.isSameNode(lastNavItem.lastElementChild)) {
+                event.preventDefault();
+                openButton.focus();
+            }
         }
     });
 
@@ -110,12 +126,6 @@ export function handleTabbingOut(inDotNetRef, event) {
         }
     });
 
-    const parent = document.querySelector('.nav-list');
-    // just to be safe, but this is being called after render from blazor so these elements should be there
-    if (!parent) return;
-
-    const lastNavItem = parent.lastElementChild;
-    if (!lastNavItem) return;
 
     function handleFocusOut(event) {
 
