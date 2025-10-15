@@ -76,6 +76,12 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
             .HasColumnType("rowversion")
             .ValueGeneratedOnAddOrUpdate();
 
+            builder.Property(x => x.AdditionalInformations);
+            builder.Property(x => x.FNName);
+            builder.Property(x => x.SignDate).HasColumnType("datetime");
+            builder.Property(x => x.JobTitle);
+            builder.Property(x => x.PaymentMethod).HasDefaultValue(false);
+
             // Relationships
             builder.HasOne(x => x.FinancialYear)
                 .WithMany(x => x.DataBrokers)

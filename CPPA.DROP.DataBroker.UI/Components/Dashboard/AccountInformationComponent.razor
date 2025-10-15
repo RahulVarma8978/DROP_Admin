@@ -216,7 +216,7 @@
 
                             <div class="mb-3 m-lg-3">
                                 <div><strong>Business phone</strong></div>
-                                <div>@(PhoneNumberModel.FromJson(Broker.PrimaryPhoneNumber).ToString(CountryListDtos))</div>
+                                <div>@this.PrimaryPhoneNumber</div>
                                 <div></div>
                             </div>
                             <div class="mb-2 m-lg-3">
@@ -267,7 +267,7 @@
 
                             <div class="mb-3 m-lg-3">
                                 <div><strong>Point of contact phone number</strong></div>
-                                <div>@(PhoneNumberModel.FromJson(@Broker.PointOfContactPhoneNumber).ToString(CountryListDtos))</div>
+                                <div>@this.PointOfContactPhoneNumber</div>
                                 
                             </div>
                             <div class="mb-2 m-lg-3">
@@ -285,7 +285,7 @@
 
                             <div class="mb-3 m-lg-3">
                                 <div><strong>Secondary contact phone number</strong></div>
-                                <div>@(PhoneNumberModel.FromJson(@Broker.SecondaryPhoneNumber).ToString(CountryListDtos))</div>
+                                <div>@this.SecondaryPhoneNumber</div>
                             </div>
                             <div class="mb-2 m-lg-3">
                                 <div><strong>Secondary contact email</strong></div>
@@ -396,6 +396,10 @@
 
         public string ToString(List<CPPA.SharedKernel.DTOs.Consumers.CountryListDto> CountryListDtos)
         {
+            if (string.IsNullOrWhiteSpace(PhoneNumber))
+            {
+                return "--- -----";
+            }
             var phone_code = CountryListDtos.FirstOrDefault(t => t.iso.ToLower() == IsoCode.ToLower())?.phonecode.ToString() ?? $"{IsoCode}";
             if (!string.IsNullOrEmpty(PhoneNumber) && PhoneNumber.Length < 10)
             {
@@ -404,9 +408,7 @@
             }
             else
             {
-                // phone_code = string.Empty;
-                // return $"{phone_code} {PhoneNumber}";
-                return string.Empty;
+                return $"+{phone_code} {PhoneNumber}";
             }
             return $"+{phone_code} {PhoneNumber}";
         }
@@ -435,10 +437,17 @@
         public string SecondaryPhoneCode { get; set; }
     }
 
+    public string SecondaryPhoneNumber { get; set; }
+    public string PointOfContactPhoneNumber { get; set; }
+    public string PrimaryPhoneNumber { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
         //return base.OnInitializedAsync();
         this.CountryListDtos = await DataBorkerApiClient.GetCountryListDataAsync();
+        this.SecondaryPhoneNumber = PhoneNumberModel.FromJson(@Broker.SecondaryPhoneNumber).ToString(CountryListDtos);
+        this.PointOfContactPhoneNumber = PhoneNumberModel.FromJson(@Broker.PointOfContactPhoneNumber).ToString(CountryListDtos);
+        this.PrimaryPhoneNumber = PhoneNumberModel.FromJson(Broker.PrimaryPhoneNumber).ToString(CountryListDtos);
     }
 
 

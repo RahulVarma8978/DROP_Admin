@@ -103,6 +103,13 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         //public List<DropRequestStatusDto> DropRequestStatuses { get; set; } = new List<DropRequestStatusDto>();
 
         // Navigation properties
+
+        public string? AdditionalInformations { get; set; }
+        public bool? PaymentMethod { get; set; }
+        public string? FNName { get; set; }
+        public string? JobTitle { get; set; }
+        public DateTime? SignDate { get; set; }
+
     }
 
     // Other DTOs remain unchanged
