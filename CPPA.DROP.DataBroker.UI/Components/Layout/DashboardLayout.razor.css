@@ -55,22 +55,17 @@
     }
 
 
-    .main-content {
-        position: relative;
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        background-color: var(--main-content-bg);
-    }
+    /* margins & padding when the h1 is in the page-title-section element */
+    .page-title {
+        margin-inline: 128px;
 
-    .body {
-        margin-left: 50px;
-    }
+        /* override state template margins */
+        margin-top: 0px;
+        margin-bottom: 0px;
 
-    main {
-        margin-top: 0;
-        padding-top: 0;
+        padding-top: 24px;
+        padding-bottom: 24px;
+        padding-inline: 16px;
     }
 }
 
