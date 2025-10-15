@@ -29,7 +29,8 @@
     }
 
     .body {
-        margin-left: 0px;
+        margin-inline: 0px;
+        padding-inline: 16px;
     }
 
     .page-title-section {
