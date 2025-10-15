@@ -54,6 +54,10 @@
         flex-direction: row;
     }
 
+    .body {
+        margin-inline: 128px;
+        padding-inline: 16px;
+    }
 
     /* margins & padding when the h1 is in the page-title-section element */
     .page-title {
