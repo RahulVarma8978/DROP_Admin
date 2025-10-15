@@ -38,8 +38,7 @@
 	{
 		var result = questionsComponent?.ValidateForm();
 
-		//set the answers
-		foreach (var answer in Answers)
+		Parallel.ForEach(Answers, answer =>
 		{
 			var questionId = Guid.Parse(answer.Key.Split('_')[1]);
 			var index = AppState.DatabrokerQuestionAnswers.FindIndex(a => a.QuestionId == questionId);
@@ -50,7 +49,8 @@
 			{
 				answerValue = System.Text.Json.JsonSerializer.Serialize(answer.Value);
 
-			} else
+			}
+			else
 			{
 				answerValue = answer.Value != null ? answer.Value.ToString() : "";
 
@@ -71,9 +71,15 @@
 				{
 					QuestionId = questionId,
 					QuestionAnswers = answerValue,
-						StatusCodeId = string.IsNullOrEmpty(answerValue) ? DataBrokerQuestionAnswerStatusIds.NotAnswered : DataBrokerQuestionAnswerStatusIds.Answered
+					StatusCodeId = string.IsNullOrEmpty(answerValue) ? DataBrokerQuestionAnswerStatusIds.NotAnswered : DataBrokerQuestionAnswerStatusIds.Answered
 				});
 			}
+		
+		});
+		//set the answers
+		foreach (var answer in Answers)
+		{
+			
 		}
 
 		return result;
