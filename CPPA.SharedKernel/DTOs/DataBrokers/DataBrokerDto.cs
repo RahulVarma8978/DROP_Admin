@@ -38,6 +38,12 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
 
         public bool OperatedAsDataBroker { get; set; }
 
+        public string? AdditionalInformations { get; set; }
+        public bool? PaymentMethod { get; set; }
+        public string? FNName { get; set; }
+        public string? JobTitle { get; set; }
+        public DateTime? SignDate { get; set; }
+
         public virtual List<DataBrokerKeyDto> DataBrokerKeys { get; set; } = new List<DataBrokerKeyDto>();
         public virtual List<DatabrokerPaymentDto> DatabrokerPayments { get; set; } = new List<DatabrokerPaymentDto>();
         public virtual List<DataBrokerQuestionAnswerDto> DataBrokerQuestionAnswers { get; set; } = new List<DataBrokerQuestionAnswerDto>();
@@ -48,11 +54,7 @@ namespace CPPA.SharedKernel.DTOs.DataBrokers
         //Adddress will be converted to JSON string and stored in Address column
         public DataBrokerAddressDto AddressFields { get; set; }
 
-        public string AdditionalInformations { get; set; }
-        public bool PaymentMethod { get; set; }
-        public string FNName  { get; set; }
-        public string JobTitle { get; set; }
-        public DateTime? SignDate { get; set; }
+        
     }
 
 

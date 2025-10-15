@@ -79,10 +79,10 @@ namespace CPPA.Domain.Entities.CpaaAdmin
 
         public bool? OperatedAsDataBroker { get; set; }
 
-        public string AdditionalInformations { get; set; }
-        public bool PaymentMethod { get; set; }
-        public string FNName { get; set; }
-        public string JobTitle { get; set; }
+        public string? AdditionalInformations { get; set; }
+        public bool? PaymentMethod { get; set; }
+        public string? FNName { get; set; }
+        public string? JobTitle { get; set; }
         public DateTime? SignDate { get; set; }
 
 
