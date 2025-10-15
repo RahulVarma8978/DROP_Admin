@@ -35,6 +35,8 @@
         height: auto;
     }
 
+    /* margins & padding when the h1 is in the page-title-section element */
+
     .page-title {
         margin-inline: 0px;
         margin-top: 0px;
