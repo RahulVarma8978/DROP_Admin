@@ -58,7 +58,19 @@ else if(Question.QuestionTypeId == DataBrokerQuestionTypeIds.Label)
 
     private object FieldValue
     {
-        get => Answers.TryGetValue(Question.PropertyName, out var value) ? value : GetDefaultValue();
+        //get => Answers.TryGetValue(Question.PropertyName, out var value) ? value : GetDefaultValue();
+        get
+        {
+            var key = Question.PropertyName;
+            Console.WriteLine(key);
+            if (Answers.TryGetValue(Question.PropertyName, out var value))
+            {
+                return value;
+            } else
+            {
+                return GetDefaultValue();
+            }
+        }
         set
         {
             Answers[Question.PropertyName] = value;
