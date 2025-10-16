@@ -1,28 +1,30 @@
-﻿using CPPA.DROP.Consumers;
+﻿using Azure.Core;
+using Azure.Identity;
 using CPPA.DROP.Consumer.UI.Components;
+using CPPA.DROP.Consumer.UI.Components.Validators;
 using CPPA.DROP.Consumer.UI.Identity;
 using CPPA.DROP.Consumer.UI.Services;
+using CPPA.DROP.Consumers;
 using CPPA.DROP.SharedKernel.Contracts.Identity;
 using CPPA.DROP.SharedKernel.Settings;
+using CPPA.Infrastructure.AzureCommunicationServices;
 using CPPA.Infrastructure.Identity;
+using CPPA.SharedKernel.DTOs.Consumers;
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.JSInterop;
+using StackExchange.Redis;
 using System.IdentityModel.Tokens.Jwt;
 using static System.Net.WebRequestMethods;
-using FluentValidation;
-using CPPA.DROP.Consumer.UI.Components.Validators;
-using CPPA.SharedKernel.DTOs.Consumers;
-using CPPA.Infrastructure.AzureCommunicationServices;
-using Microsoft.Extensions.Caching.StackExchangeRedis;
-using Azure.Identity;
-using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -166,6 +168,34 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.InstanceName = "ConsumerCache_";
 });
 
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    var config = builder.Configuration;
+    var env = builder.Environment;
+    var redisConnection = builder.Configuration["RedisCacheConnectionString"];
+    var redisHost = builder.Configuration["RedisHost"];
+
+
+    if (redisHost != null && !string.IsNullOrEmpty(redisHost))
+    {
+        // Case 1: Managed Identity / Azure AD token auth
+        options.ConfigurationOptions = GetRedisConfigurationWithToken(redisHost, env);
+        options.InstanceName = "AdminCache_";
+    }
+    else if (!string.IsNullOrEmpty(redisConnection) &&
+        redisConnection.Contains("password=", StringComparison.OrdinalIgnoreCase))
+    {
+        // Case 2: full connection string (local dev or key-based)
+        options.Configuration = redisConnection;
+        options.InstanceName = "AdminCache_";
+    }
+    else
+    {
+        throw new InvalidOperationException("Neither Redis connection string nor host is configured.");
+    }
+});
+
+
 var production = builder.Configuration["Production"];
 if (production == "Y")
 {
@@ -244,3 +274,26 @@ app.MapRazorComponents<App>()
 app.MapGroup("/authentication").MapLoginAndLogout(oidcConfig.Instance!);
 
 app.Run();
+
+
+static ConfigurationOptions GetRedisConfigurationWithToken(string host, IHostEnvironment env)
+{
+    TokenCredential credential;
+
+    if (env.IsDevelopment())
+        credential = new AzureCliCredential();           // Local dev (uses az login)
+    else
+        credential = new ManagedIdentityCredential();    // Azure environment (uses MI)
+
+    var tokenRequestContext = new TokenRequestContext(new[] { "https://redis.azure.com/.default" });
+    var token = credential.GetToken(tokenRequestContext, default);
+
+    var options = new ConfigurationOptions
+    {
+        EndPoints = { { host, 6380 } },
+        Ssl = true,
+        Password = token.Token
+    };
+
+    return options;
+}
