@@ -957,6 +957,12 @@
                     Id = SharedRequestService.CurrentRequestId
                 };
             var result = await ConsumerApiClient.CancelDropRequest(requestDto);
+            await ConsumerApiClient.LogConsumerActivityAsync(
+                "CancelDropRequest",
+                "Drop request cancelled by consumer",
+                formDto.ConsumerGuid,
+                SharedRequestService.CurrentRequestId
+            );
 
             NavigationStateService.SetRequestIdStatus(true);
 
@@ -1425,6 +1431,12 @@
                 UpdateDbIds(updatedConsumerIdentityForm.MAIDs, formDto.MAIDs);
                 UpdateDbIds(updatedConsumerIdentityForm.TVIDs, formDto.TVIDs);
                 UpdateDbIds(updatedConsumerIdentityForm.VINs, formDto.VINs);
+                await ConsumerApiClient.LogConsumerActivityAsync(
+                    "ModifyDropRequest",
+                    "Consumer profile saved successfully",
+                    formDto.ConsumerGuid,
+                    SharedRequestService.CurrentRequestId != Guid.Empty ? SharedRequestService.CurrentRequestId : null
+                );
 
                 editContext = new EditContext(formDto);
                 newlyAddedFieldIds.Clear();
@@ -1980,7 +1992,12 @@
                 currentDropRequestStatusId = dropRequest.DropRequestStatusId;
                 currentDropRequestCreatedAt = dropRequest.CreatedAt;
                 SharedRequestService.NotifyRequestIdChanged();
-
+                await ConsumerApiClient.LogConsumerActivityAsync(
+                    "ModifyDropRequest",
+                    "New drop request submitted",
+                    Consumer.ConsumerGuid,
+                    dropRequest.Id
+                );
                 // Notify navigation service that user has a request
                 NavigationStateService.SetRequestIdStatus(true);
 

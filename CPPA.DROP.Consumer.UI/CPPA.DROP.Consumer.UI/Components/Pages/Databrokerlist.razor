@@ -518,6 +518,13 @@
 
                     // Update was successful
                     successMessage = result;
+                    var consumerGuid = await SharedRequestData.GetAuthenticatedConsumerGuidAsync();
+                    await ApiService.LogConsumerActivityAsync(
+                        "DataBrokerListChange",
+                        "Data broker selections updated",
+                        consumerGuid,
+                        currentRequestId != Guid.Empty ? currentRequestId : null
+                    );
 
                     // Update the original state to match current state
                     foreach (var broker in dataBrokers)

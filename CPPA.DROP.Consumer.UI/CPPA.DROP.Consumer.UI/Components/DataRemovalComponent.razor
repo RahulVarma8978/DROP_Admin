@@ -475,6 +475,13 @@
                 SpinnerService.Show();
                 await UpdateItemDeletionStatus(currentItemToRemove, DeletionStatusIds.Removed);
                 await LoadConsumerData(); // Reload to show updated status
+                var dropRequestId = await SharedRequestService.GetMostRecentDropRequestIdAsync(Consumer.ConsumerGuid);
+                await ConsumerApiClient.LogConsumerActivityAsync(
+                    "AmmendDropRequest",
+                    "Data item removed from profile",
+                    Consumer.ConsumerGuid,
+                    dropRequestId
+                );
                 CancelRemove();
             }
             catch (Exception ex)
@@ -495,6 +502,13 @@
             SpinnerService.Show();
             await UpdateAllItemsDeletionStatus(DeletionStatusIds.Removed);
             await LoadConsumerData(); // Reload to show updated status
+            var dropRequestId = await SharedRequestService.GetMostRecentDropRequestIdAsync(Consumer.ConsumerGuid);
+            await ConsumerApiClient.LogConsumerActivityAsync(
+                "AmmendDropRequest",
+                "All profile data removed",
+                Consumer.ConsumerGuid,
+                dropRequestId
+            );
             CancelRemove();
         }
         catch (Exception ex)

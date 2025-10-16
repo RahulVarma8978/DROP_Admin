@@ -1628,5 +1628,39 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return StatusCode(500, new { message = "An error occurred while syncing complaint status", error = ex.Message });
             }
         }
+        [HttpPost("CreateConsumerActivityLog")]
+        public async Task<IActionResult> CreateConsumerActivityLog([FromBody] ConsumerActivityLogDto activityLogDto, CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (activityLogDto == null)
+                {
+                    return BadRequest("Activity log data is required.");
+                }
+
+                var createCommand = new CreateEntityCommand<ConsumerActivityLog, ConsumerActivityLogDto, Guid>(activityLogDto);
+                var result = await _mediator.Send(createCommand, cancellationToken);
+
+                await _messageBusService.PublishAsync(
+                    message: $"ConsumerActivityLogCreated|{_actor}",
+                    payload: new { ActivityLogId = result, ConsumerGuid = activityLogDto.ConsumerGuid, DropRequestId = activityLogDto.DropRequestId },
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+                return Ok(new { message = "Consumer activity log created successfully", ActivityLogId = result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"CreateConsumerActivityLog failed: {ex.Message}");
+
+                await _messageBusService.PublishAsync(
+                    message: $"CreateConsumerActivityLogError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+                return StatusCode(500, new { message = "An error occurred while creating consumer activity log", error = ex.Message });
+            }
+        }
     }
 }
