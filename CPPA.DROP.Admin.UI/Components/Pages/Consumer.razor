@@ -11,6 +11,7 @@
 @inject NavigationManager Navigation
 @inject IHttpClientFactory HttpClientFactory
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@inject SpinnerService SpinnerService
 @rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
 
 
@@ -22,11 +23,11 @@
             <div class="left-column">
                 <div class="metric-card ticket-card">
                     <div class="metric-label">Active tickets</div>
-                    <div class="metric-value">N/A</div>
+                    <div class="metric-value">@consumerActiveTicketsCount</div>
                 </div>
                 <div class="metric-card ticket-card">
-                    <div class="metric-label">Unassigned tickets</div>
-                    <div class="metric-value">N/A</div>
+                    <div class="metric-label">Total Consumers</div>
+                    <div class="metric-value">@totalConsumersCount</div>
                 </div>
             </div>
             <div class="right-column">
@@ -34,50 +35,279 @@
                     <div class="metric-columns">
                         <div class="metric-labels">
                             <div class="metric-label">Residency Review</div>
-                            <div class="metric-value-large">N/A</div>
+                            <div class="metric-value-large">@residencyReviewCount</div>
                         </div>
                         <div class="metric-values">
                             <div class="metric-label">Profile issues</div>
-                            <div class="metric-value-large">N/At</div>
+                            <div class="metric-value-large">@profileIssuesCount</div>
                         </div>
                     </div>
 
                     <div class="metric-columns">
                         <div class="metric-labels">
                             <div class="metric-label">Socure/Login.gov issues</div>
-                            <div class="metric-value-large">N/A</div>
+                            <div class="metric-value-large">@socureLoginIssuesCount</div>
                         </div>
                         <div class="metric-values-hashing">
                             <div class="metric-label">Tech issues</div>
-                            <div class="metric-value-large">N/A</div>
+                            <div class="metric-value-large">@techIssuesCount</div>
                         </div>
                     </div>
                     <div class="metric-columns">
                         <div class="metric-labels">
                             <div class="metric-label">Cancelling Requests</div>
-                            <div class="metric-value-large">N/A</div>
+                            <div class="metric-value-large">@cancellingRequestsCount</div>
                         </div>
                         <div class="metric-values">
                             <div class="metric-label">Feedback & suggestions</div>
-                            <div class="metric-value-large">N/A</div>
+                            <div class="metric-value-large">@feedbackSuggestionsCount</div>
                         </div>
                     </div>
                     <div class="metric-columns">
                         <div class="metric-labels">
                             <div class="metric-label">Broker did not delete data</div>
-                            <div class="metric-value-large">N/A</div>
+                            <div class="metric-value-large">@brokerNotDeleteCount</div>
                         </div>
                         <div class="metric-values">
                             <div class="metric-label">Other</div>
-                            <div class="metric-value-large">N/A</div>
+                            <div class="metric-value-large">@otherCount</div>
                         </div>
                     </div>
                 </div>
+                <div class="button-group">
+                    <button class="btn-zendesk" onclick="window.open('https://californiaprivacyprotectionagency.zendesk.com/agent/filters/38276584077979', '_blank')">Go to Zendesk</button>
+                    <button class="btn-reports">View reports</button>
+                </div>
             </div>
+        </div>
+    </div>
+    <div class="drop-data">
+        <h4>Customer satisfaction</h4>
+        <p class="satisfaction-description">Consumer feedback provided on their DROP request confirmation page.</p>
+        <div class="rating-display-container">
+            @for (int i = 1; i <= 5; i++)
+            {
+                var ratingValue = i;
+                var count = GetRatingCount(ratingValue);
+                var emojiSrc = $"/Images/selected-{ratingValue}-emoji.svg";
+
+                <div class="rating-item">
+                    <img src="@emojiSrc"
+                         alt="Rating @ratingValue"
+                         class="rating-emoji" />
+                    <div class="rating-count">@count</div>
+                </div>
+            }
         </div>
     </div>
 </div>
 
 @code {
+    private int consumerActiveTicketsCount = 0;
+    private int residencyReviewCount = 0;
+    private int profileIssuesCount = 0;
+    private int socureLoginIssuesCount = 0;
+    private int techIssuesCount = 0;
+    private int cancellingRequestsCount = 0;
+    private int feedbackSuggestionsCount = 0;
+    private int brokerNotDeleteCount = 0;
+    private int otherCount = 0;
+    private int totalConsumersCount = 0;
+    private bool hasRendered = false;
 
+    private int rating1Count = 0;
+    private int rating2Count = 0;
+    private int rating3Count = 0;
+    private int rating4Count = 0;
+    private int rating5Count = 0;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !hasRendered)
+        {
+            hasRendered = true;
+            await LoadConsumerData();
+        }
+    }
+
+    private async Task LoadConsumerData()
+    {
+        SpinnerService.Show();
+
+        try
+        {
+            // Load ticket data
+            var tickets = await DropAdminApiCaller.GetUnassignedTicketsAsync();
+            if (tickets != null && tickets.Any())
+            {
+                // Filter tickets where SourceOfOrigination is "Consumer"
+                var consumerTickets = tickets
+                    .Where(t => string.Equals(t.SourceOfOrigination, "consumer", StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                // Consumer Active tickets: status = open, new, or pending
+                consumerActiveTicketsCount = consumerTickets
+                    .Count(t => t.status != null &&
+                               (t.status.Equals("open", StringComparison.OrdinalIgnoreCase) ||
+                                t.status.Equals("new", StringComparison.OrdinalIgnoreCase) ||
+                                t.status.Equals("pending", StringComparison.OrdinalIgnoreCase)));
+
+                // Count Consumer tickets by category
+                foreach (var ticket in consumerTickets)
+                {
+                    // Residency Review: Check if Subtype is "Appeal"
+                    if (!string.IsNullOrEmpty(ticket.Subtype) &&
+                        ticket.Subtype.Equals("appeal", StringComparison.OrdinalIgnoreCase))
+                    {
+                        residencyReviewCount++;
+                        continue; // Count only once per ticket
+                    }
+
+                    // Extract reason from description
+                    var reason = ExtractReasonFromDescription(ticket.description);
+
+                    if (!string.IsNullOrEmpty(reason))
+                    {
+                        // Broker did not delete data
+                        if (reason.Contains("data broker did not delete", StringComparison.OrdinalIgnoreCase) ||
+                            reason.Contains("did not delete my data", StringComparison.OrdinalIgnoreCase))
+                        {
+                            brokerNotDeleteCount++;
+                        }
+                        // Profile issues
+                        else if (reason.Contains("issues with my data profile", StringComparison.OrdinalIgnoreCase) ||
+                                 reason.Contains("profile", StringComparison.OrdinalIgnoreCase))
+                        {
+                            profileIssuesCount++;
+                        }
+                        // Socure/Login.gov issues
+                        else if (reason.Contains("identity verification", StringComparison.OrdinalIgnoreCase) ||
+                                 reason.Contains("socure", StringComparison.OrdinalIgnoreCase) ||
+                                 reason.Contains("login.gov", StringComparison.OrdinalIgnoreCase))
+                        {
+                            socureLoginIssuesCount++;
+                        }
+                        // Tech issues
+                        else if (reason.Contains("issues with request", StringComparison.OrdinalIgnoreCase) ||
+                                 reason.Contains("technical", StringComparison.OrdinalIgnoreCase) ||
+                                 reason.Contains("tech", StringComparison.OrdinalIgnoreCase))
+                        {
+                            techIssuesCount++;
+                        }
+                        // Cancelling Requests
+                        else if (reason.Contains("cancel", StringComparison.OrdinalIgnoreCase) ||
+                                 reason.Contains("withdraw", StringComparison.OrdinalIgnoreCase))
+                        {
+                            cancellingRequestsCount++;
+                        }
+                        // Feedback & suggestions
+                        else if (reason.Contains("feedback", StringComparison.OrdinalIgnoreCase) ||
+                                 reason.Contains("suggestion", StringComparison.OrdinalIgnoreCase))
+                        {
+                            feedbackSuggestionsCount++;
+                        }
+                        // Other
+                        else if (reason.Contains("other", StringComparison.OrdinalIgnoreCase))
+                        {
+                            otherCount++;
+                        }
+                        else
+                        {
+                            // If doesn't match any category, count as other
+                            otherCount++;
+                        }
+                    }
+                    else
+                    {
+                        // If no reason found, count as other
+                        otherCount++;
+                    }
+                }
+            }
+
+            // Load consumer statistics
+            await LoadConsumerStatistics();
+            await LoadRatingsStatistics();
+
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading consumer data: {ex.Message}");
+        }
+        finally
+        {
+            SpinnerService.Hide();
+        }
+    }
+
+    private async Task LoadConsumerStatistics()
+    {
+        try
+        {
+            var consumers = await DropAdminApiCaller.GetConsumerStatisticsAsync();
+
+            if (consumers != null)
+            {
+                // Total consumers
+                totalConsumersCount = consumers.TotalRecords;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading consumer statistics: {ex.Message}");
+        }
+    }
+    private async Task LoadRatingsStatistics()
+    {
+        try
+        {
+            var ratings = await DropAdminApiCaller.GetDropRequestRatingsAsync();
+
+            if (ratings != null)
+            {
+                rating1Count = ratings.Rating1;
+                rating2Count = ratings.Rating2;
+                rating3Count = ratings.Rating3;
+                rating4Count = ratings.Rating4;
+                rating5Count = ratings.Rating5;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading ratings statistics: {ex.Message}");
+        }
+    }
+
+    private int GetRatingCount(int ratingValue)
+    {
+        return ratingValue switch
+        {
+            1 => rating1Count,
+            2 => rating2Count,
+            3 => rating3Count,
+            4 => rating4Count,
+            5 => rating5Count,
+            _ => 0
+        };
+    }
+    private string? ExtractReasonFromDescription(string? description)
+    {
+        if (string.IsNullOrEmpty(description))
+            return null;
+
+        // Parse the description to extract the Reason line
+        // Format: "Reason: Some reason text"
+        var lines = description.Split('\n');
+        foreach (var line in lines)
+        {
+            if (line.TrimStart().StartsWith("Reason:", StringComparison.OrdinalIgnoreCase))
+            {
+                var reason = line.Substring(line.IndexOf(':') + 1).Trim();
+                return reason;
+            }
+        }
+
+        return null;
+    }
 }
