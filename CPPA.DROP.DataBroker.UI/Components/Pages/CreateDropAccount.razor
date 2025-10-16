@@ -39,15 +39,18 @@
             <div class="py-4">
                 <h2 class="mb-3">Business Information</h2>
 
-                <div>
-                    <label class="form-label">Did you operate as a data broker for any period of time in @DateTime.UtcNow.Year?</label>
-                    <div>
+                <fieldset>
+                    <legend class="drop-base-text">Did you operate as a data broker for any period of time in @DateTime.UtcNow.Year?</legend>
                         <InputRadioGroup class="form-check-input" @bind-Value="businessModel.OperatedAsDataBroker">
-                            <InputRadio style="transform: scale(1.5);margin-left:8px;margin-right:8px;" Value="true" /> <span class="me-5">Yes</span>
-                            <InputRadio style="transform: scale(1.5);margin-left:8px;margin-right:8px;" Value="false" /> <span>No</span>
+
+                            <InputRadio id="operated-yes" style="transform: scale(1.5);margin-left:8px;margin-right:8px;" Value="true" />
+                            <label for="operated-yes" class="drop-base-text me-5">Yes</label>
+
+                            <InputRadio id="operated-no" style="transform: scale(1.5);margin-left:8px;margin-right:8px;" Value="false" />
+                            <label for="operated-no" class="drop-base-text">No</label>
+
                         </InputRadioGroup>
-                    </div>
-                </div>
+                </fieldset>
 
                 <div class="mb-3" style="padding-top:25px;">
                     <label class="color-red">*</label><label class="form-label">Business Name</label>
