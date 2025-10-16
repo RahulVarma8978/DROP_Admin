@@ -177,6 +177,10 @@ if (production == "Y")
 
 }
 
+builder.Services.AddApplicationInsightsTelemetry(options =>
+{
+    options.ConnectionString = builder.Configuration["APPLICATIONINSIGHTS"];
+});
 
 builder.Services.AddResponseCompression(opts =>
 {

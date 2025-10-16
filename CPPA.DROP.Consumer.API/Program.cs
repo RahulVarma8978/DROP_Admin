@@ -194,10 +194,13 @@ builder.Services.AddStackExchangeRedisCache(options =>
 });
 
 
+builder.Services.AddApplicationInsightsTelemetry(options =>
+{
+    options.ConnectionString = builder.Configuration["APPLICATIONINSIGHTS"];
+});
 
 
-
-    var app = builder.Build();
+var app = builder.Build();
 
 // 🌐 Swagger UI in development
 if (app.Environment.IsDevelopment())
