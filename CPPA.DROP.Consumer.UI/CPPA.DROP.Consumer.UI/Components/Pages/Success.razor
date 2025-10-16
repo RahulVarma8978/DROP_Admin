@@ -27,6 +27,8 @@
 <DownloadPrint ShowPreview="showPrintPreview"
                RequestId="requestId"
                OnClosePreview="ClosePrintPreview"
+               OnDownloaded="HandleDownloaded"
+               OnPrinted="HandlePrinted"
                consumerIdentity="consumerIdentity" />
 
 <div class="eligibility-container">
@@ -340,6 +342,13 @@
 
                 emailSent = true;
                 errorMessage = string.Empty;
+                var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
+                await ConsumerApiClient.LogConsumerActivityAsync(
+                    "DropNotifySubscribed",
+                    "Confirmation email sent successfully",
+                    consumerGuid,
+                    requestId
+                );
             }
             catch (Exception ex)
             {
@@ -385,6 +394,13 @@
         {
             await UpdateRatingAndFeedback();
             detailsSubmitted = true;
+            var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
+            await ConsumerApiClient.LogConsumerActivityAsync(
+                "DropFeedbackSubmitted",
+                "Drop request feedback submitted",
+                consumerGuid,
+                requestId
+            );
             StateHasChanged();
         }
     }
@@ -409,7 +425,29 @@
         }
         Navigation.NavigateTo("/droprequest");
     }
+    private async Task HandleDownloaded()
+    {
+        // Log DropRequestDownloaded activity
+        var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
+        await ConsumerApiClient.LogConsumerActivityAsync(
+            "DropRequestDownloaded",
+            "Drop request PDF downloaded",
+            consumerGuid,
+            requestId
+        );
+    }
 
+    private async Task HandlePrinted()
+    {
+        // Log DropRequestPrinted activity
+        var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
+        await ConsumerApiClient.LogConsumerActivityAsync(
+            "DropRequestPrinted",
+            "Drop request printed successfully",
+            consumerGuid,
+            requestId
+        );
+    }
     private async Task UpdateRatingAndFeedback()
     {
         try
