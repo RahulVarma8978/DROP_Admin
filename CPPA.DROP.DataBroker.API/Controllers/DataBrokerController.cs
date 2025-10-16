@@ -69,10 +69,25 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                         e => e.DataBrokerKeys,
                         e => e.DatabrokerPayments,
                         e => e.DataBrokerQuestionAnswers,
+                        e => e.DataBrokerKeyPreferences
                     };
 
                     var query2 = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerDto>(userDto.DatabrokerId, includes);
                     userDto.Databroker = await _mediator.Send(query2, cancellationToken);
+
+                    if(userDto.Databroker != null)
+                    {
+                        var yearQuery = new GenericQueryList<FinancialYear, FinancialYearDto>(
+                        predicates: new List<Expression<Func<FinancialYear, bool>>>
+                        {
+                            u => u.Year == DateTime.Now.Year
+                        }
+                        );
+
+                        var finYearDto = await _mediator.Send(yearQuery, cancellationToken);
+
+                        userDto.Databroker.FinancialYearId = finYearDto.Id;
+                    }
 
                     if (userDto.Databroker.DataBrokerKeys != null &&
                        userDto.Databroker.DataBrokerKeys.Any())
