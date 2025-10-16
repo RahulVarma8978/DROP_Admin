@@ -50,7 +50,7 @@ a, .btn-link {
 
 
 /* Heading Font Styles */
-
+/* Desktop styles */
 @media (min-width: 991px) {
     h1, .drop-h1 {
         font-size: 47px;
@@ -58,13 +58,36 @@ a, .btn-link {
         font-weight: 600;
     }
 
+    h2, .drop-h2 {
+        font-size: 37px;
+        line-height: 50.9px;
+        font-weight: 600;
+    }
 
+    h3, .drop-h3 {
+        font-size: 29px;
+        line-height: 43.5px;
+        font-weight: 600;
+    }
 }
 
+/* Mobile styles */
 @media (max-width: 990.98px) {
     h1, .drop-h1 {
         font-size: 42px;
         line-height: 52.5px;
+        font-weight: 600;
+    }
+
+    h2, .drop-h2 {
+        font-size: 33px;
+        line-height: 41px;
+        font-weight: 600;
+    }
+
+    h3, .drop-h3 {
+        font-size: 26px;
+        line-height: 39px;
         font-weight: 600;
     }
 }
