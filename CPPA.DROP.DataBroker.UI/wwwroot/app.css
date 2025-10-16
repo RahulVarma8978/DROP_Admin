@@ -69,6 +69,36 @@ a, .btn-link {
         line-height: 43.5px;
         font-weight: 600;
     }
+
+    h4, .drop-h4 {
+        font-size: 23px;
+        line-height: 37.4px;
+        font-weight: 600;
+    }
+
+    h5, .drop-h5 {
+        font-size: 18px;
+        line-height: 31.5px;
+        font-weight: 600;
+    }
+
+    .drop-lead-text {
+        font-size: 23px;
+        line-height: 39px;
+        font-weight: 400;
+    }
+
+    .drop-base-text {
+        font-size: 18px;
+        line-height: 32px;
+        font-weight: 400;
+    }
+
+    .drop-small-text {
+        font-size: 16px;
+        line-height: 26px;
+        font-weight: 400;
+    }
 }
 
 /* Mobile styles */
@@ -90,6 +120,37 @@ a, .btn-link {
         line-height: 39px;
         font-weight: 600;
     }
+
+    h4, .drop-h4 {
+        font-size: 20px;
+        line-height: 32.5px;
+        font-weight: 600;
+    }
+
+    h5, .drop-h5 {
+        font-size: 16px;
+        line-height: 28px;
+        font-weight: 600;
+    }
+
+    .drop-lead-text {
+        font-size: 20px;
+        line-height: 33px;
+        font-weight: 400;
+    }
+
+    .drop-base-text {
+        font-size: 16px;
+        line-height: 27px;
+        font-weight: 400;
+    }
+
+    .drop-small-text {
+        font-size: 13px;
+        line-height: 22px;
+        font-weight: 400;
+    }
+
 }
 
 h1:focus {
