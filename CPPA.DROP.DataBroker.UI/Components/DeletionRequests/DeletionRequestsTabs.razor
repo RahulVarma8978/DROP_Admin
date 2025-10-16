@@ -1,4 +1,6 @@
 ﻿@inject IJSRuntime JS
+@inject AppState AppState
+@inject CPPA.DROP.DataBroker.UI.Services.DataBrokerApiClient Api
 
 <div class="drp-tabs-card">
     <div class="tabs">
@@ -6,32 +8,52 @@
             <li><a href="#section1" aria-disabled="@Disabled">API key</a></li>
             <li><a href="#section2" aria-disabled="@Disabled">Manual download</a></li>
             <li><a href="#section3" aria-disabled="@Disabled">Manual upload</a></li>
-            <li><a href="#section4" aria-disabled="@Disabled">Manual Update</a></li>
+            <li><a href="#section4" aria-disabled="@Disabled">Manual update</a></li>
         </ul>
 
         <section id="section1" aria-labelledby="apikey-tab">
-            <ApiKeyPanel Disabled="@Disabled" />
+            <ApiKeyPanel ApiKey="@(AppState.DataBrokerUser?.Databroker?.DataBrokerKeys?.FirstOrDefault()?.BrokerKey?.ToUpper())"
+                         OnGetNewApiKey="OpenCreateKeyModal" />
         </section>
 
-        <section id="section2">
-            <ManualDownloadPanel Disabled="@Disabled" />
-        </section>
-
-        <section id="section3">
-            <ManualUploadPanel Disabled="@Disabled" />
-        </section>
-
-        <section id="section4">
-            <AmendRecordsPanel Disabled="@Disabled" />
-        </section>
+        <section id="section2"><ManualDownloadPanel Disabled="@Disabled" /></section>
+        <section id="section3"><ManualUploadPanel Disabled="@Disabled" /></section>
+        <section id="section4"><AmendRecordsPanel Disabled="@Disabled" /></section>
     </div>
 </div>
+
+<CreateApiKeyModal Open="@ShowCreateKey"
+                   OpenChanged="v => ShowCreateKey = v"
+                   IncludedLists="@SelectedPreferenceIds"
+                   OnCreated="AfterKeyCreated" />
 
 @code {
     [Parameter] public bool Disabled { get; set; }
 
+    private bool ShowCreateKey;
+    private IReadOnlyCollection<Guid> SelectedPreferenceIds =>
+        (AppState.DataBrokerUser?.Databroker?.DataBrokerKeyPreferences?
+          .Select(p => p.DataPreferenceCodeId)
+          .ToList()) ?? new List<Guid>();
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await JS.InvokeVoidAsync("cagovTabsInit");
+    }
+
+    private Task OpenCreateKeyModal()
+    {
+        ShowCreateKey = true;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private async Task AfterKeyCreated(string newKey)
+    {
+        // Refresh the tab content with the fresh user data (modal already did it,
+        // but calling again is safe in case parent depends on it)
+        var fresh = await Api.GetDataBrokerUserAsync();
+        if (fresh is not null) AppState.DataBrokerUser = fresh;
+        StateHasChanged();
     }
 }

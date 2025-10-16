@@ -4,15 +4,16 @@
 <section class="drp-section" aria-labelledby="delreq-title">
     <div class="drp-container @(DisableWholePage ? "drp-disabled" : null)"
          aria-disabled="@(DisableWholePage)">
-        <h2 id="delreq-title" class="drp-h2">
+        <h3 id="delreq-title" class="drp-h3">
             Deletion requests
             <span class="drp-inline-status" role="status" aria-live="polite">
-                <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
-                <span class="drp-status-yellow">
-                    @BannerText
-                </span>
+                <img class="drp-status-icon"
+                     src="Images/exclamation.svg"
+                     alt=""
+                     aria-hidden="true" />
+                <span class="drp-status-text">@BannerText</span>
             </span>
-        </h2>
+        </h3>
 
         <p class="drp-lead">
             You can process these requests using your own system through an API key.
@@ -21,13 +22,12 @@
 
         <div class="drp-note" role="note" aria-label="Maintenance window note">
             <span class="drp-note-title">Note:</span>
-            Push and pull requests are closed between 1 AM and 3 AM PST daily while our system
-            batches the most current data.
+            Push and pull requests are closed between 1:00 AM and 3:00 AM Pacific Time daily while our system batches the most current data.
         </div>
 
         <section class="cagov-card drp-card" aria-labelledby="consumer-lists-title">
             <header class="card-header">
-                <h3 id="consumer-lists-title" class="drp-h3 m-0">Consumer deletion lists</h3>
+                <h4 id="consumer-lists-title" class="drp-h4 m-0">Consumer deletion lists</h4>
             </header>
             <div class="card-body drp-card-body">
                 <p>
@@ -40,10 +40,11 @@
                 </p>
 
                 <a href="javascript:void(0)"
-                   class="cagov-link"
+                   class="drp-change-link"
                    @onclick="() => { if (!DisableWholePage) ShowTypesModal = true; }">
-                    View or change the type of data
+                    View or change lists
                 </a>
+
             </div>
         </section>
 

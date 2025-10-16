@@ -119,7 +119,7 @@ namespace CPPA.DROP.DataBroker.UI
             var dataBrokerPayment = DataBrokerUser?.Databroker.DatabrokerPayments.OrderByDescending(p => p.PaymentDate).FirstOrDefault();
 
             
-            if(dataBrokerPayment.PaymentStatusId == DataBrokerPaymentStatusIds.Paid)
+            if(dataBrokerPayment.PaymentStatusId == DataBrokerPaymentStatusIds.Paid && dataBrokerPayment.FinancialYearId == DataBrokerUser.Databroker.FinancialYearId)
             {
                 return true;
             }

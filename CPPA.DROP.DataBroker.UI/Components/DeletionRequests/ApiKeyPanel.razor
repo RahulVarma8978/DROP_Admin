@@ -1,61 +1,58 @@
 ﻿@inherits ComponentBase
-@inject IJSRuntime JS
 
-<section class="drp-apikey-panel" aria-labelledby="apikey-title">
-    <div class="drp-apikey-header">
-        <h3 id="apikey-title" class="drp-title">API key</h3>
+<div class="drp-api-card">
+    <div class="drp-api-row">
+        <h4 class="drp-api-title">API key</h4>
 
-        <button class="btn btn-primary drp-primary"
-                type="button"
-                disabled="@Disabled"
-                @onclick="GetNewKeyAsync">
+        @if (!string.IsNullOrWhiteSpace(ApiKey))
+        {
+            <div class="drp-api-kv">
+                <span class="drp-api-k">API key:</span>
+                <span class="drp-api-v">@ApiKey</span>
+
+                <button type="button"
+                        class="drp-copy"
+                        title="Copy API key"
+                        aria-label="Copy API key"
+                        @onclick="CopyKey">
+                    <img src="Images\copy-icon.svg" alt="" width="24" height="24" />
+                </button>
+            </div>
+        }
+        else
+        {
+            <div class="drp-api-kv">
+                <span class="drp-api-k">API key:</span>
+                <span class="drp-api-v">—</span>
+
+                <button type="button"
+                        class="drp-copy"
+                        title="Copy API key"
+                        aria-label="Copy API key"
+                        disabled>
+                    <img src="Images\copy-icon.svg" alt="" width="24" height="24" />
+                </button>
+            </div>
+        }
+
+        <div class="drp-api-meta">Last deletion list download: —</div>
+        <div class="drp-api-meta">Last upload date: —</div>
+
+        <a href="javascript:void(0)" class="drp-new-link" @onclick="@(() => OnGetNewApiKey.InvokeAsync(null))">
             Get a new API key
-        </button>
+        </a>
     </div>
-
-    <div class="drp-line">
-        <span class="drp-field">API key:</span>
-        <span class="drp-value">@ApiKeyOrDash</span>
-        <button class="drp-copy"
-                type="button"
-                title="Copy API key"
-                aria-label="Copy API key"
-                disabled="@Disabled || string.IsNullOrWhiteSpace(ApiKey)"
-                @onclick="CopyKeyAsync">
-            <i class="bi bi-clipboard"></i>
-        </button>
-    </div>
-
-    <div class="drp-meta-line">
-        <span class="drp-meta-label">Last deletion list download:</span>
-        <span class="drp-meta-value">@LastDownloadText</span>
-    </div>
-
-    <div class="drp-meta-line">
-        <span class="drp-meta-label">Last upload date:</span>
-        <span class="drp-meta-value">@LastUploadText</span>
-    </div>
-</section>
+</div>
 
 @code {
-    [Parameter] public bool Disabled { get; set; }
     [Parameter] public string? ApiKey { get; set; }
-    [Parameter] public DateTime? LastDownloadUtc { get; set; }
-    [Parameter] public DateTime? LastUploadUtc { get; set; }
+    [Parameter] public EventCallback OnGetNewApiKey { get; set; }
 
-    private string ApiKeyOrDash => string.IsNullOrWhiteSpace(ApiKey) ? "—" : ApiKey!;
-    private string LastDownloadText => LastDownloadUtc.HasValue ? LastDownloadUtc.Value.ToString("M/d/yyyy") : "—";
-    private string LastUploadText => LastUploadUtc.HasValue ? LastUploadUtc.Value.ToString("M/d/yyyy") : "—";
+    [Inject] private IJSRuntime JS { get; set; } = default!;
 
-    private async Task CopyKeyAsync()
+    private async Task CopyKey()
     {
         if (string.IsNullOrWhiteSpace(ApiKey)) return;
-        await JS.InvokeVoidAsync("navigator.clipboard.writeText", ApiKey);
-    }
-
-    private Task GetNewKeyAsync()
-    {
-        // wire to API
-        return Task.CompletedTask;
+        try { await JS.InvokeVoidAsync("navigator.clipboard.writeText", ApiKey); } catch { }
     }
 }
