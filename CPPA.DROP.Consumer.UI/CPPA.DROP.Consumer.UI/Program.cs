@@ -1,28 +1,30 @@
-﻿using CPPA.DROP.Consumers;
+﻿using Azure.Core;
+using Azure.Identity;
 using CPPA.DROP.Consumer.UI.Components;
+using CPPA.DROP.Consumer.UI.Components.Validators;
 using CPPA.DROP.Consumer.UI.Identity;
 using CPPA.DROP.Consumer.UI.Services;
+using CPPA.DROP.Consumers;
 using CPPA.DROP.SharedKernel.Contracts.Identity;
 using CPPA.DROP.SharedKernel.Settings;
+using CPPA.Infrastructure.AzureCommunicationServices;
 using CPPA.Infrastructure.Identity;
+using CPPA.SharedKernel.DTOs.Consumers;
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.JSInterop;
+using StackExchange.Redis;
 using System.IdentityModel.Tokens.Jwt;
 using static System.Net.WebRequestMethods;
-using FluentValidation;
-using CPPA.DROP.Consumer.UI.Components.Validators;
-using CPPA.SharedKernel.DTOs.Consumers;
-using CPPA.Infrastructure.AzureCommunicationServices;
-using Microsoft.Extensions.Caching.StackExchangeRedis;
-using Azure.Identity;
-using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -143,7 +145,16 @@ builder.Services.Configure<CookiePolicyOptions>(options =>
 });
 
 builder.Services.AddDistributedMemoryCache();
-if (!builder.Environment.IsDevelopment())
+
+//Redis cache 
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration["RedisCacheConnectionString"];
+    options.InstanceName = "ConsumerCache_";
+});
+
+var production = builder.Configuration["Production"];
+if (production == "Y")
 {
 
     builder.Services.AddSignalR().AddAzureSignalR(options =>
@@ -151,14 +162,12 @@ if (!builder.Environment.IsDevelopment())
         options.ConnectionString = builder.Configuration.GetValue<string>("AzureSignalrConnectionString");
     });
 
-    builder.Services.AddStackExchangeRedisCache(options =>
-    {
-        options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
-        options.InstanceName = "ConsumerCache_";
-    });
-
 }
 
+builder.Services.AddApplicationInsightsTelemetry(options =>
+{
+    options.ConnectionString = builder.Configuration["APPLICATIONINSIGHTS"];
+});
 
 builder.Services.AddResponseCompression(opts =>
 {
@@ -222,3 +231,4 @@ app.MapRazorComponents<App>()
 app.MapGroup("/authentication").MapLoginAndLogout(oidcConfig.Instance!);
 
 app.Run();
+

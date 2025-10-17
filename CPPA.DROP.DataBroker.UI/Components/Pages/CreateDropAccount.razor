@@ -37,17 +37,20 @@
             <ValidationSummary />
 
             <div class="py-4">
-                <h3 class="mb-3">Business Information</h3>
+                <h2 class="mb-3">Business Information</h2>
 
-                <div>
-                    <label class="form-label">Did you operate as a data broker for any period of time in @DateTime.UtcNow.Year?</label>
-                    <div>
+                <fieldset>
+                    <legend class="drop-base-text">Did you operate as a data broker for any period of time in @DateTime.UtcNow.Year?</legend>
                         <InputRadioGroup class="form-check-input" @bind-Value="businessModel.OperatedAsDataBroker">
-                            <InputRadio style="transform: scale(1.5);margin-left:8px;margin-right:8px;" Value="true" /> <span class="me-5">Yes</span>
-                            <InputRadio style="transform: scale(1.5);margin-left:8px;margin-right:8px;" Value="false" /> <span>No</span>
+
+                            <InputRadio id="operated-yes" style="transform: scale(1.5);margin-left:8px;margin-right:8px;" Value="true" />
+                            <label for="operated-yes" class="drop-base-text me-5">Yes</label>
+
+                            <InputRadio id="operated-no" style="transform: scale(1.5);margin-left:8px;margin-right:8px;" Value="false" />
+                            <label for="operated-no" class="drop-base-text">No</label>
+
                         </InputRadioGroup>
-                    </div>
-                </div>
+                </fieldset>
 
                 <div class="mb-3" style="padding-top:25px;">
                     <label class="color-red">*</label><label class="form-label">Business Name</label>
@@ -178,8 +181,8 @@
 
 
 
-                <h3>Contact information</h3>
-                <p class="font-size-20 text-muted bold">Primary</p>
+                <h2>Contact information</h2>
+                <h3>Primary</h3>
 
                 <div class="row mb-2">
                     <div class="col-md-6">
@@ -218,7 +221,7 @@
                         <label class="form-check-label">Same as business phone number</label>
                     </div>
                 </div>
-                <h5>Secondary</h5>
+                <h3>Secondary</h3>
                 <div class="row mb-2">
                     <div class="col-md-6">
                         <label class="form-label">Secondary point of contact name</label>

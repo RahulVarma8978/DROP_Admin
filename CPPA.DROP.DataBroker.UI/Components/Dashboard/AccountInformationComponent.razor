@@ -623,9 +623,9 @@
                 Id = registrationModel.Id,
                 Address = System.Text.Json.JsonSerializer.Serialize(registrationModel.AddressFields),
                 AddressFields = registrationModel.AddressFields,
-                
+
                 BusinessName = registrationModel.BusinessName,
-                
+
                 FinancialYearId = registrationModel.FinancialYearId,
                 OrganizationName = System.Text.Json.JsonSerializer.Serialize(_brokerEditModels.DbaNamesModels),
                 PointOfContactEmailAddress = registrationModel.PointOfContactEmailAddress,
@@ -663,7 +663,16 @@
                 //Broker = registrationModel;
 
                 //StateHasChanged();
-                NavigationManager.NavigateTo("/AnnualRegistration",true);
+                var current_page = NavigationManager.Uri;
+                if(current_page.Contains("Dashboard"))
+                {
+                    NavigationManager.NavigateTo("/Dashboard", true);
+
+                } else
+                {
+                    NavigationManager.NavigateTo("/AnnualRegistration", true);
+
+                }
 
             }
         }

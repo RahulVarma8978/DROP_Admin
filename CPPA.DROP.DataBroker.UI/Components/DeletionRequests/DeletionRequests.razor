@@ -1,0 +1,121 @@
+﻿@using Microsoft.AspNetCore.Components
+@inject AppState AppState
+@inject DataBrokerApiClient DataBrokerApiClient
+@implements IDisposable
+
+<section class="drp-section" aria-labelledby="delreq-title">
+    <div class="drp-container @(DisableWholePage ? "drp-disabled" : null)"
+         aria-disabled="@(DisableWholePage)">
+        <h3 id="delreq-title" class="drp-h3">
+            Deletion requests
+            <span class="drp-inline-status" role="status" aria-live="polite">
+                <img class="drp-status-icon"
+                     src="Images/exclamation.svg"
+                     alt=""
+                     aria-hidden="true" />
+                <span class="drp-status-text">@BannerText</span>
+            </span>
+        </h3>
+
+        <p class="drp-lead">
+            You can process these requests using your own system through an API key.
+            You can also download and upload these lists manually.
+        </p>
+
+        <div class="drp-note" role="note" aria-label="Maintenance window note">
+            <span class="drp-note-title">Note:</span>
+            Push and pull requests are closed between 1:00 AM and 3:00 AM Pacific Time daily while our system batches the most current data.
+        </div>
+
+        <section class="cagov-card drp-card" aria-labelledby="consumer-lists-title">
+            <header class="card-header">
+                <h4 id="consumer-lists-title" class="drp-h4 m-0">Consumer deletion lists</h4>
+            </header>
+            <div class="card-body drp-card-body">
+                <p>
+                    You can select the list(s) that need to be included in your API and/or manual
+                    lists to download. You can change list(s) at anytime.
+                </p>
+                <p class="note">
+                    <strong>Note:</strong> When you change your lists, you can still use your current API key.
+                    However, you’ll need to download your new lists.
+                </p>
+
+                <a href="javascript:void(0)"
+                   class="drp-change-link"
+                   @onclick="() => { if (!DisableWholePage) ShowTypesModal = true; }">
+                    View or change lists
+                </a>
+
+            </div>
+        </section>
+
+        <!-- Tabs: no border wrapper; we still dim/disable when needed -->
+        <div class="@(DisableTabs ? "drp-tabs-disabled" : null)" aria-disabled="@(DisableTabs)">
+            <DeletionRequestsTabs Disabled="@(DisableTabs)" />
+        </div>
+    </div>
+</section>
+
+<DeletionListTypesModal Open="ShowTypesModal" OpenChanged="OnTypesModalChanged" />
+
+@code {
+    private bool _didForceRefreshThisVisit = false;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // Force a fresh snapshot once per visit to this component.
+        if (!_didForceRefreshThisVisit)
+        {
+            await AppState.LoadDataBrokerSnapshot(DataBrokerApiClient);
+
+            // Call this ONLY if LoadDataBrokerSnapshot doesn't already raise it.
+            // AppState.NotifyStateChanged();
+
+            _didForceRefreshThisVisit = true;
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        AppState.OnChange += HandleAppStateChanged;
+    }
+
+    private void HandleAppStateChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        AppState.OnChange -= HandleAppStateChanged;
+    }
+
+    private bool IsPaidAndRegistered => AppState.CanUseDeletionRequests();
+
+    private bool HasSelectedLists =>
+        (AppState?.DataBrokerUser?.Databroker?.DataBrokerKeyPreferences?.Any() ?? false);
+
+    // 0 = Unavailable, 1 = MustSelect, 2 = ListsSelected
+    private int BannerState =>
+        !IsPaidAndRegistered ? 0 : (!HasSelectedLists ? 1 : 2);
+
+    private string BannerText => BannerState switch
+    {
+        0 => "Unavailable",
+        1 => "You must select your consumer deletion lists",
+        _ => "Consumer deletion lists not yet downloaded"
+    };
+
+    private bool DisableWholePage => BannerState == 0;
+    private bool DisableTabs => BannerState != 2;
+
+    private bool ShowTypesModal = false;
+
+    private Task OnTypesModalChanged(bool open)
+    {
+        ShowTypesModal = open;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+}

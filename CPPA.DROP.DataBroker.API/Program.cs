@@ -1,3 +1,4 @@
+using Azure.Core;
 using Azure.Identity;
 using CPPA.Application.Common.CQRS;
 using CPPA.Application.Common.CQRS.DataBroker;
@@ -21,6 +22,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Web;
 using Microsoft.OpenApi.Models;
+using StackExchange.Redis;
 using System.IdentityModel.Tokens.Jwt;
 using System.Threading.Channels;
 
@@ -188,6 +190,11 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.InstanceName = "DataBroker.API";
 });
 
+builder.Services.AddApplicationInsightsTelemetry(options =>
+{
+    options.ConnectionString = builder.Configuration["APPLICATIONINSIGHTS"];
+});
+
 #if DEBUG
 Microsoft.IdentityModel.Logging.IdentityModelEventSource.ShowPII = true;
 #endif
@@ -215,3 +222,4 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+

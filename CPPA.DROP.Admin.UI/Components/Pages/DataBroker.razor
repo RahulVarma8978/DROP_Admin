@@ -94,6 +94,7 @@ else
 
 @code {
     private List<DatabrokerGridResponse> dataBrokers = new();
+    private bool hasRendered = false;
 
 
     private async Task<GridDataProviderResult<DatabrokerGridResponse>> DataProvider(GridDataProviderRequest<DatabrokerGridResponse> request)
@@ -106,17 +107,16 @@ else
         Navigation.NavigateTo($"/databrokersnapshot/{args.Item.Id}");
     }
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-
-
-        var response = await DropAdminApiCaller.GetDataBrokersAsync();
-        if (response != null)
+        if (firstRender && !hasRendered)
         {
-            dataBrokers = response.Items;
-        }
-    }
 
-  
-   
+            var response = await DropAdminApiCaller.GetDataBrokersAsync();
+            if (response != null)
+            {
+                dataBrokers = response.Items;
+            }
+        }
+    } 
 }

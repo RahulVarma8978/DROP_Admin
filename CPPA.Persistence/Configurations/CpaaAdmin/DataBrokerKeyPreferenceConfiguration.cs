@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using CPPA.Domain.Entities.CpaaAdmin;
+﻿using CPPA.Domain.Entities.CpaaAdmin;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore;
 
@@ -44,12 +39,13 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
                 .IsRowVersion()
                 .IsConcurrencyToken();
 
-            builder.HasOne(e => e.DataBrokerKey)
-                .WithMany(k => k.DataBrokerKeyPreferences)
-                .HasForeignKey(e => e.DataBrokerKeyId)
-                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasOne(e => e.DataBroker)
+                .WithMany(k => k.DataBrokerKeyPreferences)
+                .HasForeignKey(e => e.DataBrokerId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasOne(e => e.DataBrokerKey)
                 .WithMany(k => k.DataBrokerKeyPreferences)
                 .HasForeignKey(e => e.DataBrokerKeyId)
                 .OnDelete(DeleteBehavior.Cascade);
