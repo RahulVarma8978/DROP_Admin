@@ -1273,7 +1273,7 @@
             var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
             await ConsumerApiClient.LogConsumerActivityAsync(
                          "ConsumerEligible",
-                         "Consumer eligibility has been verified  successfully",
+                         "Consumer eligibility verified",
                          consumerGuid
                      );
             // Check if there's stored form data from navigation

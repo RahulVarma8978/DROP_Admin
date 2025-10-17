@@ -1433,7 +1433,7 @@
                 UpdateDbIds(updatedConsumerIdentityForm.VINs, formDto.VINs);
                 await ConsumerApiClient.LogConsumerActivityAsync(
                     "ModifyDropRequest",
-                    "Consumer profile saved successfully",
+                    "Consumer profile modified",
                     formDto.ConsumerGuid,
                     SharedRequestService.CurrentRequestId != Guid.Empty ? SharedRequestService.CurrentRequestId : null
                 );
