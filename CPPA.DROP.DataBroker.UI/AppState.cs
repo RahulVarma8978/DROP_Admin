@@ -11,7 +11,6 @@ namespace CPPA.DROP.DataBroker.UI
 {
     public class AppState
     {
-
         public DataBrokerUserDto? DataBrokerUser { get; set; }
         public DataBrokerSnapshotDto? DataBrokerSnapshot { get; set; }
         public List<DataBrokerQuestionDto> DatabrokerQuestions { get; set; } = new();
