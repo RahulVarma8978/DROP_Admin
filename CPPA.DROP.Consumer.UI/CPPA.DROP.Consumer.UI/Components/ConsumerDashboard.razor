@@ -958,8 +958,8 @@
                 };
             var result = await ConsumerApiClient.CancelDropRequest(requestDto);
             await ConsumerApiClient.LogConsumerActivityAsync(
-                "CancelDropRequest",
-                "Drop request cancelled by consumer",
+                ConsumerActivityTypes.DropRequestCancel.ToString(),
+                ConsumerActivityLogs.Drop_request_cancelled_by_consumer.ToString().Replace("_"," "),
                 formDto.ConsumerGuid,
                 SharedRequestService.CurrentRequestId
             );
@@ -1432,8 +1432,8 @@
                 UpdateDbIds(updatedConsumerIdentityForm.TVIDs, formDto.TVIDs);
                 UpdateDbIds(updatedConsumerIdentityForm.VINs, formDto.VINs);
                 await ConsumerApiClient.LogConsumerActivityAsync(
-                    "ModifyDropRequest",
-                    "Consumer profile modified",
+                    ConsumerActivityTypes.DropRequestModify.ToString(),
+                    ConsumerActivityLogs.Consumer_profile_modified.ToString().Replace("_", " "),
                     formDto.ConsumerGuid,
                     SharedRequestService.CurrentRequestId != Guid.Empty ? SharedRequestService.CurrentRequestId : null
                 );
@@ -1993,8 +1993,8 @@
                 currentDropRequestCreatedAt = dropRequest.CreatedAt;
                 SharedRequestService.NotifyRequestIdChanged();
                 await ConsumerApiClient.LogConsumerActivityAsync(
-                    "ModifyDropRequest",
-                    "New drop request submitted",
+                    ConsumerActivityTypes.DropRequestCreate.ToString(),
+                    ConsumerActivityLogs.Drop_request_created.ToString().Replace("_", " "),
                     Consumer.ConsumerGuid,
                     dropRequest.Id
                 );

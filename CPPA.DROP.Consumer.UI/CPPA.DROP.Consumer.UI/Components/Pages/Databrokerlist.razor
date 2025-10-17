@@ -520,8 +520,8 @@
                     successMessage = result;
                     var consumerGuid = await SharedRequestData.GetAuthenticatedConsumerGuidAsync();
                     await ApiService.LogConsumerActivityAsync(
-                        "DataBrokerListChange",
-                        "Data broker selections updated",
+                        ConsumerActivityTypes.DatabrokerListChange.ToString(),
+                        ConsumerActivityLogs.Data_broker_selections_updated.ToString().Replace("_", " "),
                         consumerGuid,
                         currentRequestId != Guid.Empty ? currentRequestId : null
                     );

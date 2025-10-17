@@ -1272,8 +1272,8 @@
             _activityLogged = true;
             var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
             await ConsumerApiClient.LogConsumerActivityAsync(
-                         "ConsumerEligible",
-                         "Consumer eligibility verified",
+                         ConsumerActivityTypes.ConsumerEligible.ToString(),
+                         ConsumerActivityLogs.Consumer_eligibility_verified.ToString().Replace("_", " "),
                          consumerGuid
                      );
             // Check if there's stored form data from navigation
@@ -1348,8 +1348,8 @@
                 SharedRequestService.SetRequestId(dropRequestId.Value);
                 SharedRequestService.NotifyRequestIdChanged();
                 await ConsumerApiClient.LogConsumerActivityAsync(
-                    "DropRequestCreated",
-                    "Drop request successfully created",
+                    ConsumerActivityTypes.DropRequestCreate.ToString(),
+                    ConsumerActivityLogs.Drop_request_created.ToString().Replace("_", " "),
                     consumerGuid,
                     dropRequestId.Value
                 );

@@ -346,8 +346,8 @@
                 if (dropUpdates)
                 {
                     await ConsumerApiClient.LogConsumerActivityAsync(
-                         "DropNotify",
-                         "Drop updates notification enrolled",
+                         ConsumerActivityTypes.DropConfirmationActivity.ToString(),
+                         ConsumerActivityLogs.Drop_updates_notification_enrolled.ToString().Replace("_", " "),
                          consumerGuid,
                          requestId
                      );
@@ -355,15 +355,15 @@
                 if (cppaNewsletter)
                 {
                     await ConsumerApiClient.LogConsumerActivityAsync(
-                         "DropSubscribed",
-                         "subscribed to the CPPA Newsletter",
+                         ConsumerActivityTypes.DropConfirmationActivity.ToString(),
+                         ConsumerActivityLogs.Subscribed_to_the_CPPA_newsletter.ToString().Replace("_", " "),
                          consumerGuid,
                          requestId
                      );
                 }
                 await ConsumerApiClient.LogConsumerActivityAsync(
-                    "DropConfirmationEmail",
-                    "Confirmation email sent",
+                    ConsumerActivityTypes.DropConfirmationActivity.ToString(),
+                    ConsumerActivityLogs.Drop_Confirmation_email_sent.ToString().Replace("_", " "),
                     consumerGuid,
                     requestId
                 );
@@ -414,8 +414,8 @@
             detailsSubmitted = true;
             var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
             await ConsumerApiClient.LogConsumerActivityAsync(
-                "DropFeedbackSubmitted",
-                "Drop request feedback submitted",
+                ConsumerActivityTypes.DropConfirmationActivity.ToString(),
+                ConsumerActivityLogs.Drop_request_feedback_submitted.ToString().Replace("_", " "),
                 consumerGuid,
                 requestId
             );
@@ -448,8 +448,8 @@
         // Log DropRequestDownloaded activity
         var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
         await ConsumerApiClient.LogConsumerActivityAsync(
-            "DropRequestDownloaded",
-            "Drop request PDF downloaded",
+            ConsumerActivityTypes.DropConfirmationActivity.ToString(),
+            ConsumerActivityLogs.Drop_request_PDF_downloaded.ToString().Replace("_", " "),
             consumerGuid,
             requestId
         );
@@ -460,8 +460,8 @@
         // Log DropRequestPrinted activity
         var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
         await ConsumerApiClient.LogConsumerActivityAsync(
-            "DropRequestPrinted",
-            "Drop request printed successfully",
+            ConsumerActivityTypes.DropConfirmationActivity.ToString(),
+            ConsumerActivityLogs.Drop_request_printed.ToString().Replace("_", " "),
             consumerGuid,
             requestId
         );
