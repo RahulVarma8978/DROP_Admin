@@ -1,4 +1,5 @@
 
+using Azure.Core;
 using Azure.Identity;
 using CPPA.DROP.Admin.UI.Components;
 using CPPA.DROP.Admin.UI.Identity;
@@ -16,6 +17,7 @@ using Microsoft.Identity.Abstractions;
 using Microsoft.Identity.Web;
 using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -59,7 +61,7 @@ builder.Services.AddScoped<DropAdminApiCaller>();
 builder.Services.AddScoped(sp =>
     sp.GetRequiredService<IHttpClientFactory>().CreateClient("DropAdminApi"));
 
-
+//Redis cache 
 builder.Services.AddStackExchangeRedisCache(options =>
 {
     options.Configuration = builder.Configuration["RedisCacheConnectionString"];
@@ -76,6 +78,13 @@ if (production == "Y")
     });
 
 }
+
+builder.Services.AddApplicationInsightsTelemetry(options =>
+{
+    options.ConnectionString = builder.Configuration["APPLICATIONINSIGHTS"];
+});
+
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
@@ -228,3 +237,4 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.Run();
+
