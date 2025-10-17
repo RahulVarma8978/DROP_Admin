@@ -197,16 +197,16 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             try
             {
 
-                var existingBusinessEmailQuery = new GenericQueryList<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerDto>(new List<Expression<Func<CPPA.Domain.Entities.CpaaAdmin.DataBroker, bool>>>
+                var existingBusinessEmailQuery = new GenericQueryList<CPPA.Domain.Entities.CpaaAdmin.DataBrokerUser, DataBrokerUserDto>(new List<Expression<Func<CPPA.Domain.Entities.CpaaAdmin.DataBrokerUser, bool>>>
                 {
                    // u => u.PrimaryEmailAddress == dataBrokerUserDto.Databroker.PrimaryEmailAddress
-                    u => u.PrimaryEmailAddress == dataBrokerUserDto.LoginEmail
+                    u => u.LoginEmail == dataBrokerUserDto.LoginEmail
                 });
 
                 var existingEmailDto = await _mediator.Send(existingBusinessEmailQuery, cancellationToken);
                 if (existingEmailDto != null)
                 {
-                    return BadRequest(new DataBrokerUserCreateResponseDto { Message = "Business email address already exists", BusinessEmailAlreadyExist = true, Success = false });
+                    return BadRequest(new DataBrokerUserCreateResponseDto { Message = "Login email address already exists", BusinessEmailAlreadyExist = true, Success = false });
                 }
 
                 var predicates = new List<Expression<Func<DataBrokerUser, bool>>>
