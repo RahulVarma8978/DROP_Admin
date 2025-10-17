@@ -44,7 +44,6 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
             _azureServiceBusOptions = azureServiceBusOptions.Value;
         }
 
-        [AllowAnonymous]
         [HttpGet("getlist")]
         public async Task<IActionResult> GetDataBrokers(
      [FromQuery] DataBrokerListRequestDto request,
