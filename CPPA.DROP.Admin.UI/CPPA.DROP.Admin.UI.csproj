@@ -25,6 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\CPPA.Domain\CPPA.Domain.csproj" />
     <ProjectReference Include="..\CPPA.Infrastructure\CPPA.Infrastructure.csproj" />
     <ProjectReference Include="..\CPPA.SharedKernel\CPPA.SharedKernel.csproj" />
   </ItemGroup>

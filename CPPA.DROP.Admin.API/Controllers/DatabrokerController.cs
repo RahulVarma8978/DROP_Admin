@@ -6,6 +6,7 @@ using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.Filtering;
 using CPPA.SharedKernel.Interfaces;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
@@ -42,7 +43,6 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
             _actor = $"{_currentUserService.UserId}:{_currentUserService.UserName}";
             _azureServiceBusOptions = azureServiceBusOptions.Value;
         }
-
 
         [HttpGet("getlist")]
         public async Task<IActionResult> GetDataBrokers(
