@@ -36,6 +36,9 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         [InverseProperty("FinancialYear")]
         public virtual ICollection<DatabrokerPayment> DatabrokerPayments { get; set; } = new List<DatabrokerPayment>();
 
+        [InverseProperty("FinancialYear")]
+        public virtual ICollection<DatabrokerAdditionalInformation> DatabrokerAdditionalInformations { get; set; } = new List<DatabrokerAdditionalInformation>();
+
 
     }
 }

@@ -7,11 +7,17 @@
     <base href="/" />
     <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["ca_state_template/css/cagov.core.css"]" />
     <link rel="stylesheet" href="@Assets["ca_state_template/css/cagov.core.min.css"]" />
     <link rel="stylesheet" href="@Assets["ca_state_template/css/colortheme-oceanside.css"]" />
     <link rel="stylesheet" href="@Assets["ca_state_template/css/colortheme-sacramento.css"]" />
+
+    <!-- State template fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&amp;display=block" rel="stylesheet">
+
+    <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["CPPA.DROP.Databroker.UI.styles.css"]" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="@Assets["_content/Blazor.Flags/flags.css"]" />
@@ -46,8 +52,8 @@
     <script src="_framework/blazor.web.js"></script>
     <script src="js/interop.js"></script>
     <script type="text/javascript" src="https://translate.google.com/translate_a/element.js"></script>
-    <!-- reCAPTCHA v3 script -->
-    <script src="https://www.google.com/recaptcha/api.js?render=6Lc5wf0pAAAAAKy-SPeWp0HGMxq_i8gK7XWJs5Jw" async defer></script>
+@*     <!-- reCAPTCHA v3 script -->
+    <script src="https://www.google.com/recaptcha/api.js?render=6Lc5wf0pAAAAAKy-SPeWp0HGMxq_i8gK7XWJs5Jw" async defer></script> *@
 
 
     <!-- JS definition for executeRecaptcha -->
@@ -77,6 +83,7 @@
         };
     </script>
 
+    <script src="js\ca-tabs-init.js"></script>
 </body>
 
 </html>

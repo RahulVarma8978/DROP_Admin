@@ -79,7 +79,12 @@ namespace CPPA.Domain.Entities.CpaaAdmin
 
         public bool? OperatedAsDataBroker { get; set; }
 
-        
+        public string? AdditionalInformations { get; set; }
+        public bool? PaymentMethod { get; set; }
+        public string? FNName { get; set; }
+        public string? JobTitle { get; set; }
+        public DateTime? SignDate { get; set; }
+
 
         // Navigation properties
         public virtual ICollection<DataBrokerKey> DataBrokerKeys { get; set; } = new List<DataBrokerKey>();
@@ -87,6 +92,8 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         public virtual ICollection<DataBrokerUser> DataBrokerUsers { get; set; } = new List<DataBrokerUser>();
         public virtual ICollection<DropRequestExcludedDataBroker> DropRequestExcludedDataBrokers { get; set; } = new List<DropRequestExcludedDataBroker>();
         public virtual ICollection<DatabrokerPayment> DatabrokerPayments { get; set; } = new List<DatabrokerPayment>();
+
+        public virtual ICollection<DatabrokerAdditionalInformation> DatabrokerAdditionalInformations { get; set; } = new List<DatabrokerAdditionalInformation>();
         public virtual ICollection<DataBrokerKeyPreference> DataBrokerKeyPreferences { get; set; } = new List<DataBrokerKeyPreference>();
 
         [ForeignKey("FinancialYearId")]
@@ -104,6 +111,7 @@ namespace CPPA.Domain.Entities.CpaaAdmin
 
         [InverseProperty("ParentDatabroker")]
         public virtual ICollection<DataBroker> InverseParentDatabroker { get; set; } = new List<DataBroker>();
+
     }
 
     public class DataBrokerStatusIds

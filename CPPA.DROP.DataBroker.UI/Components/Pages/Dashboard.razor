@@ -30,12 +30,17 @@
             <div class>
                 <RegistrationComponent Broker="AppState.DataBrokerUser.Databroker" Snapshot="AppState.DataBrokerSnapshot" />
             </div>
-            @if (payments != null && payments.Any())
+            
+          @* @if (payments != null && payments.Any())
             {
                 <div class="">
                     <RequestsComponent Broker="AppState.DataBrokerUser.Databroker" />
                 </div>
-            }
+            } *@
+
+            <div class="">
+                <CPPA.DROP.DataBroker.UI.Components.DeletionRequests.DeletionRequests/>
+            </div>
 
             <div class="">
                 <AccountInformationComponent Broker="AppState.DataBrokerUser.Databroker" />
