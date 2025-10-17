@@ -201,7 +201,7 @@
 			{
 				SpinnerService.Show();
 
-				await FinalStepUpdateDataBroker();
+				await FinalStepUpdateDataBrokerAdditionalInformnation();
 				//Submit Annual Registration
 				var response = await DataBrokerApiClient.SaveAnnualRegistrationAnswersAsync(AppState.DatabrokerQuestionAnswers);
 
@@ -402,7 +402,7 @@
 
 				if (AppState.CurrentStep == (int)AnnualRegistrationStepEnum.FinalSteps)
 				{
-					await FinalStepUpdateDataBroker();
+					await FinalStepUpdateDataBrokerAdditionalInformnation();
 				} else
 				{
 					//Submit Annual Registration
@@ -424,7 +424,7 @@
 						NavigationManager.NavigateTo("/error");
 					}
 				}
-				
+
 			}
 			catch (Exception ex)
 			{
@@ -437,50 +437,26 @@
 		}
 	}
 
-	private async Task FinalStepUpdateDataBroker()
+	private async Task FinalStepUpdateDataBrokerAdditionalInformnation()
 	{
 		SpinnerService.Show();
 		try
 		{
 			var broker = AppState.DataBrokerUser.Databroker;
-			var updateModel = new DataBrokerUpdateDto
+			
+			var obj = AppState.DatabrokerAdditionalInformation;
+			var update_obj = new DatabrokerAdditionalInformationCreateOrUpdateDto
 			{
-				Id = broker.Id,
-				Address = System.Text.Json.JsonSerializer.Serialize(broker.AddressFields),
-				AddressFields = broker.AddressFields,
-
-				BusinessName = broker.BusinessName,
-
-				FinancialYearId = broker.FinancialYearId,
-				OrganizationName = broker.OrganizationName,
-				PointOfContactEmailAddress = broker.PointOfContactEmailAddress,
-				PointOfContactFirstName = broker.PointOfContactFirstName,
-				PointOfContactLastName = broker.PointOfContactLastName,
-				PointOfContactMiddleName = broker.PointOfContactMiddleName,
-				PointOfContactPhoneNumber = broker.PointOfContactPhoneNumber,
-				PrimaryAddressComments = broker.PrimaryAddressComments,
-				PrimaryEmailAddress = broker.PrimaryEmailAddress,
-				PrimaryPhoneNumber = broker.PrimaryPhoneNumber,
-				PrimaryWebSite = broker.PrimaryWebSite,
-				RegistrationDate = broker.RegistrationDate,
-				StatusCodeId = broker.StatusCodeId,
-				CreatedAt = broker.CreatedAt,
-				CreatedBy = broker.CreatedBy,
-				SecondaryFirstName = broker.SecondaryFirstName,
-				SecondaryLastName = broker.SecondaryLastName,
-				SecondaryEmailAddress = broker.SecondaryEmailAddress,
-				SecondaryPhoneNumber = broker.SecondaryPhoneNumber,
-				BusinessEINorTIN = broker.BusinessEINorTIN,
-				OperatedAsDataBroker = broker.OperatedAsDataBroker,
-
-				AdditionalInformations = broker.AdditionalInformations,
-				SignDate = broker.SignDate,
-				PaymentMethod = broker.PaymentMethod,
-				FNName = broker.FNName,
-				JobTitle = broker.JobTitle
+				Id = obj.Id,
+				DatabrokerId = obj.DatabrokerId,
+				FinancialYearId = obj.FinancialYearId,
+				AdditionalInformation = obj.AdditionalInformation,
+				PaymentMethod = obj.PaymentMethod,
+				Name = obj.Name,
+				JobTitle = obj.JobTitle,
+				DateSign = obj.DateSign,
 			};
-
-			var response = await DataBrokerApiClient.UpdateDataBrokerAsync(updateModel);
+			var response = await DataBrokerApiClient.CreateorUpdateDatabrokerAdditionalInformation(update_obj);
 			if (!response)
 			{
 				//successMessage = "Error updating databroker. Please try again.";

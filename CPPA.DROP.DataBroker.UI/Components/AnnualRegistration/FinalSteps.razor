@@ -19,7 +19,7 @@
 <p>You can provide additional information or explanation concerning your data collection practices.</p>
     <div class="mb-3 d-flex flex-column">
         <strong>Enter additional information (optional)</strong>
-        <InputTextArea @bind-Value="this.DataBroker.AdditionalInformations" rows="10">
+        <InputTextArea @bind-Value="this.databroker_info.AdditionalInformation" rows="10">
 
         </InputTextArea>
     </div>
@@ -49,9 +49,9 @@
             </p>
         </div>
         <div>
-            <InputRadioGroup @bind-Value="agreed" class="d-flex gap-3 flex-row">
-                <InputRadio style="transform: scale(1.5);margin-right: 1rem;" Value="true" /> <label for="Y">I agree to pay by credit card.  </label>
-                <InputRadio style="transform: scale(1.5);margin-left: 1rem;margin-right: 1rem;" Value="false" /> <label for="N">I agree to contact CPPA to pay through an alternative method.</label>
+            <InputRadioGroup @bind-Value="this.databroker_info.PaymentMethod" class="d-flex gap-3 flex-row">
+                <InputRadio style="transform: scale(1.5);margin-right: 1rem;" Value="Yes" /> <label for="Y">I agree to pay by credit card.  </label>
+                <InputRadio style="transform: scale(1.5);margin-left: 1rem;margin-right: 1rem;" Value="No" /> <label for="N">I agree to contact CPPA to pay through an alternative method.</label>
             </InputRadioGroup>
 
             @if (AppState.DataBrokerSnapshot != null && AppState.DataBrokerSnapshot.CurrentFinYearPaymentMade)
@@ -61,7 +61,8 @@
             else
             {
                 <div class="d-flex flex-row gap-3 align-items-end my-3 py-3">
-                    @if (agreed)
+                    
+                    @if (this.databroker_info.PaymentMethod == Yes)
                     {
                         <button class="primary-button w-25 mb-3"
                                 type="button" @onclick="PayNow">
@@ -69,7 +70,7 @@
                         </button>
                         <p>You''ll be directed to pay through Elavon, a trusted payment partner.</p>
                     }
-                    else
+                    else if(this.databroker_info.PaymentMethod == No)
                     {
                         <button class="primary-button w-25 mb-3"
                                 type="button" @onclick="ContactUrl">
@@ -89,15 +90,15 @@
                 <div class="d-flex flex-row gap-3 align-content-between">
                     <div class="w-100">
                         <label class="color-red"></label><label class="form-label"> First and last name</label>
-                        <InputText class="form-control" maxlength="60" @bind-Value="this.DataBroker.FNName" />&nbsp;&nbsp;&nbsp;
+                        <InputText class="form-control" maxlength="60" @bind-Value="this.databroker_info.Name" />&nbsp;&nbsp;&nbsp;
                     </div>
                     <div class="w-100">
                         <label class="color-red"></label><label class="form-label">Job Title</label>
-                        <InputText class="form-control" maxlength="25" @bind-Value="this.DataBroker.JobTitle" />&nbsp;&nbsp;&nbsp;
+                        <InputText class="form-control" maxlength="25" @bind-Value="this.databroker_info.JobTitle" />&nbsp;&nbsp;&nbsp;
                     </div>
                     <div class="w-100">
                         <label class="color-red"></label><label class="form-label">Date</label>
-                        <InputDate class="form-control" maxlength="10" @bind-Value="this.DataBroker.SignDate" />
+                        <InputDate class="form-control" maxlength="10" @bind-Value="this.databroker_info.DateSign" />
                     </div>
                 </div>
             </div>
@@ -124,7 +125,8 @@
     private bool Notagreed = false;
     private decimal amountDue;
 
-
+    public string Yes { get; set; } = "Yes";
+    public string No { get; set; } = "No";
     private HppTokenRequest request = new()
     {
     };
@@ -136,16 +138,13 @@
 
     private string paymentUrl = string.Empty;
 
-    public DataBrokerDto? DataBroker { get; set; }
+    public DatabrokerAdditionalInformationDto? databroker_info { get; set; }
+
 
     protected async override void OnInitialized()
     {
-        this.DataBroker = this.AppState.DataBrokerUser.Databroker;
-
-        if(this.DataBroker.SignDate is null)
-        {
-            this.DataBroker.SignDate = DateTime.Now;
-        }
+        this.databroker_info = this.AppState.DatabrokerAdditionalInformation;
+        this.databroker_info.DateSign = DateTime.Now;
 
         var dueAmount = await DataBrokerApiClient.GetDueAmountAsync();
 
