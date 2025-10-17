@@ -202,7 +202,7 @@ namespace CPPA.DROP.DataBroker.UI.Services
             });
 
 
-            if (response.IsSuccessStatusCode)
+            if (response.StatusCode == System.Net.HttpStatusCode.OK)
             {
                 return await response.Content.ReadFromJsonAsync<DatabrokerAdditionalInformationDto>();
             }
