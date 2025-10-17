@@ -1628,6 +1628,7 @@ namespace CPPA.DROP.Consumer.API.Controllers
                 return StatusCode(500, new { message = "An error occurred while syncing complaint status", error = ex.Message });
             }
         }
+        [AllowAnonymous]
         [HttpPost("CreateConsumerActivityLog")]
         public async Task<IActionResult> CreateConsumerActivityLog([FromBody] ConsumerActivityLogDto activityLogDto, CancellationToken cancellationToken)
         {

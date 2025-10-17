@@ -54,6 +54,7 @@ namespace CPPA.Persistence.Contexts
         public DbSet<DataAmend> DataAmends { get; set; }
         public DbSet<Subscriptionemail> Subscriptionemails { get; set; }
         public DbSet<BrokerWorkItem> BrokerWorkItem { get; set; }
+        public DbSet<ConsumerActivityLog> ConsumerActivityLog { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

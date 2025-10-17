@@ -378,15 +378,7 @@
                 // California resident
                 await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
                 var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
-                if (consumerGuid.HasValue)
-                {
-                    await ConsumerApiClient.LogConsumerActivityAsync(
-                        "ConsumerEligible",
-                        "Consumer verified eligibility successfully",
-                        consumerGuid.Value,
-                        null
-                    );
-                }
+                
                 Navigation.NavigateTo("/dropRequest", forceLoad: true);
             }
             else
@@ -399,15 +391,7 @@
                     // User has approved complaint, redirect to DropRequest
                     await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
                     var consumerGuidApproved = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
-                    if (consumerGuidApproved.HasValue)
-                    {
-                        await ConsumerApiClient.LogConsumerActivityAsync(
-                            "ConsumerEligible",
-                            "Consumer verified with approved complaint",
-                            consumerGuidApproved.Value,
-                            null
-                        );
-                    }
+                    
                     Navigation.NavigateTo("/dropRequest", forceLoad: true);
                 }
                 else

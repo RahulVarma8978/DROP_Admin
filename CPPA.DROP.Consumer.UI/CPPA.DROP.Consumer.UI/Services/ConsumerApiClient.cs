@@ -743,9 +743,9 @@ namespace CPPA.DROP.Consumer.UI.Services
                     try
                     {
                         var jsonResponse = JObject.Parse(resultContent);
-                        if (jsonResponse["activityLogId"] != null)
+                        if (jsonResponse["Id"] != null)
                         {
-                            return jsonResponse["activityLogId"].ToObject<Guid>();
+                            return jsonResponse["Id"].ToObject<Guid>();
                         }
                     }
                     catch (Exception ex)
