@@ -1,3 +1,4 @@
+using Azure.Core;
 using Azure.Identity;
 using CPPA.Application.Validators.DataBrokers;
 using CPPA.DROP.DataBroker.UI;
@@ -15,6 +16,7 @@ using Microsoft.Graph;
 using Microsoft.Identity.Web;
 using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -65,6 +67,8 @@ builder.Services.Configure<CookiePolicyOptions>(options =>
     options.Secure = CookieSecurePolicy.Always;
 });
 
+
+//Redis cache 
 builder.Services.AddStackExchangeRedisCache(options =>
 {
     options.Configuration = builder.Configuration["RedisCacheConnectionString"];
@@ -79,8 +83,13 @@ if (production == "Y")
     {
         options.ConnectionString = builder.Configuration.GetValue<string>("AzureSignalrConnectionString");
     });
-   
+
 }
+
+builder.Services.AddApplicationInsightsTelemetry(options =>
+{
+    options.ConnectionString = builder.Configuration["APPLICATIONINSIGHTS"];
+});
 
 
 builder.Services.AddCors(options =>
@@ -231,3 +240,4 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.Run();
+
