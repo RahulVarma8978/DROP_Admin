@@ -75,6 +75,24 @@ namespace CPPA.DROP.DataBroker.UI.Services
             throw new HttpRequestException($"Error fetching data broker");
         }
 
+        public async Task<Guid> CreateNewApiKeyAsync(DataBrokerKeyCreateDto brokerKey)
+        {
+            var response = await _downstreamApi.CallApiForUserAsync("DataBrokerApi", options =>
+            {
+                options.RelativePath = "api/databroker/createrequestkey";
+                options.HttpMethod = "Post";
+            }, content: JsonContent.Create(brokerKey));
+
+            if (response.IsSuccessStatusCode)
+            {
+                var id = await response.Content.ReadFromJsonAsync<Guid>();
+                return id;
+            }
+
+            var err = await response.Content.ReadAsStringAsync();
+            throw new HttpRequestException($"Error creating API key: {response.ReasonPhrase} {err}");
+        }
+
         public async Task<Guid> CreateDataBrokerUserV2Async(DataBrokerCreateDto dataBrokerUserDto)
         {
             dataBrokerUserDto.StatusCodeId = DataBrokerStatusIds.PendingApproval;
@@ -601,6 +619,30 @@ namespace CPPA.DROP.DataBroker.UI.Services
             //}
             throw new HttpRequestException($"Error fetching invoice");
         }
+
+        // DataBrokerApiClient.cs (add at the end with the other calls)
+        public async Task<bool> UpdateDataPreferenceOptionsAsync(DataBrokerKeyPreferencesUpdateDto update)
+        {
+            var response = await _downstreamApi.CallApiForUserAsync(
+                "DataBrokerApi",
+                options =>
+                {
+                    options.RelativePath = "api/databroker/updatedatapreferenceoptions";
+                    options.HttpMethod = "Put";
+                },
+                content: JsonContent.Create(update)
+            );
+
+            if (response.IsSuccessStatusCode)
+            {
+                return true;
+            }
+
+            // optional: bubble up server message for debugging
+            var msg = await response.Content.ReadAsStringAsync();
+            throw new HttpRequestException($"Update data preferences failed: {response.StatusCode} {msg}");
+        }
+
     }
 }
 

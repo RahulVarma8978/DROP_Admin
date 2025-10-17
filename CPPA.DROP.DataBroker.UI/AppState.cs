@@ -1,9 +1,11 @@
 ﻿using System.Net.NetworkInformation;
+using Blazorise.Extensions;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.DROP.DataBroker.UI.Services;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+using Microsoft.Graph.Drives.Item.Items.Item.Workbook.Functions.True;
 using Microsoft.Extensions.Azure;
 using Newtonsoft.Json;
 
@@ -119,6 +121,26 @@ namespace CPPA.DROP.DataBroker.UI
             }
             return false;
         }
+        
+        public bool CanUseDeletionRequests()
+        {
+            if (DataBrokerUser?.Databroker == null || DataBrokerUser?.Databroker.DatabrokerPayments.Count == 0) return false;
+
+            var dataBrokerPayment = DataBrokerUser?.Databroker.DatabrokerPayments.OrderByDescending(p => p.PaymentDate).FirstOrDefault();
+
+            
+            if(dataBrokerPayment.PaymentStatusId == DataBrokerPaymentStatusIds.Paid && dataBrokerPayment.FinancialYearId == DataBrokerUser.Databroker.FinancialYearId)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        //public bool IsPaidAndRegistered()
+        //{
+        //    return CanUseDeletionRequests();
+        //}
     }
 }
 

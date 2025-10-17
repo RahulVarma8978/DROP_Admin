@@ -1,9 +1,16 @@
-﻿using CPPA.Application.Common.CQRS;
+﻿using Azure.Core;
+using Azure.Identity;
+using CPPA.Application.Common.CQRS;
+using CPPA.Application.Common.CQRS.Consumer;
 using CPPA.Application.DependencyInjection;
 using CPPA.CrossCutting.Middleware;
 using CPPA.CrossCuttingConcerns.Authorization;
-using CPPA.Application.Common.CQRS.Consumer;
 using CPPA.Domain.Entities.Consumer;
+using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.Infrastructure.AzureBlobStorage;
+using CPPA.Infrastructure.AzureDataLakeStorage;
+using CPPA.Infrastructure.Messaging;
+using CPPA.Infrastructure.Zendesk;
 using CPPA.Persistence.DependencyInjection;
 using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.Interfaces;
@@ -13,17 +20,12 @@ using IdentityModel.AspNetCore;
 using IdentityModel.AspNetCore.OAuth2Introspection;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using StackExchange.Redis;
 using System.Text.Json.Serialization;
-using CPPA.Infrastructure.AzureBlobStorage;
-using CPPA.Infrastructure.AzureDataLakeStorage;
-using CPPA.Infrastructure.Messaging;
-using Azure.Identity;
-using Microsoft.AspNetCore.DataProtection;
-using CPPA.Domain.Entities.CpaaAdmin;
-using CPPA.Infrastructure.Zendesk;
-using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -187,17 +189,48 @@ builder.Services.AddHostedService<ServiceBusLogSubscriber>();
 
 
 
+//builder.Services.AddStackExchangeRedisCache(options =>
+//{
+//    options.Configuration = builder.Configuration["RedisCacheConnectionString"];
+//    options.InstanceName = "Consumer.API";
+//});
+
+
 builder.Services.AddStackExchangeRedisCache(options =>
 {
-    options.Configuration = builder.Configuration["RedisCacheConnectionString"];
-    options.InstanceName = "Consumer.API";
+    var config = builder.Configuration;
+    var env = builder.Environment;
+    var redisConnection = builder.Configuration["RedisCacheConnectionString"];
+    var redisHost = builder.Configuration["RedisHost"];
+
+
+    if (redisHost != null && !string.IsNullOrEmpty(redisHost))
+    {
+        // Case 1: Managed Identity / Azure AD token auth
+        options.ConfigurationOptions = GetRedisConfigurationWithToken(redisHost, env);
+        options.InstanceName = "Consumer.API";
+    }
+    else if (!string.IsNullOrEmpty(redisConnection) &&
+       redisConnection.Contains("password=", StringComparison.OrdinalIgnoreCase))
+    {
+        // Case 2: full connection string (local dev or key-based)
+        options.Configuration = redisConnection;
+        options.InstanceName = "Consumer.API";
+    }
+    else
+    {
+        throw new InvalidOperationException("Neither Redis connection string nor host is configured.");
+    }
 });
 
 
+builder.Services.AddApplicationInsightsTelemetry(options =>
+{
+    options.ConnectionString = builder.Configuration["APPLICATIONINSIGHTS"];
+});
 
 
-
-    var app = builder.Build();
+var app = builder.Build();
 
 // 🌐 Swagger UI in development
 if (app.Environment.IsDevelopment())
@@ -218,3 +251,26 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+
+static ConfigurationOptions GetRedisConfigurationWithToken(string host, IHostEnvironment env)
+{
+    TokenCredential credential;
+
+    if (env.IsDevelopment())
+        credential = new AzureCliCredential();           // Local dev (uses az login)
+    else
+        credential = new ManagedIdentityCredential();    // Azure environment (uses MI)
+
+    var tokenRequestContext = new TokenRequestContext(new[] { "https://redis.azure.com/.default" });
+    var token = credential.GetToken(tokenRequestContext, default);
+
+    var options = new ConfigurationOptions
+    {
+        EndPoints = { { host, 6380 } },
+        Ssl = true,
+        Password = token.Token
+    };
+
+    return options;
+}

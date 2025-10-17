@@ -1,0 +1,229 @@
+﻿.drp-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0,0,0,.45);
+    display: flex;
+    justify-content: center; 
+    align-items: flex-start; 
+    padding: 32px;
+    overflow: auto;
+}
+
+.drp-modal {
+    background: #fff;
+    color: #1f2a37;
+    border: 1px solid #d7dce0;
+    border-radius: 0;
+    width: 738px;
+    max-width: calc(100% - 64px);
+    margin-top: 107px; 
+    box-shadow: 0 8px 28px rgba(0,0,0,.25);
+    max-height: calc(100vh - 64px - 107px); 
+    overflow: auto;
+    padding: 16px;
+}
+
+.drp-modal-header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    padding: 18px 20px 0 20px;
+}
+
+.drp-modal-title {
+    margin: 0;
+    font-weight: 700;
+    font-size: 37px; 
+    line-height: 50.9px; 
+    letter-spacing: 0;
+    color: #3B3A48;
+}
+
+.drp-close {
+    background: transparent;
+    border: 0;
+    font-size: 28px;
+    cursor: pointer;
+    padding: 0 6px;
+}
+
+.drp-modal-body {
+    padding: 12px 20px 6px 20px;
+}
+
+.drp-modal-intro {
+    margin: 0 0 12px;
+    font-weight: 400; 
+    font-size: 18px;
+    line-height: 32px;
+    letter-spacing: 0;
+    color: #3B3A48; 
+}
+
+    .drp-modal-intro strong {
+        font-weight: 700;
+        color: inherit;
+    }
+
+.drp-h3 {
+    margin: 16px 0 6px;
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.drp-bullets {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.drp-key-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.drp-key-label {
+    font-weight: 600; 
+    font-size: 18px;
+    line-height: 31.5px;
+    color: #3B3A48;
+    letter-spacing: 0;
+    margin-right: 6px;
+}
+
+.drp-key-value {
+    font-weight: 400; 
+    font-size: 23px;
+    line-height: 39px;
+    color: #3B3A48; 
+    letter-spacing: 0;
+}
+
+
+.drp-copy {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+    .drp-copy img {
+        width: 24px;
+        height: 24px;
+        display: block;
+    }
+
+    .drp-copy:focus {
+        outline: none;
+        box-shadow: none;
+    }
+
+    .drp-copy[disabled] {
+        opacity: .35;
+        cursor: default;
+    }
+
+/* Footer */
+.drp-modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 25px;
+    padding: 16px 20px 18px 20px;
+    border-top: none;
+}
+
+.drp-btn-primary {
+    background: #046899 !important;
+    border-color: #046899 !important;
+    color: #fff !important;
+    border-radius: 4px;
+    padding: 8px 32px;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+    .drp-btn-primary:hover,
+    .drp-btn-primary:focus {
+        background: #03557a !important;
+        border-color: #03557a !important;
+    }
+
+    .drp-btn-primary:focus-visible {
+        outline: 2px solid #03557a;
+        outline-offset: 2px;
+    }
+
+
+.drp-btn-secondary {
+    background: #fff;
+    color: #046899;
+    border: 1px solid #046899;
+    border-radius: 4px;
+    padding: 8px 32px;
+    line-height: 1;
+    font-weight: 700;
+    gap: 8px;
+    width: 123px;
+    height: 48px;
+}
+
+    .drp-btn-secondary:hover,
+    .drp-btn-secondary:focus {
+        background: #f5f9fb; /* subtle hover */
+        color: #03557a;
+        border-color: #03557a;
+    }
+
+.drp-error {
+    width: 100%;
+    color: #b91c1c;
+    margin-top: 6px;
+    font-weight: 700;
+}
+
+.drp-success-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.drp-success-icon-img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.drp-success-text {
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 26px;
+    color: #3B3A48;
+    border-bottom: 1px solid green;
+    padding-bottom: 2px;
+    display: inline-block;
+    margin-right: 20px;
+}
+
+
+@media (max-width: 820px) {
+    .drp-modal {
+        width: 100%;
+        margin-top: 24px; 
+        max-height: calc(100vh - 48px);
+    }
+}
