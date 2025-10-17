@@ -92,6 +92,8 @@ namespace CPPA.DROP.DataBroker.UI
 
             if (DataBrokerUser != null)
                 DataBrokerSnapshot = await dataBorkerApiClient.GetDataBrokerSnapshotAsync(DataBrokerUser.DatabrokerId);
+
+            OnChange?.Invoke();
         }
 
         public async Task LoadAnnualRegistrationQuestions(DataBrokerApiClient dataBorkerApiClient)
@@ -128,17 +130,26 @@ namespace CPPA.DROP.DataBroker.UI
         
         public bool CanUseDeletionRequests()
         {
-            if (DataBrokerUser?.Databroker == null || DataBrokerUser?.Databroker.DatabrokerPayments.Count == 0) return false;
+            //if (DataBrokerUser?.Databroker == null || DataBrokerUser?.Databroker.DatabrokerPayments.Count == 0) return false;
 
-            var dataBrokerPayment = DataBrokerUser?.Databroker.DatabrokerPayments.OrderByDescending(p => p.PaymentDate).FirstOrDefault();
+            //var dataBrokerPayment = DataBrokerUser?.Databroker.DatabrokerPayments.OrderByDescending(p => p.PaymentDate).FirstOrDefault();
 
-            
-            if(dataBrokerPayment.PaymentStatusId == DataBrokerPaymentStatusIds.Paid && dataBrokerPayment.FinancialYearId == DataBrokerUser.Databroker.FinancialYearId)
+
+            //if(dataBrokerPayment.PaymentStatusId == DataBrokerPaymentStatusIds.Paid && dataBrokerPayment.FinancialYearId == DataBrokerUser.Databroker.FinancialYearId)
+            //{
+            //    return true;
+            //}
+
+            //return false;
+
+            var hasMadePayment = DataBrokerSnapshot?.CurrentFinYearPaymentMade;
+
+            if(hasMadePayment == null || hasMadePayment == false)
             {
-                return true;
+                return false;
             }
 
-            return false;
+            return true;
         }
 
     }

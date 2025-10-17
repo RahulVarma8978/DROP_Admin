@@ -1,5 +1,7 @@
 ﻿@using Microsoft.AspNetCore.Components
 @inject AppState AppState
+@inject DataBrokerApiClient DataBrokerApiClient
+@implements IDisposable
 
 <section class="drp-section" aria-labelledby="delreq-title">
     <div class="drp-container @(DisableWholePage ? "drp-disabled" : null)"
@@ -58,7 +60,37 @@
 <DeletionListTypesModal Open="ShowTypesModal" OpenChanged="OnTypesModalChanged" />
 
 @code {
-    // ----- State selection -----
+    private bool _didForceRefreshThisVisit = false;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // Force a fresh snapshot once per visit to this component.
+        if (!_didForceRefreshThisVisit)
+        {
+            await AppState.LoadDataBrokerSnapshot(DataBrokerApiClient);
+
+            // Call this ONLY if LoadDataBrokerSnapshot doesn't already raise it.
+            // AppState.NotifyStateChanged();
+
+            _didForceRefreshThisVisit = true;
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        AppState.OnChange += HandleAppStateChanged;
+    }
+
+    private void HandleAppStateChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        AppState.OnChange -= HandleAppStateChanged;
+    }
+
     private bool IsPaidAndRegistered => AppState.CanUseDeletionRequests();
 
     private bool HasSelectedLists =>
