@@ -156,6 +156,41 @@ namespace CPPA.DROP.DataBroker.UI.Services
             throw new HttpRequestException($"Error creating data broker user: {response.ReasonPhrase}");
         }
 
+
+        public async Task<bool> CreateorUpdateDatabrokerAdditionalInformation(DatabrokerAdditionalInformationCreateOrUpdateDto info_dto)
+        {
+            info_dto.DateSign = DateTime.Now;
+            var response = await _downstreamApi.CallApiForUserAsync("DataBrokerApi", options =>
+            {
+                options.RelativePath = "api/databroker/CreateOrUpdateAdditionalInformation";
+                options.HttpMethod = "Post";
+            }, content: JsonContent.Create(info_dto));
+
+
+            if (response.IsSuccessStatusCode)
+            {
+                return true;
+            }
+            throw new HttpRequestException($"Error on CreateOrUpdate DatabrokerAdditionalInformation: {response.ReasonPhrase}");
+        }
+
+        public async Task<DatabrokerAdditionalInformationDto> GetDatabrokerAdditionalInformationByDatabrokerId(Guid databroker_id)
+        {
+
+            var response = await _downstreamApi.CallApiForUserAsync("DataBrokerApi", options =>
+            {
+                options.RelativePath = $"api/databroker/AdditionalInformation/{databroker_id.ToString()}";
+                options.HttpMethod = "Get";
+            });
+
+
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<DatabrokerAdditionalInformationDto>();
+            }
+            return null;
+        }
+
         public async Task<DataBrokerSnapshotDto> GetDataBrokerSnapshotAsync(Guid id)
         {
             //var client = _httpClientFactory.CreateClient("DataBrokerApi");

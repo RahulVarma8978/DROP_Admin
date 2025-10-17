@@ -4,6 +4,7 @@ using CPPA.DROP.DataBroker.UI.Services;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+using Microsoft.Extensions.Azure;
 using Newtonsoft.Json;
 
 namespace CPPA.DROP.DataBroker.UI
@@ -15,6 +16,9 @@ namespace CPPA.DROP.DataBroker.UI
         public DataBrokerSnapshotDto? DataBrokerSnapshot { get; set; }
         public List<DataBrokerQuestionDto> DatabrokerQuestions { get; set; } = new();
         public List<DataBrokerQuestionAnswerDto> DatabrokerQuestionAnswers { get; set; } = new();
+
+        public DatabrokerAdditionalInformationDto DatabrokerAdditionalInformation { get; set; }
+
         public string Status { get; set; } = "Draft";
         public bool LoadedSavedAnswers = false;
         public int QuestionsYear = DateTime.Now.Year;
@@ -39,6 +43,13 @@ namespace CPPA.DROP.DataBroker.UI
             if (DataBrokerUser != null && DataBrokerUser.Databroker?.StatusCodeId != null)
                 // store status id for sidebar navlink visibility
                 await _sessionStorage.SetAsync("DataBroker", DataBrokerUser!.Databroker.StatusCodeId);
+
+            DatabrokerAdditionalInformation = await dataBorkerApiClient.GetDatabrokerAdditionalInformationByDatabrokerId(DataBrokerUser.DatabrokerId);
+            if (DatabrokerAdditionalInformation is null) 
+                DatabrokerAdditionalInformation = new DatabrokerAdditionalInformationDto { 
+                    Id = Guid.NewGuid(),
+                    DatabrokerId = DataBrokerUser.DatabrokerId
+                };
 
             OnChange?.Invoke();
         }
