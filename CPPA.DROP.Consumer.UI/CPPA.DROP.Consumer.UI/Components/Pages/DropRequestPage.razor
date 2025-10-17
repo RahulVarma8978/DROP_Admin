@@ -114,11 +114,11 @@ else if (!hasConsumerForm && requestMade)
                 {
                     hasConsumerForm = false;
                     requestMade = true;
-                    await ConsumerApiClient.LogConsumerActivityAsync(
-                         "ConsumerEligible",
-                         "Consumer eligibility has been verified  successfully",
-                         consumerData.Id
-                     );
+                    // await ConsumerApiClient.LogConsumerActivityAsync(
+                    //      "ConsumerEligible",
+                    //      "Consumer eligibility has been verified  successfully",
+                    //      consumerData.Id
+                    //  );
                 }
                 PageTitleService.SetPageTitle(hasConsumerForm ? "My data profile" : "Protect your privacy");
 
