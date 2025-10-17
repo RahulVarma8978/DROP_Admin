@@ -26,9 +26,6 @@ namespace CPPA.Domain.Entities.Consumer
         [StringLength(10)]
         public string ActivityBy { get; set; } = null!;
 
-        [ForeignKey("ConsumerGuid")]
-        public virtual Consumer? Consumer { get; set; }
-
         [ForeignKey("DropRequestId")]
         public virtual DropRequest? DropRequest { get; set; }
     }

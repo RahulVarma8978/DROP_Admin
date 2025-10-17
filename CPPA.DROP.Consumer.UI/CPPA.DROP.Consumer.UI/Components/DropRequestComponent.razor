@@ -1263,11 +1263,19 @@
         editContext = new EditContext(formDto);
 
     }
-
+    private bool _activityLogged = false;
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
+
+        if (firstRender && !_activityLogged)
         {
+            _activityLogged = true;
+            var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
+            await ConsumerApiClient.LogConsumerActivityAsync(
+                         "ConsumerEligible",
+                         "Consumer eligibility has been verified  successfully",
+                         consumerGuid
+                     );
             // Check if there's stored form data from navigation
             var storedFormData = await SharedRequestService.GetAndClearStoredFormDataAsync();
             if (storedFormData != null)

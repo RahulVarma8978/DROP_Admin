@@ -343,9 +343,27 @@
                 emailSent = true;
                 errorMessage = string.Empty;
                 var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
+                if (dropUpdates)
+                {
+                    await ConsumerApiClient.LogConsumerActivityAsync(
+                         "DropNotify",
+                         "Drop updates notification enrolled",
+                         consumerGuid,
+                         requestId
+                     );
+                }
+                if (cppaNewsletter)
+                {
+                    await ConsumerApiClient.LogConsumerActivityAsync(
+                         "DropSubscribed",
+                         "subscribed to the CPPA Newsletter",
+                         consumerGuid,
+                         requestId
+                     );
+                }
                 await ConsumerApiClient.LogConsumerActivityAsync(
-                    "DropNotifySubscribed",
-                    "Confirmation email sent successfully",
+                    "DropConfirmationEmail",
+                    "Confirmation email sent",
                     consumerGuid,
                     requestId
                 );
