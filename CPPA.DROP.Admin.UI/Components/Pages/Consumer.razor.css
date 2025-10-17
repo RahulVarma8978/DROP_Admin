@@ -122,3 +122,666 @@
     font-weight: 600;
     color: #1a1a1a;
 }
+consumer search css
+/* ===== Page container (consumer search) ===== */
+.cs {
+    width: 996px;
+    min-height: 913px;
+    padding: 16px;
+    background: #FFFFFF;
+    opacity: 1;
+}
+
+/* ===== Heading & icon ===== */
+.cs-header {
+    width: 964px;
+    height: 51px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-left: 16px;
+    padding-right: 16px;
+    opacity: 1;
+}
+
+.cs-title {
+    width: 474px;
+    height: 51px;
+    margin: 0;
+    font-family: "Public Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-weight: 700;
+    font-size: 37px;
+    line-height: 50.9px;
+    letter-spacing: 0%;
+    color: #046B99;
+    opacity: 1;
+}
+
+/* ===== Search Area panel ===== */
+.cs-panel {
+    width: 964px;
+    min-height: 710px;
+    padding: 16px;
+    border: 1px solid #D4D4D7;
+    margin-top: 16px;
+    opacity: 1;
+}
+
+.cs-input,
+.cs-flag,
+.cs-dob {
+    box-sizing: border-box;
+}
+
+
+/* All input fields area baseline (gap 32 by default) */
+.cs-row {
+    width: 932px;
+    display: flex;
+    align-items: flex-start;
+    gap: 32px;
+    margin-bottom: 24px;
+    opacity: 1;
+}
+
+/* Exact row variants you specified */
+.cs-row--gap8 {
+    gap: 8px;
+}
+
+.cs-row--gap10 {
+    gap: 10px;
+}
+
+.cs-row--two {
+    min-height: 84px;
+    height: 84px;
+}
+
+.cs-row--three {
+    min-height: 84px;
+    height: 84px;
+}
+
+/* 2 & 3 column sizing based on 932px row width */
+.cs-row--two > .cs-field {
+    flex: 0 0 calc((932px - 32px) / 2);
+}
+
+.cs-row--three > .cs-field {
+    flex: 0 0 calc((932px - 2*32px) / 3);
+}
+
+/* Field block */
+.cs-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Labels per tokens */
+.cs-label {
+    width: 400px;
+    height: 26px;
+    font-family: "Public Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 26px;
+    letter-spacing: 0%;
+    color: #3B3A48; /* using the provided value as text color */
+    opacity: 1;
+}
+
+.cs-label--muted {
+    color: #5E5E6A; /* using this provided value as text color */
+}
+
+/* Generic input style */
+.cs-input {
+    width: 392px;
+    height: 48px;
+    padding: 8px 16px;
+    border-width: 1px;
+    border: 1px solid #D4D4D7;
+    background: #FFFFFF;
+    font-family: "Public Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 32px;
+    letter-spacing: 0%;
+    color: #5E5E6A; /* input text token */
+    opacity: 1;
+}
+
+/* ===== Row 1 special: Drop ID / Email exact 84h, gap 8 ===== */
+.cs-row.cs-row--gap8:first-of-type {
+    height: 84px;
+}
+
+/* ===== Row 2: First / Last ===== */
+/* Inputs already inherit exact size from .cs-input and row uses gap:10 */
+
+/* ===== Row 3: Phone / ZIP / DOB ===== */
+
+/* Phone container */
+.cs-field--phone {
+    width: 319px;
+    height: 124px; /* was 82 */
+    gap: 8px;
+    opacity: 1;
+}
+
+
+.cs-phone-wrap {
+    display: flex;
+    gap: 16px;
+    width: 319px; /* lock inner row width */
+    height: 48px; /* input height */
+}
+
+
+/* Flag dropdown */
+.cs-flag {
+    width: 116px;
+    height: 48px;
+    padding-top: 1px;
+    padding-right: 8px;
+    padding-bottom: 1px;
+    padding-left: 8px;
+    border-width: 1px;
+    border: 1px solid #D4D4D7;
+    background: #FFFFFF;
+    opacity: 1;
+    display: flex; /* ADD */
+    align-items: center; /* ADD */
+    gap: 9px;
+}
+
+/* Phone input width (content box) */
+.cs-input--phone {
+    width: 187px; /* 319 - 116 - 16 = 187 */
+    height: 48px;
+}
+
+/* Force ZIP column width to stay fixed at 196px */
+.cs-field--zip {
+    width: 196px !important; /* override inherited 400px */
+    flex: 0 0 196px !important; /* lock width inside flex row */
+    height: 124px;
+    gap: 8px;
+}
+
+
+
+/* ZIP width per spec */
+.cs-input--zip {
+    width: 196px;
+    height: 48px;
+    opacity: 1;
+}
+
+/* DOB section sizes */
+.cs-field--dob {
+    width: 302px;
+    height: 118px;
+    gap: 8px;
+    opacity: 1;
+}
+
+.cs-dob-row {
+    width: 302px;
+    height: 48px;
+    display: flex;
+    gap: 10px; /* was 8 */
+    opacity: 1;
+}
+
+
+.cs-dob {
+    height: 48px;
+    padding: 8px 12px; /* exact padding */
+    border: 1px solid #D4D4D7;
+    background: #FFFFFF;
+    font-family: inherit;
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 32px;
+    color: #5E5E6A;
+    opacity: 1;
+}
+
+
+.cs-dob--mm,
+.cs-dob--dd {
+    width: 64px;
+}
+
+.cs-dob--yyyy {
+    width: 128px;
+}
+
+.cs-dob-hints {
+    width: 238px; /* per spec */
+    height: 26px;
+    margin: 6px auto 0; /* center within 302 */
+    display: flex;
+    align-items: center;
+    gap: 23px; /* Month ↔ Day ↔ Year */
+    color: #5E5E6A;
+    font-family: "Public Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-size: 16px; /* per spec */
+    line-height: 26px;
+}
+    /* ensure each hint reserves 64px */
+    .cs-dob-hints > * {
+        width: 64px;
+        text-align: left;
+    }
+
+
+/* ===== MAID / CTV row ===== */
+.cs-input--maid {
+    width: 435px;
+    height: 48px;
+}
+
+.cs-input--ctv {
+    width: 326px;
+    height: 48px;
+}
+
+/* ===== VIN row ===== */
+.cs-field--vin {
+    width: 326px;
+    height: 128px;
+    gap: 12px;
+}
+
+.cs-input--vin {
+    width: 326px;
+    height: 48px;
+}
+
+/* ===== Actions ===== */
+.cs-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 8px;
+}
+
+/* Search button — proper internal padding + centering */
+.cs-btn--search {
+    width: 101px; /* keep your fixed width */
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center; /* was space-between */
+    gap: 8px; /* room if you add an icon */
+    padding: 11px 16px; /* even horizontal padding */
+    border-radius: 4px;
+    border: none;
+    background: #046B99;
+    cursor: pointer;
+    box-sizing: border-box; /* padding counts toward width */
+}
+
+/* Search label — let it size naturally */
+.cs-btn-search-text {
+    /* remove hard width/height */
+    font-family: "Public Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 20px;
+    letter-spacing: 0%;
+    color: #FFFFFF;
+}
+
+/* (Optional) icon inside the button, if you add one */
+.cs-btn--search .cs-icon {
+    width: 16px;
+    height: 16px;
+    display: inline-block;
+}
+
+
+/* Clear button (Primary Outline) */
+.cs-btn--clear {
+    width: 73px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding-top: 8px;
+    padding-right: 16px;
+    padding-bottom: 8px;
+    padding-left: 16px;
+    border-radius: 4px;
+    border: 1px solid #046B99;
+    background: #FFFFFF;
+    cursor: pointer;
+}
+
+.cs-btn-clear-text {
+    width: 41px;
+    height: 32px;
+    font-family: "Public Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-weight: 600; /* SemiBold */
+    font-size: 16px;
+    line-height: 32px;
+    letter-spacing: 0%;
+    color: #046B99; /* treated as text color per spec */
+}
+/* Phone + ZIP + DOB row exact sizing */
+.cs-row--contact {
+    width: 881px;
+    height: 124px;
+    gap: 32px; /* explicit per spec */
+    min-height: 124px;
+    display: flex; /* ADD */
+    align-items: flex-start; /* ADD */
+    flex-wrap: nowrap;
+}
+
+    /* Use exact fixed column widths so total = 881 = 319 + 32 + 196 + 32 + 302 */
+    .cs-row--contact > .cs-field--phone {
+        flex: 0 0 319px;
+    }
+
+    .cs-row--contact > .cs-field:nth-child(2) {
+        flex: 0 0 196px;
+    }
+    /* ZIP/postal code */
+    .cs-row--contact > .cs-field--dob {
+        flex: 0 0 302px;
+    }
+
+
+
+
+/* =========================
+   List of consumers
+========================= */
+.cs-results {
+    width: 964px; /* per your block width */
+    opacity: 1;
+    margin-top: 24px;
+    max-width: 964px;
+    margin-left: 0;
+    margin-right: 0;
+    box-sizing: border-box;
+}
+
+.cs-results-header {
+    width: 964px;
+    height: 44px; /* header strip height */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 16px;
+    background: #FFFFFF;
+}
+
+.cs-results-title {
+    width: 474px;
+    height: 44px;
+    margin: 0;
+    font-family: "Public Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-weight: 700;
+    font-size: 29px;
+    line-height: 43.5px;
+    color: #046B99;
+}
+
+/* Flagged toggle group */
+.cs-flagged {
+    width: 965px; /* row width spec */
+    height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    justify-content: flex-end;
+}
+
+.cs-flagged-row {
+    width: 720px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 16px;
+    margin-top: 4px;
+}
+
+.cs-flagged-label {
+    width: 88px;
+    height: 39px;
+    font-family: "Public Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-weight: 400;
+    font-size: 23px;
+    line-height: 39px;
+    color: #3B3A48;
+}
+
+/* Toggle */
+.cs-toggle {
+    width: 52px;
+    height: 32px;
+    border-radius: 999px;
+    border: 2px solid #9CA3AF;
+    background: #EFF0F2;
+    position: relative;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+    .cs-toggle .knob {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #6B7280; /* gray knob off */
+        position: absolute;
+        left: 3px;
+        transition: left 150ms ease;
+    }
+
+    .cs-toggle.on {
+        background: #FFB300;
+        border-color: #FFB300;
+    }
+
+        .cs-toggle.on .knob {
+            left: 25px;
+            background: #FFFFFF;
+        }
+
+/* Table card + scroll area */
+.table-card {
+    border: 1px solid #D4D4D7;
+    background: #fff;
+    margin-top: 12px;
+    overflow: hidden;
+    width: 964px;
+    max-width: 964px;
+    margin-left: 0;
+    margin-right: 0;
+    box-sizing: border-box;
+    border-radius: 0;
+}
+
+.table-wrap {
+    /* viewport size like your compact screenshot */
+    max-height: 528px; /* body area height (without pagination) */
+    overflow: auto; /* BOTH scrollbars */
+    scrollbar-color: #b0b0b0 #f3f4f6; /* thumb, track */
+    scrollbar-width: thin;
+}
+
+    .table-wrap::-webkit-scrollbar {
+        height: 12px; /* bottom scrollbar thickness */
+        width: 12px; /* right scrollbar thickness */
+    }
+
+    .table-wrap::-webkit-scrollbar-track {
+        background: #f3f4f6; /* light track */
+        border-radius: 6px;
+    }
+
+    .table-wrap::-webkit-scrollbar-thumb {
+        background: #b0b0b0; /* gray thumb */
+        border-radius: 6px;
+        border: 2px solid #f3f4f6; /* creates a little gap around thumb */
+    }
+
+        .table-wrap::-webkit-scrollbar-thumb:hover {
+            background: #9a9aa2; /* subtle hover darken */
+        }
+
+/* Sticky header + exact header sizes */
+.cs-table {
+    width: 2435px; /* full content width → enables horizontal scroll */
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed; /* cells match col widths exactly */
+    font-family: "Public Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color: #3B3A48;
+}
+
+    .cs-table thead th {
+        position: sticky;
+        top: 0;
+        background: #FFFFFF;
+        z-index: 2;
+        height: 48px;
+        border-bottom: 1px solid #D4D4D7;
+        padding: 8px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between; /* label left, arrows right */
+        font-weight: 700;
+        font-size: 20px;
+        line-height: 32px;
+        flex-direction: row;
+        display: table-cell; /* ✅ ensure each header stays in its own column */
+        vertical-align: middle;
+    }
+
+    .cs-table thead {
+        scrollbar-width: none;
+    }
+
+
+
+
+        .cs-table thead th.th--dropid {
+            width: 151px;
+        }
+
+        .cs-table thead th .sort-both {
+            width: 18px;
+            height: 30px;
+        }
+
+    .cs-table tbody td {
+        height: 48px; /* row height */
+        border-bottom: 1px solid #D4D4D7;
+        padding: 8px 16px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: middle;
+        font-weight: 400;
+        font-size: 18px;
+        line-height: 32px;
+    }
+
+    /* Zebra rows */
+    .cs-table tbody tr:nth-child(even) td {
+        background: #F3F3F4; /* your alt-row color */
+    }
+
+/* Link style for DROP ID */
+.drop-link {
+    color: #046B99;
+    text-decoration: underline;
+}
+
+/* Pagination sizes */
+.pagination-container {
+    display: flex;
+    justify-content: flex-start; /* ✅ align to the left */
+    align-items: center;
+    width: 964px; /* keep inside the page width */
+    height: 48px; /* matches your spec */
+    padding: 0 16px;
+    margin-top: 12px;
+    background: #FFFFFF;
+    box-sizing: border-box;
+}
+
+.pagination {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 24px; /* item gap spec */
+    padding: 0;
+    margin: 0;
+}
+
+.page-item.disabled .page-link {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.page-link {
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 5px;
+    font-family: "Public Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 26px;
+    color: #72717C;
+    border-radius: 0;
+}
+
+    .page-link.num {
+        width: 42px;
+        height: 42px; /* number button spec */
+        border-radius: 0;
+    }
+
+    .page-link.prev {
+        width: 104.23px;
+        height: 42px;
+        border-radius: 0;
+    }
+
+    .page-link.next {
+        width: 73.23px;
+        height: 42px;
+        border-radius: 0;
+    }
+
+.page-item.active .page-link {
+    border-color: #D4D4D7; /* highlighted page (like “5”) */
+    background: #FFFFFF;
+    border-radius: 0;
+}
+
+.page-ellipsis {
+    color: #72717C;
+}
+
+.cs-table thead::-webkit-scrollbar {
+    display: none;
+}
+
+.cs-table thead tr {
+    display: table-row; /* ✅ restore normal horizontal row layout */
+}
