@@ -146,28 +146,6 @@ builder.Services.Configure<CookiePolicyOptions>(options =>
 
 builder.Services.AddDistributedMemoryCache();
 
-//if (!builder.Environment.IsDevelopment())
-//{
-
-//    builder.Services.AddSignalR().AddAzureSignalR(options =>
-//    {
-//        options.ConnectionString = builder.Configuration.GetValue<string>("AzureSignalrConnectionString");
-//    });
-
-//    builder.Services.AddStackExchangeRedisCache(options =>
-//    {
-//        options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
-//        options.InstanceName = "ConsumerCache_";
-//    });
-
-//}
-
-builder.Services.AddStackExchangeRedisCache(options =>
-{
-    options.Configuration = builder.Configuration["RedisCacheConnectionString"];
-    options.InstanceName = "ConsumerCache_";
-});
-
 builder.Services.AddStackExchangeRedisCache(options =>
 {
     var config = builder.Configuration;
@@ -180,14 +158,14 @@ builder.Services.AddStackExchangeRedisCache(options =>
     {
         // Case 1: Managed Identity / Azure AD token auth
         options.ConfigurationOptions = GetRedisConfigurationWithToken(redisHost, env);
-        options.InstanceName = "AdminCache_";
+        options.InstanceName = "ConsumerCache_";
     }
     else if (!string.IsNullOrEmpty(redisConnection) &&
         redisConnection.Contains("password=", StringComparison.OrdinalIgnoreCase))
     {
         // Case 2: full connection string (local dev or key-based)
         options.Configuration = redisConnection;
-        options.InstanceName = "AdminCache_";
+        options.InstanceName = "ConsumerCache_";
     }
     else
     {

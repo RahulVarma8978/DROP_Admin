@@ -280,12 +280,6 @@ builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 builder.Services.Configure<RecaptchaSettings>(builder.Configuration.GetSection("Recaptcha"));
 
 // 🔄 Redis Caching
-//builder.Services.AddStackExchangeRedisCache(options =>
-//{
-//    options.Configuration = builder.Configuration.GetConnectionString("RedisCacheConnectionString");
-//    options.InstanceName = "AdminCache_";
-//});
-
 builder.Services.AddStackExchangeRedisCache(options =>
 {
     var config = builder.Configuration;
@@ -311,6 +305,11 @@ builder.Services.AddStackExchangeRedisCache(options =>
     {
         throw new InvalidOperationException("Neither Redis connection string nor host is configured.");
     }
+});
+
+builder.Services.AddApplicationInsightsTelemetry(options =>
+{
+    options.ConnectionString = builder.Configuration["APPLICATIONINSIGHTS"];
 });
 
 builder.Services.Configure<AzureServiceBusOptions>(builder.Configuration.GetSection("AzureServiceBus"));

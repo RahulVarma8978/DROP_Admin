@@ -174,28 +174,6 @@ builder.Services.AddHostedService<ServiceBusLogSubscriber>();
 //builder.Services.AddSingleton<IPushStorageService, CPPA.Infrastructure.AzureDataLakeStorage.PushBlobStorageService>();
 
 // 🔄 Redis Caching
-
-
-// ARJUN - Temporarily removing environment check
-
-//if (!builder.Environment.IsDevelopment())
-//{
-
-//}
-//else
-//{
-//    builder.Services.AddDistributedMemoryCache();
-//}
-
-
-
-//builder.Services.AddStackExchangeRedisCache(options =>
-//{
-//    options.Configuration = builder.Configuration["RedisCacheConnectionString"];
-//    options.InstanceName = "Consumer.API";
-//});
-
-
 builder.Services.AddStackExchangeRedisCache(options =>
 {
     var config = builder.Configuration;

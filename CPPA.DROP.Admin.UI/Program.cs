@@ -1,4 +1,5 @@
 
+using Azure.Core;
 using Azure.Identity;
 using CPPA.DROP.Admin.UI.Components;
 using CPPA.DROP.Admin.UI.Identity;
@@ -16,6 +17,7 @@ using Microsoft.Identity.Abstractions;
 using Microsoft.Identity.Web;
 using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -59,12 +61,34 @@ builder.Services.AddScoped<DropAdminApiCaller>();
 builder.Services.AddScoped(sp =>
     sp.GetRequiredService<IHttpClientFactory>().CreateClient("DropAdminApi"));
 
-
+//Redis cache with Managed Identity / Azure AD token auth support
 builder.Services.AddStackExchangeRedisCache(options =>
 {
-    options.Configuration = builder.Configuration["RedisCacheConnectionString"];
-    options.InstanceName = "AdminCache_";
+    var config = builder.Configuration;
+    var env = builder.Environment;
+    var redisConnection = builder.Configuration["RedisCacheConnectionString"];
+    var redisHost = builder.Configuration["RedisHost"];
+
+
+    if (redisHost != null && !string.IsNullOrEmpty(redisHost))
+    {
+        // Case 1: Managed Identity / Azure AD token auth
+        options.ConfigurationOptions = GetRedisConfigurationWithToken(redisHost, env);
+        options.InstanceName = "AdminCache_";
+    }
+    else if (!string.IsNullOrEmpty(redisConnection) &&
+        redisConnection.Contains("password=", StringComparison.OrdinalIgnoreCase))
+    {
+        // Case 2: full connection string (local dev or key-based)
+        options.Configuration = redisConnection;
+        options.InstanceName = "AdminCache_";
+    }
+    else
+    {
+        throw new InvalidOperationException("Neither Redis connection string nor host is configured.");
+    }
 });
+
 
 var production = builder.Configuration["Production"];
 if (production == "Y")
@@ -76,6 +100,13 @@ if (production == "Y")
     });
 
 }
+
+builder.Services.AddApplicationInsightsTelemetry(options =>
+{
+    options.ConnectionString = builder.Configuration["APPLICATIONINSIGHTS"];
+});
+
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
@@ -228,3 +259,26 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.Run();
+
+
+static ConfigurationOptions GetRedisConfigurationWithToken(string host, IHostEnvironment env)
+{
+    TokenCredential credential;
+
+    if (env.IsDevelopment())
+        credential = new AzureCliCredential();           // Local dev (uses az login)
+    else
+        credential = new ManagedIdentityCredential();    // Azure environment (uses MI)
+
+    var tokenRequestContext = new TokenRequestContext(new[] { "https://redis.azure.com/.default" });
+    var token = credential.GetToken(tokenRequestContext, default);
+
+    var options = new ConfigurationOptions
+    {
+        EndPoints = { { host, 6380 } },
+        Ssl = true,
+        Password = token.Token
+    };
+
+    return options;
+}
