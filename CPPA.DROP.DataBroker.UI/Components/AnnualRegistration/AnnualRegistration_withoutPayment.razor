@@ -1,0 +1,41 @@
+﻿@page "/annualregistrationwithoutpayment"
+@using CPPA.DROP.DataBroker.UI.Components.Layout
+@attribute [Authorize()]
+@rendermode InteractiveServer
+@layout DashboardLayout
+
+@inject IJSRuntime JS
+@inject NavigationManager NavigationManager
+
+<PageTitle>@PageTitle</PageTitle>
+
+<div class="">
+
+    <div>
+        <h1>Your registration is not complete</h1>
+        <h3>@(DateTime.Now.Year) Annual registration form</h3>
+    </div>
+    <div>
+        <p>
+            You have submitted your registration infomation <br />
+            You must pay the registration fee .Once we process you payment,your
+            registration will be complete.<br />
+            You must <a href="../Contact">contact us</a> to request a different payment method.
+        </p>
+    </div>
+    <div class="row text-left mt-3">
+        <div class="text-left">
+            <button class="btn btn-primary" @onclick="ReturnHome">Return to Dashboard</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string PageTitle = "Annual Registration Success";
+
+    private void ReturnHome()
+    {
+        NavigationManager.NavigateTo("/Dashboard");
+    }
+
+}
