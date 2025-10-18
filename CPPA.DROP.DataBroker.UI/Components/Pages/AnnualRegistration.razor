@@ -212,6 +212,7 @@
                 });
                 //FormDataService.AnnualRegistrationModel = null;
 
+
                 if (response)
                 {
                     await AppState.LoadAnnualRegistrationQuestions(DataBrokerApiClient);
@@ -221,9 +222,22 @@
 
                     //reset to first step
                     AppState.CurrentStep = 1;
-
+                    if (AppState.DataBrokerUser != null)
+                    {
+                        var broker_id = AppState.DataBrokerUser.Databroker.Id.ToString();
+                        var output = await DataBrokerApiClient.GetDatabrokerPaymentsAsync(broker_id);
+                        if(output.Count > 0)
+                        {
+                            NavigationManager.NavigateTo("/annualregistrationsuccess");
+                        }
+                        else
+                        {
+                            NavigationManager.NavigateTo("/annualregistrationwithoutpayment");
+                        }
+                    }
                     // Navigate to the success page
-                    NavigationManager.NavigateTo("/annualregistrationsuccess");
+                    
+                    //
                 }
                 else
                 {
