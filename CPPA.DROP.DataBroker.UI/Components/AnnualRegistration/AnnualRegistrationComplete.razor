@@ -12,17 +12,17 @@
 <div class="">
 
     <div>
-        <h4>Registration Complete</h4>
+        <h1>You've successfully registered</h1> 
+        <h3>@(DateTime.Now.Year) Annual registration form</h3>
     </div>
-
     <div>
         <p>
-            Your registration form and payment have been submitted.
+            Thank you for completing your annual registration.Your registration form <br />and payment have been submitted.
         </p>
     </div>
     <div class="row text-left mt-3">
         <div class="text-left">
-            <button class="btn btn-primary" @onclick="ReturnHome">Return Home</button>
+            <button class="btn btn-primary" @onclick="ReturnHome">Return to Dashboard</button>
         </div>
     </div>
 </div>
@@ -34,4 +34,5 @@
     {
         NavigationManager.NavigateTo("/Dashboard");
     }
+
 }
