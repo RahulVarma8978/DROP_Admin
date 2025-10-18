@@ -297,6 +297,7 @@
 
     // Include Future Data Brokers checkbox
     private bool includeFutureDB = false;
+    private bool originalIncludeFutureDB = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -533,15 +534,37 @@
                     }
 
                     // Update IncludeFutureDB setting
-                    await UpdateIncludeFutureDB(currentRequestId);
+                    var includeFutureUpdated = await UpdateIncludeFutureDB(currentRequestId);
+                    if (includeFutureUpdated && includeFutureDB != originalIncludeFutureDB)
+                    {
+                        var includeFutureStatus = includeFutureDB;
+                        await ApiService.LogConsumerActivityAsync(
+                            ConsumerActivityTypes.DatabrokerListChange.ToString(),
+                            $"{ConsumerActivityLogs.Include_future_data_brokers_updated.ToString().Replace("_", " ")}",
+                            consumerGuid,
+                            currentRequestId != Guid.Empty ? currentRequestId : null
+                        );
+                        // Update the original value after successful logging
+                        originalIncludeFutureDB = includeFutureDB;
+                    }
                 }
                 else
                 {
                     // No selection changes, but check if IncludeFutureDB needs to be updated
                     var includeFutureUpdated = await UpdateIncludeFutureDB(currentRequestId);
 
-                    if (includeFutureUpdated)
+                    if (includeFutureUpdated && includeFutureDB != originalIncludeFutureDB)
                     {
+                        var consumerGuid = await SharedRequestData.GetAuthenticatedConsumerGuidAsync();
+                        var includeFutureStatus = includeFutureDB;
+                        await ApiService.LogConsumerActivityAsync(
+                            ConsumerActivityTypes.DatabrokerListChange.ToString(),
+                            $"{ConsumerActivityLogs.Include_future_data_brokers_updated.ToString().Replace("_", " ")} - {includeFutureStatus}",
+                            consumerGuid,
+                            currentRequestId != Guid.Empty ? currentRequestId : null
+                        );
+                        // Update the original value after successful logging
+                        originalIncludeFutureDB = includeFutureDB;
                         successMessage = "Include future data brokers setting has been successfully updated.";
                     }
                     else
@@ -777,6 +800,7 @@
                     if (dropRequest != null && dropRequest.IncludeFutureDB.HasValue)
                     {
                         includeFutureDB = dropRequest.IncludeFutureDB.Value;
+                        originalIncludeFutureDB = dropRequest.IncludeFutureDB.Value;
                     }
                 }
             }
@@ -786,6 +810,7 @@
                 if (SharedRequestData.PendingIncludeFutureDB.HasValue)
                 {
                     includeFutureDB = SharedRequestData.PendingIncludeFutureDB.Value;
+                    originalIncludeFutureDB = SharedRequestData.PendingIncludeFutureDB.Value;
                 }
             }
         }

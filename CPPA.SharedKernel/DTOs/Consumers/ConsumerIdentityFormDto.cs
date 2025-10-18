@@ -155,6 +155,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         Subscribed_to_the_CPPA_newsletter,
         Drop_Confirmation_email_sent,
         Drop_request_feedback_submitted,
+        Include_future_data_brokers_updated,
         Drop_request_PDF_downloaded,
         Drop_request_printed
     }

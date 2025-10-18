@@ -14,7 +14,6 @@ using System.Linq.Expressions;
 
 namespace CPPA.DROP.Admin.API.Controllers.Consumers
 {
-    [AllowAnonymous]
     [ApiController]
     [Route("api/[controller]")]
     public class DataBrokerController : ControllerBase

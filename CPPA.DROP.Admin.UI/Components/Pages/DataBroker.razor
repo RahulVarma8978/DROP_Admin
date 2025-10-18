@@ -32,14 +32,14 @@ else
 {
 
     <Grid TItem="DatabrokerGridResponse"
-          Class="table table-hover table-bordered table-striped"
-          DataProvider="DataProvider"
-          AllowFiltering="true"
-          AllowRowClick="true"
-          AllowSorting="true"
-          AllowPaging=true
-          OnRowClick="OnRowClick"
-          Responsive="true">
+    Class="table table-hover table-bordered table-striped"
+    DataProvider="DataProvider"
+    AllowFiltering="true"
+    AllowRowClick="true"
+    AllowSorting="true"
+    AllowPaging=true
+    OnRowClick="OnRowClick"
+    Responsive="true">
         <GridColumns>
             <GridColumn TItem="DatabrokerGridResponse" HeaderText="Business Name" SortString="BusinessName" SortKeySelector="item => item.BusinessName" PropertyName="BusinessName">
                 @context.BusinessName
@@ -107,16 +107,12 @@ else
         Navigation.NavigateTo($"/databrokersnapshot/{args.Item.Id}");
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnInitializedAsync()
     {
-        if (firstRender && !hasRendered)
+        var response = await DropAdminApiCaller.GetDataBrokersAsync();
+        if (response != null)
         {
-
-            var response = await DropAdminApiCaller.GetDataBrokersAsync();
-            if (response != null)
-            {
-                dataBrokers = response.Items;
-            }
+            dataBrokers = response.Items;
         }
-    } 
+    }
 }
