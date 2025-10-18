@@ -1,9 +1,16 @@
-﻿using CPPA.Application.Common.CQRS;
+﻿using Azure.Core;
+using Azure.Identity;
+using CPPA.Application.Common.CQRS;
+using CPPA.Application.Common.CQRS.Consumer;
 using CPPA.Application.DependencyInjection;
 using CPPA.CrossCutting.Middleware;
 using CPPA.CrossCuttingConcerns.Authorization;
-using CPPA.Application.Common.CQRS.Consumer;
 using CPPA.Domain.Entities.Consumer;
+using CPPA.Domain.Entities.CpaaAdmin;
+using CPPA.Infrastructure.AzureBlobStorage;
+using CPPA.Infrastructure.AzureDataLakeStorage;
+using CPPA.Infrastructure.Messaging;
+using CPPA.Infrastructure.Zendesk;
 using CPPA.Persistence.DependencyInjection;
 using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.Interfaces;
@@ -13,17 +20,12 @@ using IdentityModel.AspNetCore;
 using IdentityModel.AspNetCore.OAuth2Introspection;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using StackExchange.Redis;
 using System.Text.Json.Serialization;
-using CPPA.Infrastructure.AzureBlobStorage;
-using CPPA.Infrastructure.AzureDataLakeStorage;
-using CPPA.Infrastructure.Messaging;
-using Azure.Identity;
-using Microsoft.AspNetCore.DataProtection;
-using CPPA.Domain.Entities.CpaaAdmin;
-using CPPA.Infrastructure.Zendesk;
-using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -172,32 +174,19 @@ builder.Services.AddHostedService<ServiceBusLogSubscriber>();
 //builder.Services.AddSingleton<IPushStorageService, CPPA.Infrastructure.AzureDataLakeStorage.PushBlobStorageService>();
 
 // 🔄 Redis Caching
-
-
-// ARJUN - Temporarily removing environment check
-
-//if (!builder.Environment.IsDevelopment())
-//{
-
-//}
-//else
-//{
-//    builder.Services.AddDistributedMemoryCache();
-//}
-
-
-
 builder.Services.AddStackExchangeRedisCache(options =>
 {
     options.Configuration = builder.Configuration["RedisCacheConnectionString"];
     options.InstanceName = "Consumer.API";
 });
 
+builder.Services.AddApplicationInsightsTelemetry(options =>
+{
+    options.ConnectionString = builder.Configuration["APPLICATIONINSIGHTS"];
+});
 
 
-
-
-    var app = builder.Build();
+var app = builder.Build();
 
 // 🌐 Swagger UI in development
 if (app.Environment.IsDevelopment())
@@ -218,3 +207,4 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+

@@ -119,7 +119,7 @@ namespace CPPA.DROP.Consumer.UI.Services
             return response;
         }
 
-        /// <summary>0
+        /// <summary>
         /// Retrieves the user's subject identifier ("sub" claim) from the authentication state.
         /// </summary>
         /// <returns>The subject identifier as a string, or an empty string if not found.</returns>

@@ -884,6 +884,7 @@
 
     // Store the API response data
     private DataBrokerDeletionStatusCountDto? deletionStatusData = null;
+    private DropRequestReadDto? dropRequest = null;
 
     private bool isLoadingStatusDetails = false;
 
@@ -947,7 +948,7 @@
         try
         {
             // First get the drop request to obtain the requestId
-            var (dropRequest, _) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(SharedRequestService.CurrentConsumerGuidId);
+            (dropRequest, _) = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(SharedRequestService.CurrentConsumerGuidId);
 
             if (dropRequest == null)
             {
@@ -1144,6 +1145,12 @@
 
     private string GetSingleStatusColor(string? dropStatus)
     {
+        // Check if the dropRequest status is WithDrawByConsumer
+        if (dropRequest?.DropRequestStatusId == DropRequestStatusIds.WithDrawByConsumer)
+        {
+            return "#FF0000"; // Red - for WithDrawByConsumer status
+        }
+
 
         return dropStatus switch
         {
@@ -1152,6 +1159,7 @@
             "Exempted" => "#046899",       // Medium blue - matches StatusColorMapping
             "Not Found" => "#FDB81D",      // Yellow - matches StatusColorMapping
             "Pending" => "#BCBBC1",        // Grey - matches StatusColorMapping
+            "Cancelled" => "#FF0000",      // Red - for WithDrawByConsumer status
             _ => "#BCBBC1"                 // Default grey
         };
     }
@@ -1364,9 +1372,17 @@
     {
         get
         {
+            // Check if the dropRequest status is WithDrawByConsumer
+            if (dropRequest?.DropRequestStatusId == DropRequestStatusIds.WithDrawByConsumer)
+            {
+                return "Cancelled";
+            }
+
             // If we have deletion status data and it has a DropStatus, use it
             if (deletionStatusData != null && !string.IsNullOrEmpty(deletionStatusData.DropStatus))
             {
+                // Check if the status is WithDrawByConsumer and display as "Cancelled"
+
                 return deletionStatusData.DropStatus;
             }
 

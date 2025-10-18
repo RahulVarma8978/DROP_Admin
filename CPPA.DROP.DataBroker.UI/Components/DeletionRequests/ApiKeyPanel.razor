@@ -1,0 +1,58 @@
+﻿@inherits ComponentBase
+
+<div class="drp-api-card">
+    <div class="drp-api-row">
+        <h4 class="drp-api-title">API key</h4>
+
+        @if (!string.IsNullOrWhiteSpace(ApiKey))
+        {
+            <div class="drp-api-kv">
+                <span class="drp-api-k">API key:</span>
+                <span class="drp-api-v">@ApiKey</span>
+
+                <button type="button"
+                        class="drp-copy"
+                        title="Copy API key"
+                        aria-label="Copy API key"
+                        @onclick="CopyKey">
+                    <img src="Images\copy-icon.svg" alt="" width="24" height="24" />
+                </button>
+            </div>
+        }
+        else
+        {
+            <div class="drp-api-kv">
+                <span class="drp-api-k">API key:</span>
+                <span class="drp-api-v">—</span>
+
+                <button type="button"
+                        class="drp-copy"
+                        title="Copy API key"
+                        aria-label="Copy API key"
+                        disabled>
+                    <img src="Images\copy-icon.svg" alt="" width="24" height="24" />
+                </button>
+            </div>
+        }
+
+        <div class="drp-api-meta">Last deletion list download: —</div>
+        <div class="drp-api-meta">Last upload date: —</div>
+
+        <a href="javascript:void(0)" class="drp-new-link" @onclick="@(() => OnGetNewApiKey.InvokeAsync(null))">
+            Get a new API key
+        </a>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string? ApiKey { get; set; }
+    [Parameter] public EventCallback OnGetNewApiKey { get; set; }
+
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    private async Task CopyKey()
+    {
+        if (string.IsNullOrWhiteSpace(ApiKey)) return;
+        try { await JS.InvokeVoidAsync("navigator.clipboard.writeText", ApiKey); } catch { }
+    }
+}

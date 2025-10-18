@@ -296,6 +296,11 @@
     {
         get
         {
+            // Check if the dropRequest status is WithDrawByConsumer
+            if (CurrentDropRequestStatusId == DropRequestStatusIds.WithDrawByConsumer.ToString())
+            {
+                return "Cancelled";
+            }
             // If we have deletion status data and it has a DropStatus, use it
             if (deletionStatusData != null && !string.IsNullOrEmpty(deletionStatusData.DropStatus))
             {

@@ -24,34 +24,42 @@ namespace CPPA.Application.Common.CQRS
 
         public override async Task<TDto> Handle(GenericQueryList<TEntity, TDto> request, CancellationToken cancellationToken)
         {
-            IQueryable<TEntity> query = await _repository.GetQueryable();
 
-            // Apply includes
-            foreach (var include in request.Includes)
+            try
             {
-                query = query.Include(include);
-            }
+                IQueryable<TEntity> query = await _repository.GetQueryable();
 
-            // Combine all predicates with AND
-            if (request.Predicates?.Any() == true)
-            {
-                var parameter = Expression.Parameter(typeof(TEntity), "x");
-
-                Expression combined = null;
-                foreach (var predicate in request.Predicates)
+                // Apply includes
+                foreach (var include in request.Includes)
                 {
-                    var visitor = new ReplaceParameterVisitor(predicate.Parameters[0], parameter);
-                    var rewritten = visitor.Visit(predicate.Body);
-
-                    combined = combined == null ? rewritten : Expression.AndAlso(combined, rewritten);
+                    query = query.Include(include);
                 }
 
-                var combinedLambda = Expression.Lambda<Func<TEntity, bool>>(combined, parameter);
-                query = query.Where(combinedLambda);
-            }
+                // Combine all predicates with AND
+                if (request.Predicates?.Any() == true)
+                {
+                    var parameter = Expression.Parameter(typeof(TEntity), "x");
 
-            var entity = await query.FirstOrDefaultAsync(cancellationToken);
-            return entity == null ? default : _mapper.Map<TDto>(entity);
+                    Expression combined = null;
+                    foreach (var predicate in request.Predicates)
+                    {
+                        var visitor = new ReplaceParameterVisitor(predicate.Parameters[0], parameter);
+                        var rewritten = visitor.Visit(predicate.Body);
+
+                        combined = combined == null ? rewritten : Expression.AndAlso(combined, rewritten);
+                    }
+
+                    var combinedLambda = Expression.Lambda<Func<TEntity, bool>>(combined, parameter);
+                    query = query.Where(combinedLambda);
+                }
+
+                var entity = await query.FirstOrDefaultAsync(cancellationToken);
+                return entity == null ? default : _mapper.Map<TDto>(entity);
+            }
+            catch (Exception ex) {
+                throw;
+            }
+            
         }
     }
 

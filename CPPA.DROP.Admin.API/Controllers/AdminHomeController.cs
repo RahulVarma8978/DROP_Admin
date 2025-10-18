@@ -10,22 +10,21 @@ using Microsoft.Extensions.Options;
 
 namespace CPPA.DROP.Admin.API.Controllers
 {
-    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
-    public class TicketsController : ControllerBase
+    public class AdminHomeController : ControllerBase
     {
         private readonly IZendeskService _zendeskService;
-        private readonly ILogger<TicketsController> _logger;
+        private readonly ILogger<AdminHomeController> _logger;
         private readonly IMessageBusService _messageBusService;
         private readonly ICurrentUserService _currentUserService;
         private readonly AzureServiceBusOptions _azureServiceBusOptions;
         private readonly IMediator _mediator;
         private readonly string _actor;
 
-        public TicketsController(
+        public AdminHomeController(
             IZendeskService zendeskService,
-            ILogger<TicketsController> logger,
+            ILogger<AdminHomeController> logger,
             IMessageBusService messageBusService,
             ICurrentUserService currentUserService,
             IOptions<AzureServiceBusOptions> azureServiceBusOptions,
@@ -39,7 +38,7 @@ namespace CPPA.DROP.Admin.API.Controllers
             _mediator = mediator;
             _actor = $"{_currentUserService.UserId}:{_currentUserService.UserName}";
         }
-        [AllowAnonymous]
+
         [HttpGet("statistics")]
         public async Task<IActionResult> GetTicketStatistics(CancellationToken cancellationToken)
         {
@@ -66,7 +65,7 @@ namespace CPPA.DROP.Admin.API.Controllers
                 return BadRequest(new { errorMessage = ex.Message });
             }
         }
-        [AllowAnonymous]
+
         [HttpGet("unassigned/count")]
         public async Task<IActionResult> GetUnassignedTicketsCount(CancellationToken cancellationToken)
         {
@@ -93,7 +92,7 @@ namespace CPPA.DROP.Admin.API.Controllers
                 return BadRequest(new { errorMessage = ex.Message });
             }
         }
-        [AllowAnonymous]
+
         [HttpGet("unassigned")]
         public async Task<IActionResult> GetUnassignedTickets(CancellationToken cancellationToken)
         {
@@ -120,7 +119,7 @@ namespace CPPA.DROP.Admin.API.Controllers
                 return BadRequest(new { errorMessage = ex.Message });
             }
         }
-        [AllowAnonymous]
+
         [HttpGet("consumers/statistics")]
         public async Task<IActionResult> GetConsumerStatistics(CancellationToken cancellationToken)
         {

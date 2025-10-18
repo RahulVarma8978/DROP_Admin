@@ -141,22 +141,22 @@ namespace CPPA.DROP.Admin.UI.Services
         }
         public async Task<TicketStatisticsDto?> GetTicketStatisticsAsync()
         {
-            var url = "api/Tickets/statistics";
+            var url = "api/AdminHome/statistics";
             return await sendRequestAsync<object, TicketStatisticsDto>(HttpMethod.Get, url, null);
         }
         public async Task<int> GetUnassignedTicketsCountAsync()
         {
-            var url = "api/Tickets/unassigned/count";
+            var url = "api/AdminHome/unassigned/count";
             return await sendRequestAsync<object, int>(HttpMethod.Get, url, null);
         }
         public async Task<List<ZendeskTicketDto>> GetUnassignedTicketsAsync()
         {
-            var url = "api/Tickets/unassigned";
+            var url = "api/AdminHome/unassigned";
             return await sendRequestAsync<object, List<ZendeskTicketDto>>(HttpMethod.Get, url, null);
         }
         public async Task<ConsumerListResponseDto?> GetConsumerStatisticsAsync()
         {
-            var url = "api/Tickets/consumers/statistics";
+            var url = "api/AdminHome/consumers/statistics";
             return await sendRequestAsync<object, ConsumerListResponseDto>(HttpMethod.Get, url, null);
         }
         public async Task<DropRequestRatingsDto?> GetDropRequestRatingsAsync()

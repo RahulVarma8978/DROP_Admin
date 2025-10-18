@@ -1,0 +1,154 @@
+﻿.drp-section {
+    padding-right: 16px;
+    padding-bottom: 16px;
+}
+
+.drp-container {
+    background: #FFFFFF;
+    border: 1px solid #e5e7eb;
+    border-radius: 0;
+    padding: 16px;
+    width: 996px; 
+    max-width: 100%; 
+    margin: 0; 
+    display: flex; 
+    flex-direction: column;
+    gap: 32px;
+    box-shadow: none;
+}
+
+.drp-disabled {
+    opacity: .5;
+    pointer-events: none;
+}
+
+.drp-h3 {
+    margin: 0 0 ;
+    font-weight: 600;
+    font-size: 29px; 
+    line-height: 43.5px; 
+    letter-spacing: 0;
+    color: #046B99; 
+    padding: 0px 16px 0pc
+}
+
+.drp-status-icon {
+    width: 27.08px;
+    height: 27.08px;
+    display: inline-block;
+    object-fit: contain; 
+    flex: 0 0 auto;
+    transform: translateY(1px);
+}
+
+.drp-status-text {
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 26px;
+    letter-spacing: 0;
+    color: #3B3A48; 
+    border-bottom: 1px solid #FFC107; 
+    padding: 0;
+}
+
+.drp-inline-status {
+    margin-left: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px; 
+}
+
+.drp-lead {
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 32px; 
+    letter-spacing: 0; 
+    color: #3B3A48; 
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+    .drp-lead span { 
+        font: inherit;
+        color: inherit;
+    }
+
+.drp-note {
+    border: 1px solid #FFC107;
+    border-radius: 0;
+    padding: 16px;
+    font-size: 18px;
+    text-spacing: 12px;
+    color: black;
+    gap: 10px;
+}
+
+.drp-note-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-right: 6px;
+}
+
+.drp-card {
+    background: #fff;
+    border: 1px solid #D4D4D7;
+    border-radius: 0;
+}
+
+    .drp-card .card-header .drp-h4 {
+        font-weight: 700;
+        font-size: 23px;
+        line-height: 37.4px;
+        letter-spacing: 0;
+        color: #5E5E6A;
+        margin: 0; 
+    }
+
+.drp-card-body p {
+    font-weight: 400; 
+    font-size: 18px;
+    line-height: 32px;
+    letter-spacing: 0;
+    color: #3B3A48; 
+}
+
+.drp-card-body .note { 
+    color: #3B3A48;
+}
+
+    .drp-card-body .note strong { 
+        font-weight: 700;
+        font-size: 18px;
+        line-height: 32px;
+        letter-spacing: 0;
+    }
+
+.drp-change-link {
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 26px;
+    color: #046B99; 
+    text-decoration: underline;
+}
+
+    .drp-change-link:visited {
+        color: #046B99;
+    }
+
+    .drp-change-link:hover,
+    .drp-change-link:focus {
+        color: #03557a; 
+        text-decoration: underline;
+    }
+
+
+.drp-tabs-disabled {
+    opacity: .5;
+    pointer-events: none;
+}
+
+@media (max-width: 1024px) {
+    .drp-container {
+        width: 100%;
+    }
+}
