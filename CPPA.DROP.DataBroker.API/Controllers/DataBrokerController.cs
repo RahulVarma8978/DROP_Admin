@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Azure;
 using Microsoft.Extensions.Options;
 using System.Linq.Expressions;
+using System.Threading;
 using static iText.StyledXmlParser.Jsoup.Select.Evaluator;
 
 namespace CPPA.DROP.DataBroker.API.Controllers
@@ -489,9 +490,9 @@ namespace CPPA.DROP.DataBroker.API.Controllers
 
                 if (dataBroker.RegistrationDate == null || dataBroker.RegistrationDate.Value.Year != DateTime.Now.Year)
                 {
-                    dataBroker.RegistrationDate = DateTime.Now.Date;
-                    var command = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerUpdateDto>(dataBroker);
-                    var result = await _mediator.Send(command, cancellationToken);
+                    //dataBroker.RegistrationDate = DateTime.Now.Date;
+                    //var command = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerUpdateDto>(dataBroker);
+                    //var result = await _mediator.Send(command, cancellationToken);
                 }
 
                 await _messageBusService.PublishAsync<List<DataBrokerQuestionAnswerDto>, List<DataBrokerQuestionAnswerDto>>(
@@ -712,6 +713,31 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             }
         }
 
+        [HttpPost("UpdateDatabrokerStatus")]
+        public async Task<IActionResult> UpdateDatabrokerStatus([FromBody] DatabrokerUpdateStatusDto req, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var query = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerReadDto>(req.DatabrokerId);
+                var dataBrokerBeforeUpdate = await _mediator.Send(query, cancellationToken);
+
+                dataBrokerBeforeUpdate.StatusCodeId = req.DatabrokerStatus;
+
+                dataBrokerBeforeUpdate.RegistrationDate = DateTime.Now.Date;
+                var command_Status = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerReadDto>(dataBrokerBeforeUpdate);
+                var response_Status = await _mediator.Send(command_Status, cancellationToken);
+
+
+                return Ok();
+
+            } catch(Exception ex)
+            {
+                _logger.LogError($"UpdateDatabrokerStatus Update failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+            
+        }
+
         [HttpPost("CreateOrUpdateAdditionalInformation")]
         public async Task<IActionResult> CreateOrUpdateDatabrokerAdditionalInformation([FromBody] DatabrokerAdditionalInformationCreateOrUpdateDto databroker_addinfo, CancellationToken cancellationToken = default)
         {
@@ -728,33 +754,26 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 databroker_addinfo.FinancialYearId = finYearDto.Id;
 
 
-                var query = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DatabrokerAdditionalInformation, DatabrokerAdditionalInformationDto>(databroker_addinfo.Id);
+                var query = new GetEntityByIdQuery<DatabrokerAdditionalInformation, DatabrokerAdditionalInformation>(databroker_addinfo.Id);
                 var existing_object = await _mediator.Send(query, cancellationToken);
 
-                if(existing_object != null)
+
+                if (existing_object != null)
                 {
-                    var databrokerCommand = new UpdateEntityCommand<DatabrokerAdditionalInformation, DatabrokerAdditionalInformationCreateOrUpdateDto>(databroker_addinfo);
+                    existing_object.AdditionalInformation = databroker_addinfo.AdditionalInformation;
+                    existing_object.DateSign = databroker_addinfo.DateSign;
+                    existing_object.Name = databroker_addinfo.Name;
+                    existing_object.JobTitle = databroker_addinfo.JobTitle;
+                    existing_object.PaymentMethod = databroker_addinfo.PaymentMethod;
+                    
+
+                    var databrokerCommand = new UpdateEntityCommand<DatabrokerAdditionalInformation, DatabrokerAdditionalInformation>(existing_object);
                     var response = await _mediator.Send(databrokerCommand, cancellationToken);
-
-                    await _messageBusService.PublishAsync<DatabrokerAdditionalInformationDto, DatabrokerAdditionalInformationCreateOrUpdateDto>(
-                    messageType: $"AdditionalInformationUpdated|{_actor}",
-                    oldPayload: existing_object,
-                    newPayload: databroker_addinfo,
-                    topicName: _azureServiceBusOptions.TopicName
-                    );
-
                 } else
                 {
 
                     var command = new CreateEntityCommand<DatabrokerAdditionalInformation, DatabrokerAdditionalInformationCreateOrUpdateDto, Guid>(databroker_addinfo);
                     await _mediator.Send(command, cancellationToken);
-
-                    await _messageBusService.PublishAsync<DatabrokerAdditionalInformationDto, DatabrokerAdditionalInformationCreateOrUpdateDto>(
-                     messageType: $"AdditionalInformatioCreated|{_actor}",
-                     oldPayload: existing_object,
-                     newPayload: databroker_addinfo,
-                     topicName: _azureServiceBusOptions.TopicName
-                     );
                 }
 
 
