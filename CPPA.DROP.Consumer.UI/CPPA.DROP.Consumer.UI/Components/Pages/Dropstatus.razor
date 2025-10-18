@@ -103,6 +103,13 @@
             if (dropRequestData != null)
             {
                 showStatusComponent = true;
+                var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
+                await ConsumerApiClient.LogConsumerActivityAsync(
+                    ConsumerActivityTypes.ViewDropStatus.ToString(),
+                    ConsumerActivityLogs.Drop_request_status_viewed.ToString().Replace("_", " "),
+                    consumerGuid, // Will be null if not logged in
+                    dropRequestData.Id
+                );
             }
             else
             {

@@ -475,6 +475,13 @@
                 SpinnerService.Show();
                 await UpdateItemDeletionStatus(currentItemToRemove, DeletionStatusIds.Removed);
                 await LoadConsumerData(); // Reload to show updated status
+                var dropRequestId = await SharedRequestService.GetMostRecentDropRequestIdAsync(Consumer.ConsumerGuid);
+                await ConsumerApiClient.LogConsumerActivityAsync(
+                    ConsumerActivityTypes.DropRequestAmmend.ToString(),
+                    ConsumerActivityLogs.Drop_request_item_removed_from_profile.ToString().Replace("_", " "),
+                    Consumer.ConsumerGuid,
+                    dropRequestId
+                );
                 CancelRemove();
             }
             catch (Exception ex)
@@ -495,6 +502,13 @@
             SpinnerService.Show();
             await UpdateAllItemsDeletionStatus(DeletionStatusIds.Removed);
             await LoadConsumerData(); // Reload to show updated status
+            var dropRequestId = await SharedRequestService.GetMostRecentDropRequestIdAsync(Consumer.ConsumerGuid);
+            await ConsumerApiClient.LogConsumerActivityAsync(
+                ConsumerActivityTypes.DropRequestAmmend.ToString(),
+                ConsumerActivityLogs.Drop_profile_data_removed_completely.ToString().Replace("_", " "),
+                Consumer.ConsumerGuid,
+                dropRequestId
+            );
             CancelRemove();
         }
         catch (Exception ex)

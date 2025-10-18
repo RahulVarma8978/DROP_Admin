@@ -79,8 +79,8 @@
 
             <div class="print-preview-footer">
                 <button type="button" class="btn btn-secondary" @onclick="ClosePreview">Cancel</button>
-                <button type="button" class="btn btn-primary" @onclick="HandlePrint">Download PDF</button>
-                <button type="button" class="btn btn-primary" onclick="printSection('print-preview-body')">Print</button>
+                <button type="button" class="btn btn-primary" @onclick="HandleDownload">Download PDF</button>
+                <button type="button" class="btn btn-primary" @onclick="HandlePrintClick">Print</button>
             </div>
         </div>
     </div>
@@ -90,6 +90,8 @@
     [Parameter] public bool ShowPreview { get; set; }
     [Parameter] public Guid RequestId { get; set; }
     [Parameter] public EventCallback OnClosePreview { get; set; }
+    [Parameter] public EventCallback OnDownloaded { get; set; }
+    [Parameter] public EventCallback OnPrinted { get; set; }
     [Parameter] public ConsumerIdentityFormDto? consumerIdentity { get; set; }
     private bool showErrorMessage = false;
     private string errorMessage = string.Empty;
@@ -100,7 +102,7 @@
         await OnClosePreview.InvokeAsync();
     }
 
-    private async Task HandlePrint()
+    private async Task HandleDownload()
     {
         try
         {
@@ -125,6 +127,9 @@
 
                 // Show success message
                 showSuccessMessage = true;
+
+                // Notify parent component about successful download
+                await OnDownloaded.InvokeAsync();
             }
             else
             {
@@ -140,6 +145,24 @@
         finally
         {
             SpinnerService.Hide();
+            StateHasChanged();
+        }
+    }
+
+    private async Task HandlePrintClick()
+    {
+        try
+        {
+            // Call the JavaScript print function
+            await JSRuntime.InvokeVoidAsync("printSection", "print-preview-body");
+
+            // Notify parent component about successful print
+            await OnPrinted.InvokeAsync();
+        }
+        catch (Exception ex)
+        {
+            showErrorMessage = true;
+            errorMessage = $"Failed to print: {ex.Message}";
             StateHasChanged();
         }
     }

@@ -27,6 +27,8 @@
 <DownloadPrint ShowPreview="showPrintPreview"
                RequestId="requestId"
                OnClosePreview="ClosePrintPreview"
+               OnDownloaded="HandleDownloaded"
+               OnPrinted="HandlePrinted"
                consumerIdentity="consumerIdentity" />
 
 <div class="eligibility-container">
@@ -340,6 +342,31 @@
 
                 emailSent = true;
                 errorMessage = string.Empty;
+                var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
+                if (dropUpdates)
+                {
+                    await ConsumerApiClient.LogConsumerActivityAsync(
+                         ConsumerActivityTypes.DropConfirmationActivity.ToString(),
+                         ConsumerActivityLogs.Drop_updates_notification_enrolled.ToString().Replace("_", " "),
+                         consumerGuid,
+                         requestId
+                     );
+                }
+                if (cppaNewsletter)
+                {
+                    await ConsumerApiClient.LogConsumerActivityAsync(
+                         ConsumerActivityTypes.DropConfirmationActivity.ToString(),
+                         ConsumerActivityLogs.Subscribed_to_the_CPPA_newsletter.ToString().Replace("_", " "),
+                         consumerGuid,
+                         requestId
+                     );
+                }
+                await ConsumerApiClient.LogConsumerActivityAsync(
+                    ConsumerActivityTypes.DropConfirmationActivity.ToString(),
+                    ConsumerActivityLogs.Drop_Confirmation_email_sent.ToString().Replace("_", " "),
+                    consumerGuid,
+                    requestId
+                );
             }
             catch (Exception ex)
             {
@@ -385,6 +412,13 @@
         {
             await UpdateRatingAndFeedback();
             detailsSubmitted = true;
+            var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
+            await ConsumerApiClient.LogConsumerActivityAsync(
+                ConsumerActivityTypes.DropConfirmationActivity.ToString(),
+                ConsumerActivityLogs.Drop_request_feedback_submitted.ToString().Replace("_", " "),
+                consumerGuid,
+                requestId
+            );
             StateHasChanged();
         }
     }
@@ -409,7 +443,29 @@
         }
         Navigation.NavigateTo("/droprequest");
     }
+    private async Task HandleDownloaded()
+    {
+        // Log DropRequestDownloaded activity
+        var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
+        await ConsumerApiClient.LogConsumerActivityAsync(
+            ConsumerActivityTypes.DropConfirmationActivity.ToString(),
+            ConsumerActivityLogs.Drop_request_PDF_downloaded.ToString().Replace("_", " "),
+            consumerGuid,
+            requestId
+        );
+    }
 
+    private async Task HandlePrinted()
+    {
+        // Log DropRequestPrinted activity
+        var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
+        await ConsumerApiClient.LogConsumerActivityAsync(
+            ConsumerActivityTypes.DropConfirmationActivity.ToString(),
+            ConsumerActivityLogs.Drop_request_printed.ToString().Replace("_", " "),
+            consumerGuid,
+            requestId
+        );
+    }
     private async Task UpdateRatingAndFeedback()
     {
         try

@@ -726,5 +726,68 @@ namespace CPPA.DROP.Consumer.UI.Services
                 throw new ArgumentException(errorMessage);
             }
         }
+        public async Task<Guid?> CreateConsumerActivityLogAsync(ConsumerActivityLogDto activityLogDto)
+        {
+            try
+            {
+                var response = await SendRequestAsync(HttpMethod.Post, "Consumer/CreateConsumerActivityLog", activityLogDto);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var resultContent = await response.Content.ReadAsStringAsync();
+                    if (string.IsNullOrWhiteSpace(resultContent))
+                    {
+                        return null;
+                    }
+
+                    try
+                    {
+                        var jsonResponse = JObject.Parse(resultContent);
+                        if (jsonResponse["Id"] != null)
+                        {
+                            return jsonResponse["Id"].ToObject<Guid>();
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error parsing consumer activity log response: {ex.Message}");
+                    }
+                    return null;
+                }
+
+                if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                {
+                    var errorResult = await response.Content.ReadAsStringAsync();
+                    throw new HttpRequestException($"Consumer activity log creation failed: {errorResult}");
+                }
+
+                throw new HttpRequestException($"Error creating consumer activity log: {response.ReasonPhrase}");
+            }
+            catch (Exception ex)
+            {
+                throw new HttpRequestException($"Error creating consumer activity log: {ex.Message}");
+            }
+        }
+        public async Task LogConsumerActivityAsync(string activityType, string activityLog, Guid? consumerGuid = null, Guid? dropRequestId = null)
+        {
+            try
+            {
+                var activityLogDto = new ConsumerActivityLogDto
+                {
+                    ConsumerGuid = consumerGuid,
+                    DropRequestId = dropRequestId,
+                    ActivityType = activityType,
+                    ActivityLog = activityLog,
+                    ActivityBy = "Consumer"
+                };
+
+                await CreateConsumerActivityLogAsync(activityLogDto);
+            }
+            catch (Exception ex)
+            {
+                // Log error but don't throw - activity logging shouldn't break the flow
+                Console.WriteLine($"Error logging consumer activity: {ex.Message}");
+            }
+        }
     }
 }
