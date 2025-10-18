@@ -1,4 +1,5 @@
-﻿using CPPA.Domain.Entities.CpaaAdmin;
+﻿using Azure;
+using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
@@ -444,6 +445,23 @@ namespace CPPA.DROP.DataBroker.UI.Services
                 }
             }
             throw new HttpRequestException($"Error fetching due amount");
+        }
+
+        public async Task<bool> UpdateDatabokerStatus(DatabrokerUpdateStatusDto req)
+        {
+                var response = await _downstreamApi.CallApiForUserAsync("DataBrokerApi", options =>
+                {
+                    options.RelativePath = "api/databroker/UpdateDatabrokerStatus";
+                    options.HttpMethod = "Post";
+                }, content: JsonContent.Create(req));
+
+
+            if (response.StatusCode == System.Net.HttpStatusCode.OK)
+            {
+                return true;
+            }
+            throw new HttpRequestException($"Unable to update databroker status: {response.ReasonPhrase}");
+
         }
 
         public async Task<bool> MakePaymentAsync(DatabrokerPaymentCreateDto payment)

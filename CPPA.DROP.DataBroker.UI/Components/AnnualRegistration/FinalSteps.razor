@@ -50,8 +50,10 @@
         </div>
         <div>
             <InputRadioGroup @bind-Value="this.databroker_info.PaymentMethod" class="d-flex gap-3 flex-row">
-                <InputRadio style="transform: scale(1.5);margin-right: 1rem;" Value="Yes" /> <label for="Y">I agree to pay by credit card.  </label>
-                <InputRadio style="transform: scale(1.5);margin-left: 1rem;margin-right: 1rem;" Value="No" /> <label for="N">I agree to contact CPPA to pay through an alternative method.</label>
+                <InputRadio style="transform: scale(1.0);margin-right: 1rem;" Value="Yes" /> 
+                <label for="Y">I agree to pay by credit card.  </label>
+                <InputRadio style="transform: scale(1.0);margin-left: 1rem;margin-right: 1rem;" Value="No" />
+                <label for="N">I agree to contact CPPA to pay through an alternative method.</label>
             </InputRadioGroup>
 
             @if (AppState.DataBrokerSnapshot != null && AppState.DataBrokerSnapshot.CurrentFinYearPaymentMade)

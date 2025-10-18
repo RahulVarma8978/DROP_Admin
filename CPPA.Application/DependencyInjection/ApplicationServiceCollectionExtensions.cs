@@ -72,6 +72,7 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<UpdateEntityCommandTracking<DataDownload, DataDownloadStatusDto>, Unit>, UpdateEntityCommandTrackingHandler<DataDownload, DataDownloadStatusDto>>();
             services.AddScoped<IRequestHandler<UpdateEntityCommandTracking<DropRequest, DropRequestUpdateDto>, Unit>, UpdateEntityCommandTrackingHandler<DropRequest, DropRequestUpdateDto>>();
             services.AddScoped<IRequestHandler<UpdateEntityCommand<DatabrokerAdditionalInformation, DatabrokerAdditionalInformationCreateOrUpdateDto>, Unit>, UpdateEntityCommandHandler<DatabrokerAdditionalInformation, DatabrokerAdditionalInformationCreateOrUpdateDto>>();
+            services.AddScoped<IRequestHandler<UpdateEntityCommand<DatabrokerAdditionalInformation, DatabrokerAdditionalInformation>, Unit>, UpdateEntityCommandHandler<DatabrokerAdditionalInformation, DatabrokerAdditionalInformation>>();
 
 
             services.AddScoped<IRequestHandler<GenericQueryList<DataBrokerUser, DataBrokerUserDto>, DataBrokerUserDto>, GenericQueryListHandler<DataBrokerUser, DataBrokerUserDto>>();
@@ -108,7 +109,7 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DropRequest, DropRequestReadDto>, DropRequestReadDto>, GetEntityByIdQueryHandler<DropRequest, DropRequestReadDto>>();
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DropRequest, DropRequestUpdateDto>, DropRequestUpdateDto>, GetEntityByIdQueryHandler<DropRequest, DropRequestUpdateDto>>();
             services.AddScoped<IRequestHandler<GetEntityByIdQuery<DatabrokerPayment, DatabrokerPaymentDto>, DatabrokerPaymentDto>, GetEntityByIdQueryHandler<DatabrokerPayment, DatabrokerPaymentDto>>();
-            services.AddScoped<IRequestHandler<GetEntityByIdQuery<DatabrokerAdditionalInformation, DatabrokerAdditionalInformationDto>, DatabrokerAdditionalInformationDto>, GetEntityByIdQueryHandler<DatabrokerAdditionalInformation, DatabrokerAdditionalInformationDto>>();
+            services.AddScoped<IRequestHandler<GetEntityByIdQuery<DatabrokerAdditionalInformation, DatabrokerAdditionalInformation>, DatabrokerAdditionalInformation>, GetEntityByIdQueryHandler<DatabrokerAdditionalInformation, DatabrokerAdditionalInformation>>();
 
 
             services.AddScoped<IRequestHandler<ListEntitiesQuery<Consumer, ConsumerReadDto>, PaginatedResult<ConsumerReadDto>>, ListEntitiesQueryHandler<Consumer, ConsumerReadDto>>();

@@ -30,25 +30,34 @@
             <div class="banner annual-registration">
                 <div class="banner-content">
                     <i class="banner-icon">!</i>
-                    <span>Annual registration due @Snapshot.PaymentDueDate?.ToString("MM/dd/yyyy") <a class="banner-link" @onclick="Registration">Complete now</a></span>
+                    <span>Annual registration due @Snapshot.PaymentDueDate?.ToString("MM/dd/yyyy") <a class="banner-link" @onclick="RegistrationUrl">Complete now</a></span>
                 </div>
             </div>
         }
         else if (Broker.StatusCodeId == DataBrokerStatusIds.Registered || Broker.StatusCodeId == DataBrokerStatusIds.PendingPayment
         || Snapshot?.PaymentAmount > 0 || (Snapshot != null && !Snapshot.CurrentFinYearPaymentMade))
-        {
+        @* {
             <div class="banner access-fee">
                 <div class="banner-content">
                     <i class="banner-icon">!</i>
                     <span>Access fee due @Snapshot?.PaymentDueDate?.ToString("MM/dd/yyyy") <a class="banner-link" @onclick="Payment">Complete now</a></span>
                 </div>
             </div>
-        }
+        } *@
          
-        @* Registration Status Section *@ 
+        @* Registration Status Section *@
         @if (Broker.StatusCodeId != DataBrokerStatusIds.PendingApproval)
         {
-            @if (AppState?.DataBrokerSnapshot?.PaymentAmount == 0 || (AppState?.DataBrokerSnapshot != null && AppState.DataBrokerSnapshot.CurrentFinYearPaymentMade) &&
+            @if (Broker.StatusCodeId == DataBrokerStatusIds.Registered)
+            {
+                <span style="font-size: 1.17em; font-weight: bold; display: block; margin: 1em 0;display:inline-block">
+                    Registration
+                </span>
+
+                <span style="font-size: 27px;display:inline-block">✅</span>
+                <span class="custom-underline">Complete</span>
+            }
+            @* @if (AppState?.DataBrokerSnapshot?.PaymentAmount == 0 || (AppState?.DataBrokerSnapshot != null && AppState.DataBrokerSnapshot.CurrentFinYearPaymentMade) &&
                 (Broker.StatusCodeId == DataBrokerStatusIds.Registered || Broker.StatusCodeId == DataBrokerStatusIds.Approved
                 || Broker.StatusCodeId == DataBrokerStatusIds.PendingPayment
                 || Broker.StatusCodeId == DataBrokerStatusIds.Paid || Broker.StatusCodeId == DataBrokerStatusIds.Active))
@@ -60,7 +69,7 @@
               
                 <span style="font-size: 27px;display:inline-block">✅</span>
                 <span class="custom-underline">Complete</span>
-            }
+            } *@
             else
             {
                 <div class="registration-row col-md-10">
@@ -133,7 +142,7 @@
     void ShowModal() => IsModalVisible = true;
     void CloseModal() => IsModalVisible = false;
 
-    private async Task Registration()
+    private async Task RegistrationUrl()
     {
         Navigation.NavigateTo("/AnnualRegistration");
     }
