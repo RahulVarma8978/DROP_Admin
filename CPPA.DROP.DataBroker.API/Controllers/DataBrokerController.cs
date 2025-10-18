@@ -484,16 +484,16 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 }
 
                 //if Registration date is not set, set it after every annual registration
-                var dataBrokerId = answers.FirstOrDefault()?.DataBrokerId;
-                var dbQuery = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerUpdateDto>(dataBrokerId.Value);
-                var dataBroker = await _mediator.Send(dbQuery, cancellationToken);
+                //var dataBrokerId = answers.FirstOrDefault()?.DataBrokerId;
+                //var dbQuery = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerUpdateDto>(dataBrokerId.Value);
+                //var dataBroker = await _mediator.Send(dbQuery, cancellationToken);
 
-                if (dataBroker.RegistrationDate == null || dataBroker.RegistrationDate.Value.Year != DateTime.Now.Year)
-                {
-                    //dataBroker.RegistrationDate = DateTime.Now.Date;
-                    //var command = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerUpdateDto>(dataBroker);
-                    //var result = await _mediator.Send(command, cancellationToken);
-                }
+                //if (dataBroker.RegistrationDate == null || dataBroker.RegistrationDate.Value.Year != DateTime.Now.Year)
+                //{
+                //    //dataBroker.RegistrationDate = DateTime.Now.Date;
+                //    //var command = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerUpdateDto>(dataBroker);
+                //    //var result = await _mediator.Send(command, cancellationToken);
+                //}
 
                 await _messageBusService.PublishAsync<List<DataBrokerQuestionAnswerDto>, List<DataBrokerQuestionAnswerDto>>(
                     messageType: $"AnnualRegistrationAnswersFetched|{_actor}",
