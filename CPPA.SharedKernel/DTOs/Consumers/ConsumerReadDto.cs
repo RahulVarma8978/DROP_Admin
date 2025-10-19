@@ -18,6 +18,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         public List<ConsumerMAIDDto> MAIDs { get; set; } = new();
         public List<ConsumerTVIDDto> TVIDs { get; set; } = new();
         public List<ConsumerVINDto> VINs { get; set; } = new();
+        public List<DropRequestReadDto> DropRequests { get; set; } = new();
 
         public ConsumerAgentDto? Agents { get; set; } = null;
         public string? CreatedBy { get; set; }

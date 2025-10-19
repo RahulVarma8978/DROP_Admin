@@ -164,6 +164,11 @@ namespace CPPA.DROP.Admin.UI.Services
             var url = "api/Tickets/droprequests/ratings";
             return await sendRequestAsync<object, DropRequestRatingsDto>(HttpMethod.Get, url, null);
         }
+        public async Task<List<CountryListDto>> GetCountryListAsync()
+        {
+            var url = "api/country/list";
+            return await sendRequestAsync<object, List<CountryListDto>>(HttpMethod.Get, url, null);
+        }
         //public async Task<Databroker.Models.FinancialYearDto> GetDueAmountAsync()
         //{
         //    //var client = _httpClientFactory.CreateClient("DataBrokerApi");

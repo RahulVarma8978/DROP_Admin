@@ -5,8 +5,12 @@
 @using CPPA.SharedKernel.DTOs.Consumers
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Forms
 @using CPPA.DROP.Admin.UI.Services
 @using CPPA.DROP.Admin.UI.Services.Databroker.Models
+@using CPPA.SharedKernel.Security
+@using CPPA.SharedKernel.DTOs.Security
+@using Blazor.Flags
 @inject DropAdminApiCaller DropAdminApiCaller
 @inject NavigationManager Navigation
 @inject IHttpClientFactory HttpClientFactory
@@ -82,280 +86,287 @@
         </div>
     </div>
     <div class="drop-data">
-    <div class="cs">
-        <!-- Heading & icon row -->
-        <div class="cs-header">
-            <!-- (Optional) slot for an icon if you add one later -->
-            <h1 class="cs-title">Consumer search</h1>
-        </div>
-
-        <!-- Search Area panel -->
-        <section class="cs-panel">
-            <!-- Row: Drop ID / Email -->
-            <div class="cs-row cs-row--two cs-row--gap8">
-                <div class="cs-field">
-                    <label class="cs-label">Drop ID</label>
-                    <input class="cs-input" placeholder="##########" aria-label="Drop ID" />
-                </div>
-
-                <div class="cs-field">
-                    <label class="cs-label cs-label--muted">Email address</label>
-                    <input class="cs-input" placeholder="Example@email.com" aria-label="Email address" />
-                </div>
+        <div class="cs">
+            <!-- Heading & icon row -->
+            <div class="cs-header">
+                <!-- (Optional) slot for an icon if you add one later -->
+                <h1 class="cs-title">Consumer search</h1>
             </div>
 
-            <!-- Row: First / Last -->
-            <div class="cs-row cs-row--two cs-row--gap10">
-                <div class="cs-field">
-                    <label class="cs-label">First name</label>
-                    <input class="cs-input" placeholder="First name" aria-label="First name" />
-                </div>
+            <!-- Search Area panel -->
+            <section class="cs-panel">
+                <!-- Row: Drop ID / Email -->
+                <div class="cs-row cs-row--two cs-row--gap8">
+                    <div class="cs-field">
+                        <label class="cs-label">Drop ID</label>
+                        <input class="cs-input" placeholder="##########" aria-label="Drop ID" @bind="searchDropId" />
+                    </div>
 
-                <div class="cs-field">
-                    <label class="cs-label">Last name</label>
-                    <input class="cs-input" placeholder="Last name" aria-label="Last name" />
-                </div>
-            </div>
-
-            <!-- Row 3: Phone / ZIP / DOB -->
-            <div class="cs-row cs-row--contact">
-                <!-- Phone -->
-                <div class="cs-field cs-field--phone">
-                    <label class="cs-label">Phone number</label>
-
-                    <div class="cs-phone-wrap">
-                        <!-- Flag + country code (116 × 48) -->
-                        <button type="button" class="cs-flag" aria-label="Select country code">
-                            <img src="/Images/flags/us.svg" alt="" width="46" height="46" />
-                            <span class="cs-cc">+1</span>
-                            <span class="cs-caret" aria-hidden="true">▾</span>
-                        </button>
-
-                        <!-- Phone input (187 × 48 to fit the 319 total) -->
-                        <input type="tel" class="cs-input cs-input--phone" inputmode="tel" placeholder="###-###-####" />
+                    <div class="cs-field">
+                        <label class="cs-label cs-label--muted">Email address</label>
+                        <input class="cs-input" placeholder="Example@email.com" aria-label="Email address" @bind="searchEmail" />
                     </div>
                 </div>
 
-                <!-- ZIP -->
-                <div class="cs-field cs-field--zip">
-                    <label class="cs-label">ZIP/postal code</label>
-                    <input type="text" class="cs-input cs-input--zip" inputmode="numeric" placeholder="######" />
-                </div>
-
-                <!-- DOB -->
-                <div class="cs-field cs-field--dob">
-                    <label class="cs-label">Date of birth</label>
-
-                    <!-- Inputs row (302 × 48, gap 10) -->
-                    <div class="cs-dob-row">
-                        <input type="text" class="cs-dob cs-dob--mm" inputmode="numeric" maxlength="2" placeholder="##" aria-label="Month" />
-                        <span class="cs-sep" aria-hidden="true">/</span>
-                        <input type="text" class="cs-dob cs-dob--dd" inputmode="numeric" maxlength="2" placeholder="##" aria-label="Day" />
-                        <span class="cs-sep" aria-hidden="true">/</span>
-                        <input type="text" class="cs-dob cs-dob--yyyy" inputmode="numeric" maxlength="4" placeholder="####" aria-label="Year" />
+                <!-- Row: First / Last -->
+                <div class="cs-row cs-row--two cs-row--gap10">
+                    <div class="cs-field">
+                        <label class="cs-label">First name</label>
+                        <input class="cs-input" placeholder="First name" aria-label="First name" @bind="searchFirstName" />
                     </div>
 
-                    <!-- Hints row (238 × 26, gap 23, centered) -->
-                    <div class="cs-dob-hints">
-                        <span class="cs-hint">Month</span>
-                        <span class="cs-hint">Day</span>
-                        <span class="cs-hint">Year</span>
+                    <div class="cs-field">
+                        <label class="cs-label">Last name</label>
+                        <input class="cs-input" placeholder="Last name" aria-label="Last name" @bind="searchLastName" />
                     </div>
                 </div>
-            </div>
 
+                <!-- Row 3: Phone / ZIP / DOB -->
+                <div class="cs-row cs-row--contact">
+                    <!-- Phone -->
+                    <div class="cs-field cs-field--phone">
+                        <label class="cs-label">Phone number</label>
 
-            <!-- Row: MAID / CTV -->
-            <div class="cs-row cs-row--two">
-                <div class="cs-field">
-                    <label class="cs-label cs-label--muted">Mobile advertising ID (MAID)</label>
-                    <input class="cs-input cs-input--maid" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" aria-label="Mobile advertising ID" />
+                        <div class="cs-phone-wrap">
+                            <!-- Country Code Dropdown Component -->
+                            <CountryPhoneInput @bind-SelectedCountryCodeIso="@selectedCountryCodeIso"
+                                               PhoneNumber="@searchPhoneNumber"
+                                               PhoneNumberChanged="@((newPhoneNumber) => OnPhoneNumberUpdated(newPhoneNumber))"
+                                               CountryCodeChanged="@(async (data) => await OnCountryCodeUpdated(data.countryCodeIso, data.phoneCode))"
+                                               Countries="@countries" />
+
+                            <!-- Phone input -->
+                            <input type="tel" class="cs-input cs-input--phone" inputmode="tel" placeholder="###-###-####" @bind="searchPhoneNumber" maxlength="10" />
+                        </div>
+                    </div>
+
+                    <!-- ZIP -->
+                    <div class="cs-field cs-field--zip">
+                        <label class="cs-label">ZIP/postal code</label>
+                        <input type="text" class="cs-input cs-input--zip" inputmode="numeric" placeholder="######" @bind="searchZipCode" maxlength="5" />
+                    </div>
+
+                    <!-- DOB -->
+                    <div class="cs-field cs-field--dob">
+                        <label class="cs-label">Date of birth</label>
+                        <InputDate style="width:220px" id="searchDateOfBirth"
+                                   @bind-Value="SearchDateOfBirthInput"
+                                   class="form-control" />
+                    </div>
                 </div>
 
-                <div class="cs-field">
-                    <label class="cs-label cs-label--muted">Connected TV ID</label>
-                    <input class="cs-input cs-input--ctv" placeholder="##############" aria-label="Connected TV ID" />
+
+                <!-- Row: MAID / CTV -->
+                <div class="cs-row cs-row--two">
+                    <div class="cs-field">
+                        <label class="cs-label cs-label--muted">Mobile advertising ID (MAID)</label>
+                        <input class="cs-input cs-input--maid" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" aria-label="Mobile advertising ID" @bind="searchMaid" maxlength="36" />
+                    </div>
+
+                    <div class="cs-field">
+                        <label class="cs-label cs-label--muted">Connected TV ID</label>
+                        <input class="cs-input cs-input--ctv" placeholder="##############" aria-label="Connected TV ID" @bind="searchTvid" maxlength="36" />
+                    </div>
                 </div>
-            </div>
 
-            <!-- Row: VIN -->
-            <div class="cs-row">
-                <div class="cs-field cs-field--vin">
-                    <label class="cs-label cs-label--muted">Vehicle identification number (VIN)</label>
-                    <input class="cs-input cs-input--vin" placeholder="###############" aria-label="Vehicle identification number" />
+                <!-- Row: VIN -->
+                <div class="cs-row">
+                    <div class="cs-field cs-field--vin">
+                        <label class="cs-label cs-label--muted">Vehicle identification number (VIN)</label>
+                        <input class="cs-input cs-input--vin" placeholder="###############" aria-label="Vehicle identification number" @bind="searchVin" maxlength="17" />
+                    </div>
                 </div>
-            </div>
 
-            <!-- Actions -->
-            <div class="cs-actions">
-                <button type="button" class="cs-btn cs-btn--search">
-                    <span class="cs-btn-search-text">Search</span>
-                </button>
-                <button type="button" class="cs-btn cs-btn--clear">
-                    <span class="cs-btn-clear-text">Clear</span>
-                </button>
-            </div>
-        </section>
-        <!-- =========================
-             List of consumers
-        ========================= -->
-        <section class="cs-results">
-
-            <!-- Header row -->
-            <div class="cs-results-header">
-                <h2 class="cs-results-title">List of consumers</h2>
-            </div>
-
-            <!-- Separate row for toggle -->
-            <div class="cs-flagged-row">
-                <div class="cs-flagged">
-                    <button type="button"
-                            class="cs-toggle @(flaggedOnly ? "on" : "off")"
-                            aria-pressed="@(flaggedOnly ? "true" : "false")"
-                            aria-label="Flagged toggle"
-                            @onclick="() => flaggedOnly = !flaggedOnly">
-                        <span class="knob"></span>
-                    </button>
-                    <span class="cs-flagged-label">Flagged</span>
-                </div>
-            </div>
-
-            <!-- Table card + scrollable viewport -->
-            <div class="table-card">
-                <div class="table-wrap">
-                    <table class="cs-table" role="table" aria-label="Consumers">
-                        <colgroup>
-                            <col style="width:151px" />   @* DROP ID *@
-                            <col style="width:236px" />   @* Last request date *@
-                            <col style="width:180px" />   @* First name *@
-                            <col style="width:180px" />   @* Last name *@
-                            <col style="width:223px" />   @* Email address *@
-                            <col style="width:198px" />   @* Phone number *@
-                            <col style="width:212px" />   @* ZIP/Postal code *@
-                            <col style="width:177px" />   @* Date of birth *@
-                            <col style="width:414px" />   @* MAID *@
-                            <col style="width:228px" />   @* Connected TV ID *@
-                            <col style="width:228px" />   @* VIN *@
-                        </colgroup>
-
-                        <thead>
-                            <tr>
-                                <th class="th th--dropid">
-                                    <span>DROP ID</span>
-                                    <img class="sort-both" src="/Images/icons/sort-both.svg" alt="" />
-                                </th>
-                                <th class="th">
-                                    <span>Last request date</span>
-                                    <img class="sort-both" src="/Images/icons/sort-both-light.svg" alt="" />
-                                </th>
-                                <th class="th">
-                                    <span>First name</span>
-                                    <img class="sort-both" src="/Images/icons/sort-both-light.svg" alt="" />
-                                </th>
-                                <th class="th">
-                                    <span>Last name</span>
-                                    <img class="sort-both" src="/Images/icons/sort-both-light.svg" alt="" />
-                                </th>
-                                <th class="th">
-                                    <span>Email address</span>
-                                </th>
-                                <th class="th">
-                                    <span>Phone number</span>
-                                </th>
-                                <th class="th">
-                                    <span>ZIP/Postal code</span>
-                                    <img class="sort-both" src="/Images/icons/sort-both-light.svg" alt="" />
-                                </th>
-                                <th class="th">
-                                    <span>Date of birth</span>
-                                </th>
-                                <th class="th">
-                                    <span>Mobile Advertising ID (MAID)</span>
-                                </th>
-                                <th class="th">
-                                    <span>Connected TV ID</span>
-                                </th>
-                                <th class="th">
-                                    <span>VIN</span>
-                                </th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            @foreach (var row in GetDisplayData())
-                            {
-                                <tr>
-                                    <td><a href="javascript:void(0)" class="drop-link">@row.DropId</a></td>
-                                    <td>@row.LastRequestDate</td>
-                                    <td>@row.FirstName</td>
-                                    <td>@row.LastName</td>
-                                    <td>@row.Email</td>
-                                    <td>@row.Phone</td>
-                                    <td>@row.Zip</td>
-                                    <td>@row.Dob</td>
-                                    <td>@row.Maid</td>
-                                    <td>@row.CtvId</td>
-                                    <td>@row.Vin</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-                <!-- Pagination -->
-                @if (GetDisplayData() != null && GetDisplayData().Any())
+                <!-- Validation Message -->
+                @if (showValidationMessage)
                 {
-                    <div class="pagination-container">
-                        <nav aria-label="Consumers pages">
-                            <ul class="pagination">
-                                <li class="page-item @(currentPage == 1 ? "disabled" : "")">
-                                    <button class="page-link prev"
-                                            @onclick="() => ChangePage(currentPage - 1)"
-                                            disabled="@(currentPage == 1)">
-                                        <span>&lt; Previous</span>
-                                    </button>
-                                </li>
-
-                                @* Sequential numbers 1..N (show a compact window then last 99) *@
-                                @{
-                                    // Always show 1..5 and the last page (e.g., 99). No “random” numbers.
-                                    var last = totalPages; // expected 99 from your spec
-                                    var windowEnd = Math.Min(5, last);
-                                }
-                                @for (int i = 1; i <= windowEnd; i++)
-                                {
-                                    <li class="page-item @(i == currentPage ? "active" : "")">
-                                        <button class="page-link num"
-                                                @onclick="() => ChangePage(i)">
-                                            @i
-                                        </button>
-                                    </li>
-                                }
-
-                                @if (last > windowEnd)
-                                {
-                                    <li class="page-ellipsis">…</li>
-                                    <li class="page-item @(last == currentPage ? "active" : "")">
-                                        <button class="page-link num"
-                                                @onclick="() => ChangePage(last)">
-                                            @last
-                                        </button>
-                                    </li>
-                                }
-
-                                <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
-                                    <button class="page-link next"
-                                            @onclick="() => ChangePage(currentPage + 1)"
-                                            disabled="@(currentPage == totalPages)">
-                                        <span>Next &gt;</span>
-                                    </button>
-                                </li>
-                            </ul>
-                        </nav>
+                    <div class="text-danger small mt-2">
+                        @validationMessage
                     </div>
                 }
-            </div>
-        </section>
-    </div>
+
+                <!-- Actions -->
+                <div class="cs-actions">
+                    <button type="button" class="cs-btn cs-btn--search" @onclick="PerformSearch">
+                        <span class="cs-btn-search-text">Search</span>
+                    </button>
+                    <button type="button" class="cs-btn cs-btn--clear" @onclick="ClearSearch">
+                        <span class="cs-btn-clear-text">Clear</span>
+                    </button>
+                </div>
+            </section>
+            <!-- =========================
+                 List of consumers
+            ========================= -->
+            <section class="cs-results">
+
+                <!-- Header row -->
+                <div class="cs-results-header">
+                    <h2 class="cs-results-title">List of consumers</h2>
+                </div>
+
+                <!-- Separate row for toggle -->
+                <div class="cs-flagged-row">
+                    <div class="cs-flagged">
+                        <button type="button"
+                                class="cs-toggle @(flaggedOnly ? "on" : "off")"
+                                aria-pressed="@(flaggedOnly ? "true" : "false")"
+                                aria-label="Flagged toggle"
+                                @onclick="() => flaggedOnly = !flaggedOnly">
+                            <span class="knob"></span>
+                        </button>
+                        <span class="cs-flagged-label">Flagged</span>
+                    </div>
+                </div>
+
+                <!-- Table card + scrollable viewport -->
+                <div class="table-card">
+                    <div class="table-wrap">
+                        <table class="cs-table" role="table" aria-label="Consumers">
+                            <colgroup>
+                                <col style="width:151px" />   @* DROP ID *@
+                                <col style="width:236px" />   @* Last request date *@
+                                <col style="width:180px" />   @* First name *@
+                                <col style="width:180px" />   @* Last name *@
+                                <col style="width:223px" />   @* Email address *@
+                                <col style="width:198px" />   @* Phone number *@
+                                <col style="width:212px" />   @* ZIP/Postal code *@
+                                <col style="width:177px" />   @* Date of birth *@
+                                <col style="width:414px" />   @* MAID *@
+                                <col style="width:228px" />   @* Connected TV ID *@
+                                <col style="width:228px" />   @* VIN *@
+                            </colgroup>
+
+                            <thead>
+                                <tr>
+                                    <th class="th th--dropid">
+                                        <span>DROP ID</span>
+                                        <img class="sort-both" src="/Images/icons/sort-both.svg" alt="" />
+                                    </th>
+                                    <th class="th">
+                                        <span>Last request date</span>
+                                        <img class="sort-both" src="/Images/icons/
+-both-light.svg" alt="" />
+                                    </th>
+                                    <th class="th">
+                                        <span>First name</span>
+                                        <img class="sort-both" src="/Images/icons/sort-both-light.svg" alt="" />
+                                    </th>
+                                    <th class="th">
+                                        <span>Last name</span>
+                                        <img class="sort-both" src="/Images/icons/sort-both-light.svg" alt="" />
+                                    </th>
+                                    <th class="th">
+                                        <span>Email address</span>
+                                    </th>
+                                    <th class="th">
+                                        <span>Phone number</span>
+                                    </th>
+                                    <th class="th">
+                                        <span>ZIP/Postal code</span>
+                                        <img class="sort-both" src="/Images/icons/sort-both-light.svg" alt="" />
+                                    </th>
+                                    <th class="th">
+                                        <span>Date of birth</span>
+                                    </th>
+                                    <th class="th">
+                                        <span>Mobile Advertising ID (MAID)</span>
+                                    </th>
+                                    <th class="th">
+                                        <span>Connected TV ID</span>
+                                    </th>
+                                    <th class="th">
+                                        <span>VIN</span>
+                                    </th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @if (searchResults != null && searchResults.Any())
+                                {
+                                    @foreach (var row in searchResults)
+                                    {
+                                        <tr>
+                                            <td><a href="javascript:void(0)" class="drop-link">@row.DropId</a></td>
+                                            <td>@row.LastRequestDate</td>
+                                            <td>@row.FirstName</td>
+                                            <td>@row.LastName</td>
+                                            <td>@row.Email</td>
+                                            <td>@row.Phone</td>
+                                            <td>@row.Zip</td>
+                                            <td>@row.Dob</td>
+                                            <td>@row.Maid</td>
+                                            <td>@row.CtvId</td>
+                                            <td>@row.Vin</td>
+                                        </tr>
+                                    }
+                                }
+                                else if (searchPerformed && (searchResults == null || !searchResults.Any()))
+                                {
+                                    <tr>
+                                        <td colspan="11" style="text-align: center; padding: 20px;">
+                                            No consumers found matching your search criteria.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Pagination -->
+                    @if (searchResults != null && searchResults.Any())
+                    {
+                        <div class="pagination-container">
+                            <nav aria-label="Consumers pages">
+                                <ul class="pagination">
+                                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                                        <button class="page-link prev"
+                                                @onclick="() => ChangePage(currentPage - 1)"
+                                                disabled="@(currentPage == 1)">
+                                            <span>&lt; Previous</span>
+                                        </button>
+                                    </li>
+
+                                    @* Sequential numbers 1..N (show a compact window then last 99) *@
+                                    @{
+                                        // Always show 1..5 and the last page (e.g., 99). No “random” numbers.
+                                        var last = totalPages; // expected 99 from your spec
+                                        var windowEnd = Math.Min(5, last);
+                                    }
+                                    @for (int i = 1; i <= windowEnd; i++)
+                                    {
+                                        <li class="page-item @(i == currentPage ? "active" : "")">
+                                            <button class="page-link num"
+                                                    @onclick="() => ChangePage(i)">
+                                                @i
+                                            </button>
+                                        </li>
+                                    }
+
+                                    @if (last > windowEnd)
+                                    {
+                                        <li class="page-ellipsis">…</li>
+                                        <li class="page-item @(last == currentPage ? "active" : "")">
+                                            <button class="page-link num"
+                                                    @onclick="() => ChangePage(last)">
+                                                @last
+                                            </button>
+                                        </li>
+                                    }
+
+                                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                                        <button class="page-link next"
+                                                @onclick="() => ChangePage(currentPage + 1)"
+                                                disabled="@(currentPage == totalPages)">
+                                            <span>Next &gt;</span>
+                                        </button>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    }
+                </div>
+            </section>
+        </div>
     </div>
 
     <div class="drop-data">
@@ -380,6 +391,7 @@
 </div>
 
 @code {
+    // Overview metrics
     private int consumerActiveTicketsCount = 0;
     private int residencyReviewCount = 0;
     private int profileIssuesCount = 0;
@@ -392,32 +404,69 @@
     private int totalConsumersCount = 0;
     private bool hasRendered = false;
 
+    // Rating metrics
     private int rating1Count = 0;
     private int rating2Count = 0;
     private int rating3Count = 0;
     private int rating4Count = 0;
     private int rating5Count = 0;
 
-    bool flaggedOnly = false;
+    // Search form fields
+    private string searchDropId = string.Empty;
+    private string searchEmail = string.Empty;
+    private string searchFirstName = string.Empty;
+    private string searchLastName = string.Empty;
+    private string searchPhoneNumber = string.Empty;
+    private string searchZipCode = string.Empty;
+    private DateTime? _searchDateOfBirthInput;
+    private string searchMaid = string.Empty;
+    private string searchTvid = string.Empty;
+    private string searchVin = string.Empty;
 
-    int currentPage = 5;     // example
-    int totalPages = 99;    // your spec
-    IEnumerable<dynamic> GetDisplayData() => Enumerable.Range(1, 20)
-       .Select(i => new
-       {
-           DropId = "1234-5678",
-           LastRequestDate = "03/14/2026",
-           FirstName = "J####e",
-           LastName = "D##e",
-           Email = "e####@e#######.##m",
-           Phone = "+1 5##-##4-##3",
-           Zip = "9##0",
-           Dob = "#2/##/##5",
-           Maid = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-           CtvId = "#############",
-           Vin = "##1######2## #3"
-       });
+    // Date of birth input property for date picker
+    public DateTime? SearchDateOfBirthInput
+    {
+        get => _searchDateOfBirthInput;
+        set
+        {
+            _searchDateOfBirthInput = value;
+        }
+    }
+
+    // Phone country selection
+    private string selectedCountryCodeIso = "US";
+    private int selectedPhoneCode = 1;
+    private List<CountryListDto> countries = new List<CountryListDto>();
+
+    // Validation
+    private bool showValidationMessage = false;
+    private string validationMessage = string.Empty;
+
+    // Search results
+    private List<ConsumerSearchResultRow> searchResults = new List<ConsumerSearchResultRow>();
+    private bool searchPerformed = false;
+
+    // Pagination
+    bool flaggedOnly = false;
+    int currentPage = 1;
+    int totalPages = 1;
     void ChangePage(int p) { if (p >= 1 && p <= totalPages) currentPage = p; }
+
+    // Consumer search result row class
+    public class ConsumerSearchResultRow
+    {
+        public string DropId { get; set; } = string.Empty;
+        public string LastRequestDate { get; set; } = string.Empty;
+        public string FirstName { get; set; } = string.Empty;
+        public string LastName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Phone { get; set; } = string.Empty;
+        public string Zip { get; set; } = string.Empty;
+        public string Dob { get; set; } = string.Empty;
+        public string Maid { get; set; } = string.Empty;
+        public string CtvId { get; set; } = string.Empty;
+        public string Vin { get; set; } = string.Empty;
+    }
 
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -426,7 +475,43 @@
         {
             hasRendered = true;
             await LoadConsumerData();
+            await LoadCountryList();
         }
+    }
+
+    private async Task LoadCountryList()
+    {
+        try
+        {
+            countries = await DropAdminApiCaller.GetCountryListAsync();
+
+            // Set default to US
+            var usCountry = countries.FirstOrDefault(c => c.iso == "US");
+            if (usCountry != null)
+            {
+                selectedCountryCodeIso = usCountry.iso;
+                selectedPhoneCode = usCountry.phonecode;
+            }
+
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading country list: {ex.Message}");
+        }
+    }
+
+    private void OnPhoneNumberUpdated(string newPhoneNumber)
+    {
+        searchPhoneNumber = newPhoneNumber;
+        StateHasChanged();
+    }
+
+    private async Task OnCountryCodeUpdated(string newCountryCodeIso, int newPhoneCode)
+    {
+        selectedCountryCodeIso = newCountryCodeIso;
+        selectedPhoneCode = newPhoneCode;
+        StateHasChanged();
     }
 
     private async Task LoadConsumerData()
@@ -590,6 +675,297 @@
             _ => 0
         };
     }
+
+    private async Task PerformSearch()
+    {
+        // Reset validation
+        showValidationMessage = false;
+        validationMessage = string.Empty;
+
+        // Check if at least one field is filled
+        if (IsSearchEmpty())
+        {
+            showValidationMessage = true;
+            validationMessage = "Please enter at least one search field to find consumers.";
+            StateHasChanged();
+            return;
+        }
+
+        try
+        {
+            SpinnerService.Show();
+            searchPerformed = true;
+            searchResults.Clear();
+
+            // Get all consumers from the API
+            var consumerStats = await DropAdminApiCaller.GetConsumerStatisticsAsync();
+            if (consumerStats == null || consumerStats.Items == null || !consumerStats.Items.Any())
+            {
+                StateHasChanged();
+                return;
+            }
+
+            // Hash search inputs for comparison
+            var hashedSearchData = HashSearchInputs();
+
+            // Filter and flatten results
+            var matchedConsumers = consumerStats.Items
+                .Where(consumer => DoesConsumerMatch(consumer, hashedSearchData))
+                .ToList();
+
+            // Flatten results - one row per field value
+            foreach (var consumer in matchedConsumers)
+            {
+                var flattenedRows = FlattenConsumerData(consumer);
+                searchResults.AddRange(flattenedRows);
+            }
+
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error performing search: {ex.Message}");
+            showValidationMessage = true;
+            validationMessage = "An error occurred while searching. Please try again.";
+            StateHasChanged();
+        }
+        finally
+        {
+            SpinnerService.Hide();
+        }
+    }
+
+    private bool IsSearchEmpty()
+    {
+        return string.IsNullOrWhiteSpace(searchDropId) &&
+               string.IsNullOrWhiteSpace(searchEmail) &&
+               string.IsNullOrWhiteSpace(searchFirstName) &&
+               string.IsNullOrWhiteSpace(searchLastName) &&
+               string.IsNullOrWhiteSpace(searchPhoneNumber) &&
+               string.IsNullOrWhiteSpace(searchZipCode) &&
+               SearchDateOfBirthInput == null &&
+               string.IsNullOrWhiteSpace(searchMaid) &&
+               string.IsNullOrWhiteSpace(searchTvid) &&
+               string.IsNullOrWhiteSpace(searchVin);
+    }
+
+    private SearchHashedData HashSearchInputs()
+    {
+        var hashedData = new SearchHashedData();
+
+        // Hash each non-empty field
+        if (!string.IsNullOrWhiteSpace(searchFirstName))
+            hashedData.FirstName = PartialHashService.ComputePartialHash(searchFirstName.Trim());
+
+        if (!string.IsNullOrWhiteSpace(searchLastName))
+            hashedData.LastName = PartialHashService.ComputePartialHash(searchLastName.Trim());
+
+        if (!string.IsNullOrWhiteSpace(searchEmail))
+            hashedData.Email = PartialHashService.ComputePartialHash(searchEmail.Trim());
+
+        if (!string.IsNullOrWhiteSpace(searchPhoneNumber))
+        {
+            var fullPhone = $"+{selectedPhoneCode}{searchPhoneNumber.Trim()}";
+            hashedData.Phone = PartialHashService.ComputePartialHash(fullPhone);
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchZipCode))
+            hashedData.ZipCode = PartialHashService.ComputePartialHash(searchZipCode.Trim());
+
+        if (SearchDateOfBirthInput.HasValue)
+        {
+            var dob = SearchDateOfBirthInput.Value.ToString("MM/dd/yyyy");
+            hashedData.DateOfBirth = PartialHashService.ComputePartialHash(dob);
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchMaid))
+            hashedData.Maid = PartialHashService.ComputePartialHash(searchMaid.Trim());
+
+        if (!string.IsNullOrWhiteSpace(searchTvid))
+            hashedData.Tvid = PartialHashService.ComputePartialHash(searchTvid.Trim());
+
+        if (!string.IsNullOrWhiteSpace(searchVin))
+            hashedData.Vin = PartialHashService.ComputePartialHash(searchVin.Trim());
+
+        hashedData.DropId = searchDropId?.Trim();
+
+        return hashedData;
+    }
+
+    private bool DoesConsumerMatch(ConsumerReadDto consumer, SearchHashedData hashedSearch)
+    {
+        // OR logic - match ANY field entered
+        bool matches = false;
+
+        // Check DROP ID (exact match, not hashed)
+        if (!string.IsNullOrWhiteSpace(hashedSearch.DropId))
+        {
+            matches |= consumer.DropRequests?.Any(dr => dr.Id.ToString().Contains(hashedSearch.DropId, StringComparison.OrdinalIgnoreCase)) == true;
+        }
+
+        // Check names (partial hash match)
+        if (!string.IsNullOrWhiteSpace(hashedSearch.FirstName))
+        {
+            matches |= consumer.Names?.Any(n => n.FirstName?.Contains(hashedSearch.FirstName) == true) == true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(hashedSearch.LastName))
+        {
+            matches |= consumer.Names?.Any(n => n.LastName?.Contains(hashedSearch.LastName) == true) == true;
+        }
+
+        // Check emails
+        if (!string.IsNullOrWhiteSpace(hashedSearch.Email))
+        {
+            matches |= consumer.Emails?.Any(e => e.Email?.Contains(hashedSearch.Email) == true) == true;
+        }
+
+        // Check phones
+        if (!string.IsNullOrWhiteSpace(hashedSearch.Phone))
+        {
+            matches |= consumer.Phones?.Any(p => p.PhoneNumber?.Contains(hashedSearch.Phone) == true) == true;
+        }
+
+        // Check zip codes
+        if (!string.IsNullOrWhiteSpace(hashedSearch.ZipCode))
+        {
+            matches |= consumer.ZipCodes?.Any(z => z.ZipCode?.Contains(hashedSearch.ZipCode) == true) == true;
+        }
+
+        // Check date of birth
+        if (!string.IsNullOrWhiteSpace(hashedSearch.DateOfBirth))
+        {
+            matches |= consumer.DateOfBirth?.Contains(hashedSearch.DateOfBirth) == true;
+        }
+
+        // Check MAIDs
+        if (!string.IsNullOrWhiteSpace(hashedSearch.Maid))
+        {
+            matches |= consumer.MAIDs?.Any(m => m.MAID?.Contains(hashedSearch.Maid) == true) == true;
+        }
+
+        // Check TVIDs
+        if (!string.IsNullOrWhiteSpace(hashedSearch.Tvid))
+        {
+            matches |= consumer.TVIDs?.Any(t => t.TVID?.Contains(hashedSearch.Tvid) == true) == true;
+        }
+
+        // Check VINs
+        if (!string.IsNullOrWhiteSpace(hashedSearch.Vin))
+        {
+            matches |= consumer.VINs?.Any(v => v.VIN?.Contains(hashedSearch.Vin) == true) == true;
+        }
+
+        return matches;
+    }
+
+    private List<ConsumerSearchResultRow> FlattenConsumerData(ConsumerReadDto consumer)
+    {
+        var rows = new List<ConsumerSearchResultRow>();
+
+        // Get most recent drop request
+        var mostRecentDropRequest = consumer.DropRequests?.OrderByDescending(dr => dr.CreatedAt).FirstOrDefault();
+        var dropId = mostRecentDropRequest?.Id.ToString() ?? "N/A";
+        var lastRequestDate = mostRecentDropRequest?.CreatedAt.ToString("MM/dd/yyyy") ?? consumer.CreatedAt.ToString("MM/dd/yyyy");
+
+        // Get all field collections
+        var names = consumer.Names?.Where(n => !string.IsNullOrWhiteSpace(n.FirstName) || !string.IsNullOrWhiteSpace(n.LastName)).ToList() ?? new List<ConsumerNameDto>();
+        var emails = consumer.Emails?.Where(e => !string.IsNullOrWhiteSpace(e.Email)).ToList() ?? new List<ConsumerEmailDto>();
+        var phones = consumer.Phones?.Where(p => !string.IsNullOrWhiteSpace(p.PhoneNumber)).ToList() ?? new List<ConsumerPhoneDto>();
+        var zips = consumer.ZipCodes?.Where(z => !string.IsNullOrWhiteSpace(z.ZipCode)).ToList() ?? new List<ConsumerZipCodeDto>();
+        var maids = consumer.MAIDs?.Where(m => !string.IsNullOrWhiteSpace(m.MAID)).ToList() ?? new List<ConsumerMAIDDto>();
+        var tvids = consumer.TVIDs?.Where(t => !string.IsNullOrWhiteSpace(t.TVID)).ToList() ?? new List<ConsumerTVIDDto>();
+        var vins = consumer.VINs?.Where(v => !string.IsNullOrWhiteSpace(v.VIN)).ToList() ?? new List<ConsumerVINDto>();
+
+        // Calculate total rows needed (max of all field counts)
+        var maxRows = Math.Max(names.Count, Math.Max(emails.Count, Math.Max(phones.Count,
+                      Math.Max(zips.Count, Math.Max(maids.Count, Math.Max(tvids.Count, vins.Count))))));
+
+        // If no fields have data, create at least one row
+        if (maxRows == 0)
+            maxRows = 1;
+
+        // Create rows
+        for (int i = 0; i < maxRows; i++)
+        {
+            // Get filtered name parts
+            string firstName = string.Empty;
+            string lastName = string.Empty;
+            if (i < names.Count)
+            {
+                var filteredName = names[i].GetFilteredNameValue();
+                var nameParts = filteredName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                if (nameParts.Length > 0)
+                {
+                    firstName = nameParts[0];
+                    if (nameParts.Length > 1)
+                    {
+                        lastName = nameParts[1];
+                    }
+                }
+            }
+
+            var row = new ConsumerSearchResultRow
+                {
+                    DropId = dropId,
+                    LastRequestDate = lastRequestDate,
+                    FirstName = firstName,
+                    LastName = lastName,
+                    Email = i < emails.Count ? emails[i].GetFilteredEmailValue() : string.Empty,
+                    Phone = i < phones.Count ? phones[i].GetFilteredPhoneValue() : string.Empty,
+                    Zip = i < zips.Count ? zips[i].GetFilteredZipCodeValue() : string.Empty,
+                    Dob = DateOfBirthExtensions.GetFilteredDateValue(consumer.DateOfBirth),
+                    Maid = i < maids.Count ? maids[i].GetFilteredMAIDValue() : string.Empty,
+                    CtvId = i < tvids.Count ? tvids[i].GetFilteredTVIDValue() : string.Empty,
+                    Vin = i < vins.Count ? vins[i].GetFilteredVINValue() : string.Empty
+                };
+
+            rows.Add(row);
+        }
+
+        return rows;
+    }
+
+    private void ClearSearch()
+    {
+        // Clear all search fields
+        searchDropId = string.Empty;
+        searchEmail = string.Empty;
+        searchFirstName = string.Empty;
+        searchLastName = string.Empty;
+        searchPhoneNumber = string.Empty;
+        searchZipCode = string.Empty;
+        SearchDateOfBirthInput = null;
+        searchMaid = string.Empty;
+        searchTvid = string.Empty;
+        searchVin = string.Empty;
+
+        // Reset validation
+        showValidationMessage = false;
+        validationMessage = string.Empty;
+
+        // Clear results
+        searchResults.Clear();
+        searchPerformed = false;
+
+        StateHasChanged();
+    }
+
+    // Helper class to store hashed search data
+    private class SearchHashedData
+    {
+        public string? DropId { get; set; }
+        public string? FirstName { get; set; }
+        public string? LastName { get; set; }
+        public string? Email { get; set; }
+        public string? Phone { get; set; }
+        public string? ZipCode { get; set; }
+        public string? DateOfBirth { get; set; }
+        public string? Maid { get; set; }
+        public string? Tvid { get; set; }
+        public string? Vin { get; set; }
+    }
+
     private string? ExtractReasonFromDescription(string? description)
     {
         if (string.IsNullOrEmpty(description))

@@ -125,7 +125,7 @@
 consumer search css
 /* ===== Page container (consumer search) ===== */
 .cs {
-    width: 996px;
+    width: 730px;
     min-height: 913px;
     padding: 16px;
     background: #FFFFFF;
@@ -134,7 +134,7 @@ consumer search css
 
 /* ===== Heading & icon ===== */
 .cs-header {
-    width: 964px;
+    width: 730px;
     height: 51px;
     display: flex;
     align-items: center;
@@ -159,7 +159,7 @@ consumer search css
 
 /* ===== Search Area panel ===== */
 .cs-panel {
-    width: 964px;
+    width: 730px;
     min-height: 710px;
     padding: 16px;
     border: 1px solid #D4D4D7;
@@ -176,7 +176,7 @@ consumer search css
 
 /* All input fields area baseline (gap 32 by default) */
 .cs-row {
-    width: 932px;
+    width: 725px;
     display: flex;
     align-items: flex-start;
     gap: 32px;
@@ -205,11 +205,11 @@ consumer search css
 
 /* 2 & 3 column sizing based on 932px row width */
 .cs-row--two > .cs-field {
-    flex: 0 0 calc((932px - 32px) / 2);
+    flex: 0 0 calc((725px - 32px) / 2);
 }
 
 .cs-row--three > .cs-field {
-    flex: 0 0 calc((932px - 2*32px) / 3);
+    flex: 0 0 calc((725px - 2*32px) / 3);
 }
 
 /* Field block */
@@ -238,7 +238,7 @@ consumer search css
 
 /* Generic input style */
 .cs-input {
-    width: 392px;
+    width: 295px;
     height: 48px;
     padding: 8px 16px;
     border-width: 1px;
@@ -386,7 +386,7 @@ consumer search css
 }
 
 .cs-input--ctv {
-    width: 326px;
+    width: 240px;
     height: 48px;
 }
 
@@ -503,17 +503,17 @@ consumer search css
    List of consumers
 ========================= */
 .cs-results {
-    width: 964px; /* per your block width */
+    width: 735px; /* per your block width */
     opacity: 1;
     margin-top: 24px;
-    max-width: 964px;
+    max-width: 735px;
     margin-left: 0;
     margin-right: 0;
     box-sizing: border-box;
 }
 
 .cs-results-header {
-    width: 964px;
+    width: 735px;
     height: 44px; /* header strip height */
     display: flex;
     align-items: center;
@@ -604,7 +604,7 @@ consumer search css
     background: #fff;
     margin-top: 12px;
     overflow: hidden;
-    width: 964px;
+    width: 735px;
     max-width: 964px;
     margin-left: 0;
     margin-right: 0;
@@ -672,10 +672,6 @@ consumer search css
     .cs-table thead {
         scrollbar-width: none;
     }
-
-
-
-
         .cs-table thead th.th--dropid {
             width: 151px;
         }

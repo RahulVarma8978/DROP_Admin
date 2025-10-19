@@ -32,6 +32,8 @@ namespace CPPA.SharedKernel.DTOs.Consumers
 
         public List<DropRequestCreateDto> DropRequests { get; set; } = new();
 
+        public List<DropRequestReadDto> DropRequestRead { get; set; } = new();
+
         public bool AuthorizedAgent { get; set; } = false;
 
         public void AddName()
