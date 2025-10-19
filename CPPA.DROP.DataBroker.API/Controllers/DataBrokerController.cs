@@ -299,12 +299,6 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 dataBrokerBeforeUpdate.SecondaryFirstName = dataBrokerDto.SecondaryFirstName;
                 dataBrokerBeforeUpdate.SecondaryLastName = dataBrokerDto.SecondaryLastName;
                 dataBrokerBeforeUpdate.LookUpTypeId = null;
-                dataBrokerBeforeUpdate.AdditionalInformations = dataBrokerDto.AdditionalInformations;
-                dataBrokerBeforeUpdate.PaymentMethod = dataBrokerDto.PaymentMethod;
-                dataBrokerBeforeUpdate.JobTitle = dataBrokerDto.JobTitle;
-                dataBrokerBeforeUpdate.FNName = dataBrokerDto.FNName;
-                dataBrokerBeforeUpdate.SignDate = dataBrokerDto.SignDate;
-
 
                 var command = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerReadDto>(dataBrokerBeforeUpdate);
                 var response = await _mediator.Send(command, cancellationToken);

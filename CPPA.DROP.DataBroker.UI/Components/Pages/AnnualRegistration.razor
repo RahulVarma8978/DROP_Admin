@@ -289,7 +289,7 @@
                 isFormValid = requestInfo7.ValidateQuestions() ?? false;
                 break;
             case (int)AnnualRegistrationStepEnum.FinalSteps:
-                isFormValid = finalSteps.ValidateQuestions() ?? false;
+                isFormValid = finalSteps.ValidateForm();
                 break;
         }
     }
