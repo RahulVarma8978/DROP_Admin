@@ -22,13 +22,28 @@
 
 .sidebar {
     background: var(--sidebar-gradient);
+
+    /* the parent element of class "page" is a flex box, this property will prevent the sidebar from shrinking */
+    flex-shrink: 0;
 }
 
 @media (max-width: 990.98px) {
     .sidebar {
         margin-top: 0px;
         z-index: 100;
-        background: var(--sidebar-gradient);
+
+        height: 56px;
+        width: 100%;
+
+        display: flex;
+        align-items: center;
+
+        padding-inline: 16px;
+    }
+
+    .navbar-toggler  {
+        margin-left: auto;
+        margin-right: 5px;
     }
 }
 
@@ -54,9 +69,6 @@
 .navbar-toggler {
     width: 22px;
     height: 18px;
-    position: absolute;
-    top: 0.5rem;
-    right: 1rem;
     background-image: url(/Images/NavMenu-Hamburger-Icon.svg);
     background-repeat: no-repeat; /* prevents the svg from repeating if the container's aspect ratio isn't exactly the same */
 }
@@ -82,6 +94,14 @@
 
 
 /* ------------------------------ Containers for all links (nav-scrollable), specific nav item (cppa-nav-item), and each individual nav link (nav-link) ----------------------------------------- */
+
+
+/* remove all styling from the ul element */
+.nav-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
 
 .cppa-nav-item ::deep .nav-link {
     color: #d7d7d7;
@@ -195,8 +215,6 @@
 
 
 .logo-container {
-    height: 48px;
-    width: 190px; /* Width adjusted +10px from the wireframe to fit both the image and the DROP text, since the image contains the vertical line as well */
     display: flex; /* flex allows for the image and DROP text to be side by side */
     cursor: pointer;
     text-decoration: none; /* Underlining not needed for the logo (using an anchor tag) */
@@ -217,6 +235,13 @@
     line-height: 58.8px;
 }
 
+@media (min-width: 991px) {
+    .logo-container {
+        height: 48px;
+        width: 190px; /* Width adjusted +10px from the wireframe to fit both the image and the DROP text, since the image contains the vertical line as well */
+    }
+}
+
 
 @media (max-width: 990.98px) {
     .image-container {
@@ -230,9 +255,6 @@
         line-height: 39px;
     }
 
-    .cppa-nav-item:first-of-type {
-        padding-top: 1rem;
-    }
 }
 
 

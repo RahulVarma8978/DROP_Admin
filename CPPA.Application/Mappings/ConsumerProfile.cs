@@ -27,8 +27,13 @@ namespace CPPA.Application.Consumers.Mappings
             CreateMap<DropRequestCreateDto, DropRequest>()
                 .ForMember(dest => dest.DropRequestStatusId, opt => opt.MapFrom(src => DropRequestStatusIds.PostedByConsumer));
 
-            CreateMap<ConsumerAgentDto, ConsumerAgent>();           
+            CreateMap<ConsumerAgentDto, ConsumerAgent>();
+            CreateMap<ConsumerActivityLogDto, ConsumerActivityLog>();
 
+            CreateMap<CountryListDto, CountryList>()
+                .ForMember(dest => dest.name, opt => opt.MapFrom(src => src.name))
+                .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.id))
+                .ForMember(dest => dest.phonecode, opt => opt.MapFrom(src => src.phonecode)).ReverseMap();
 
             CreateMap<ConsumerEmailDto, ConsumerEmail>()
                 .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email))

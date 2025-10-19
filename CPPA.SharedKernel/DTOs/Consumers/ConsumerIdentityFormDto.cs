@@ -129,6 +129,37 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         VIN
     }
 
+    public enum ConsumerActivityTypes
+    {
+        ConsumerEligible,
+        ViewDropStatus,
+        DropRequestCreate,
+        DropRequestModify,
+        DropRequestAmmend,
+        DatabrokerListChange,
+        DropRequestCancel,
+        DropConfirmationActivity
+    }
+
+    public enum ConsumerActivityLogs
+    {
+        Consumer_eligibility_verified,
+        Drop_request_cancelled_by_consumer,
+        Consumer_profile_modified,
+        Drop_request_created,
+        Drop_request_item_removed_from_profile,
+        Drop_profile_data_removed_completely,
+        Data_broker_selections_updated,
+        Drop_request_status_viewed,
+        Drop_updates_notification_enrolled,
+        Subscribed_to_the_CPPA_newsletter,
+        Drop_Confirmation_email_sent,
+        Drop_request_feedback_submitted,
+        Include_future_data_brokers_updated,
+        Drop_request_PDF_downloaded,
+        Drop_request_printed
+    }
+
     /// <summary>
     /// Interface for consumer fields to provide common functionality
     /// </summary>
@@ -222,13 +253,13 @@ namespace CPPA.SharedKernel.DTOs.Consumers
     {
         public static string GetValue(this ConsumerPhoneDto phone)
         {
-            return phone.PhoneNumber;
+            return phone.GetFullPhoneNumber();
         }
 
         public static string GetFilteredPhoneValue(this ConsumerPhoneDto phone)
         {
             return !string.IsNullOrEmpty(phone.PhoneNumber) && phone.PhoneNumber.Length > 1
-            ? $"{phone.PhoneNumber[0]}********{phone.PhoneNumber[^1]}"
+            ? $"+{phone.PhoneNumber[0]}********{phone.PhoneNumber[^1]}"
             : "*";
         }
 

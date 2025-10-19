@@ -76,6 +76,12 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
             .HasColumnType("rowversion")
             .ValueGeneratedOnAddOrUpdate();
 
+            builder.Property(x => x.AdditionalInformations);
+            builder.Property(x => x.FNName);
+            builder.Property(x => x.SignDate).HasColumnType("datetime");
+            builder.Property(x => x.JobTitle);
+            builder.Property(x => x.PaymentMethod).HasDefaultValue(false);
+
             // Relationships
             builder.HasOne(x => x.FinancialYear)
                 .WithMany(x => x.DataBrokers)
@@ -94,6 +100,11 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
                 .WithOne(x => x.DataBroker)
                 .HasForeignKey(x => x.DataBrokerId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasMany(x => x.DataBrokerKeyPreferences)
+            .WithOne(x => x.DataBroker)
+            .HasForeignKey(x => x.DataBrokerId)
+            .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasMany(x => x.DataBrokerQuestionAnswers)
                 .WithOne(x => x.DataBroker)

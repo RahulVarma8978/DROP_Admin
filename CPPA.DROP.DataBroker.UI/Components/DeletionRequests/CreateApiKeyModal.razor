@@ -1,0 +1,174 @@
+﻿@using Microsoft.JSInterop
+@inherits ComponentBase
+@inject AppState AppState
+@inject CPPA.DROP.DataBroker.UI.Services.DataBrokerApiClient Api
+@inject IJSRuntime JS
+
+@if (Open)
+{
+    <div class="drp-modal-backdrop" @onkeydown="HandleKeyDown" tabindex="-1">
+        <section class="drp-modal" role="dialog" aria-modal="true" aria-labelledby="create-key-title" @onclick:stopPropagation>
+            <header class="drp-modal-header">
+                <h2 id="create-key-title" class="drp-modal-title">Create API key</h2>
+                <button type="button" class="drp-close" aria-label="Close" @onclick="Close">×</button>
+            </header>
+
+            <div class="drp-modal-body">
+                <p class="drp-modal-intro">
+                    The API key provided must be kept secure to prevent unauthorized access and potential data breaches.
+                    It can only be shared with and used by authorized employees or agents for the purpose of complying with the law.
+                </p>
+                <p class="drp-modal-intro">
+                    If you believe that your <strong>API key has been compromised</strong>, you must request a new API key.
+                </p>
+
+                <p class="drp-modal-intro">Lists included in your API key:</p>
+                <ul class="drp-modal-intro">
+                    @foreach (var id in DisplayLists)
+                    {
+                        <li>@LabelFor(id)</li>
+                    }
+                </ul>
+
+                @if (CreatedKey is not null)
+                {
+                    <div class="drp-key-result">
+                        <div class="drp-key-row">
+                            <span class="drp-key-label">API key:</span>
+                            <span class="drp-key-value">@CreatedKey.ToUpper()</span>
+                            <button type="button"
+                                    class="drp-copy"
+                                    title="Copy API key"
+                                    aria-label="Copy API key"
+                                    @onclick="CopyKey">
+                                <img src="Images\copy-icon.svg" alt="" width="24" height="24" />
+                            </button>
+                        </div>
+
+                        <div class="drp-success-row" role="status" aria-live="polite">
+                            <img src="Images/success-icon.svg"
+                                 class="drp-success-icon-img"
+                                 alt=""
+                                 aria-hidden="true" />
+                            <span class="drp-success-text">API Key created successfully</span>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <footer class="drp-modal-footer">
+                @if (CreatedKey is null)
+                {
+                    <button class="btn btn-primary drp-btn-primary" type="button" @onclick="CreateKey" disabled="@Busy">
+                        @(Busy ? "Creating…" : "Create API key")
+                    </button>
+                    <button class="btn drp-btn-secondary" type="button" @onclick="Close">Cancel</button>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(ServerError))
+                {
+                    <div class="drp-error" role="alert">@ServerError</div>
+                }
+            </footer>
+        </section>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    /// Raised after a key is successfully created; argument is the new key string.
+    [Parameter] public EventCallback<string> OnCreated { get; set; }
+
+    // The lists to show inside the modal (guids of DataPreferenceCodeIds).
+    [Parameter] public IReadOnlyCollection<Guid>? IncludedLists { get; set; }
+
+    private string? CreatedKey;
+    private bool Busy;
+    private string? ServerError;
+
+    private static readonly (Guid Id, string Label)[] Items = new[]
+    {
+    (CPPA.Domain.Entities.CpaaAdmin.DataPreferenceCodeIds.Name,               "Name, date of birth, ZIP/postal code"),
+    (CPPA.Domain.Entities.CpaaAdmin.DataPreferenceCodeIds.Email,              "Email address"),
+    (CPPA.Domain.Entities.CpaaAdmin.DataPreferenceCodeIds.PhoneNumber,        "Phone number"),
+    (CPPA.Domain.Entities.CpaaAdmin.DataPreferenceCodeIds.MobileAdvertizingId,"Mobile advertising ID (MAID)"),
+    (CPPA.Domain.Entities.CpaaAdmin.DataPreferenceCodeIds.NameVin,            "Name, Vehicle Identification Number (VIN)"),
+    (CPPA.Domain.Entities.CpaaAdmin.DataPreferenceCodeIds.Tvid,               "Connected TV ID")
+  };
+
+    private IEnumerable<Guid> DisplayLists =>
+        (IncludedLists ?? Enumerable.Empty<Guid>())
+        .Where(id => Items.Any(i => i.Id == id))
+        .Select(id => id);
+
+    private static string LabelFor(Guid id) =>
+        Items.FirstOrDefault(i => i.Id == id).Label ?? id.ToString();
+
+    private async Task CreateKey()
+    {
+        if (Busy) return;
+        Busy = true; ServerError = null;
+
+        try
+        {
+            var dbUser = AppState.DataBrokerUser;
+            var db = dbUser?.Databroker;
+            if (dbUser is null || db is null)
+            {
+                ServerError = "Could not determine the current data broker.";
+                return;
+            }
+
+            // If there is an active key, pass its Id so the API will close it before creating a new one.
+            var currentKeyId = db.DataBrokerKeys?.FirstOrDefault()?.Id;
+
+            var payload = new CPPA.SharedKernel.DTOs.DataBrokers.DataBrokerKeyCreateDto
+            {
+                Id = currentKeyId,                 // null/empty = first key; otherwise API will close current and create new
+                DataBrokerId = dbUser.DatabrokerId
+            };
+
+            // Create and get back the new key Id
+            var newId = await Api.CreateNewApiKeyAsync(payload);
+
+            // Look up the key so we can show the value
+            var newKey = await Api.GetDataBrokerKeyAsync(newId);
+            CreatedKey = newKey?.BrokerKey ?? "(key created)";
+
+            // Refresh AppState.DataBrokerUser to reflect the new key
+            var fresh = await Api.GetDataBrokerUserAsync();
+            if (fresh is not null) AppState.DataBrokerUser = fresh;
+
+            if (OnCreated.HasDelegate)
+                await OnCreated.InvokeAsync(CreatedKey);
+        }
+        catch
+        {
+            ServerError = "Could not create an API key. Please try again.";
+        }
+        finally
+        {
+            Busy = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task CopyKey()
+    {
+        if (string.IsNullOrWhiteSpace(CreatedKey)) return;
+        try { await JS.InvokeVoidAsync("navigator.clipboard.writeText", CreatedKey); } catch { }
+    }
+
+
+    private async Task Close()
+    {
+        CreatedKey = null;
+        ServerError = null;
+        Busy = false;
+        await OpenChanged.InvokeAsync(false);
+    }
+
+    private Task HandleKeyDown(KeyboardEventArgs e) =>
+        e.Key == "Escape" ? Close() : Task.CompletedTask;
+}

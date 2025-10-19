@@ -154,35 +154,52 @@
             {
                 ConsumerGuid = formDto.ConsumerGuid,
                 Names = formDto.Names
-                                .Where(name => !string.IsNullOrWhiteSpace(name.FirstName) && !string.IsNullOrWhiteSpace(name.LastName))
-                                .ToList(),
+                                        .Where(name => !string.IsNullOrWhiteSpace(name.FirstName) && !string.IsNullOrWhiteSpace(name.LastName))
+                                        .ToList(),
 
                 DateOfBirth = formDto.DateOfBirth,
 
                 ZipCodes = formDto.ZipCodes
-                                .Where(zip => !string.IsNullOrWhiteSpace(zip.ZipCode))
-                                .ToList(),
+                                        .Where(zip => !string.IsNullOrWhiteSpace(zip.ZipCode))
+                                        .ToList(),
 
                 EmailAddresses = formDto.EmailAddresses
-                                .Where(email => !string.IsNullOrWhiteSpace(email.Email))
-                                .ToList(),
+                                        .Where(email => !string.IsNullOrWhiteSpace(email.Email))
+                                        .ToList(),
 
                 PhoneNumbers = formDto.PhoneNumbers
-                                .Where(phone => !string.IsNullOrWhiteSpace(phone.PhoneNumber))
-                                .ToList(),
+                                            .Where(phone => !string.IsNullOrWhiteSpace(phone.PhoneNumber))
+                                            .Select(phone => new ConsumerPhoneDto
+                                            {
+                                                Id = phone.Id,
+                                                PhoneNumber = phone.GetTrimmedFullPhoneNumber(), // Use full phone number (country code + local number)
+                                                PhoneCode = phone.PhoneCode,
+                                                CountryCode = phone.CountryCode,
+                                                ConsumerGuid = phone.ConsumerGuid,
+                                                DeletionStatusId = phone.DeletionStatusId,
+                                                DeletionStatus = phone.DeletionStatus,
+                                                IsVerified = phone.IsVerified,
+                                                VerifiedAt = phone.VerifiedAt,
+                                                IsVerifiedStatus = phone.IsVerifiedStatus,
+                                                isDuplicate = phone.isDuplicate,
+                                                DbId = phone.DbId,
+                                                ToDelete = phone.ToDelete,
+                                                TempId = phone.TempId
+                                            })
+                                            .ToList(),
 
                 DeviceIdentifiers = formDto.DeviceIdentifiers
-                                .Where(device => !string.IsNullOrWhiteSpace(device.DeviceIdentifier))
-                                .ToList(),
-                MAIDs = formDto.MAIDs
-                                    .Where(maid => !string.IsNullOrWhiteSpace(maid.MAID))
-                                    .ToList(),
-                VINs = formDto.VINs
-                                        .Where(vin => !string.IsNullOrWhiteSpace(vin.VIN))
+                                        .Where(device => !string.IsNullOrWhiteSpace(device.DeviceIdentifier))
                                         .ToList(),
-                TVIDs = formDto.TVIDs
-                                                .Where(tvid => !string.IsNullOrWhiteSpace(tvid.TVID))
+                MAIDs = formDto.MAIDs
+                                            .Where(maid => !string.IsNullOrWhiteSpace(maid.MAID))
+                                            .ToList(),
+                VINs = formDto.VINs
+                                                .Where(vin => !string.IsNullOrWhiteSpace(vin.VIN))
                                                 .ToList(),
+                TVIDs = formDto.TVIDs
+                                                        .Where(tvid => !string.IsNullOrWhiteSpace(tvid.TVID))
+                                                        .ToList(),
 
                 AuthorizedAgent = formDto.AuthorizedAgent
             };
@@ -226,20 +243,47 @@
                     };
 
                 await ConsumerApiClient.UpdateExcludedBrokersAsync(updateData);
+                var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
+                await ConsumerApiClient.LogConsumerActivityAsync(
+                    ConsumerActivityTypes.DatabrokerListChange.ToString(),
+                    ConsumerActivityLogs.Data_broker_selections_updated.ToString().Replace("_", " "),
+                    consumerGuid,
+                    requestId != Guid.Empty ? requestId : null
+                );
             }
 
             // Process pending IncludeFutureDB setting if it exists
-            if (SharedRequestService.PendingIncludeFutureDB.HasValue)
+            if (SharedRequestService.PendingIncludeFutureDB!=false)
             {
                 try
                 {
-                    var feedbackUpdate = new DropRequestFeedbackUpdateDto
-                        {
-                            Id = requestId,
-                            IncludeFutureDB = SharedRequestService.PendingIncludeFutureDB.Value
-                        };
+                    // Get the current IncludeFutureDB value to check if it changed
+                    var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
+                    if (consumerGuid.HasValue && consumerGuid.Value != Guid.Empty)
+                    {
+                        var response = await ConsumerApiClient.GetDropRequestByConsumerGuidAsync(consumerGuid.Value);
+                        bool? originalIncludeFutureDB = response.DropRequest?.IncludeFutureDB;
 
-                    await ConsumerApiClient.UpdateDropRequestFeedbackAsync(feedbackUpdate);
+                        var feedbackUpdate = new DropRequestFeedbackUpdateDto
+                            {
+                                Id = requestId,
+                                IncludeFutureDB = SharedRequestService.PendingIncludeFutureDB.Value
+                            };
+
+                        await ConsumerApiClient.UpdateDropRequestFeedbackAsync(feedbackUpdate);
+
+                        // Only log if the value actually changed
+                        if (originalIncludeFutureDB != SharedRequestService.PendingIncludeFutureDB.Value)
+                        {
+                            var includeFutureStatus = SharedRequestService.PendingIncludeFutureDB.Value;
+                            await ConsumerApiClient.LogConsumerActivityAsync(
+                                ConsumerActivityTypes.DatabrokerListChange.ToString(),
+                                $"{ConsumerActivityLogs.Include_future_data_brokers_updated.ToString().Replace("_", " ")}",
+                                consumerGuid,
+                                requestId != Guid.Empty ? requestId : null
+                            );
+                        }
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -317,17 +361,28 @@
 
     public bool CanInitiateVerification(string contact, bool isVerified)
         => !string.IsNullOrWhiteSpace(contact) && !isVerified && !isInfoBeingVerified;
-    
+
     public bool CanInitiateVerification(string contact, bool isVerified, bool hasValidationErrors)
         => !string.IsNullOrWhiteSpace(contact) && !isVerified && !isInfoBeingVerified && !hasValidationErrors;
 
     public async Task InitiateVerification(string channel, string contact)
     {
-        infoBeingVerified = contact;
+        // For phone verification, ensure we use the full phone number format
+        string contactToUse = contact;
+        if (channel == "phone" || channel == "voice")
+        {
+            var phoneTarget = FindTarget(channel, contact);
+            if (phoneTarget is ConsumerPhoneDto phone)
+            {
+                contactToUse = phone.GetFullPhoneNumber();
+            }
+        }
+
+        infoBeingVerified = contactToUse;
         isInfoBeingVerified = true;
         currentVerificationChannel = channel;
 
-        var target = FindTarget(channel, contact);
+        var target = FindTarget(channel, contactToUse);
         targetBeingVerified = target; // Store reference to the target object
 
         if (target is ConsumerEmailDto email)
@@ -341,7 +396,7 @@
 
         // Show consent modal first
         await consentModal!.SetChannel(channel);
-        await consentModal.SetContact(contact);
+        await consentModal.SetContact(contactToUse);
         await consentModal.ShowpopupAsync();
     }
 
@@ -353,8 +408,8 @@
         channel switch
         {
             "email" => Emails.FirstOrDefault(e => e.Email == contact),
-            "phone" => Phones.FirstOrDefault(p => p.PhoneNumber == contact),
-            "voice" => Phones.FirstOrDefault(p => p.PhoneNumber == contact),
+            "phone" => Phones.FirstOrDefault(p => p.PhoneNumber == contact || p.GetFullPhoneNumber() == contact),
+            "voice" => Phones.FirstOrDefault(p => p.PhoneNumber == contact || p.GetFullPhoneNumber() == contact),
             _ => null
         };
 

@@ -5,7 +5,7 @@
 
 @inject IServiceProvider ServiceProvider
 
-@if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.Textbox || Question.QuestionTypeId == DataBrokerQuestionTypeIds.Hyperlink)
+@if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.Textbox)
 {
     <TextQuestion Label="@Question.QuestionText" Value="FieldValue" IsRequired="@Question.IsRequired"
                   Placeholder="@(Question.QuestionTypeId == DataBrokerQuestionTypeIds.Hyperlink ? "Enter URL" : null)" 
@@ -31,10 +31,17 @@ else if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.RadioButton)
 {
     <RadioButtonQuestion Label="@Question.QuestionText" Value="FieldValue" IsRequired="@Question.IsRequired" ValueChanged="OnValueChanged" />
 }
-else
+else if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.Hyperlink)
 {
-    <div>@((MarkupString)Question.QuestionText)</div>
-}
+    <HyperlinksQuestion Label="@Question.QuestionText" Value="FieldValue" IsRequired="@Question.IsRequired"
+                  Placeholder="Enter URL"
+    ValueChanged="OnValueChanged" />
+} 
+else if(Question.QuestionTypeId == DataBrokerQuestionTypeIds.Label)
+{
+    <DisplayLabel Label="@Question.QuestionText" Value="FieldValue" IsRequired="@Question.IsRequired"
+                        ValueChanged="OnValueChanged" />
+} 
 
 @if (Question.QuestionTypeId != DataBrokerQuestionTypeIds.Label)
 {
@@ -51,7 +58,19 @@ else
 
     private object FieldValue
     {
-        get => Answers.TryGetValue(Question.PropertyName, out var value) ? value : GetDefaultValue();
+        //get => Answers.TryGetValue(Question.PropertyName, out var value) ? value : GetDefaultValue();
+        get
+        {
+            var key = Question.PropertyName;
+            Console.WriteLine(key);
+            if (Answers.TryGetValue(Question.PropertyName, out var value))
+            {
+                return value;
+            } else
+            {
+                return GetDefaultValue();
+            }
+        }
         set
         {
             Answers[Question.PropertyName] = value;
@@ -72,6 +91,10 @@ else
         else if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.Date)
         {
             return (DateTime?)null;
+        }
+        else if (Question.QuestionTypeId == DataBrokerQuestionTypeIds.Hyperlink)
+        {
+            return new List<HyperLinkTextbox>() { new HyperLinkTextbox() { } };
         }
         else
         {

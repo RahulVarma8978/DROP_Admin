@@ -46,6 +46,9 @@ namespace CPPA.Persistence.Contexts
         public DbSet<LookUpType> LookUpTypes { get; set; }
         public DbSet<Notes> Notes { get; set; }
         public DbSet<DatabrokerPayment> DatabrokerPayments { get; set; }
+
+        public DbSet<DatabrokerAdditionalInformation> DatabrokerAdditionalInformations { get; set; }
+
         public DbSet<CppaUser> CppaUsers { get; set; }
         public DbSet<DataDownload> DataDownloads { get; set; }
         public DbSet<Complaint> Complaints { get; set; }
@@ -54,6 +57,7 @@ namespace CPPA.Persistence.Contexts
         public DbSet<DataAmend> DataAmends { get; set; }
         public DbSet<Subscriptionemail> Subscriptionemails { get; set; }
         public DbSet<BrokerWorkItem> BrokerWorkItem { get; set; }
+        public DbSet<ConsumerActivityLog> ConsumerActivityLog { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

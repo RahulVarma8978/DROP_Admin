@@ -9,13 +9,20 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         [Key]
         public Guid Id { get; set; }
 
-        public Guid DataBrokerKeyId { get; set; }
+        [Required]
+        public Guid DataBrokerId { get; set; }
+
+        public Guid? DataBrokerKeyId { get; set; }
 
         public Guid DataPreferenceCodeId { get; set; }
 
+        [ForeignKey("DataBrokerId")]
+        [InverseProperty("DataBrokerKeyPreferences")]
+        public virtual DataBroker DataBroker { get; set; } = null!;
+
         [ForeignKey("DataBrokerKeyId")]
         [InverseProperty("DataBrokerKeyPreferences")]
-        public virtual DataBrokerKey DataBrokerKey { get; set; } = null!;
+        public virtual DataBrokerKey? DataBrokerKey { get; set; }
     }
 
     public class DataPreferenceCodeIds
@@ -25,5 +32,7 @@ namespace CPPA.Domain.Entities.CpaaAdmin
         public static readonly Guid NamePhoneNumber = new Guid("14405DB1-8855-4C8B-AFAC-39D341410BF2");
         public static readonly Guid MobileAdvertizingId = new Guid("37F70ED4-5116-45F1-9803-D0BAA00D19AF");
         public static readonly Guid Name = new Guid("97ab08be-a06f-486a-ab12-be1d28ac99e1");
+        public static readonly Guid Tvid = new Guid("F1B7D535-9E0C-4DC7-AAA7-CB259EB7A59F");
+        public static readonly Guid NameVin = new Guid("A9E24C60-56ED-4ACB-9C6A-35173B5A523D");
     }
 }

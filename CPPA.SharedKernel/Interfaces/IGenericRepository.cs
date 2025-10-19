@@ -17,6 +17,13 @@ namespace CPPA.SharedKernel.Interfaces
          IList<FilterCondition>? filters = null,
          CancellationToken cancellationToken = default,
          params Expression<Func<T, object>>[] includes);
+
+        Task<PaginatedResult<T>> ListNoTrackingAsync(
+         int pageNumber,
+         int pageSize,
+         IList<FilterCondition>? filters = null,
+         CancellationToken cancellationToken = default,
+         params Expression<Func<T, object>>[] includes);
         Task<object> AddAsync(T entity, CancellationToken cancellationToken = default);
 
         Task UpdateAsync(T entity, CancellationToken cancellationToken = default);

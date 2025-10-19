@@ -1,19 +1,52 @@
+﻿:root {
+    /* Oceanside Theme Colors (Primary) */
+    --oceanside-p1: #fdb81e;
+    --oceanside-p2: #046b99;
+    --oceanside-p3: #323a45;
+    --oceanside-s1: #eef8fb;
+    --oceanside-s2: #87b8ce;
+    /* Sacramento Theme Colors (for SideNav) */
+    --sacramento-p1: #7bb0da;
+    --sacramento-p2: #153554;
+    --sacramento-p3: #730000;
+    --sacramento-s1: #e1ecf7;
+    --sacramento-s2: #c7d9ea;
+    /* Component-specific gradients */
+    --header-gradient: linear-gradient(180deg, var(--oceanside-s1) 0%, var(--oceanside-s1) 100%);
+    --sidebar-gradient: linear-gradient(180deg, var(--sacramento-p2) 56.68%, #046899 132.66%);
+    --page-gradient: linear-gradient(180deg, var(--oceanside-p2-darker) 0%, var(--oceanside-p2) 100%);
+    --accent-gradient: linear-gradient(90deg, var(--oceanside-p1) 0%, var(--oceanside-p1-light) 100%);
+    /* Background colors */
+    --background-color: var(--oceanside-s1);
+    --main-content-bg: #E8EBEE;
+    /* Bootstrap-like variables using Oceanside theme */
+    --bs-primary: var(--oceanside-p2);
+    --bs-secondary: var(--oceanside-p3);
+    --bs-success: #26b050;
+    --bs-danger: #e50000;
+    --bs-warning: var(--oceanside-p1);
+    --bs-info: var(--oceanside-s2);
+    --bs-light: #f8f9fa;
+    --bs-dark: var(--oceanside-p3);
+}
+
 html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: 'Public Sans', system-ui, -apple-system, "Segoe UI", "Roboto", "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif;
+    background-color: var(--background-color);
 }
 
 a, .btn-link {
-    color: #006bb7;
+    color: var(--bs-primary);
 }
 
 .btn-primary {
     color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+    background-color: var(--bs-primary);
+    border-color: var(--color-p2-dark);
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--color-p2-light);
 }
 
 .content {
@@ -25,15 +58,15 @@ h1:focus {
 }
 
 .valid.modified:not([type=checkbox]) {
-    outline: 1px solid #26b050;
+    outline: 1px solid var(--bs-success);
 }
 
 .invalid {
-    outline: 1px solid #e50000;
+    outline: 1px solid var(--bs-danger);
 }
 
 .validation-message {
-    color: #e50000;
+    color: var(--bs-danger);
 }
 
 .blazor-error-boundary {
@@ -49,28 +82,576 @@ h1:focus {
 .darker-border-checkbox.form-check-input {
     border-color: #929292;
 }
-.spinner-overlay {
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+/* Add buttons under form controls */
+
+.btn-light {
+    background-color: #e2e2e2;
+}
+
+    .btn-light:hover {
+        background-color: #d4d4d4;
+    }
+
+/* adds asterisk for forms with the required class */
+
+.required-label .control-label:after {
+    content: "*" !important;
+}
+
+#google_translate_element,
+.goog-te-gadget,
+.goog-te-gadget-simple,
+.goog-te-combo {
+    display: inline-block !important;
+}
+
+#goog-gt-voting,
+.goog-gt-voting,
+#goog-gt-tt,
+.goog-te-banner-frame,
+.goog-te-balloon-frame {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+
+#goog-gt-votingInputSrcLang,
+#goog-gt-votingInputTrgLang,
+#goog-gt-votingInputSrcText,
+#goog-gt-votingInputTrgText,
+#goog-gt-votingInputVote {
+    display: none !important;
+}
+
+/* Fixed width of 250px, using on bootstrap columns */
+.wf-250px {
+    -ms-flex: 0 0 250px;
+    flex: 0 0 250px;
+}
+
+.wf-150px {
+    -ms-flex: 0 0 150px;
+    flex: 0 0 150px;
+}
+
+
+.wf-100px {
+    -ms-flex: 0 0 100px;
+    flex: 0 0 100px;
+}
+
+.wf-50px {
+    -ms-flex: 0 0 50px;
+    flex: 0 0 50px;
+}
+
+.wf-25px {
+    -ms-flex: 0 0 25px;
+    flex: 0 0 25px;
+}
+
+.wf-75px {
+    -ms-flex: 0 0 75px;
+    flex: 0 0 75px;
+}
+
+.link {
+    color: #006bb7;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+    .link:hover {
+        color: #035a7f;
+    }
+
+.consent-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+}
+
+.consent-checkbox-input {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #000;
+    border-radius: 3px;
+    cursor: pointer;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+    .consent-checkbox-input:checked {
+        background-color: #046B99;
+        border-color: #046B99;
+        position: relative;
+    }
+
+        .consent-checkbox-input:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+.consent-checkbox-label {
+    font-size: 1.2rem;
+    line-height: 1.5;
+    cursor: pointer;
+    margin: 0;
+    flex-grow: 1;
+}
+/* popup Styling - Professional appearance matching CheckEligibility */
+.popup-overlay {
     position: fixed;
     top: 0;
     left: 0;
-    width: 100vw;
-    height: 100vh;
-    background-color: rgba(255, 255, 255, 0.1); /* semi-transparent */
-    backdrop-filter: blur(0.2px); /* blur background */
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
     display: flex;
-    justify-content: center;
     align-items: center;
-    z-index: 1050; /* higher than everything else */
-    pointer-events: auto; /* capture all clicks */
+    justify-content: center;
+    z-index: 1000;
 }
 
-.spinner-container {
-    text-align: center;
+.popup-content {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    max-width: 700px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
 }
 
-.custom-spinner{
-    width: 10rem;
-    height: 10rem;
-    border-width: 0.6rem;
+.primary-button {
+    background-color: #046B99;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-weight: 500;
 }
- 
+
+.action-buttons {
+    display: flex;
+    gap: 35px;
+    align-items: flex-end;
+}
+
+.popup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0.5rem 1rem 0 1rem;
+    margin-bottom: 1rem;
+    position: relative;
+}
+
+    .popup-header .btn-close {
+        position: absolute;
+        top: 0.5rem;
+        right: 1rem;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .popup-header h3 {
+        margin: 0;
+        font-size: 1.4rem;
+        font-weight: bold;
+        color: #2d3748;
+    }
+
+.popup-body {
+    padding: 0 1.5rem 0.5rem 1.5rem;
+}
+
+    .popup-body h4 {
+        margin: 0 0 1rem 0;
+        font-size: 1rem;
+        font-weight: bold;
+        color: #2d3748;
+    }
+
+    .popup-body p {
+        margin: 0 0 1rem 0;
+        line-height: 1.6;
+        font-size: 1rem;
+    }
+
+    .popup-body ul {
+        margin: 1rem 0;
+        padding-left: 1.5rem;
+    }
+
+    .popup-body li {
+        margin-bottom: 0.5rem;
+        line-height: 1.5;
+        font-size: 1rem;
+    }
+
+.popup-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+}
+
+.popup-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0;
+    justify-content: flex-start;
+}
+
+    .popup-actions .btn {
+        min-width: 140px;
+    }
+
+.table-row-white {
+    background-color: white;
+}
+
+.table-row-gray {
+    background-color: #F2F2F4;
+}
+
+.grid-table {
+    margin: 0;
+    border: none;
+    font-size: 1rem;
+    border-collapse: collapse;
+    width: 100%;
+    background-color: none;
+}
+
+    .grid-table thead th {
+        font-weight: 600;
+        vertical-align: middle;
+        font-size: 16px;
+        border-bottom: 2px solid black;
+        background-color: white;
+    }
+
+.table tbody td {
+    padding: 15px;
+    vertical-align: middle;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+@media (max-width: 640.98px) {
+    .consent-checkbox {
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .consent-checkbox-input {
+        margin-top: 0;
+    }
+
+    .popup-actions {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+.removed-status {
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 1rem;
+    text-decoration: underline
+}
+
+.warning-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+/* === Reflow-only behavior for tiny viewports (e.g., 400% zoom) === */
+@media (max-width: 26.25em) { /* ≈420px effective width */
+
+    /* Drop to single column so no fixed sidebar squeezes content off-screen */
+    .page {
+        display: block;
+    }
+
+    /* Sidebar stops reserving a column; the panel becomes an overlay */
+    .sidebar {
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        position: static !important;
+    }
+
+    /* Off-canvas panel: hidden by default, slides in when toggled */
+    #navtoggle ~ #primary-nav {
+        position: fixed;
+        inset: 0 auto 0 0; /* top:0; left:0; bottom:0 */
+        width: min(85vw, 22em);
+        max-width: 90vw;
+        transform: translateX(-110%); /* hide off-canvas */
+        transition: transform .2s ease;
+        z-index: 2000;
+        overflow: auto;
+        background: inherit;
+        box-shadow: 0 0 0.5rem rgba(0,0,0,.2);
+    }
+
+    /* Reveal the overlay when the checkbox is checked */
+    #navtoggle:checked ~ #primary-nav {
+        transform: translateX(0);
+    }
+
+    /* Main content should use full width in this mode */
+    .main-content {
+        margin-left: 0 !important;
+    }
+
+    /* Ensure the brand row never crops larger text */
+    .top-row, .navbar {
+        height: auto;
+        min-height: 3em;
+    }
+
+        .top-row, .top-row .container-fluid, #primary-nav {
+            overflow: visible;
+        }
+
+    /* Let the logo/wordmark wrap instead of clipping */
+    .logo-container {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        flex-wrap: wrap;
+    }
+
+    .logo-text {
+        white-space: normal;
+        word-break: break-word;
+        line-height: 1.2;
+    }
+}
+
+
+/* ---- Accessible form control borders (≥ 3:1) ---- */
+.form-control,
+.form-select,
+textarea,
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+input[type="search"],
+input[type="password"] {
+    border: 1px solid #6b6f76 !important; /* accessible gray */
+    background-clip: padding-box; /* avoid double borders with outline */
+}
+
+    /* Disabled/read-only should still be visible (slightly lighter but ≥ 3:1) */
+    .form-control:disabled,
+    .form-select:disabled,
+    textarea:disabled,
+    input[disabled] {
+        border-color: #8b8f95;
+    }
+
+    /* Strong, visible focus indicator (keeps your brand blue) */
+    .form-control:focus,
+    .form-select:focus,
+    textarea:focus,
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="tel"]:focus,
+    input[type="number"]:focus,
+    input[type="search"]:focus,
+    input[type="password"]:focus {
+        outline: 2px solid #046b99;
+        outline-offset: 2px;
+        box-shadow: none; /* remove Bootstrap shadow */
+        border-color: #046b99; /* match outline */
+    }
+
+
+
+
+.no-caret::after {
+    content: none !important;
+    display: none !important;
+}
+
+
+.reset-button.dropdown-toggle::after {
+    content: none !important;
+    display: none !important;
+}
+
+
+.reset-button {
+    all: unset;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+}
+
+    .reset-button:focus {
+        outline: 2px solid #000;
+        outline-offset: 2px;
+    }
+
+.modal-footer .link a,
+.modal-footer .link button,
+.modal-footer .link [role="link"],
+.modal-footer .link [role="button"] {
+    text-decoration: underline;
+    background: none;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+    .modal-footer .link a:hover,
+    .modal-footer .link a:focus,
+    .modal-footer .link button:hover,
+    .modal-footer .link button:focus-visible,
+    .modal-footer .link [role="link"]:hover,
+    .modal-footer .link [role="link"]:focus,
+    .modal-footer .link [role="button"]:hover,
+    .modal-footer .link [role="button"]:focus-visible {
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
+    }
+.metric-card {
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.ticket-card {
+    background-color: white;
+    border: 1px solid #FCB81E;
+    text-align: left;
+    height: 140px;
+}
+
+    .ticket-card .metric-value {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #046B98;
+        margin-bottom: 5px;
+    }
+
+    .ticket-card .metric-label {
+        font-size: 1rem;
+        font-weight: 600;
+    }
+.left-column {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width:30%;
+}
+
+.right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width:70%;
+}
+.metric-value-large {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #FCB81E;
+}
+.drop-data {
+    background-color: white;
+    border: 1px solid #e0e0e0;
+    padding: 10px;
+    margin-bottom: 5px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+    .drop-data h5 {
+        color: #046B99;
+        font-weight: 600;
+        margin-top: 10px;
+        margin-bottom: 20px;
+        margin-left:20px;
+    }
+
+    .drop-data h6 {
+        font-weight: 600;
+        margin-left: 20px;
+    }
+.button-group {
+    display: flex;
+    gap: 70px;
+    margin-top: 10px;
+    margin-left:15px;
+}
+
+.btn-zendesk {
+    background-color: #046B98;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.btn-reports {
+    background-color: white;
+    color: #046B98;
+    border: 1px solid #046B98;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+.dashboard-grid {
+    display: flex;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 20px;
+    margin-left:20px;
+    margin-right:70px;
+}

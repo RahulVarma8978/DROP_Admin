@@ -13,7 +13,7 @@
     --sacramento-s2: #c7d9ea;
     /* Component-specific gradients */
     --header-gradient: linear-gradient(180deg, var(--oceanside-s1) 0%, var(--oceanside-s1) 100%);
-    --sidebar-gradient: linear-gradient(180deg, var(--sacramento-p2) 56.68%, #153554 132.66%);
+    --sidebar-gradient: linear-gradient(180deg, var(--sacramento-p2) 56.68%, #046899 132.66%);
     --page-gradient: linear-gradient(180deg, var(--oceanside-p2-darker) 0%, var(--oceanside-p2) 100%);
     --accent-gradient: linear-gradient(90deg, var(--oceanside-p1) 0%, var(--oceanside-p1-light) 100%);
     /* Background colors */
@@ -558,3 +558,16 @@ input[type="password"] {
         text-decoration-thickness: 2px;
         text-underline-offset: 3px;
     }
+.btn-group > .btn,
+.btn-group-vertical > .btn {
+    position: relative;
+    flex: 1 1 auto;
+    height: 47px;
+}
+
+.btn-group,
+.btn-group-vertical {
+    position: relative;
+    display: inline-flex;
+    height: 47px;
+}

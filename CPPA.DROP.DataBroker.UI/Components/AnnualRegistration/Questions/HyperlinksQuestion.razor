@@ -1,0 +1,71 @@
+﻿<div>
+    <div>@((MarkupString)Label)</div>
+    <div class="d-flex flex-column">
+        @* @if (IsRequired)
+        {
+            <span class="text-danger me-2">*</span>
+        } *@
+        @if(Value is not null)
+        {
+            @foreach(var link in (Value as List<HyperLinkTextbox>) )
+        {   
+            <div class="d-flex flex-row m-1">
+                <div class="w-100">
+                    <input type="text" class="form-control" placeholder="@Placeholder" maxlength="512" value="@link.Value"
+                    @onchange="@(  val => {
+                    var _link = link; _link.Value = val.Value.ToString(); ValueChanged.InvokeAsync(Value);})"
+                    />
+                    <ValidationMessage For="() => link.Value" />
+                </div>
+                @if ((Value as List<HyperLinkTextbox>).Count > 1)
+                {
+                    <span @onclick="@(() => { var model = link; RemoveHyperLink(model); })" style="margin-left: 10px;" class="ca-gov-icon-close-line" aria-hidden="true"></span>
+                }
+            </div>
+
+        }
+        @if((Value as List<HyperLinkTextbox>).Count<= 24)
+        {
+            <a onclick="@AddHyperlink" style="color: black">+ Add another link</a>
+
+        }
+        }
+        
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public object Value { get; set; }
+
+    [Parameter]
+    public string Label { get; set; }
+
+    [Parameter]
+    public EventCallback<object> ValueChanged { get; set; }
+
+    [Parameter]
+    public bool IsRequired { get; set; }
+
+    [Parameter]
+    public string? Placeholder { get; set; }
+
+
+
+    private void AddHyperlink()
+    {
+        var obj = Value as List<HyperLinkTextbox>;
+        if (obj.Count <= 24)
+        {
+            obj.Add(new HyperLinkTextbox());
+            StateHasChanged();
+        }
+    }
+
+    private void RemoveHyperLink(HyperLinkTextbox hyperlink)
+    {
+        var obj = Value as List<HyperLinkTextbox>;
+        if(obj.Count >= 1)
+                obj.Remove(hyperlink);
+    }
+}

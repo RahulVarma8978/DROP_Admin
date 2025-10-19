@@ -6,6 +6,7 @@ using CPPA.Infrastructure.Messaging;
 using CPPA.Infrastructure.Notifications;
 using CPPA.Infrastructure.Payments;
 using CPPA.Infrastructure.Secrets;
+using CPPA.Infrastructure.Zendesk;
 using CPPA.SharedKernel.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection; // required
@@ -30,6 +31,10 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<VerificationSessionService>();
         services.AddScoped<IVerificationService, VerificationService>();
         services.AddScoped<IEmailService, EmailService>();
+
+        // Zendesk Service
+        services.Configure<ZendeskOptions>(configuration.GetSection("Zendesk"));
+        services.AddScoped<IZendeskService, ZendeskService>();
 
         // Configuration binding from user-secrets or appsettings
         services.Configure<AzureServiceBusOptions>(configuration.GetSection("AzureServiceBus"));

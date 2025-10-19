@@ -43,9 +43,6 @@ main {
     flex: 1;
 }
 
-.sidebar {
-    background: var(--sidebar-gradient);
-}
 
 .top-row {
     background-color: #f7f7f7;
@@ -71,16 +68,11 @@ main {
             text-overflow: ellipsis;
         }
 
-@media (max-width: 640.98px) {
+@media (max-width: 990.98px) {
     .page {
         flex-direction: column;
     }
 
-    .sidebar {
-        margin-top: 0px;
-        z-index: 10;
-        background: var(--sidebar-gradient);
-    }
 
     .top-row {
         justify-content: space-between;
@@ -104,7 +96,7 @@ main {
     .page-title-section {
         margin: 0;
         margin-left: 0px;
-        top: -14px;
+        top: -15px;
     }
     .page-title{
         line-height:40px;
@@ -112,17 +104,9 @@ main {
     }
 }
 
-@media (min-width: 641px) {
+@media (min-width: 991px) {
     .page {
         flex-direction: row;
-    }
-
-    .sidebar {
-        width: 200px;
-
-        height: 100vh;
-        position: sticky;
-        top: 0px;
     }
 
     .top-row {

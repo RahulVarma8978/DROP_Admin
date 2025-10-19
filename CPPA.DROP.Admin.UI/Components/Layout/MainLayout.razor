@@ -1,23 +1,36 @@
-﻿@inherits LayoutComponentBase
-
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@inherits LayoutComponentBase
+<Header />
 <div class="page">
-    <div class="sidebar">
-        <NavMenu />
+
+
+    <Sidebar/>
+
+    <div class="main-content">
+        <div class="page-title-section">
+            <div class="page-title-container">
+                <h1 class="page-title">Administrative portal</h1>
+            </div>
+
+        </div>
+        <div class="page-title-accent"></div>
+        <div class="body">
+            <main>
+                <article class="content px-4">
+                    @Body
+                </article>
+            </main>
+        </div>
+
     </div>
 
-    <main>
-       @*  <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div> *@
-
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
 </div>
+<Footer />
 
 <div id="blazor-error-ui">
     An unhandled error has occurred.
     <a href="" class="reload">Reload</a>
     <a class="dismiss">🗙</a>
 </div>
+
+<GlobalSpinner />

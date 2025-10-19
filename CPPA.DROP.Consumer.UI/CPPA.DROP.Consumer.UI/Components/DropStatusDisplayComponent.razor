@@ -11,7 +11,7 @@
 {
     <div class="status-container">
         <div class="status-header">
-            <h4>Status: @CurrentDropRequestStatus</h4>
+            <h4>Status: @DisplayStatus</h4>
             <h5 class="status-submitted">
                 Last request submitted: @(DropRequestDate)
             </h5>
@@ -25,7 +25,7 @@
             </div>
             @foreach (var status in StatusCounts)
             {
-                <label class="status-item @(ShowModals ? "clickable" : "")" @onclick="() => HandleStatusClick(status.Status)">
+                <label class="status-item">
                     <span class="status-dot @GetStatusColor(status.Status)"></span>
                     <span class="status-label">@GetDisplayLabel(status.Status): @status.Count/@TotalDataBrokers</span>
                 </label>
@@ -241,17 +241,7 @@
     private string GetStatusColor(string statusName)
         => StatusColors.TryGetValue(statusName, out var color) ? color : "status-pending";
 
-    private void HandleStatusClick(string status)
-    {
-        if (!ShowModals)
-        {
-            // Don't open modals when ShowModals is false
-            return;
-        }
-
-        // If ShowModals is true, you can implement modal opening logic here
-        // For now, we'll just do nothing since the requirement is to not show modals
-    }
+    
 
     private string GetStatusClass(string statusId)
     {
@@ -301,5 +291,28 @@
     {
         IsStatusTooltipVisible = false;
         StateHasChanged();
+    }
+    private string DisplayStatus
+    {
+        get
+        {
+            // Check if the dropRequest status is WithDrawByConsumer
+            if (CurrentDropRequestStatusId == DropRequestStatusIds.WithDrawByConsumer.ToString())
+            {
+                return "Cancelled";
+            }
+            // If we have deletion status data and it has a DropStatus, use it
+            if (deletionStatusData != null && !string.IsNullOrEmpty(deletionStatusData.DropStatus))
+            {
+                return deletionStatusData.DropStatus;
+            }
+
+            if (deletionStatusData != null)
+            {
+                return "Pending";
+            }
+
+            return "";
+        }
     }
 }

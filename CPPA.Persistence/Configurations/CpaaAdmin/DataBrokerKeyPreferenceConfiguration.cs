@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using CPPA.Domain.Entities.CpaaAdmin;
+﻿using CPPA.Domain.Entities.CpaaAdmin;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,8 +15,10 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
             builder.Property(e => e.Id)
                 .IsRequired();
 
-            builder.Property(e => e.DataBrokerKeyId)
+            builder.Property(e => e.DataBrokerId)
                 .IsRequired();
+
+            builder.Property(e => e.DataBrokerKeyId);
 
             builder.Property(e => e.DataPreferenceCodeId)
                 .IsRequired();
@@ -41,6 +38,12 @@ namespace CPPA.Persistence.Configurations.CpaaAdmin
             builder.Property(e => e.RowVersion)
                 .IsRowVersion()
                 .IsConcurrencyToken();
+
+
+            builder.HasOne(e => e.DataBroker)
+                .WithMany(k => k.DataBrokerKeyPreferences)
+                .HasForeignKey(e => e.DataBrokerId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasOne(e => e.DataBrokerKey)
                 .WithMany(k => k.DataBrokerKeyPreferences)

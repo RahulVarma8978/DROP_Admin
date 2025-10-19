@@ -1,4 +1,6 @@
-﻿using Azure.Identity;
+﻿using Azure.Core;
+using Azure.Extensions.AspNetCore.DataProtection.Keys;
+using Azure.Identity;
 using CPPA.Application.Common.CQRS;
 using CPPA.Application.DependencyInjection;
 using CPPA.CrossCutting.Middleware;
@@ -21,15 +23,15 @@ using IdentityModel.AspNetCore;
 using IdentityModel.AspNetCore.OAuth2Introspection;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Azure.SignalR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Web;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using StackExchange.Redis;
 using System.Text.Json.Serialization;
-using Azure.Extensions.AspNetCore.DataProtection.Keys;
-using Microsoft.Azure.SignalR;
-using Microsoft.Identity.Web;
-using Microsoft.AspNetCore.Authorization;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -137,14 +139,6 @@ builder.Services.AddCors(options =>
         policy.AllowAnyMethod().AllowAnyHeader();
     });
 });
-
-
-builder.Services.AddStackExchangeRedisCache(options =>
-{
-    options.Configuration = builder.Configuration.GetValue<string>("RedisCacheConnectionString");
-    options.InstanceName = "AdminCache_";
-});
-
 
 
 // 🧩 Register Application, Infrastructure, and Persistence layers
@@ -288,8 +282,16 @@ builder.Services.Configure<RecaptchaSettings>(builder.Configuration.GetSection("
 // 🔄 Redis Caching
 builder.Services.AddStackExchangeRedisCache(options =>
 {
-    options.Configuration = builder.Configuration.GetConnectionString("Redis");
+    options.Configuration = builder.Configuration["RedisCacheConnectionString"];
+    options.InstanceName = "AdminCacheAPI_";
 });
+
+
+builder.Services.AddApplicationInsightsTelemetry(options =>
+{
+    options.ConnectionString = builder.Configuration["APPLICATIONINSIGHTS"];
+});
+
 builder.Services.Configure<AzureServiceBusOptions>(builder.Configuration.GetSection("AzureServiceBus"));
 builder.Services.AddSingleton<IMessageBusService, AzureServiceBusService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
@@ -321,3 +323,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+

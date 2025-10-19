@@ -2,63 +2,60 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @inject IAuthorizationService AuthorizationService
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
 
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">CPPA.Drop.Admin</a>
+        <div class="logo-container" @onclick="@(() => Navigation.NavigateTo("/"))" style="cursor: pointer;">
+            <img src="/Images/CPPA lock.svg" alt="Lock Icon" class="lock-icon" />
+            <span class="logo-text">DROP</span>
+        </div>
     </div>
 </div>
-
-@if (!string.IsNullOrEmpty(userDisplayName))
-{
-    <div class="text-white px-3 mt-2">
-        👤 Logged in as: <strong>@userDisplayName</strong>
-    </div>
-}
-
-
 <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
 
 <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
     <nav class="flex-column">
-        <div class="nav-item px-3">
+        <div class="cppa-nav-item px-3">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+                <span aria-hidden="true"></span> Home
             </NavLink>
         </div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link text-white" href="tickets">
-                <span class="bi bi-database-fill me-2 align-middle"></span> Tickets
+        <div class="cppa-nav-item px-3">
+            <NavLink class="nav-link" href="consumer">
+                <span aria-hidden="true"></span> Consumer
             </NavLink>
         </div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link text-white" href="databrokers" @onclick:stopPropagation>
-                <span class="bi bi-database-fill me-2 align-middle"></span> Data Brokers
+        <div class="cppa-nav-item px-3">
+            <NavLink class="nav-link" href="databrokers" @onclick:stopPropagation>
+                <span aria-hidden="true"></span> Data Brokers
             </NavLink>
         </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link text-white" href="reports">
-                <span class="bi bi-database-fill me-2 align-middle"></span> Reports
+        <div class="cppa-nav-item px-3">
+            <NavLink class="nav-link" href="reports">
+                <span aria-hidden="true"></span> Reports
             </NavLink>
         </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link text-white" href="fees">
-                <span class="bi bi-database-fill me-2 align-middle"></span> Fees & Communications
+        <div class="cppa-nav-item px-3">
+            <NavLink class="nav-link" href="fees">
+                <span aria-hidden="true"></span> System admin
             </NavLink>
         </div>
         @if (showAdminMenu)
         {
-            <div class="nav-item px-3">
-                <NavLink class="nav-link text-white" href="useraccount">
-                <span class="bi bi-database-fill me-2 align-middle"></span> Accounts
-            </NavLink>
-        </div>
+            <div class="cppa-nav-item px-3">
+                <NavLink class="nav-link" href="useraccount">
+                    <span aria-hidden="true"></span> Accounts
+                </NavLink>
+            </div>
         }
-        <div class="nav-item px-3">
-            <NavLink class="nav-link text-white" href="Signout">
-                <span class="bi bi-database-fill me-2 align-middle"></span> Signout
+        <div class="cppa-nav-item px-3">
+            <NavLink class="nav-link" href="Signout">
+                <span aria-hidden="true"></span> Signout
             </NavLink>
         </div>
         @* <div class="nav-item px-3">
