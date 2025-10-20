@@ -59,12 +59,32 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="color-red">*</label><label class="form-label">Doing business as (DBA)</label>
-                    @foreach (var dba in businessModel.DbaNames)
+
+                    @for (int i = 0; i < businessModel.DbaNames.Count(); i++)
                     {
+
+                        var index = i;
+                        var dba = businessModel.DbaNames[index];
+
+                        var labelId = "doingBusinessAs" + (index+1);
+                        var labelText = "Doing business as (DBA)";
+                        var labelTextClass = "";
+
+                        @if (index != 0)
+                        {
+                            labelText = "Doing business as (DBA) " + (index + 1);
+                            labelTextClass = "drop-base-text";
+                        }
+
+                        <label class="form-label @labelTextClass" for="@labelId">
+                            <span class="required-label">*</span>
+                            <span class="sr-only">Required field:</span>
+                            @labelText
+                        </label>
+
                         <div class="d-flex flex-row">
                             <div class="w-100">
-                                <InputText class="form-control mb-2" @bind-Value="dba.Name" maxlength="256" />
+                                <InputText class="form-control mb-2" id="@labelId" @bind-Value="dba.Name" maxlength="256" />
                                 <ValidationMessage For="() => dba.Name" />
                             </div>
                             
@@ -153,15 +173,39 @@
 
                 
                 <div class="mb-3">
-                    <label class="color-red">*</label><label class="form-label">Business website URLs</label>
+                    <label for="businessWebsite" class="form-label">
+                        <span class="required-label">*</span>
+                        <span class="sr-only">Required field:</span>
+                        Business website URL
+                    </label>
+
                     <p>
                         Your public facing website address(es), including any website address through which it offers or provides data broker services.
                     </p>
-                    @foreach (var website_url in businessModel.WebsiteUrls)
+
+                    <div class="w-100">
+                        <InputText id="businessWebsite" class="form-control mb-2" @bind-Value="businessModel.WebsiteUrls[0].Url" maxlength="512" />
+                        <ValidationMessage For="() => businessModel.WebsiteUrls[0].Url" />
+                    </div>
+
+                    @for (int i = 1; i < businessModel.WebsiteUrls.Count(); i++)
                     {
+
+                        var index = i;
+                        var website_url = businessModel.WebsiteUrls[index];
+
+                        var labelText = "Business website URL " + (index+1);
+                        var labelId = "businessWebsite" + (index+1);
+
+                        <label class="form-label drop-base-text" for="@labelId">
+                            <span class="required-label">*</span>
+                            <span class="sr-only">Required field:</span>
+                            @labelText
+                        </label>
+
                         <div class="d-flex flex-row">
                             <div class="w-100">
-                                <InputText class="form-control mb-2" @bind-Value="website_url.Url" maxlength="512" />
+                                <InputText id="@labelId" class="form-control mb-2" @bind-Value="website_url.Url" maxlength="512" />
                                 <ValidationMessage For="() => website_url.Url" />
                             </div>
                             
