@@ -1,5 +1,11 @@
 ﻿@page "/"
 @attribute [Authorize()]
+@using CPPA.DROP.Admin.UI.Services
+@using CPPA.SharedKernel.DTOs.Zendesk
+@using CPPA.Domain.Entities.CpaaAdmin
+@inject DropAdminApiCaller ApiCaller
+@inject SpinnerService SpinnerService
+@inject NavigationManager Navigation
 
 @rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
 <PageTitle>DROP Admin Dashboard</PageTitle>
@@ -12,12 +18,12 @@
             <div class="left-column">
                 <div class="metric-card ticket-card">
                     <div class="metric-label">Active tickets</div>
-                    <div class="metric-value">25</div>
+                    <div class="metric-value">@activeTicketsCount</div>
                 </div>
 
                 <div class="metric-card ticket-card">
                     <div class="metric-label">Unassigned tickets</div>
-                    <div class="metric-value">4</div>
+                    <div class="metric-value">@unassignedTicketsCount</div>
                 </div>
             </div>
             <div class="right-column">
@@ -26,11 +32,11 @@
                     <div class="metric-columns">
                         <div class="metric-labels">
                             <div class="metric-label">Total data brokers</div>
-                            <div class="metric-value-large">543</div>
+                            <div class="metric-value-large">@totalDataBrokersCount</div>
                         </div>
                         <div class="metric-values">
                             <div class="metric-label">Registered this year</div>
-                            <div class="metric-value-large">108</div>
+                            <div class="metric-value-large">@registeredThisYearCount</div>
                         </div>
                     </div>
                 </div>
@@ -40,19 +46,20 @@
                     <div class="metric-columns">
                         <div class="metric-labels">
                             <div class="metric-label">Total requests</div>
-                            <div class="metric-value-large">1,400,581</div>
+                            <div class="metric-value-large">@totalConsumersCount</div>
                         </div>
                         <div class="metric-values">
                             <div class="metric-label">Requests this year</div>
-                            <div class="metric-value-large">864,792</div>
+                            <div class="metric-value-large">@consumersRegisteredThisYearCount</div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="button-group">
-                <button class="btn-zendesk" onclick="window.open('https://californiaprivacyprotectionagency.zendesk.com/agent/filters/38276584077979', '_blank')">Go to Zendesk</button>
-                <button class="btn-reports">View reports</button>
-            </div>
+
+        </div>
+        <div class="button-group">
+            <button class="btn-zendesk" onclick="window.open('https://californiaprivacyprotectionagency.zendesk.com/agent/filters/38276584077979', '_blank')">Go to Zendesk</button>
+            <button class="btn-reports">View reports</button>
         </div>
     </div>
     <div class="drop-data">
@@ -62,41 +69,41 @@
             <div class="left-column">
                 <div class="metric-card ticket-card">
                     <div class="metric-label">Late registration</div>
-                    <div class="metric-value">15</div>
+                    <div class="metric-value">@lateRegistrationCount</div>
                 </div>
 
                 <div class="metric-card ticket-card">
                     <div class="metric-label">Deletion list not download timely</div>
-                    <div class="metric-value">45</div>
+                    <div class="metric-value">N/A</div>
                 </div>
             </div>
 
             <!-- Right Column - Data & Consumer Metrics -->
-            <div class="right-column">
+            <div class="left-column">
                 <div class="metric-card ticket-card">
                     <div class="metric-label">Account approvals needed</div>
-                    <div class="metric-value">11</div>
+                    <div class="metric-value">@accountApprovalsNeededCount</div>
                 </div>
 
                 <div class="metric-card ticket-card">
                     <div class="metric-label">Deletion list not uploaded timely</div>
-                    <div class="metric-value">45</div>
+                    <div class="metric-value">N/A</div>
                 </div>
             </div>
         </div>
-    
+
         <h6>Data broker tickets</h6>
         <div class="dashboard-grid">
             <!-- Left Column - Ticket Metrics -->
             <div class="left-column">
                 <div class="metric-card ticket-card">
                     <div class="metric-label">Active tickets</div>
-                    <div class="metric-value">15</div>
+                    <div class="metric-value">@dataBrokerActiveTicketsCount</div>
                 </div>
 
                 <div class="metric-card ticket-card">
                     <div class="metric-label">Unassigned</div>
-                    <div class="metric-value">4</div>
+                    <div class="metric-value">@dataBrokerUnassignedTicketsCount</div>
                 </div>
             </div>
             <div class="right-column">
@@ -104,30 +111,30 @@
                     <div class="metric-columns">
                         <div class="metric-labels">
                             <div class="metric-label">Account creation</div>
-                            <div class="metric-value-large-databroker">2</div>
+                            <div class="metric-value-large-databroker">@dataBrokerAccountCreationCount</div>
                         </div>
                         <div class="metric-values">
                             <div class="metric-label">Payment/registration</div>
-                            <div class="metric-value-large-databroker">5</div>
+                            <div class="metric-value-large-databroker">@dataBrokerPaymentRegistrationCount</div>
                         </div>
                     </div>
-                
+
                     <div class="metric-columns-databroker">
                         <div class="metric-labels">
                             <div class="metric-label">API/manual list issues</div>
-                            <div class="metric-value-large">5</div>
+                            <div class="metric-value-large">@dataBrokerApiIssueCount</div>
                         </div>
                         <div class="metric-values-hashing">
                             <div class="metric-label">Hashing issue</div>
-                            <div class="metric-value-large-databroker">2</div>
+                            <div class="metric-value-large-databroker">@dataBrokerHashingIssueCount</div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="button-group">
-                <button class="btn-zendesk">Data brokers</button>
-                <button class="btn-reports" onclick="window.open('https://californiaprivacyprotectionagency.zendesk.com/agent/filters/38276584077979', '_blank')">Zendesk</button>
-            </div>
+        </div>
+        <div class="button-group">
+            <button class="btn-zendesk" @onclick="NavigatetoDataBroker">Data brokers</button>
+            <button class="btn-reports" onclick="window.open('https://californiaprivacyprotectionagency.zendesk.com/agent/filters/38276584077979', '_blank')">Zendesk</button>
         </div>
     </div>
     <div class="drop-data">
@@ -139,12 +146,12 @@
             <div class="left-column">
                 <div class="metric-card ticket-card">
                     <div class="metric-label">Active tickets</div>
-                    <div class="metric-value">25</div>
+                    <div class="metric-value">@consumerActiveTicketsCount</div>
                 </div>
 
                 <div class="metric-card ticket-card">
                     <div class="metric-label">Unassigned</div>
-                    <div class="metric-value">4</div>
+                    <div class="metric-value">@consumerUnassignedTicketsCount</div>
                 </div>
             </div>
             <div class="right-column">
@@ -152,19 +159,258 @@
                     <div class="metric-columns">
                         <div class="metric-labels">
                             <div class="metric-label">Residency</div>
-                            <div class="metric-value-large-consumer">543</div>
+                            <div class="metric-value-large-consumer">@consumerResidencyCount</div>
                         </div>
                         <div class="metric-values">
                             <div class="metric-label">Deletion requests</div>
-                            <div class="metric-value-large-consumer">108</div>
+                            <div class="metric-value-large-consumer">@consumerDeletionRequestsCount</div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="button-group">
-                <button class="btn-zendesk">Consumers</button>
-                <button class="btn-reports" onclick="window.open('https://californiaprivacyprotectionagency.zendesk.com/agent/filters/38276584077979', '_blank')">Zendesk</button>
-            </div>
+
+        </div>
+        <div class="button-group">
+            <button class="btn-zendesk" @onclick="NavigatetoConsumer">Consumers</button>
+            <button class="btn-reports" onclick="window.open('https://californiaprivacyprotectionagency.zendesk.com/agent/filters/38276584077979', '_blank')">Zendesk</button>
         </div>
     </div>
 </div>
+
+@code {
+    private int activeTicketsCount = 0;
+    private int unassignedTicketsCount = 0;
+    private int totalDataBrokersCount = 0;
+    private int registeredThisYearCount = 0;
+    private int totalConsumersCount = 0;
+    private int consumersRegisteredThisYearCount = 0;
+    private int accountApprovalsNeededCount = 0;
+    private int dataBrokerActiveTicketsCount = 0;
+    private int dataBrokerUnassignedTicketsCount = 0;
+    private int dataBrokerAccountCreationCount = 0;
+    private int dataBrokerPaymentRegistrationCount = 0;
+    private int dataBrokerApiIssueCount = 0;
+    private int dataBrokerHashingIssueCount = 0;
+    private int consumerActiveTicketsCount = 0;
+    private int consumerResidencyCount = 0;
+    private int consumerDeletionRequestsCount = 0;
+    private int consumerUnassignedTicketsCount = 0;
+    private int lateRegistrationCount = 0;
+    private bool isLoading = true;
+    private bool hasRendered = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !hasRendered)
+        {
+            hasRendered = true;
+            await LoadDashboardData();
+        }
+    }
+
+    private async Task LoadDashboardData()
+    {
+        SpinnerService.Show();  // Show spinner when loading starts
+
+        try
+        {
+            isLoading = true;
+
+            // Load ticket statistics
+            var statistics = await ApiCaller.GetTicketStatisticsAsync();
+            if (statistics != null)
+            {
+                // Active tickets = OpenTickets + PendingTickets + NewTickets
+                activeTicketsCount = statistics.ActiveTickets;
+            }
+
+            // Load unassigned tickets and calculate counts
+            var tickets = await ApiCaller.GetUnassignedTicketsAsync();
+            if (tickets != null && tickets.Any())
+            {
+                // Overall unassigned tickets count
+                unassignedTicketsCount = tickets.Count();
+
+                // Filter tickets where SourceOfOrigination is "Databroker"
+                var dataBrokerTickets = tickets
+                    .Where(t => string.Equals(t.SourceOfOrigination, "data_broker", StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                // Data Broker Active tickets: status = open, new, or pending
+                dataBrokerActiveTicketsCount = dataBrokerTickets
+                    .Count(t => t.status != null &&
+                               (t.status.Equals("open", StringComparison.OrdinalIgnoreCase) ||
+                                t.status.Equals("new", StringComparison.OrdinalIgnoreCase) ||
+                                t.status.Equals("pending", StringComparison.OrdinalIgnoreCase)));
+
+                // Data Broker Unassigned tickets: assignee_id is null
+                dataBrokerUnassignedTicketsCount = dataBrokerTickets
+                    .Count(t => t.assignee_id == null);
+
+                // Count Data Broker tickets by reason from description
+                foreach (var ticket in dataBrokerTickets)
+                {
+                    var reason = ExtractReasonFromDescription(ticket.description);
+
+                    if (!string.IsNullOrEmpty(reason))
+                    {
+                        if (reason.Contains("Account creation", StringComparison.OrdinalIgnoreCase))
+                        {
+                            dataBrokerAccountCreationCount++;
+                        }
+                        else if (reason.Contains("Payment", StringComparison.OrdinalIgnoreCase) ||
+                                 reason.Contains("Registration", StringComparison.OrdinalIgnoreCase))
+                        {
+                            dataBrokerPaymentRegistrationCount++;
+                        }
+                        else if (reason.Contains("API", StringComparison.OrdinalIgnoreCase))
+                        {
+                            dataBrokerApiIssueCount++;
+                        }
+                        else if (reason.Contains("Hashing", StringComparison.OrdinalIgnoreCase) ||
+                                 reason.Contains("encryption", StringComparison.OrdinalIgnoreCase))
+                        {
+                            dataBrokerHashingIssueCount++;
+                        }
+                    }
+                }
+
+                // Filter tickets where SourceOfOrigination is "Consumer"
+                var consumerTickets = tickets
+                    .Where(t => string.Equals(t.SourceOfOrigination, "consumer", StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                // Consumer Active tickets: status = open, new, or pending
+                consumerActiveTicketsCount = consumerTickets
+                    .Count(t => t.status != null &&
+                               (t.status.Equals("open", StringComparison.OrdinalIgnoreCase) ||
+                                t.status.Equals("new", StringComparison.OrdinalIgnoreCase) ||
+                                t.status.Equals("pending", StringComparison.OrdinalIgnoreCase)));
+
+                // Consumer Unassigned tickets: assignee_id is null
+                consumerUnassignedTicketsCount = consumerTickets
+                    .Count(t => t.assignee_id == null);
+                foreach (var ticket in consumerTickets)
+                {
+                    // Residency count: Check if Subtype is "Appeal"
+                    if (!string.IsNullOrEmpty(ticket.Subtype) &&
+                        ticket.Subtype.Equals("appeal", StringComparison.OrdinalIgnoreCase))
+                    {
+                        consumerResidencyCount++;
+                    }
+
+                    // Deletion Requests count: Check if Reason contains "data broker did not delete my data"
+                    var reason = ExtractReasonFromDescription(ticket.description);
+                    if (!string.IsNullOrEmpty(reason) &&
+                        (reason.Contains("data broker did not delete", StringComparison.OrdinalIgnoreCase) ||
+                         reason.Contains("databroker did not delete", StringComparison.OrdinalIgnoreCase) ||
+                         reason.Contains("did not delete my data", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        consumerDeletionRequestsCount++;
+                    }
+                }
+            }
+
+            // Load data brokers statistics
+            await LoadDataBrokersStatistics();
+
+            // Load consumer statistics
+            await LoadConsumerStatistics();
+
+            isLoading = false;
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            // Log error or handle gracefully
+            Console.WriteLine($"Error loading dashboard data: {ex.Message}");
+            isLoading = false;
+            StateHasChanged();
+        }
+        finally
+        {
+            SpinnerService.Hide();  // Always hide spinner when done
+        }
+    }
+
+    private async Task LoadDataBrokersStatistics()
+    {
+        try
+        {
+            var dataBrokers = await ApiCaller.GetDataBrokersAsync();
+
+            if (dataBrokers != null)
+            {
+                // Total data brokers
+                totalDataBrokersCount = dataBrokers.TotalRecords;
+
+                // Count data brokers registered this year
+                var currentYear = DateTime.Now.Year;
+                registeredThisYearCount = dataBrokers.Items
+                    .Count(db => db.RegistrationDate.HasValue &&
+                                 db.RegistrationDate.Value.Year == currentYear);
+
+                // Count data brokers pending approval (Pending Registration, Registered, Pending Approval statuses)
+                accountApprovalsNeededCount = dataBrokers.Items
+                    .Count(db =>  db.StatusCodeId == DataBrokerStatusIds.PendingApproval);
+                lateRegistrationCount = dataBrokers.Items
+                    .Count(db => db.RegistrationDate.HasValue &&
+                                 (db.RegistrationDate.Value.Month > 1 ||
+                                  (db.RegistrationDate.Value.Month == 1 && db.RegistrationDate.Value.Day > 30)));
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading data brokers statistics: {ex.Message}");
+        }
+    }
+
+    private async Task LoadConsumerStatistics()
+    {
+        try
+        {
+            var consumers = await ApiCaller.GetConsumerStatisticsAsync();
+
+            if (consumers != null)
+            {
+                // Total consumers
+                totalConsumersCount = consumers.TotalRecords;
+
+                // Count consumers registered this year
+                var currentYear = DateTime.Now.Year;
+                consumersRegisteredThisYearCount = consumers.Items
+                    .Count(c => c.CreatedAt.Year == currentYear);
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading consumer statistics: {ex.Message}");
+        }
+    }
+
+    private string? ExtractReasonFromDescription(string? description)
+    {
+        if (string.IsNullOrEmpty(description))
+            return null;
+
+        var lines = description.Split('\n');
+        foreach (var line in lines)
+        {
+            if (line.TrimStart().StartsWith("Reason:", StringComparison.OrdinalIgnoreCase))
+            {
+                var reason = line.Substring(line.IndexOf(':') + 1).Trim();
+                return reason;
+            }
+        }
+
+        return null;
+    }
+    private void NavigatetoDataBroker()
+    {
+        Navigation.NavigateTo("/databrokers");
+    }
+    private void NavigatetoConsumer()
+    {
+        Navigation.NavigateTo("/consumer");
+    }
+}

@@ -377,6 +377,8 @@
             {
                 // California resident
                 await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
+                var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
+                
                 Navigation.NavigateTo("/dropRequest", forceLoad: true);
             }
             else
@@ -388,6 +390,8 @@
                 {
                     // User has approved complaint, redirect to DropRequest
                     await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
+                    var consumerGuidApproved = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
+                    
                     Navigation.NavigateTo("/dropRequest", forceLoad: true);
                 }
                 else

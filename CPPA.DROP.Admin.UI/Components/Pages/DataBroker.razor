@@ -32,14 +32,14 @@ else
 {
 
     <Grid TItem="DatabrokerGridResponse"
-          Class="table table-hover table-bordered table-striped"
-          DataProvider="DataProvider"
-          AllowFiltering="true"
-          AllowRowClick="true"
-          AllowSorting="true"
-          AllowPaging=true
-          OnRowClick="OnRowClick"
-          Responsive="true">
+    Class="table table-hover table-bordered table-striped"
+    DataProvider="DataProvider"
+    AllowFiltering="true"
+    AllowRowClick="true"
+    AllowSorting="true"
+    AllowPaging=true
+    OnRowClick="OnRowClick"
+    Responsive="true">
         <GridColumns>
             <GridColumn TItem="DatabrokerGridResponse" HeaderText="Business Name" SortString="BusinessName" SortKeySelector="item => item.BusinessName" PropertyName="BusinessName">
                 @context.BusinessName
@@ -94,6 +94,7 @@ else
 
 @code {
     private List<DatabrokerGridResponse> dataBrokers = new();
+    private bool hasRendered = false;
 
 
     private async Task<GridDataProviderResult<DatabrokerGridResponse>> DataProvider(GridDataProviderRequest<DatabrokerGridResponse> request)
@@ -108,15 +109,10 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-
-
         var response = await DropAdminApiCaller.GetDataBrokersAsync();
         if (response != null)
         {
             dataBrokers = response.Items;
         }
     }
-
-  
-   
 }

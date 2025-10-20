@@ -98,11 +98,6 @@ namespace CPPA.ApplicationMetadata.Mappings
   .ForMember(dest => dest.DataBrokerKeys, opt => opt.Ignore()) // Ignore navigation property
   .ForMember(dest => dest.FinancialYear, opt => opt.Ignore()) // Ignore navigation property
   .ForMember(dest => dest.StatusCode, opt => opt.Ignore()) // Ignore navigation property
-  .ForMember(dest => dest.AdditionalInformations, opt => opt.MapFrom(src => src.AdditionalInformations))
-  .ForMember(dest => dest.PaymentMethod, opt => opt.MapFrom(src => src.PaymentMethod))
-  .ForMember(dest => dest.FNName, opt => opt.MapFrom(src => src.FNName))
- .ForMember(dest => dest.JobTitle, opt => opt.MapFrom(src => src.JobTitle))
-  .ForMember(dest => dest.SignDate, opt => opt.MapFrom(src => src.SignDate))
   .ForAllMembers(opts => opts.Condition((src, dest, srcMember, destMember) =>
       srcMember != null || // Allow non-null values
       opts.DestinationMember.Name == "BusinessName" || // Allow null for optional fields
@@ -180,6 +175,7 @@ namespace CPPA.ApplicationMetadata.Mappings
              .ForMember(dest => dest.DataBrokerKeys, opt => opt.Ignore())
              .ForMember(dest => dest.DatabrokerPayments, opt => opt.Ignore())
              .ForMember(dest => dest.DataBrokerQuestionAnswers, opt => opt.Ignore())
+             .ForMember(dest => dest.DatabrokerAdditionalInformations, opt => opt.Ignore())
              .ForMember(dest => dest.FinancialYear, opt => opt.Ignore())
              .ForMember(dest => dest.StatusCode, opt => opt.Ignore());
 
@@ -230,6 +226,9 @@ namespace CPPA.ApplicationMetadata.Mappings
             CreateMap<DataBrokerKey, DataBrokerKeyCreateDto>().ReverseMap();
             CreateMap<DataBrokerKeyPreference, DataBrokerKeyPreferenceDto>().ReverseMap();
             CreateMap<DatabrokerPaymentCreateDto, DatabrokerPayment>();
+
+            CreateMap<DatabrokerAdditionalInformation, DatabrokerAdditionalInformationDto>().ReverseMap();
+            CreateMap<DatabrokerAdditionalInformationCreateOrUpdateDto, DatabrokerAdditionalInformation>();
 
             CreateMap<ConsumerDeviceDeletionStatus, DataDownloadDto>()
                 .ForMember(dest => dest.HashedData, opt => opt.MapFrom(src => src.DeviceInfo))

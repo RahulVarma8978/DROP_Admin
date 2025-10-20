@@ -6,5 +6,9 @@ namespace CPPA.SharedKernel.Interfaces
     {
         Task<ApiResult> CreateTicketAsync(ContactFormModel form, CancellationToken ct);
         Task<ApiResult<ZendeskAppealStatus>> GetTicketStatusAsync(string ticketId, CancellationToken ct);
+        Task<ApiResult<TicketStatisticsDto>> GetTicketStatisticsAsync(CancellationToken ct);
+        Task<ApiResult<int>> GetUnassignedTicketsCountAsync(CancellationToken ct);
+        Task<ApiResult<List<ZendeskTicketDto>>> GetUnassignedTicketsAsync(CancellationToken ct);
+
     }
 }

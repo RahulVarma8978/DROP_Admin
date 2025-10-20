@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Azure;
 using Microsoft.Extensions.Options;
 using System.Linq.Expressions;
+using System.Threading;
 using static iText.StyledXmlParser.Jsoup.Select.Evaluator;
 
 namespace CPPA.DROP.DataBroker.API.Controllers
@@ -197,15 +198,16 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             try
             {
 
-                var existingBusinessEmailQuery = new GenericQueryList<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerDto>(new List<Expression<Func<CPPA.Domain.Entities.CpaaAdmin.DataBroker, bool>>>
+                var existingBusinessEmailQuery = new GenericQueryList<CPPA.Domain.Entities.CpaaAdmin.DataBrokerUser, DataBrokerUserDto>(new List<Expression<Func<CPPA.Domain.Entities.CpaaAdmin.DataBrokerUser, bool>>>
                 {
-                    u => u.PrimaryEmailAddress == dataBrokerUserDto.Databroker.PrimaryEmailAddress
+                   // u => u.PrimaryEmailAddress == dataBrokerUserDto.Databroker.PrimaryEmailAddress
+                    u => u.LoginEmail == dataBrokerUserDto.LoginEmail
                 });
 
                 var existingEmailDto = await _mediator.Send(existingBusinessEmailQuery, cancellationToken);
                 if (existingEmailDto != null)
                 {
-                    return BadRequest(new DataBrokerUserCreateResponseDto { Message = "Business email address already exists", BusinessEmailAlreadyExist = true, Success = false });
+                    return BadRequest(new DataBrokerUserCreateResponseDto { Message = "Login email address already exists", BusinessEmailAlreadyExist = true, Success = false });
                 }
 
                 var predicates = new List<Expression<Func<DataBrokerUser, bool>>>
@@ -297,12 +299,6 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 dataBrokerBeforeUpdate.SecondaryFirstName = dataBrokerDto.SecondaryFirstName;
                 dataBrokerBeforeUpdate.SecondaryLastName = dataBrokerDto.SecondaryLastName;
                 dataBrokerBeforeUpdate.LookUpTypeId = null;
-                dataBrokerBeforeUpdate.AdditionalInformations = dataBrokerDto.AdditionalInformations;
-                dataBrokerBeforeUpdate.PaymentMethod = dataBrokerDto.PaymentMethod;
-                dataBrokerBeforeUpdate.JobTitle = dataBrokerDto.JobTitle;
-                dataBrokerBeforeUpdate.FNName = dataBrokerDto.FNName;
-                dataBrokerBeforeUpdate.SignDate = dataBrokerDto.SignDate;
-
 
                 var command = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerReadDto>(dataBrokerBeforeUpdate);
                 var response = await _mediator.Send(command, cancellationToken);
@@ -482,16 +478,16 @@ namespace CPPA.DROP.DataBroker.API.Controllers
                 }
 
                 //if Registration date is not set, set it after every annual registration
-                var dataBrokerId = answers.FirstOrDefault()?.DataBrokerId;
-                var dbQuery = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerUpdateDto>(dataBrokerId.Value);
-                var dataBroker = await _mediator.Send(dbQuery, cancellationToken);
+                //var dataBrokerId = answers.FirstOrDefault()?.DataBrokerId;
+                //var dbQuery = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerUpdateDto>(dataBrokerId.Value);
+                //var dataBroker = await _mediator.Send(dbQuery, cancellationToken);
 
-                if (dataBroker.RegistrationDate == null || dataBroker.RegistrationDate.Value.Year != DateTime.Now.Year)
-                {
-                    dataBroker.RegistrationDate = DateTime.Now.Date;
-                    var command = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerUpdateDto>(dataBroker);
-                    var result = await _mediator.Send(command, cancellationToken);
-                }
+                //if (dataBroker.RegistrationDate == null || dataBroker.RegistrationDate.Value.Year != DateTime.Now.Year)
+                //{
+                //    //dataBroker.RegistrationDate = DateTime.Now.Date;
+                //    //var command = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerUpdateDto>(dataBroker);
+                //    //var result = await _mediator.Send(command, cancellationToken);
+                //}
 
                 await _messageBusService.PublishAsync<List<DataBrokerQuestionAnswerDto>, List<DataBrokerQuestionAnswerDto>>(
                     messageType: $"AnnualRegistrationAnswersFetched|{_actor}",
@@ -550,76 +546,7 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             return Ok(result);
         }
 
-        //[HttpPost("createrequestkey")]
-        //public async Task<IActionResult> CreateRequestKey([
-        //   FromBody] DataBrokerKeyCreateDto brokerKeyDto,
-        //   CancellationToken cancellationToken = default)
-        //{
-        //    if (brokerKeyDto == null || brokerKeyDto.DataBrokerKeyPreferences.Count == 0)
-        //        return BadRequest(new { errorMessage = "No preferences found." });
-
-        //    try
-        //    {
-        //        if (brokerKeyDto.Id != Guid.Empty)
-        //        {
-        //            var downloadSnapshot = await _mediator.Send(
-        //            new GenericQueryList<DataDownload, DataDownloadStatusDto>(
-        //                predicates: new List<Expression<Func<DataDownload, bool>>>
-        //                {
-        //                    d => d.DataBrokerKey.DataBrokerId == brokerKeyDto.DataBrokerId
-        //                    && d.StatusId != DownloadStatusIds.DownloadCompleted
-        //                }));
-
-        //            if (downloadSnapshot != null)
-        //            {
-        //                _logger.LogInformation("Please download previous files");
-        //                return BadRequest(new { errorMessage = "A previous export hasn't finished. Try again later." });
-        //            }
-        //        }
-
-        //        // Map and generate new key
-        //        var newApiKeyId = Guid.NewGuid();
-
-        //        foreach (var preference in brokerKeyDto.DataBrokerKeyPreferences)
-        //        {
-        //            preference.Id = Guid.NewGuid();
-        //            preference.DataBrokerKeyId = newApiKeyId;
-        //        }
-
-        //        var newApiKey = new DataBrokerKeyCreateDto
-        //        {
-        //            Id = newApiKeyId,
-        //            BrokerKey = Guid.NewGuid().ToString(),
-        //            StartDate = DateTime.UtcNow,
-        //            EndDate = new DateTime(DateTime.UtcNow.Year, 12, 31), // need to decide on this
-        //            DataBrokerId = brokerKeyDto.DataBrokerId,
-        //            StatusCodeId = DataBrokerStatusIds.Approved,
-        //            DataBrokerKeyPreferences = brokerKeyDto.DataBrokerKeyPreferences
-        //        };
-
-        //        // Persist the key
-        //        var newKeyId = await _mediator.Send(
-        //            new CreateEntityCommand<DataBrokerKey, DataBrokerKeyCreateDto, Guid>(newApiKey),
-        //            cancellationToken);
-
-        //        var downloadDto = new DataDownloadStatusDto
-        //        {
-        //            DataBrokerKeyId = newKeyId,
-        //            StatusId = DownloadStatusIds.ReadyForExport,
-        //        };
-        //        await _mediator.Send(
-        //            new CreateEntityCommand<DataDownload, DataDownloadStatusDto, Guid>(downloadDto),
-        //            cancellationToken);
-
-        //        return Ok(newKeyId);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex, "CreateRequestKey failed for BrokerId={BrokerId}", brokerKeyDto.DataBrokerId);
-        //        return BadRequest(new { errorMessage = ex.Message });
-        //    }
-        //}
-
+        
         [HttpPost("createrequestkey")]
         public async Task<IActionResult> CreateRequestKey([
            FromBody] DataBrokerKeyCreateDto brokerKeyDto,
@@ -776,6 +703,119 @@ namespace CPPA.DROP.DataBroker.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError($"DataBroker Create failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
+
+        [HttpPost("UpdateDatabrokerStatus")]
+        public async Task<IActionResult> UpdateDatabrokerStatus([FromBody] DatabrokerUpdateStatusDto req, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var query = new GetEntityByIdQuery<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerReadDto>(req.DatabrokerId);
+                var dataBrokerBeforeUpdate = await _mediator.Send(query, cancellationToken);
+
+                dataBrokerBeforeUpdate.StatusCodeId = req.DatabrokerStatus;
+
+                dataBrokerBeforeUpdate.RegistrationDate = DateTime.Now.Date;
+                var command_Status = new UpdateEntityCommand<CPPA.Domain.Entities.CpaaAdmin.DataBroker, DataBrokerReadDto>(dataBrokerBeforeUpdate);
+                var response_Status = await _mediator.Send(command_Status, cancellationToken);
+
+
+                return Ok();
+
+            } catch(Exception ex)
+            {
+                _logger.LogError($"UpdateDatabrokerStatus Update failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+            
+        }
+
+        [HttpPost("CreateOrUpdateAdditionalInformation")]
+        public async Task<IActionResult> CreateOrUpdateDatabrokerAdditionalInformation([FromBody] DatabrokerAdditionalInformationCreateOrUpdateDto databroker_addinfo, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+
+                var yearQuery = new GenericQueryList<FinancialYear, FinancialYearDto>(
+                predicates: new List<Expression<Func<FinancialYear, bool>>>
+                    {
+                        u => u.Year == DateTime.Now.Year
+                    }
+                );
+                var finYearDto = await _mediator.Send(yearQuery, cancellationToken);
+                databroker_addinfo.FinancialYearId = finYearDto.Id;
+
+
+                var query = new GetEntityByIdQuery<DatabrokerAdditionalInformation, DatabrokerAdditionalInformation>(databroker_addinfo.Id);
+                var existing_object = await _mediator.Send(query, cancellationToken);
+
+
+                if (existing_object != null)
+                {
+                    existing_object.AdditionalInformation = databroker_addinfo.AdditionalInformation;
+                    existing_object.DateSign = databroker_addinfo.DateSign;
+                    existing_object.Name = databroker_addinfo.Name;
+                    existing_object.JobTitle = databroker_addinfo.JobTitle;
+                    existing_object.PaymentMethod = databroker_addinfo.PaymentMethod;
+                    
+
+                    var databrokerCommand = new UpdateEntityCommand<DatabrokerAdditionalInformation, DatabrokerAdditionalInformation>(existing_object);
+                    var response = await _mediator.Send(databrokerCommand, cancellationToken);
+                } else
+                {
+
+                    var command = new CreateEntityCommand<DatabrokerAdditionalInformation, DatabrokerAdditionalInformationCreateOrUpdateDto, Guid>(databroker_addinfo);
+                    await _mediator.Send(command, cancellationToken);
+                }
+
+
+                return Ok(true);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"DataBrokerAdditionalInfomation Create failed: {ex.Message}");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
+
+        [HttpGet("AdditionalInformation/{id:guid}")]
+        public async Task<IActionResult> GetAdditionalInformationByDatabroker(Guid Id, CancellationToken cancellationToken)
+        {
+            try
+            {
+
+                var filters = new List<FilterCondition>
+            {
+                new FilterCondition
+                {
+                    PropertyName = "DatabrokerId",
+                    Operator = FilterOperator.Equals,
+                    Value = Id,
+                }
+
+            };
+
+                Expression<Func<CPPA.Domain.Entities.CpaaAdmin.DatabrokerAdditionalInformation, object>>[] includes =
+                  {
+                        e => e.FinancialYear,
+                    };
+
+                var query = new ListEntitiesQuery<DatabrokerAdditionalInformation, DatabrokerAdditionalInformationDto>(1, int.MaxValue, filters, includes);
+
+                var response = await _mediator.Send(query, cancellationToken);
+
+                await _messageBusService.PublishAsync(
+                    message: $"DataBrokerAdditionalInformationFetched|{_actor}",
+                    payload: response,
+                    topicName: _azureServiceBusOptions.TopicName);
+
+                return Ok(response.Items.FirstOrDefault());
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"DataBroker Get AdditionalInformation failed: {ex.Message}");
                 return BadRequest(new { errorMessage = ex.Message });
             }
         }

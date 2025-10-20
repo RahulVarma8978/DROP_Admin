@@ -1263,11 +1263,19 @@
         editContext = new EditContext(formDto);
 
     }
-
+    private bool _activityLogged = false;
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
+
+        if (firstRender && !_activityLogged)
         {
+            _activityLogged = true;
+            var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
+            await ConsumerApiClient.LogConsumerActivityAsync(
+                         ConsumerActivityTypes.ConsumerEligible.ToString(),
+                         ConsumerActivityLogs.Consumer_eligibility_verified.ToString().Replace("_", " "),
+                         consumerGuid
+                     );
             // Check if there's stored form data from navigation
             var storedFormData = await SharedRequestService.GetAndClearStoredFormDataAsync();
             if (storedFormData != null)
@@ -1339,7 +1347,12 @@
                 // Store the DropRequest ID in the shared service
                 SharedRequestService.SetRequestId(dropRequestId.Value);
                 SharedRequestService.NotifyRequestIdChanged();
-
+                await ConsumerApiClient.LogConsumerActivityAsync(
+                    ConsumerActivityTypes.DropRequestCreate.ToString(),
+                    ConsumerActivityLogs.Drop_request_created.ToString().Replace("_", " "),
+                    consumerGuid,
+                    dropRequestId.Value
+                );
                 // If we have pending selections from the DataBrokerList, save them now
                 if (SharedRequestService.PendingSelections.Any())
                 {
