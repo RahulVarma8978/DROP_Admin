@@ -12,6 +12,12 @@
         <strong>Request ID:</strong> <code>@RequestId</code>
     </p>
 }
+@if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
+{
+    <div>
+        <p>@error</p>
+    </div>
+}
 
 <h3>Development Mode</h3>
 <p>
@@ -30,6 +36,9 @@
 
     private string? RequestId { get; set; }
     private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    [SupplyParameterFromQuery]
+    public string? error { get; set; }
 
     protected override void OnInitialized() =>
         RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;

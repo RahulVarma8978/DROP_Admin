@@ -34,32 +34,56 @@
         <QuestionsComponent @ref="questionsComponent" Questions="@Questions" Answers="@Answers" />
         <div class="row my-3">
 
-
-            <h4>Registration payment</h4>
-            <p>
-                To complete the registration process you must pay the registration fee.
-                @*  If you are unable to pay by credit card there are <u>alternative methods of payment</u> you can provide. *@
-            </p>
-
-            <div class="mb-3">
-                <strong>Registration amount due:</strong>
-                <span class="text-success fs-5 ms-2"> @string.Format(CultureInfo.GetCultureInfo("en-US"), "US {0:C}", amountDue)</span>
-            </div>
-            <div class="mb-3">
-                <strong>Payment method:</strong>
+            @if(this.AppState.DataBrokerUser.Databroker.OperatedAsDataBroker)
+            {
+                <h4>Registration payment</h4>
                 <p>
-                    Data brokers are required to pay the registration fee by credit card during the registration period. <br />
-                    If there are extenuating circumstances and you need to pay with an alternative methodyou cannot <br />
-                    pay by credit card, you wil'l need to contact us to pay by an alternative method. <br />
-                    CPPA will review and approve your request on a case-by-case basis.
+                    To complete the registration process you must pay the registration fee.
+                    @*  If you are unable to pay by credit card there are <u>alternative methods of payment</u> you can provide. *@
                 </p>
-            </div>
+
+                <div class="mb-3">
+                    <strong>Registration amount due:</strong>
+                    <span class="text-success fs-5 ms-2"> @string.Format(CultureInfo.GetCultureInfo("en-US"), "US {0:C}", amountDue)</span>
+                </div>
+                <div class="mb-3">
+                    <strong>Payment method:</strong>
+                    <p>
+                        Data brokers are required to pay the registration fee by credit card during the registration period. <br />
+                        If there are extenuating circumstances and you need to pay with an alternative method you cannot <br />
+                        pay by credit card, you will need to contact us to pay by an alternative method. <br />
+                        CPPA will review and approve your request on a case-by-case basis.
+                    </p>
+                </div>
+            } else
+            {
+                <h4>Access fee payment</h4>
+                <p>
+                    To complete the registration process you must pay the access fee.
+                    @*  If you are unable to pay by credit card there are <u>alternative methods of payment</u> you can provide. *@
+                </p>
+
+                <div class="mb-3">
+                    <strong>Access fee amount due:</strong>
+                    <span class="text-success fs-5 ms-2"> @string.Format(CultureInfo.GetCultureInfo("en-US"), "US {0:C}", amountDue)</span>
+                </div>
+                <div class="mb-3">
+                    <strong>Payment method:</strong>
+                    <p>
+                        Data brokers are required to pay the access fee by credit card during the registration period. <br />
+                        If there are extenuating circumstances and you need to pay with an alternative method you cannot <br />
+                        pay by credit card, you will need to contact us to pay by an alternative method. <br />
+                        CPPA will review and approve your request on a case-by-case basis.
+                    </p>
+                </div>
+            }
+            
             <div>
-                <InputRadioGroup @bind-Value="this.InfoAddModel.PaymentMethod" class="d-flex gap-3 flex-row">
-                    <InputRadio style="transform: scale(1.0);" Value="Yes" />
+                <InputRadioGroup @bind-Value="this.InfoAddModel.PaymentMethod" class="d-flex gap-3 flex-row" >
+                    <InputRadio style="transform: scale(1.0);" Value="Yes" disabled="@DisablePaymentradioButton" />
                     <label for="Y">I agree to pay by credit card.  </label>
                     <br />
-                    <InputRadio style="transform: scale(1.0);" Value="No" />
+                    <InputRadio style="transform: scale(1.0);" Value="No" disabled="@DisablePaymentradioButton" />
                     <label for="N">I agree to contact CPPA to pay through an alternative method.</label>
                 </InputRadioGroup>
                 <ValidationMessage For="(() => InfoAddModel.PaymentMethod)" />
@@ -169,6 +193,7 @@
         public DateTime DateSign { get; set; }
     }
 
+    public bool DisablePaymentradioButton { get; set; } = false;
 
 
     public bool ValidateForm()
@@ -194,19 +219,36 @@
         this.databroker_info.DateSign = DateTime.Now;
         this.AddtionInformationEditContext = new EditContext(this.InfoAddModel);
 
+        var payments = await DataBrokerApiClient.GetDatabrokerPaymentsAsync(AppState.DataBrokerUser.DatabrokerId.ToString());
+        if (payments.Any())
+        {
+            this.databroker_info.PaymentMethod = Yes;
+            DisablePaymentradioButton = true;
+        }
+
         if (this.databroker_info.Name is not null) this.InfoAddModel.Name = this.databroker_info.Name;
         this.InfoAddModel.DateSign = this.databroker_info.DateSign;
         if (this.databroker_info.JobTitle is not null) this.InfoAddModel.JobTitle = this.databroker_info.JobTitle;
         if (this.databroker_info.PaymentMethod is not null) this.InfoAddModel.PaymentMethod = this.databroker_info.PaymentMethod;
 
-        var dueAmount = await DataBrokerApiClient.GetDueAmountAsync();
 
-        if (dueAmount != null)
+
+        var annual_fee = await DataBrokerApiClient.GetDueAmountAsync();
+        var access_fee  = (annual_fee.Amount / 12) * (13 - DateTime.Now.Month); // NO
+        decimal dueAmount;
+
+        if (this.AppState.DataBrokerUser.Databroker.OperatedAsDataBroker) //yes
         {
-            amountDue = dueAmount.Amount;
-            request.Amount = Convert.ToString(dueAmount.Amount);
-            StateHasChanged();
+            dueAmount = annual_fee.Amount;
+        } else
+        {
+            dueAmount = access_fee;
         }
+
+        amountDue = dueAmount;
+        StateHasChanged();
+        request.Amount = Convert.ToString(dueAmount);
+
         paymentUrl = HppService.GetPaymentUrl();
     }
 
