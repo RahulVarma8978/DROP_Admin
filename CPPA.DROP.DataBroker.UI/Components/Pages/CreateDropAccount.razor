@@ -22,13 +22,13 @@
 <PageTitle>Data Broker Register</PageTitle>
 <div class="databroker-page-container">
     <div class="databroker-content">
-        <div class="databroker-description col-md-7">
+        <div class="databroker-description col-md-7 mt-5">
             <p>
                 Build your DROP profile to comply with the Delete Act. You can complete and submit your
                 annual registration, access deletion lists, and manage your profile.
             </p>
-            
-            <p class="color-red">
+
+            <p class="required-label">
                 <b>*Required field</b>
             </p>
         </div>
@@ -53,21 +53,47 @@
                 </fieldset>
 
                 <div class="mb-3" style="padding-top:25px;">
-                    <label class="color-red">*</label><label class="form-label">Business Name</label>
-                    <InputText class="form-control" @bind-Value="businessModel.BusinessName" maxlength="256" />
+                        <label class="form-label" for="businessName">
+
+                        <span class="required-label">*</span>
+                        <span class="sr-only">Required field:</span>
+
+                        Business Name
+                    </label>
+                    <InputText class="form-control" id="businessName" @bind-Value="businessModel.BusinessName" maxlength="256" required/>
                     <ValidationMessage For="() => businessModel.BusinessName" />
                 </div>
 
                 <div class="mb-3">
-                    <label class="color-red">*</label><label class="form-label">Doing business as (DBA)</label>
-                    @foreach (var dba in businessModel.DbaNames)
+
+                    @for (int i = 0; i < businessModel.DbaNames.Count(); i++)
                     {
+
+                        var index = i;
+                        var dba = businessModel.DbaNames[index];
+
+                        var labelId = "doingBusinessAs" + (index+1);
+                        var labelText = "Doing business as (DBA)";
+                        var labelTextClass = "";
+
+                        @if (index != 0)
+                        {
+                            labelText = "Doing business as (DBA) " + (index + 1);
+                            labelTextClass = "drop-base-text";
+                        }
+
+                        <label class="form-label @labelTextClass" for="@labelId">
+                            <span class="required-label">*</span>
+                            <span class="sr-only">Required field:</span>
+                            @labelText
+                        </label>
+
                         <div class="d-flex flex-row">
                             <div class="w-100">
-                                <InputText class="form-control mb-2" @bind-Value="dba.Name" maxlength="256" />
+                                <InputText class="form-control mb-2" id="@labelId" @bind-Value="dba.Name" maxlength="256" />
                                 <ValidationMessage For="() => dba.Name" />
                             </div>
-                            
+
                             @if (businessModel.DbaNames.Count() > 1)
                             {
                                 <span @onclick="@(() => { var model = dba; RemoveDbaName(model); })" style="margin-left:10px;" class="ca-gov-icon-close-line" aria-hidden="true"> </span>
@@ -84,64 +110,104 @@
                 <div class="row">
 
                     <div class="col-md-6 mb-3">
-                        <label class="color-red">*</label><label class="form-label">Business EIN or TIN</label>
+                        <label class="form-label" for="businessIdNum">
+                            <span class="required-label">*</span>
+                            <span class="sr-only">Required field:</span>
+
+                            Business EIN or TIN
+                        </label>
                         <Tooltip Title="EIN (Employer Identification Number) is a unique 9-digit number assigned to a business entity by the IRS. TIN (Taxpayer Identification Number) refers to any taxpayer identification number used for tax purposes." role="button">
                             <Icon Name="IconName.InfoCircle"></Icon>
                         </Tooltip>
-                        <InputText class="form-control" placeholder="Enter only digits" @bind-Value="businessModel.EinOrTin" onkeypress="return event.charCode >= 48 && event.charCode <= 57"
-                                   onpaste="return !event.clipboardData.getData('Text').match(/[^0-9]/)"
-                                   maxlength="9" />
+                        <InputText class="form-control" id="businessIdNum" placeholder="Enter only digits" @bind-Value="businessModel.EinOrTin" onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+                        onpaste="return !event.clipboardData.getData('Text').match(/[^0-9]/)"
+                        maxlength="9" />
                         <ValidationMessage For="() => businessModel.EinOrTin" />
                     </div>
                 </div>
                 <div class="row">
                     <div class="">
-                        <label class="color-red">*</label> <label class="form-label">Business email address</label>
-                        <InputText class="form-control" placeholder="Ex. email@email.com" @bind-Value="businessModel.BusinessEmail" maxlength="256" />
+                        <label class="form-label" for="businessEmail">
+                            <span class="required-label">*</span>
+                            <span class="sr-only">Required field:</span>
+
+                            Business email address
+                        </label>
+                        <InputText class="form-control" id="businessEmail" placeholder="Ex. email@email.com" @bind-Value="businessModel.BusinessEmail" maxlength="256" />
                         <ValidationMessage For="() => businessModel.BusinessEmail" />
                         <div class="form-check mt-1">
-                            <input type="checkbox" class="form-check-input" checked="@businessModel.BusinessEmailSameAsSignIn" @oninput="SameAsSignInEmailEvent" maxlength="256" />
+                            <input type="checkbox" class="form-check-input" id="sameAsSignInEmail" checked="@businessModel.BusinessEmailSameAsSignIn" @oninput="SameAsSignInEmailEvent" maxlength="256" />
                             <ValidationMessage For="() => businessModel.BusinessEmailSameAsSignIn" />
-                            <label class="form-check-label">Same as sign-in email</label>
+                            <label class="form-check-label drop-base-text" for="sameAsSignInEmail">Same as sign-in email</label>
                         </div>
                     </div>
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <label class="color-red">*</label><label class="form-label">Business phone number</label>
+                    <label class="form-label" for="businessPhoneNumber">
+                        <span class="required-label">*</span>
+                        <span class="sr-only">Required field:</span>
+
+                        Business phone number</label>
                     <div class="input-group">
                         <CountryFlagInput @bind-SelectedCountryCodeIso="businessModel.BusinessPhoneCode" />
-                        <InputText class="form-control" placeholder="### ###-####" @bind-Value="businessModel.BusinessPhone" maxlength="10" />
+                        <InputText id="businessPhoneNumber" class="form-control" placeholder="### ###-####" @bind-Value="businessModel.BusinessPhone" maxlength="10" />
                     </div>
                     <ValidationMessage For="() => businessModel.BusinessPhone" />
                 </div>
 
                 <div class="mb-3">
-                    <label class="color-red">*</label><label class="form-label">Business street address</label>
-                    <InputText class="form-control" @bind-Value="businessModel.StreetAddress" maxlength="256" />
+                    <label class="form-label" for="businessStreetAddress">
+                        <span class="required-label">*</span>
+                        <span class="sr-only">Required field:</span>
+
+                        Business street address
+                    </label>
+                    <InputText id="businessStreetAddress" class="form-control" @bind-Value="businessModel.StreetAddress" maxlength="256" />
                     <ValidationMessage For="() => businessModel.StreetAddress" />
                 </div>
 
                 <div class="row mb-3">
                     <div class="col-md-4">
-                        <label class="color-red">*</label><label class="form-label">City</label>
-                        <InputText class="form-control" @bind-Value="businessModel.City" maxlength="256" />
+                        <label for="businessCity" class="form-label">
+                            <span class="required-label">*</span>
+                            <span class="sr-only">Required field:</span>
+
+                            City
+                        </label>
+                        <InputText id="businessCity" class="form-control" @bind-Value="businessModel.City" maxlength="256" />
                     </div>
+
                     <div class="col-md-4">
-                        <label class="color-red">*</label><label class="form-label">State/Province</label>
-                        <InputText class="form-control" placeholder="State, province, territory, etc." @bind-Value="businessModel.StateProvince" maxlength="256" />
+                        <label for="businessStateProvince" class="form-label">
+                            <span class="required-label">*</span>
+                            <span class="sr-only">Required field:</span>
+
+                            State/Province
+                        </label>
+                        <InputText id="businessStateProvince" class="form-control" placeholder="State, province, territory, etc." @bind-Value="businessModel.StateProvince" maxlength="256" />
                     </div>
+
                     <div class="col-md-4">
-                        <label class="color-red">*</label><label class="form-label">ZIP/postal code</label>
-                        <InputText class="form-control" @bind-Value="businessModel.PostalCode" maxlength="256" />
+                        <label for="businessZipPostal" class="form-label">
+                            <span class="required-label">*</span>
+                            <span class="sr-only">Required field:</span>
+
+                            ZIP/postal code
+                        </label>
+                        <InputText id="businessZipPostal" class="form-control" @bind-Value="businessModel.PostalCode" maxlength="256" />
                     </div>
                 </div>
 
-              
+
                 <div class="row mb-3">
                     <div class="col-md-4">
-                        <label class="color-red">*</label><label class="form-label">Country</label>
-                        <InputSelect class="form-select form-control" @bind-Value="businessModel.Country">
+                        <label for="businessCountry" class="form-label">
+                            <span class="required-label">*</span>
+                            <span class="sr-only">Required field:</span>
+                            Country
+                        </label>
+                        <InputSelect id="businessCountry" class="form-select form-control" @bind-Value="businessModel.Country">
                             <option value="">Select a country</option>
                             @foreach (var c in Countries)
                             {
@@ -151,17 +217,41 @@
                     </div>
                 </div>
 
-                
+
                 <div class="mb-3">
-                    <label class="color-red">*</label><label class="form-label">Business website URLs</label>
+                    <label for="businessWebsite" class="form-label">
+                        <span class="required-label">*</span>
+                        <span class="sr-only">Required field:</span>
+                        Business website URL
+                    </label>
+
                     <p>
                         Your public facing website address(es), including any website address through which it offers or provides data broker services.
                     </p>
-                    @foreach (var website_url in businessModel.WebsiteUrls)
+
+                    <div class="w-100">
+                        <InputText id="businessWebsite" class="form-control mb-2" @bind-Value="businessModel.WebsiteUrls[0].Url" maxlength="512" />
+                        <ValidationMessage For="() => businessModel.WebsiteUrls[0].Url" />
+                    </div>
+
+                    @for (int i = 1; i < businessModel.WebsiteUrls.Count(); i++)
                     {
+
+                        var index = i;
+                        var website_url = businessModel.WebsiteUrls[index];
+
+                        var labelText = "Business website URL " + (index+1);
+                        var labelId = "businessWebsite" + (index+1);
+
+                        <label class="form-label drop-base-text" for="@labelId">
+                            <span class="required-label">*</span>
+                            <span class="sr-only">Required field:</span>
+                            @labelText
+                        </label>
+
                         <div class="d-flex flex-row">
                             <div class="w-100">
-                                <InputText class="form-control mb-2" @bind-Value="website_url.Url" maxlength="512" />
+                                <InputText id="@labelId" class="form-control mb-2" @bind-Value="website_url.Url" maxlength="512" />
                                 <ValidationMessage For="() => website_url.Url" />
                             </div>
                             
@@ -182,76 +272,98 @@
 
 
                 <h2>Contact information</h2>
-                <h3>Primary</h3>
+                <h3>Primary point of contact</h3>
 
                 <div class="row mb-2">
                     <div class="col-md-6">
-                        <label class="color-red">*</label><label class="form-label"> Point of contact</label>
-                        <InputText class="form-control" @bind-Value="businessModel.PrimaryFirstName" maxlength="256" />
-                        <label class="form-label">First name</label>
+
+                        <label class="form-label" for="primaryPointOfContactFirstName">
+                            <span class="required-label">*</span>
+                            <span class="sr-only">Required field:</span>
+                            First name
+                        </label>
+
+                        <InputText id="primaryPointOfContactFirstName" class="form-control" @bind-Value="businessModel.PrimaryFirstName" maxlength="256" />
                         <ValidationMessage For="() => businessModel.PrimaryFirstName" />
                     </div>
+
                     <div class="col-md-6">
-                        <label> &nbsp;</label>
-                        <InputText class="form-control" @bind-Value="businessModel.PrimaryLastName" maxlength="256" />
-                        <label class="form-label">Last name</label>
+                        <label class="form-label" for="primaryPointOfContactLastName">
+                            <span class="required-label">*</span>
+                            <span class="sr-only">Required field:</span>
+                            Last name
+                        </label>
+                        <InputText id="primaryPointOfContactLastName" class="form-control" @bind-Value="businessModel.PrimaryLastName" maxlength="256" />
                         <ValidationMessage For="() => businessModel.PrimaryLastName" />
                     </div>
+
                 </div>
 
                 <div class="mb-3">
-                    <label class="color-red">*</label><label class="form-label">Point of contact email address</label>
-                    <InputText class="form-control" @bind-Value="businessModel.PrimaryEmail" maxlength="256" />
+                    <label class="form-label" for="pointOfContactEmail">
+                        <span class="required-label">*</span>
+                        <span class="sr-only">Required field:</span>
+                        Point of contact email address
+                    </label>
+                    <InputText id="pointOfContactEmail" class="form-control" @bind-Value="businessModel.PrimaryEmail" maxlength="256" />
                     <ValidationMessage For="() => businessModel.PrimaryEmail" />
                     <div class="form-check mt-1">
-                        <input type="checkbox" class="form-check-input" checked="@businessModel.PrimaryEmailSameAsBusiness" @oninput="SameAsPrimaryEmailEvent" />
-                        <label class="form-check-label">Same as business email</label>
+                        <input id="pointOfContactSameAsBusinessEmail" type="checkbox" class="form-check-input" checked="@businessModel.PrimaryEmailSameAsBusiness" @oninput="SameAsPrimaryEmailEvent" />
+                        <label for="pointOfContactSameAsBusinessEmail" class="form-check-label drop-base-text">Same as business email</label>
                     </div>
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <label class="color-red">*</label><label class="form-label">Point of contact phone number</label>
+                    <label class="form-label" for="pointOfContactPhoneNumber">
+                        <span class="required-label">*</span>
+                        <span class="sr-only">Required field:</span>
+                        Point of contact phone number
+                    </label>
                     <div class="input-group">
 
                         <CountryFlagInput @bind-SelectedCountryCodeIso="@businessModel.PrimaryPhoneCode" />
-                        <InputText class="form-control" placeholder="### ###-####" @bind-Value="businessModel.PrimaryPhone" maxlength="10" />
+                        <InputText id="pointOfContactPhoneNumber" class="form-control" placeholder="### ###-####" @bind-Value="businessModel.PrimaryPhone" maxlength="10" />
                     </div>
                     <div class="form-check mt-1">
-                        <input type="checkbox" class="form-check-input" checked="@businessModel.PrimaryPhoneSameAsBusiness" @oninput="SameAsPrimaryPhoneNumberEvent" />
-                        <label class="form-check-label">Same as business phone number</label>
+                        <input id="pointOfContactSameAsBusinessPhoneNumber" type="checkbox" class="form-check-input" checked="@businessModel.PrimaryPhoneSameAsBusiness" @oninput="SameAsPrimaryPhoneNumberEvent" />
+                        <label for="pointOfContactSameAsBusinessPhoneNumber" class="form-check-label drop-base-text">Same as business phone number</label>
                     </div>
                 </div>
+
+
                 <h3>Secondary</h3>
+
                 <div class="row mb-2">
                     <div class="col-md-6">
-                        <label class="form-label">Secondary point of contact name</label>
-                        <InputText class="form-control" @bind-Value="businessModel.SecondaryFirstName" maxlength="256" />
-                        <label class="form-label">First name</label>
+                        <label for="secondaryContactFirstName" class="form-label">First name</label>
+                        <InputText id="secondaryContactFirstName" class="form-control" @bind-Value="businessModel.SecondaryFirstName" maxlength="256" />
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">&nbsp;</label>
-                        <InputText class="form-control" @bind-Value="businessModel.SecondaryLastName" maxlength="256" />
-                        <label class="form-label">Last name</label>
+                        <label for="secondaryContactLastName" class="form-label">Last name</label>
+                        <InputText id="secondaryContactLastName" class="form-control" @bind-Value="businessModel.SecondaryLastName" maxlength="256" />
                     </div>
                 </div>
+
                 <div class="mb-3">
-                    <label class="form-label">Email address</label>
-                    <InputText class="form-control" @bind-Value="businessModel.SecondaryEmail" maxlength="256" />
+                    <label for="secondaryContactEmailAddress" class="form-label">Email address</label>
+                    <InputText id="secondaryContactEmailAddress" class="form-control" @bind-Value="businessModel.SecondaryEmail" maxlength="256" />
+
                     <div class="form-check mt-1">
-                        <input type="checkbox" class="form-check-input" checked="@businessModel.SecondaryEmailSameAsBusiness" @oninput="SameAsSecondaryEmailEvent" />
-                        <label class="form-check-label">Same as business email address</label>
+                        <input id="secondarySameAsBusinessEmailAddress" type="checkbox" class="form-check-input" checked="@businessModel.SecondaryEmailSameAsBusiness" @oninput="SameAsSecondaryEmailEvent" />
+                        <label for="secondarySameAsBusinessEmailAddress" class="form-check-label drop-base-text">Same as business email address</label>
                     </div>
                 </div>
+
                 <div class="col-md-6 mb-3">
 
-                    <label class="form-label">Secondary point of contact phone number</label>
+                    <label for="secondaryContactPhoneNumber" class="form-label">Secondary point of contact phone number</label>
                     <div class="input-group">
                         <CountryFlagInput @bind-SelectedCountryCodeIso="@businessModel.SecondaryPhoneCode" />
-                        <InputText class="form-control" placeholder="### ###-####" @bind-Value="businessModel.SecondaryPhone" maxlength="10" />
+                        <InputText id="secondaryContactPhoneNumber" class="form-control" placeholder="### ###-####" @bind-Value="businessModel.SecondaryPhone" maxlength="10" />
                     </div>
                     <div class="form-check mt-1">
-                        <input type="checkbox" class="form-check-input" @oninput="SameAsSecondaryPhoneNumberEvent" checked="@businessModel.SecondaryPhoneSameAsBusiness" />
-                        <label class="form-check-label">Same as business phone number</label>
+                        <input id="secondarySameAsBusinessPhoneNumber" type="checkbox" class="form-check-input" @oninput="SameAsSecondaryPhoneNumberEvent" checked="@businessModel.SecondaryPhoneSameAsBusiness" />
+                        <label for="secondarySameAsBusinessPhoneNumber" class="form-check-label drop-base-text">Same as business phone number</label>
                     </div>
                 </div>
 

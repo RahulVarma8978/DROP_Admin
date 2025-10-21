@@ -23,7 +23,7 @@
     --bs-primary: var(--oceanside-p2);
     --bs-secondary: var(--oceanside-p3);
     --bs-success: #26b050;
-    --bs-danger: #e50000;
+    --bs-danger: #b51e23;
     --bs-warning: var(--oceanside-p1);
     --bs-info: var(--oceanside-s2);
     --bs-light: #f8f9fa;
@@ -207,10 +207,10 @@ h1:focus {
         background-color: #d4d4d4;
     }
 
-/* adds asterisk for forms with the required class */
+/* asterisk color (needs to be darker than default for ADA compliancy) */
 
-.required-label .control-label:after {
-    content: "*" !important;
+.required-label {
+    color: var(--bs-danger);
 }
 
 /* Fixed width of 250px, using on bootstrap columns */
