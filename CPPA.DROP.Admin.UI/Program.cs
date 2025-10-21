@@ -96,7 +96,8 @@ builder.Services.AddCors(options =>
 });
 
 
-
+builder.Services.AddScoped<EmailVerificationApiService>();
+builder.Services.AddScoped<PhoneVerificationApiService>();
 // Using downstreamApi instead
 
 //builder.Services.AddHttpClient("DropAdminApi", client =>

@@ -17,6 +17,7 @@ public class ConsumerIncludeProvider : IIncludeProvider<Consumer>
             c => c.MAIDs,
             c => c.TVIDs,
             c => c.VINs,
+            c => c.DropRequests
         };
     }
 }

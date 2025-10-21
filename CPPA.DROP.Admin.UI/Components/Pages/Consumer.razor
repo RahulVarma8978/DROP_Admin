@@ -122,8 +122,21 @@
                 </div>
 
                 <!-- Row 3: Phone / ZIP / DOB -->
-                <div class="cs-row cs-row--contact">
-                    <!-- Phone -->
+                <div class="cs-row cs-row--two cs-row--gap10">
+                    
+                    <div class="cs-field cs-field--dob">
+                        <label class="cs-label">Date of birth</label>
+                        <InputDate style="width:220px" id="searchDateOfBirth"
+                                   @bind-Value="SearchDateOfBirthInput"
+                                   class="form-control" />
+                    </div>
+                    <!-- ZIP -->
+                    <div class="cs-field cs-field--zip">
+                        <label class="cs-label">ZIP/postal code</label>
+                        <input type="text" class="cs-input cs-input--zip" inputmode="numeric" placeholder="######" @bind="searchZipCode" maxlength="5" />
+                    </div>
+                </div>
+                <div class="cs-row">
                     <div class="cs-field cs-field--phone">
                         <label class="cs-label">Phone number</label>
 
@@ -139,41 +152,25 @@
                             <input type="tel" class="cs-input cs-input--phone" inputmode="tel" placeholder="###-###-####" @bind="searchPhoneNumber" maxlength="10" />
                         </div>
                     </div>
-
-                    <!-- ZIP -->
-                    <div class="cs-field cs-field--zip">
-                        <label class="cs-label">ZIP/postal code</label>
-                        <input type="text" class="cs-input cs-input--zip" inputmode="numeric" placeholder="######" @bind="searchZipCode" maxlength="5" />
-                    </div>
-
-                    <!-- DOB -->
-                    <div class="cs-field cs-field--dob">
-                        <label class="cs-label">Date of birth</label>
-                        <InputDate style="width:220px" id="searchDateOfBirth"
-                                   @bind-Value="SearchDateOfBirthInput"
-                                   class="form-control" />
-                    </div>
                 </div>
-
-
                 <!-- Row: MAID / CTV -->
                 <div class="cs-row cs-row--two">
                     <div class="cs-field">
                         <label class="cs-label cs-label--muted">Mobile advertising ID (MAID)</label>
                         <input class="cs-input cs-input--maid" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" aria-label="Mobile advertising ID" @bind="searchMaid" maxlength="36" />
                     </div>
-
                     <div class="cs-field">
-                        <label class="cs-label cs-label--muted">Connected TV ID</label>
-                        <input class="cs-input cs-input--ctv" placeholder="##############" aria-label="Connected TV ID" @bind="searchTvid" maxlength="36" />
+                        <label class="cs-label cs-label--muted">Vehicle identification number (VIN)</label>
+                        <input class="cs-input cs-input--vin" placeholder="###############" aria-label="Vehicle identification number" @bind="searchVin" maxlength="17" />
                     </div>
+                    
                 </div>
 
                 <!-- Row: VIN -->
                 <div class="cs-row">
-                    <div class="cs-field cs-field--vin">
-                        <label class="cs-label cs-label--muted">Vehicle identification number (VIN)</label>
-                        <input class="cs-input cs-input--vin" placeholder="###############" aria-label="Vehicle identification number" @bind="searchVin" maxlength="17" />
+                    <div class="cs-field cs-field--ctv">
+                        <label class="cs-label cs-label--muted">Connected TV ID</label>
+                        <input class="cs-input cs-input--ctv" placeholder="##############" aria-label="Connected TV ID" @bind="searchTvid" maxlength="36" />
                     </div>
                 </div>
 
@@ -245,8 +242,7 @@
                                     </th>
                                     <th class="th">
                                         <span>Last request date</span>
-                                        <img class="sort-both" src="/Images/icons/
--both-light.svg" alt="" />
+                                        <img class="sort-both" src="/Images/icons/sort-both-light.svg" alt="" />
                                     </th>
                                     <th class="th">
                                         <span>First name</span>
@@ -287,7 +283,7 @@
                                     @foreach (var row in searchResults)
                                     {
                                         <tr>
-                                            <td><a href="javascript:void(0)" class="drop-link">@row.DropId</a></td>
+                                            <td><a style="cursor:pointer" class="drop-link" @onclick="() => OpenDropDetails(row.DropId)">@row.DropId</a></td>
                                             <td>@row.LastRequestDate</td>
                                             <td>@row.FirstName</td>
                                             <td>@row.LastName</td>
@@ -369,7 +365,7 @@
         </div>
     </div>
 
-    <div class="drop-data">
+    <div class="drop-data" style="margin-bottom:65px">
         <h4>Customer satisfaction</h4>
         <p class="satisfaction-description">Consumer feedback provided on their DROP request confirmation page.</p>
         <div class="rating-display-container">
@@ -888,21 +884,13 @@
         // Create rows
         for (int i = 0; i < maxRows; i++)
         {
-            // Get filtered name parts
+            // Get filtered name parts separately to avoid splitting a combined masked string
             string firstName = string.Empty;
             string lastName = string.Empty;
             if (i < names.Count)
             {
-                var filteredName = names[i].GetFilteredNameValue();
-                var nameParts = filteredName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                if (nameParts.Length > 0)
-                {
-                    firstName = nameParts[0];
-                    if (nameParts.Length > 1)
-                    {
-                        lastName = nameParts[1];
-                    }
-                }
+                firstName = GetFilteredFirstName(names[i]);
+                lastName = GetFilteredLastName(names[i]);
             }
 
             var row = new ConsumerSearchResultRow
@@ -924,6 +912,22 @@
         }
 
         return rows;
+    }
+
+    private static string GetFilteredFirstName(ConsumerNameDto name)
+    {
+        var value = name?.FirstName ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(value)) return string.Empty;
+        if (value.Length == 1) return value[0] + "*";
+        return $"{value[0]}*********{value[^1]}"; // show first and last character with mask
+    }
+
+    private static string GetFilteredLastName(ConsumerNameDto name)
+    {
+        var value = name?.LastName ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(value)) return string.Empty;
+        if (value.Length == 1) return value[0] + "*";
+        return $"{value[0]}*********{value[^1]}"; // show first and last character with mask
     }
 
     private void ClearSearch()
@@ -965,7 +969,39 @@
         public string? Tvid { get; set; }
         public string? Vin { get; set; }
     }
+    private async Task OpenDropDetails(string dropId)
+    {
+        if (!string.IsNullOrWhiteSpace(dropId) && Guid.TryParse(dropId, out var parsed))
+        {
+            try
+            {
+                SpinnerService.Show();
 
+                // Fetch the full consumer data by drop request ID
+                var consumer = await DropAdminApiCaller.GetConsumerByDropRequestIdAsync(parsed);
+
+                if (consumer != null)
+                {
+                    // Pass the consumer data to ConsumerDashboard via static properties
+                    ConsumerDashboard.PassedConsumerData = consumer;
+                    ConsumerDashboard.PassedDropRequestId = parsed;
+                }
+
+                // Navigate to the consumer dashboard
+                Navigation.NavigateTo($"/consumer-dashboard/{parsed}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error loading consumer details: {ex.Message}");
+                // Still navigate even if there's an error - ConsumerDashboard will handle the reload
+                Navigation.NavigateTo($"/consumer-dashboard/{parsed}");
+            }
+            finally
+            {
+                SpinnerService.Hide();
+            }
+        }
+    }
     private string? ExtractReasonFromDescription(string? description)
     {
         if (string.IsNullOrEmpty(description))

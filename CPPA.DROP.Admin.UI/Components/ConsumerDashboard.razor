@@ -1,0 +1,1598 @@
+﻿@page "/consumer-dashboard/{requestId:guid}"
+@using CPPA.SharedKernel.DTOs.Consumers
+@using Microsoft.AspNetCore.Components.Forms
+@using CPPA.DROP.Admin.UI.Services
+@using CPPA.Domain.Entities.Consumer
+@inject NavigationManager Navigation
+@inject SpinnerService SpinnerService
+@inject DropAdminApiCaller DropAdminApiCaller
+@inject EmailVerificationApiService EmailVerificationApiService
+@inject PhoneVerificationApiService PhoneVerificationApiService
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+
+<Consentmodal @ref="consentModal"
+              Id="consentModal"
+              Title="@GetConsentModalTitle()"
+              OnSubmit="OnConsentGiven"
+              OnClose="CancelVerification" />
+
+<VerificationCodeModal @ref="verificationCodeModal"
+                       Id="verifyModal"
+                       Title="Verification code"
+                       OnSubmit="@(async (channel) => await VerifyCodeAsync(channel))"
+                       OnResend="ResendCodeAsync"
+                       OnClose="CancelVerification" />
+
+<div class="consumer-dashboard">
+    @if (consumer == null && !isLoading)
+    {
+        <p class="text-danger">Consumer not found.</p>
+    }
+    else
+    {
+        <h4>ID @requestId</h4>
+        <div class="profile-card">
+            <h5>Deletion requests</h5>
+            @if (consumer != null)
+            {
+            <div>
+                <div><strong>Name</strong></div>
+                @foreach (var n in consumer.Names)
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            @if (IsItemRemoved(n))
+                            {
+                                <span>@n.GetFilteredNameValue()</span>
+                                <span class="removed-status">
+                                    <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                    Removed
+                                </span>
+                            }
+                            else
+                            {
+                                <span>@(ShouldShowActualValue(n) ? n.GetValue() : n.GetFilteredNameValue())</span>
+                                @if (ShouldShowAddedBadge(n))
+                                {
+                                    <div class="verified-badge">
+                                        <div class="success-icon">✓</div>
+                                        <span class="verified-text">Added</span>
+                                    </div>
+                                }
+                                @if (isRemoveMode && !IsItemRemoved(n))
+                                {
+                                    <a class="remove-link" @onclick="() => ShowRemoveConfirmation(n)" @onclick:preventDefault>
+                                        <img src="Images/remove_icon.svg" alt="Remove" class="remove-icon" />
+                                        Remove
+                                    </a>
+                                }
+                            }
+                        </div>
+                        @if (ShouldShowCrossIcon(n))
+                        {
+                            <div class="field-actions">
+                                <button type="button" class="remove-button" @onclick="() => RemoveName(n)">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+                @if (isAddingName)
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            <input @bind="newName.FirstName" class="form-control" placeholder="First Name" style="margin-right: 10px;" maxlength="256" />
+                            <input @bind="newName.LastName" class="form-control" placeholder="Last Name" maxlength="256" />
+                        </div>
+                        <div class="field-actions">
+                            <button type="button" class="btn btn-sm btn-success" @onclick="SaveAddName" disabled="@(string.IsNullOrWhiteSpace(newName.FirstName) || string.IsNullOrWhiteSpace(newName.LastName))">Save</button>
+                            <button type="button" class="btn btn-sm btn-secondary" @onclick="CancelAddName">Cancel</button>
+                        </div>
+                    </div>
+                }
+                @if (isEditMode && !isAddingName && consumer.Names.Count < 3)
+                {
+                    <button class="btn btn-outline-secondary btn-sm mt-2" @onclick="StartAddName">+ Add another name</button>
+                }
+            </div>
+
+            <div class="mt-2">
+                <div><strong>Date of birth</strong></div>
+                <div class="data-field">
+                    <div class="field-value">
+                        @DateOfBirthExtensions.GetFilteredDateValue(consumer.DateOfBirth)
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-2">
+                <div><strong>ZIP/postal code</strong></div>
+                @foreach (var z in consumer.ZipCodes)
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            @if (IsItemRemoved(z))
+                            {
+                                <span>@z.GetFilteredZipCodeValue()</span>
+                                <span class="removed-status">
+                                    <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                    Removed
+                                </span>
+                            }
+                            else
+                            {
+                                <span>@(ShouldShowActualValue(z) ? z.GetValue() : z.GetFilteredZipCodeValue())</span>
+                                @if (ShouldShowAddedBadge(z))
+                                {
+                                    <div class="verified-badge">
+                                        <div class="success-icon">✓</div>
+                                        <span class="verified-text">Added</span>
+                                    </div>
+                                }
+                                @if (isRemoveMode && !IsItemRemoved(z))
+                                {
+                                    <a class="remove-link" @onclick="() => ShowRemoveConfirmation(z)" @onclick:preventDefault>
+                                        <img src="Images/remove_icon.svg" alt="Remove" class="remove-icon" />
+                                        Remove
+                                    </a>
+                                }
+                            }
+                        </div>
+                        @if (ShouldShowCrossIcon(z))
+                        {
+                            <div class="field-actions">
+                                <button type="button" class="remove-button" @onclick="() => RemoveZip(z)">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+                @if (isAddingZip)
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            <input @bind="newZip.ZipCode" class="form-control" placeholder="ZIP Code" maxlength="10" />
+                        </div>
+                        <div class="field-actions">
+                            <button type="button" class="btn btn-sm btn-success" @onclick="SaveAddZip" disabled="@(string.IsNullOrWhiteSpace(newZip.ZipCode))">Save</button>
+                            <button type="button" class="btn btn-sm btn-secondary" @onclick="CancelAddZip">Cancel</button>
+                        </div>
+                    </div>
+                }
+                @if (isEditMode && !isAddingZip && consumer.ZipCodes.Count < 3)
+                {
+                    <button class="btn btn-outline-secondary btn-sm mt-2" @onclick="StartAddZip">+ Add another ZIP code</button>
+                }
+            </div>
+
+            <div class="mt-2">
+                <div><strong>Email address</strong></div>
+                @foreach (var e in consumer.Emails)
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            @if (IsItemRemoved(e))
+                            {
+                                <span>@e.GetFilteredEmailValue()</span>
+                                <span class="removed-status">
+                                    <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                    Removed
+                                </span>
+                            }
+                            else
+                            {
+                                <span>@(ShouldShowActualValue(e) ? e.GetValue() : e.GetFilteredEmailValue())</span>
+                                @if (e.IsVerifiedStatus == VerificationStatus.VERIFIED)
+                                {
+                                    <div class="verified-badge">
+                                        <div class="success-icon">✓</div>
+                                        <span class="verified-text">Verified</span>
+                                    </div>
+                                }
+                                else if (ShouldShowAddedBadge(e))
+                                {
+                                    <div class="verified-badge">
+                                        <div class="success-icon">✓</div>
+                                        <span class="verified-text">Added</span>
+                                    </div>
+                                }
+                                @if (isRemoveMode && !IsItemRemoved(e))
+                                {
+                                    <a class="remove-link" @onclick="() => ShowRemoveConfirmation(e)" @onclick:preventDefault>
+                                        <img src="Images/remove_icon.svg" alt="Remove" class="remove-icon" />
+                                        Remove
+                                    </a>
+                                }
+                            }
+                        </div>
+                        @if (ShouldShowCrossIcon(e))
+                        {
+                            <div class="field-actions">
+                                <button type="button" class="remove-button" @onclick="() => RemoveEmail(e)">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+                @if (isAddingEmail)
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            <input @bind="newEmail.Email" class="form-control" placeholder="Email Address" type="email" maxlength="256" />
+                        </div>
+                        <div class="field-actions">
+                            @if (!newEmail.IsVerified && !string.IsNullOrWhiteSpace(newEmail.Email))
+                            {
+                                <button type="button" class="btn btn-sm btn-primary" @onclick="SaveAddEmailWithVerification">Verify</button>
+                            }
+                            @if (newEmail.IsVerified)
+                            {
+                                <span class="verified-text">✓ Verified</span>
+                                <button type="button" class="btn btn-sm btn-success" @onclick="SaveAddEmail">Save</button>
+                            }
+                            <button type="button" class="btn btn-sm btn-secondary" @onclick="CancelAddEmail">Cancel</button>
+                        </div>
+                    </div>
+                }
+                @if (isEditMode && !isAddingEmail && consumer.Emails.Count < 3)
+                {
+                    <button class="btn btn-outline-secondary btn-sm mt-2" @onclick="StartAddEmail">+ Add another email address</button>
+                }
+            </div>
+
+            <div class="mt-2">
+                <div><strong>Phone number</strong></div>
+                @foreach (var p in consumer.Phones)
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            @if (IsItemRemoved(p))
+                            {
+                                <span>@p.GetFilteredPhoneValue()</span>
+                                <span class="removed-status">
+                                    <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                    Removed
+                                </span>
+                            }
+                            else
+                            {
+                                <span>@(ShouldShowActualValue(p) ? p.GetValue() : p.GetFilteredPhoneValue())</span>
+                                @if (p.IsVerifiedStatus == VerificationStatus.VERIFIED)
+                                {
+                                    <div class="verified-badge">
+                                        <div class="success-icon">✓</div>
+                                        <span class="verified-text">Verified</span>
+                                    </div>
+                                }
+                                else if (ShouldShowAddedBadge(p))
+                                {
+                                    <div class="verified-badge">
+                                        <div class="success-icon">✓</div>
+                                        <span class="verified-text">Added</span>
+                                    </div>
+                                }
+                                @if (isRemoveMode && !IsItemRemoved(p))
+                                {
+                                    <a class="remove-link" @onclick="() => ShowRemoveConfirmation(p)" @onclick:preventDefault>
+                                        <img src="Images/remove_icon.svg" alt="Remove" class="remove-icon" />
+                                        Remove
+                                    </a>
+                                }
+                            }
+                        </div>
+                        @if (ShouldShowCrossIcon(p))
+                        {
+                            <div class="field-actions">
+                                <button type="button" class="remove-button" @onclick="() => RemovePhone(p)">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+                @if (isAddingPhone)
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            <div class="input-group" style="max-width: 400px;">
+                                <CountryPhoneInput @bind-SelectedCountryCodeIso="@newPhone.PhoneCode"
+                                                   PhoneNumber="@newPhone.PhoneNumber"
+                                                   PhoneNumberChanged="@((newPhoneNumber) => OnNewPhoneNumberUpdated(newPhoneNumber))"
+                                                   CountryCodeChanged="@(async (data) => await OnNewCountryCodeUpdated(data.countryCodeIso, data.phoneCode))" />
+                                <input disabled="@(newPhone.IsVerifiedStatus == VerificationStatus.VERIFIED)"
+                                       @bind="newPhone.PhoneNumber"
+                                       @bind:after="StateHasChanged"
+                                       placeholder="###-###-####"
+                                       maxlength="10"
+                                       class="form-control responsive-phone-field"
+                                       type="tel" />
+                            </div>
+                        </div>
+                        <div class="field-actions">
+                            @if (!newPhone.IsVerified && !string.IsNullOrWhiteSpace(newPhone.PhoneNumber))
+                            {
+                                <button type="button" class="btn btn-sm btn-primary" @onclick="SaveAddPhoneWithVerification">Verify</button>
+                            }
+                            @if (newPhone.IsVerified)
+                            {
+                                <span class="verified-text">✓ Verified</span>
+                                <button type="button" class="btn btn-sm btn-success" @onclick="SaveAddPhone">Save</button>
+                            }
+                            <button type="button" class="btn btn-sm btn-secondary" @onclick="CancelAddPhone">Cancel</button>
+                        </div>
+                    </div>
+
+                    <div class="phone-verification" style="margin-top: 10px; margin-left: 10px;">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="newPhoneMethod" id="textMeNew"
+                                   value="text" @onchange="@((e) => SetNewPhoneVerificationMethod("text"))"
+                                   checked="@(newPhoneVerificationMethod == "text")" />
+                            <label class="form-check-label" for="textMeNew">
+                                Text me
+                            </label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="newPhoneMethod" id="callMeNew"
+                                   value="call" @onchange="@((e) => SetNewPhoneVerificationMethod("call"))"
+                                   checked="@(newPhoneVerificationMethod == "call")" />
+                            <label class="form-check-label" for="callMeNew">
+                                Call me
+                            </label>
+                        </div>
+                    </div>
+                }
+                @if (isEditMode && !isAddingPhone && consumer.Phones.Count < 3)
+                {
+                    <button class="btn btn-outline-secondary btn-sm mt-2" @onclick="StartAddPhone">+ Add another phone number</button>
+                }
+            </div>
+
+            <div class="mt-2">
+                <div><strong>MAID</strong></div>
+                @foreach (var m in consumer.MAIDs)
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            @if (IsItemRemoved(m))
+                            {
+                                <span>@m.GetFilteredMAIDValue()</span>
+                                <span class="removed-status">
+                                    <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                    Removed
+                                </span>
+                            }
+                            else
+                            {
+                                <span>@(ShouldShowActualValue(m) ? m.GetValue() : m.GetFilteredMAIDValue())</span>
+                                @if (ShouldShowAddedBadge(m))
+                                {
+                                    <div class="verified-badge">
+                                        <div class="success-icon">✓</div>
+                                        <span class="verified-text">Added</span>
+                                    </div>
+                                }
+                                @if (isRemoveMode && !IsItemRemoved(m))
+                                {
+                                    <a class="remove-link" @onclick="() => ShowRemoveConfirmation(m)" @onclick:preventDefault>
+                                        <img src="Images/remove_icon.svg" alt="Remove" class="remove-icon" />
+                                        Remove
+                                    </a>
+                                }
+                            }
+                        </div>
+                        @if (ShouldShowCrossIcon(m))
+                        {
+                            <div class="field-actions">
+                                <button type="button" class="remove-button" @onclick="() => RemoveMAID(m)">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+                @if (isAddingMaid)
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            <input @bind="newMAID.MAID" class="form-control" placeholder="MAID" maxlength="36" />
+                        </div>
+                        <div class="field-actions">
+                            <button type="button" class="btn btn-sm btn-success" @onclick="SaveAddMaid" disabled="@(string.IsNullOrWhiteSpace(newMAID.MAID))">Save</button>
+                            <button type="button" class="btn btn-sm btn-secondary" @onclick="CancelAddMaid">Cancel</button>
+                        </div>
+                    </div>
+                }
+                @if (isEditMode && !isAddingMaid && consumer.MAIDs.Count < 3)
+                {
+                    <button class="btn btn-outline-secondary btn-sm mt-2" @onclick="StartAddMaid">+ Add another MAID</button>
+                }
+            </div>
+
+            <div class="mt-2">
+                <div><strong>TV ID</strong></div>
+                @foreach (var t in consumer.TVIDs)
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            @if (IsItemRemoved(t))
+                            {
+                                <span>@t.GetFilteredTVIDValue()</span>
+                                <span class="removed-status">
+                                    <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                    Removed
+                                </span>
+                            }
+                            else
+                            {
+                                <span>@(ShouldShowActualValue(t) ? t.GetValue() : t.GetFilteredTVIDValue())</span>
+                                @if (ShouldShowAddedBadge(t))
+                                {
+                                    <div class="verified-badge">
+                                        <div class="success-icon">✓</div>
+                                        <span class="verified-text">Added</span>
+                                    </div>
+                                }
+                                @if (isRemoveMode && !IsItemRemoved(t))
+                                {
+                                    <a class="remove-link" @onclick="() => ShowRemoveConfirmation(t)" @onclick:preventDefault>
+                                        <img src="Images/remove_icon.svg" alt="Remove" class="remove-icon" />
+                                        Remove
+                                    </a>
+                                }
+                            }
+                        </div>
+                        @if (ShouldShowCrossIcon(t))
+                        {
+                            <div class="field-actions">
+                                <button type="button" class="remove-button" @onclick="() => RemoveTVID(t)">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+                @if (isAddingTvid)
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            <input @bind="newTVID.TVID" class="form-control" placeholder="TV ID" maxlength="36" />
+                        </div>
+                        <div class="field-actions">
+                            <button type="button" class="btn btn-sm btn-success" @onclick="SaveAddTvid" disabled="@(string.IsNullOrWhiteSpace(newTVID.TVID))">Save</button>
+                            <button type="button" class="btn btn-sm btn-secondary" @onclick="CancelAddTvid">Cancel</button>
+                        </div>
+                    </div>
+                }
+                @if (isEditMode && !isAddingTvid && consumer.TVIDs.Count < 3)
+                {
+                    <button class="btn btn-outline-secondary btn-sm mt-2" @onclick="StartAddTvid">+ Add another TV ID</button>
+                }
+            </div>
+
+            <div class="mt-2">
+                <div><strong>VIN</strong></div>
+                @foreach (var v in consumer.VINs)
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            @if (IsItemRemoved(v))
+                            {
+                                <span>@v.GetFilteredVINValue()</span>
+                                <span class="removed-status">
+                                    <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                    Removed
+                                </span>
+                            }
+                            else
+                            {
+                                <span>@(ShouldShowActualValue(v) ? v.GetValue() : v.GetFilteredVINValue())</span>
+                                @if (ShouldShowAddedBadge(v))
+                                {
+                                    <div class="verified-badge">
+                                        <div class="success-icon">✓</div>
+                                        <span class="verified-text">Added</span>
+                                    </div>
+                                }
+                                @if (isRemoveMode && !IsItemRemoved(v))
+                                {
+                                    <a class="remove-link" @onclick="() => ShowRemoveConfirmation(v)" @onclick:preventDefault>
+                                        <img src="Images/remove_icon.svg" alt="Remove" class="remove-icon" />
+                                        Remove
+                                    </a>
+                                }
+                            }
+                        </div>
+                        @if (ShouldShowCrossIcon(v))
+                        {
+                            <div class="field-actions">
+                                <button type="button" class="remove-button" @onclick="() => RemoveVIN(v)">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+                @if (isAddingVin)
+                {
+                    <div class="data-field">
+                        <div class="field-value">
+                            <input @bind="newVIN.VIN" class="form-control" placeholder="VIN" maxlength="17" />
+                        </div>
+                        <div class="field-actions">
+                            <button type="button" class="btn btn-sm btn-success" @onclick="SaveAddVin" disabled="@(string.IsNullOrWhiteSpace(newVIN.VIN))">Save</button>
+                            <button type="button" class="btn btn-sm btn-secondary" @onclick="CancelAddVin">Cancel</button>
+                        </div>
+                    </div>
+                }
+                @if (isEditMode && !isAddingVin && consumer.VINs.Count < 3)
+                {
+                    <button class="btn btn-outline-secondary btn-sm mt-2" @onclick="StartAddVin">+ Add another VIN</button>
+                }
+            </div>
+            }
+
+            @if (isEditMode)
+            {
+                <div class="edit-actions mt-3" style="display: flex; justify-content: flex-start; gap: 10px;">
+                    <button class="btn btn-primary" @onclick="SaveChanges">Save</button>
+                    <button class="btn btn-secondary" @onclick="CancelEdit">Cancel</button>
+                </div>
+            }
+
+            @if (isRemoveMode)
+            {
+                <div class="edit-actions mt-3" style="display: flex; justify-content: flex-start; gap: 10px;">
+                    <button class="btn btn-primary" @onclick="SaveChanges">Save</button>
+                    <button class="btn btn-secondary" @onclick="CancelRemove">Cancel</button>
+                    <a class="link" @onclick="ShowRemoveAllConfirmation" @onclick:preventDefault style="margin-left: 10px; line-height: 38px;">Remove all data</a>
+                </div>
+            }
+            }
+            @if (!isEditMode && !isRemoveMode)
+            {
+                <div class="mt-3" style="display: flex; justify-content: flex-end;">
+                    <button class="btn btn-link" @onclick="EnableEdit">Edit request</button>
+                </div>
+            }
+            else if (isEditMode && !isRemoveMode)
+            {
+                <div class="mt-3" style="display: flex; justify-content: flex-end;">
+                    <button class="btn btn-link" @onclick="EnableRemove">Remove data</button>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Individual Remove Confirmation Popup -->
+@if (showIndividualRemoveDialog)
+{
+    <div class="popup-overlay">
+        <div class="popup-content">
+            <div class="popup-header">
+                <h3>Are you sure you want to remove this data?</h3>
+            </div>
+
+            <div class="popup-body">
+                <p>
+                    Removing a piece of personal data reduces the chance that data brokers will find and delete your data. Data brokers may begin collecting and selling your personal data again.
+                </p>
+            </div>
+            <div class="popup-actions">
+                <button class="btn btn-primary" @onclick="ConfirmIndividualRemove">Remove</button>
+                <button class="btn btn-secondary" @onclick="CancelRemove">Cancel</button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Remove All Confirmation Popup -->
+@if (showRemoveAllDialog)
+{
+    <div class="popup-overlay">
+        <div class="popup-content">
+            <div class="popup-header">
+                <h3>Are you sure you want to remove all of the profile data?</h3>
+            </div>
+            <div class="popup-body">
+                <p>
+                    By removing all of the profile data, you're rescinding the deletion request from all registered data brokers.
+                </p>
+                <p>
+                    This means data brokers will be allowed to start collecting and selling personal data again. If you choose to proceed, new deletion requests can still be submitted through DROP in the future.
+                </p>
+            </div>
+            <div class="popup-actions">
+                <button class="btn btn-primary" @onclick="ConfirmRemoveAll">Remove all</button>
+                <button class="btn btn-secondary" @onclick="CancelRemove">Cancel</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public Guid requestId { get; set; }
+    public static ConsumerReadDto? PassedConsumerData { get; set; }
+    public static Guid PassedDropRequestId { get; set; }
+    private ConsumerReadDto? consumer;
+    private bool isLoading = true;
+
+    // Mode management
+    private bool isEditMode = false;
+    private bool isRemoveMode = false;
+
+    // Remove dialog states
+    private bool showIndividualRemoveDialog = false;
+    private bool showRemoveAllDialog = false;
+    private object? currentItemToRemove = null;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            isLoading = true;
+
+            // Check if consumer data was passed from Consumer.razor
+            if (PassedConsumerData != null && PassedDropRequestId == requestId)
+            {
+                // Use passed data - no API call needed!
+                consumer = PassedConsumerData;
+
+                // Clear the static data after using it
+                PassedConsumerData = null;
+                PassedDropRequestId = Guid.Empty;
+
+                isLoading = false;
+                StateHasChanged(); // Trigger re-render with passed data
+            }
+            else
+            {
+                // No passed data, fetch from API
+                SpinnerService.Show();
+                try
+                {
+                    consumer = await DropAdminApiCaller.GetConsumerByDropRequestIdAsync(requestId);
+                }
+                finally
+                {
+                    SpinnerService.Hide();
+                    isLoading = false;
+                    StateHasChanged(); // Trigger re-render with loaded data
+                }
+            }
+        }
+        await base.OnAfterRenderAsync(firstRender);
+    }
+
+    private void EnableEdit()
+    {
+        isEditMode = true;
+        isRemoveMode = false;
+        StateHasChanged();
+    }
+
+    private void EnableRemove()
+    {
+        isRemoveMode = true;
+        isEditMode = false;
+        StateHasChanged();
+    }
+
+    private void CancelEdit()
+    {
+        isEditMode = false;
+
+        // Clear all adding states
+        isAddingName = false;
+        isAddingZip = false;
+        isAddingEmail = false;
+        isAddingPhone = false;
+        isAddingMaid = false;
+        isAddingTvid = false;
+        isAddingVin = false;
+
+        // Remove any newly added items that weren't saved
+        if (consumer != null)
+        {
+            consumer.Names.RemoveAll(n => n.TempId.HasValue && newlyAddedFieldIds.Contains(n.TempId.Value));
+            consumer.ZipCodes.RemoveAll(z => z.TempId.HasValue && newlyAddedFieldIds.Contains(z.TempId.Value));
+            consumer.Emails.RemoveAll(e => e.TempId.HasValue && newlyAddedFieldIds.Contains(e.TempId.Value));
+            consumer.Phones.RemoveAll(p => p.TempId.HasValue && newlyAddedFieldIds.Contains(p.TempId.Value));
+            consumer.MAIDs.RemoveAll(m => m.TempId.HasValue && newlyAddedFieldIds.Contains(m.TempId.Value));
+            consumer.TVIDs.RemoveAll(t => t.TempId.HasValue && newlyAddedFieldIds.Contains(t.TempId.Value));
+            consumer.VINs.RemoveAll(v => v.TempId.HasValue && newlyAddedFieldIds.Contains(v.TempId.Value));
+        }
+
+        newlyAddedFieldIds.Clear();
+        StateHasChanged();
+    }
+
+    private void CancelRemove()
+    {
+        isRemoveMode = false;
+        showIndividualRemoveDialog = false;
+        showRemoveAllDialog = false;
+        currentItemToRemove = null;
+        StateHasChanged();
+    }
+
+    private async Task SaveChanges()
+    {
+        if (consumer == null) return;
+
+        try
+        {
+            SpinnerService.Show();
+
+            // Create DTO with only newly added items (items with TempId)
+            var consumerForm = new ConsumerIdentityFormDto
+                {
+                    ConsumerGuid = consumer.Id,
+                    Names = consumer.Names?
+                        .Where(n => n.TempId.HasValue && newlyAddedFieldIds.Contains(n.TempId.Value))
+                        .Select(n => new ConsumerNameDto
+                        {
+                            DbId = null,
+                            FirstName = n.FirstName,
+                            LastName = n.LastName,
+                            MiddleName = n.MiddleName,
+                            Suffix = n.Suffix,
+                            ConsumerGuid = consumer.Id
+                        }).ToList() ?? new List<ConsumerNameDto>(),
+                    EmailAddresses = consumer.Emails?
+                        .Where(e => e.TempId.HasValue && newlyAddedFieldIds.Contains(e.TempId.Value))
+                        .Select(e => new ConsumerEmailDto
+                        {
+                            DbId = null,
+                            Email = e.Email,
+                            ConsumerGuid = consumer.Id
+                        }).ToList() ?? new List<ConsumerEmailDto>(),
+                    PhoneNumbers = consumer.Phones?
+                        .Where(p => p.TempId.HasValue && newlyAddedFieldIds.Contains(p.TempId.Value))
+                        .Select(p => new ConsumerPhoneDto
+                        {
+                            DbId = null,
+                            PhoneNumber = p.PhoneNumber,
+                            CountryCode = p.CountryCode,
+                            ConsumerGuid = consumer.Id
+                        }).ToList() ?? new List<ConsumerPhoneDto>(),
+                    ZipCodes = consumer.ZipCodes?
+                        .Where(z => z.TempId.HasValue && newlyAddedFieldIds.Contains(z.TempId.Value))
+                        .Select(z => new ConsumerZipCodeDto
+                        {
+                            DbId = null,
+                            ZipCode = z.ZipCode,
+                            ConsumerGuid = consumer.Id
+                        }).ToList() ?? new List<ConsumerZipCodeDto>(),
+                    MAIDs = consumer.MAIDs?
+                        .Where(m => m.TempId.HasValue && newlyAddedFieldIds.Contains(m.TempId.Value))
+                        .Select(m => new ConsumerMAIDDto
+                        {
+                            DbId = null,
+                            MAID = m.MAID,
+                            ConsumerGuid = consumer.Id
+                        }).ToList() ?? new List<ConsumerMAIDDto>(),
+                    TVIDs = consumer.TVIDs?
+                        .Where(t => t.TempId.HasValue && newlyAddedFieldIds.Contains(t.TempId.Value))
+                        .Select(t => new ConsumerTVIDDto
+                        {
+                            DbId = null,
+                            TVID = t.TVID,
+                            ConsumerGuid = consumer.Id
+                        }).ToList() ?? new List<ConsumerTVIDDto>(),
+                    VINs = consumer.VINs?
+                        .Where(v => v.TempId.HasValue && newlyAddedFieldIds.Contains(v.TempId.Value))
+                        .Select(v => new ConsumerVINDto
+                        {
+                            DbId = null,
+                            VIN = v.VIN,
+                            ConsumerGuid = consumer.Id
+                        }).ToList() ?? new List<ConsumerVINDto>()
+                };
+
+            // Only post if there are new items
+            if (consumerForm.Names.Any() || consumerForm.EmailAddresses.Any() ||
+                consumerForm.PhoneNumbers.Any() || consumerForm.ZipCodes.Any() ||
+                consumerForm.MAIDs.Any() || consumerForm.TVIDs.Any() || consumerForm.VINs.Any())
+            {
+                var result = await DropAdminApiCaller.PostConsumerProfileAsync(consumerForm);
+
+                // Track the IDs of items that were just saved
+                if (result != null)
+                {
+                    recentlySavedFieldIds.Clear();
+                    foreach (var name in result.Names ?? new List<ConsumerNameDto>())
+                    {
+                        if (name.Id != Guid.Empty) recentlySavedFieldIds.Add(name.Id);
+                    }
+                    foreach (var email in result.EmailAddresses ?? new List<ConsumerEmailDto>())
+                    {
+                        if (email.Id != Guid.Empty) recentlySavedFieldIds.Add(email.Id);
+                    }
+                    foreach (var phone in result.PhoneNumbers ?? new List<ConsumerPhoneDto>())
+                    {
+                        if (phone.Id != Guid.Empty) recentlySavedFieldIds.Add(phone.Id);
+                    }
+                    foreach (var zip in result.ZipCodes ?? new List<ConsumerZipCodeDto>())
+                    {
+                        if (zip.Id != Guid.Empty) recentlySavedFieldIds.Add(zip.Id);
+                    }
+                    foreach (var maid in result.MAIDs ?? new List<ConsumerMAIDDto>())
+                    {
+                        if (maid.Id != Guid.Empty) recentlySavedFieldIds.Add(maid.Id);
+                    }
+                    foreach (var tvid in result.TVIDs ?? new List<ConsumerTVIDDto>())
+                    {
+                        if (tvid.Id != Guid.Empty) recentlySavedFieldIds.Add(tvid.Id);
+                    }
+                    foreach (var vin in result.VINs ?? new List<ConsumerVINDto>())
+                    {
+                        if (vin.Id != Guid.Empty) recentlySavedFieldIds.Add(vin.Id);
+                    }
+                }
+            }
+
+            // Refresh consumer data
+            consumer = await DropAdminApiCaller.GetConsumerByDropRequestIdAsync(requestId);
+
+            // Clear newly added fields tracking
+            newlyAddedFieldIds.Clear();
+
+            isEditMode = false;
+            isRemoveMode = false;
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error saving changes: {ex.Message}");
+        }
+        finally
+        {
+            SpinnerService.Hide();
+        }
+    }
+
+    // State flags for adding new items
+    private bool isAddingName = false;
+    private bool isAddingZip = false;
+    private bool isAddingEmail = false;
+    private bool isAddingPhone = false;
+    private bool isAddingMaid = false;
+    private bool isAddingTvid = false;
+    private bool isAddingVin = false;
+
+    // Phone verification method
+    private string newPhoneVerificationMethod = "text"; // Default to text
+
+    // New item DTOs
+    private ConsumerNameDto newName = new();
+    private ConsumerZipCodeDto newZip = new();
+    private ConsumerEmailDto newEmail = new();
+    private ConsumerPhoneDto newPhone = new();
+    private ConsumerMAIDDto newMAID = new();
+    private ConsumerTVIDDto newTVID = new();
+    private ConsumerVINDto newVIN = new();
+
+    // Track newly added items that should show cross icon
+    private HashSet<Guid> newlyAddedFieldIds = new();
+
+    // Track recently saved items that should show "Added" badge
+    private HashSet<Guid> recentlySavedFieldIds = new();
+
+    // Start Add methods
+    private void StartAddName() { isAddingName = true; newName = new(); }
+    private void StartAddZip() { isAddingZip = true; newZip = new(); }
+    private void StartAddEmail() { isAddingEmail = true; newEmail = new(); }
+    // StartAddPhone is defined in verification section with country code initialization
+    private void StartAddMaid() { isAddingMaid = true; newMAID = new(); }
+    private void StartAddTvid() { isAddingTvid = true; newTVID = new(); }
+    private void StartAddVin() { isAddingVin = true; newVIN = new(); }
+
+    // Cancel Add methods
+    private void CancelAddName() { isAddingName = false; newName = new(); }
+    private void CancelAddZip() { isAddingZip = false; newZip = new(); }
+    private void CancelAddEmail() { isAddingEmail = false; newEmail = new(); }
+    // CancelAddPhone is defined in verification section with country code reset
+    private void CancelAddMaid() { isAddingMaid = false; newMAID = new(); }
+    private void CancelAddTvid() { isAddingTvid = false; newTVID = new(); }
+    private void CancelAddVin() { isAddingVin = false; newVIN = new(); }
+
+    // Save Add methods
+    private void SaveAddName()
+    {
+        var tempId = Guid.NewGuid();
+        newName.TempId = tempId;
+        newName.ConsumerGuid = consumer.Id;
+        newlyAddedFieldIds.Add(tempId);
+        consumer.Names.Add(newName);
+        isAddingName = false;
+        newName = new();
+        StateHasChanged();
+    }
+
+    private void SaveAddZip()
+    {
+        var tempId = Guid.NewGuid();
+        newZip.TempId = tempId;
+        newZip.ConsumerGuid = consumer.Id;
+        newlyAddedFieldIds.Add(tempId);
+        consumer.ZipCodes.Add(newZip);
+        isAddingZip = false;
+        newZip = new();
+        StateHasChanged();
+    }
+
+    private void SaveAddEmail()
+    {
+        var tempId = Guid.NewGuid();
+        newEmail.TempId = tempId;
+        newEmail.ConsumerGuid = consumer.Id;
+        newlyAddedFieldIds.Add(tempId);
+        consumer.Emails.Add(newEmail);
+        isAddingEmail = false;
+        newEmail = new();
+        StateHasChanged();
+    }
+
+    private void SaveAddPhone()
+    {
+        var tempId = Guid.NewGuid();
+        newPhone.TempId = tempId;
+        newPhone.ConsumerGuid = consumer.Id;
+        newlyAddedFieldIds.Add(tempId);
+        consumer.Phones.Add(newPhone);
+        isAddingPhone = false;
+        newPhone = new();
+        StateHasChanged();
+    }
+
+    private void SaveAddMaid()
+    {
+        var tempId = Guid.NewGuid();
+        newMAID.TempId = tempId;
+        newMAID.ConsumerGuid = consumer.Id;
+        newlyAddedFieldIds.Add(tempId);
+        consumer.MAIDs.Add(newMAID);
+        isAddingMaid = false;
+        newMAID = new();
+        StateHasChanged();
+    }
+
+    private void SaveAddTvid()
+    {
+        var tempId = Guid.NewGuid();
+        newTVID.TempId = tempId;
+        newTVID.ConsumerGuid = consumer.Id;
+        newlyAddedFieldIds.Add(tempId);
+        consumer.TVIDs.Add(newTVID);
+        isAddingTvid = false;
+        newTVID = new();
+        StateHasChanged();
+    }
+
+    private void SaveAddVin()
+    {
+        var tempId = Guid.NewGuid();
+        newVIN.TempId = tempId;
+        newVIN.ConsumerGuid = consumer.Id;
+        newlyAddedFieldIds.Add(tempId);
+        consumer.VINs.Add(newVIN);
+        isAddingVin = false;
+        newVIN = new();
+        StateHasChanged();
+    }
+    private async Task SaveAddEmailWithVerification()
+    {
+        // Initiate email verification
+        await InitiateVerification("email", newEmail.Email);
+    }
+    // Remove methods for newly added items
+    private void RemoveName(ConsumerNameDto name)
+    {
+        consumer.Names.Remove(name);
+        if (name.TempId.HasValue)
+        {
+            newlyAddedFieldIds.Remove(name.TempId.Value);
+        }
+        StateHasChanged();
+    }
+
+    private void RemoveZip(ConsumerZipCodeDto zip)
+    {
+        consumer.ZipCodes.Remove(zip);
+        if (zip.TempId.HasValue)
+        {
+            newlyAddedFieldIds.Remove(zip.TempId.Value);
+        }
+        StateHasChanged();
+    }
+
+    private void RemoveEmail(ConsumerEmailDto email)
+    {
+        consumer.Emails.Remove(email);
+        if (email.TempId.HasValue)
+        {
+            newlyAddedFieldIds.Remove(email.TempId.Value);
+        }
+        StateHasChanged();
+    }
+
+    private void RemovePhone(ConsumerPhoneDto phone)
+    {
+        consumer.Phones.Remove(phone);
+        if (phone.TempId.HasValue)
+        {
+            newlyAddedFieldIds.Remove(phone.TempId.Value);
+        }
+        StateHasChanged();
+    }
+
+    private void RemoveMAID(ConsumerMAIDDto maid)
+    {
+        consumer.MAIDs.Remove(maid);
+        if (maid.TempId.HasValue)
+        {
+            newlyAddedFieldIds.Remove(maid.TempId.Value);
+        }
+        StateHasChanged();
+    }
+
+    private void RemoveTVID(ConsumerTVIDDto tvid)
+    {
+        consumer.TVIDs.Remove(tvid);
+        if (tvid.TempId.HasValue)
+        {
+            newlyAddedFieldIds.Remove(tvid.TempId.Value);
+        }
+        StateHasChanged();
+    }
+
+    private void RemoveVIN(ConsumerVINDto vin)
+    {
+        consumer.VINs.Remove(vin);
+        if (vin.TempId.HasValue)
+        {
+            newlyAddedFieldIds.Remove(vin.TempId.Value);
+        }
+        StateHasChanged();
+    }
+
+    // Method to determine if cross icon should be shown
+    private bool ShouldShowCrossIcon(object item)
+    {
+        return item switch
+        {
+            ConsumerNameDto name => name.DbId == null && (name.TempId.HasValue && newlyAddedFieldIds.Contains(name.TempId.Value)),
+            ConsumerZipCodeDto zip => zip.DbId == null && (zip.TempId.HasValue && newlyAddedFieldIds.Contains(zip.TempId.Value)),
+            ConsumerEmailDto email => email.DbId == null && (email.TempId.HasValue && newlyAddedFieldIds.Contains(email.TempId.Value)),
+            ConsumerPhoneDto phone => phone.DbId == null && (phone.TempId.HasValue && newlyAddedFieldIds.Contains(phone.TempId.Value)),
+            ConsumerMAIDDto maid => maid.DbId == null && (maid.TempId.HasValue && newlyAddedFieldIds.Contains(maid.TempId.Value)),
+            ConsumerTVIDDto tvid => tvid.DbId == null && (tvid.TempId.HasValue && newlyAddedFieldIds.Contains(tvid.TempId.Value)),
+            ConsumerVINDto vin => vin.DbId == null && (vin.TempId.HasValue && newlyAddedFieldIds.Contains(vin.TempId.Value)),
+            _ => false
+        };
+    }
+
+    // Method to determine if actual value should be shown
+    private bool ShouldShowActualValue(object item)
+    {
+        return item switch
+        {
+            ConsumerNameDto name => name.DbId == null && (name.TempId.HasValue && newlyAddedFieldIds.Contains(name.TempId.Value)),
+            ConsumerZipCodeDto zip => zip.DbId == null && (zip.TempId.HasValue && newlyAddedFieldIds.Contains(zip.TempId.Value)),
+            ConsumerEmailDto email => email.DbId == null && (email.TempId.HasValue && newlyAddedFieldIds.Contains(email.TempId.Value)),
+            ConsumerPhoneDto phone => phone.DbId == null && (phone.TempId.HasValue && newlyAddedFieldIds.Contains(phone.TempId.Value)),
+            ConsumerMAIDDto maid => maid.DbId == null && (maid.TempId.HasValue && newlyAddedFieldIds.Contains(maid.TempId.Value)),
+            ConsumerTVIDDto tvid => tvid.DbId == null && (tvid.TempId.HasValue && newlyAddedFieldIds.Contains(tvid.TempId.Value)),
+            ConsumerVINDto vin => vin.DbId == null && (vin.TempId.HasValue && newlyAddedFieldIds.Contains(vin.TempId.Value)),
+            _ => false
+        };
+    }
+
+    // Method to determine if "Added" badge should be shown
+    private bool ShouldShowAddedBadge(object item)
+    {
+        return item switch
+        {
+            ConsumerNameDto name => name.Id != Guid.Empty && recentlySavedFieldIds.Contains(name.Id),
+            ConsumerZipCodeDto zip => zip.Id != Guid.Empty && recentlySavedFieldIds.Contains(zip.Id),
+            ConsumerEmailDto email => email.Id != Guid.Empty && recentlySavedFieldIds.Contains(email.Id),
+            ConsumerPhoneDto phone => phone.Id != Guid.Empty && recentlySavedFieldIds.Contains(phone.Id),
+            ConsumerMAIDDto maid => maid.Id != Guid.Empty && recentlySavedFieldIds.Contains(maid.Id),
+            ConsumerTVIDDto tvid => tvid.Id != Guid.Empty && recentlySavedFieldIds.Contains(tvid.Id),
+            ConsumerVINDto vin => vin.Id != Guid.Empty && recentlySavedFieldIds.Contains(vin.Id),
+            _ => false
+        };
+    }
+
+    private bool IsItemRemoved(object item)
+    {
+        return item switch
+        {
+            ConsumerNameDto name => name.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerEmailDto email => email.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerPhoneDto phone => phone.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerZipCodeDto zip => zip.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerMAIDDto maid => maid.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerTVIDDto tvid => tvid.DeletionStatusId == DeletionStatusIds.Removed,
+            ConsumerVINDto vin => vin.DeletionStatusId == DeletionStatusIds.Removed,
+            _ => false
+        };
+    }
+
+    private void ShowRemoveConfirmation(object item)
+    {
+        currentItemToRemove = item;
+        showIndividualRemoveDialog = true;
+        StateHasChanged();
+    }
+
+    private void ShowRemoveAllConfirmation()
+    {
+        showRemoveAllDialog = true;
+        StateHasChanged();
+    }
+
+    private async Task ConfirmIndividualRemove()
+    {
+        if (currentItemToRemove == null) return;
+
+        try
+        {
+            SpinnerService.Show();
+
+            // Get the item ID and entity type
+            var (itemId, entityType) = GetItemIdAndType(currentItemToRemove);
+
+            if (itemId != Guid.Empty)
+            {
+                var request = new UpdateDeletionStatusRequest
+                    {
+                        ItemId = itemId,
+                        DeletionStatusId = DeletionStatusIds.Removed,
+                        EntityType = entityType
+                    };
+
+                await DropAdminApiCaller.UpdateDeletionStatusAsync(request);
+
+                // Refresh consumer data
+                consumer = await DropAdminApiCaller.GetConsumerByDropRequestIdAsync(requestId);
+            }
+
+            showIndividualRemoveDialog = false;
+            currentItemToRemove = null;
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error removing item: {ex.Message}");
+        }
+        finally
+        {
+            SpinnerService.Hide();
+        }
+    }
+
+    private async Task ConfirmRemoveAll()
+    {
+        if (consumer == null) return;
+
+        try
+        {
+            SpinnerService.Show();
+
+            // Update all items individually like in DataRemovalComponent.razor
+            await UpdateAllItemsDeletionStatus(DeletionStatusIds.Removed);
+
+            // Refresh consumer data
+            consumer = await DropAdminApiCaller.GetConsumerByDropRequestIdAsync(requestId);
+
+            showRemoveAllDialog = false;
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error removing all items: {ex.Message}");
+        }
+        finally
+        {
+            SpinnerService.Hide();
+        }
+    }
+
+
+    private (Guid itemId, string entityType) GetItemIdAndType(object item)
+    {
+        return item switch
+        {
+            ConsumerNameDto name => (name.Id, "ConsumerName"),
+            ConsumerEmailDto email => (email.Id, "ConsumerEmail"),
+            ConsumerPhoneDto phone => (phone.Id, "ConsumerPhone"),
+            ConsumerZipCodeDto zipCode => (zipCode.Id, "ConsumerZipCode"),
+            ConsumerDeviceDto device => (device.Id, "ConsumerDevice"),
+            ConsumerMAIDDto maid => (maid.Id, "ConsumerMAID"),
+            ConsumerTVIDDto tvid => (tvid.Id, "ConsumerTVID"),
+            ConsumerVINDto vin => (vin.Id, "ConsumerVIN"),
+            _ => (Guid.Empty, string.Empty)
+        };
+    }
+
+    private async Task UpdateAllItemsDeletionStatus(Guid deletionStatusId)
+    {
+        var tasks = new List<Task>();
+
+        // Update all items with valid Ids like in DataRemovalComponent.razor
+        if (consumer?.Names != null)
+        {
+            foreach (var name in consumer.Names.Where(n => n.Id != Guid.Empty))
+            {
+                var request = new UpdateDeletionStatusRequest
+                    {
+                        ItemId = name.Id,
+                        DeletionStatusId = deletionStatusId,
+                        EntityType = "ConsumerName"
+                    };
+                tasks.Add(DropAdminApiCaller.UpdateDeletionStatusAsync(request));
+            }
+        }
+
+        if (consumer?.Emails != null)
+        {
+            foreach (var email in consumer.Emails.Where(e => e.Id != Guid.Empty))
+            {
+                var request = new UpdateDeletionStatusRequest
+                    {
+                        ItemId = email.Id,
+                        DeletionStatusId = deletionStatusId,
+                        EntityType = "ConsumerEmail"
+                    };
+                tasks.Add(DropAdminApiCaller.UpdateDeletionStatusAsync(request));
+            }
+        }
+
+        if (consumer?.Phones != null)
+        {
+            foreach (var phone in consumer.Phones.Where(p => p.Id != Guid.Empty))
+            {
+                var request = new UpdateDeletionStatusRequest
+                    {
+                        ItemId = phone.Id,
+                        DeletionStatusId = deletionStatusId,
+                        EntityType = "ConsumerPhone"
+                    };
+                tasks.Add(DropAdminApiCaller.UpdateDeletionStatusAsync(request));
+            }
+        }
+
+        if (consumer?.ZipCodes != null)
+        {
+            foreach (var zip in consumer.ZipCodes.Where(z => z.Id != Guid.Empty))
+            {
+                var request = new UpdateDeletionStatusRequest
+                    {
+                        ItemId = zip.Id,
+                        DeletionStatusId = deletionStatusId,
+                        EntityType = "ConsumerZipCode"
+                    };
+                tasks.Add(DropAdminApiCaller.UpdateDeletionStatusAsync(request));
+            }
+        }
+
+        if (consumer?.MAIDs != null)
+        {
+            foreach (var maid in consumer.MAIDs.Where(m => m.Id != Guid.Empty))
+            {
+                var request = new UpdateDeletionStatusRequest
+                    {
+                        ItemId = maid.Id,
+                        DeletionStatusId = deletionStatusId,
+                        EntityType = "ConsumerMAID"
+                    };
+                tasks.Add(DropAdminApiCaller.UpdateDeletionStatusAsync(request));
+            }
+        }
+
+        if (consumer?.TVIDs != null)
+        {
+            foreach (var tvid in consumer.TVIDs.Where(t => t.Id != Guid.Empty))
+            {
+                var request = new UpdateDeletionStatusRequest
+                    {
+                        ItemId = tvid.Id,
+                        DeletionStatusId = deletionStatusId,
+                        EntityType = "ConsumerTVID"
+                    };
+                tasks.Add(DropAdminApiCaller.UpdateDeletionStatusAsync(request));
+            }
+        }
+
+        if (consumer?.VINs != null)
+        {
+            foreach (var vin in consumer.VINs.Where(v => v.Id != Guid.Empty))
+            {
+                var request = new UpdateDeletionStatusRequest
+                    {
+                        ItemId = vin.Id,
+                        DeletionStatusId = deletionStatusId,
+                        EntityType = "ConsumerVIN"
+                    };
+                tasks.Add(DropAdminApiCaller.UpdateDeletionStatusAsync(request));
+            }
+        }
+
+        await Task.WhenAll(tasks);
+    }
+
+    private void UpdateItemDeletionStatus(object item, Guid deletionStatusId)
+    {
+        switch (item)
+        {
+            case ConsumerNameDto name:
+                name.DeletionStatusId = deletionStatusId;
+                break;
+            case ConsumerEmailDto email:
+                email.DeletionStatusId = deletionStatusId;
+                break;
+            case ConsumerPhoneDto phone:
+                phone.DeletionStatusId = deletionStatusId;
+                break;
+            case ConsumerZipCodeDto zip:
+                zip.DeletionStatusId = deletionStatusId;
+                break;
+            case ConsumerMAIDDto maid:
+                maid.DeletionStatusId = deletionStatusId;
+                break;
+            case ConsumerTVIDDto tvid:
+                tvid.DeletionStatusId = deletionStatusId;
+                break;
+            case ConsumerVINDto vin:
+                vin.DeletionStatusId = deletionStatusId;
+                break;
+        }
+    }
+
+    // Verification modal references and state
+    private Consentmodal? consentModal;
+    private VerificationCodeModal? verificationCodeModal;
+    private string? infoBeingVerified;
+    private bool isInfoBeingVerified = false;
+    private string? currentVerificationChannel;
+    private object? targetBeingVerified;
+
+    // Phone number and country code helper methods
+    private void OnNewPhoneNumberUpdated(string newPhoneNumber)
+    {
+        newPhone.PhoneNumber = newPhoneNumber;
+        StateHasChanged();
+    }
+
+    private async Task OnNewCountryCodeUpdated(string newCountryCodeIso, int newPhoneCode)
+    {
+        newPhone.PhoneCode = newCountryCodeIso;
+        newPhone.CountryCode = $"+{newPhoneCode}";
+        StateHasChanged();
+    }
+
+    private void SetNewPhoneVerificationMethod(string method)
+    {
+        newPhoneVerificationMethod = method;
+        StateHasChanged();
+    }
+
+    private void StartAddPhone()
+    {
+        isAddingPhone = true;
+        newPhone = new();
+        newPhone.PhoneCode = "US"; // Set default country code
+        newPhone.CountryCode = "+1"; // Set default country code
+        newPhoneVerificationMethod = "text"; // Default to text
+    }
+
+    private void CancelAddPhone()
+    {
+        isAddingPhone = false;
+        newPhone = new();
+        newPhone.PhoneCode = "US"; // Set default country code
+        newPhone.CountryCode = "+1"; // Set default country code
+        newPhoneVerificationMethod = "text";
+    }
+
+    private async Task SaveAddPhoneWithVerification()
+    {
+        // Initiate verification based on selected method
+        var channel = newPhoneVerificationMethod == "call" ? "voice" : "phone";
+        var fullPhoneNumber = newPhone.GetFullPhoneNumber();
+        await InitiateVerification(channel, fullPhoneNumber);
+    }
+
+    // Verification methods
+    public async Task InitiateVerification(string channel, string contact)
+    {
+        // For phone verification, ensure we use the full phone number format
+        string contactToUse = contact;
+        if (channel == "phone" || channel == "voice")
+        {
+            var phoneTarget = FindTarget(channel, contact);
+            if (phoneTarget is ConsumerPhoneDto phone)
+            {
+                contactToUse = phone.GetFullPhoneNumber();
+            }
+        }
+
+        infoBeingVerified = contactToUse;
+        isInfoBeingVerified = true;
+        currentVerificationChannel = channel;
+
+        var target = FindTarget(channel, contact);
+        targetBeingVerified = target;
+
+        if (target is ConsumerEmailDto email)
+        {
+            email.SetIsVerified(VerificationStatus.UNVERIFIED);
+        }
+        else if (target is ConsumerPhoneDto phone)
+        {
+            phone.SetIsVerified(VerificationStatus.UNVERIFIED);
+        }
+
+        // Show consent modal first
+        await consentModal!.SetChannel(channel);
+        await consentModal.SetContact(contactToUse);
+        await consentModal.ShowpopupAsync();
+    }
+
+    private object? FindTarget(string channel, string contact) =>
+        channel switch
+        {
+            "email" => newEmail.Email == contact ? newEmail : null,
+            "phone" => newPhone.PhoneNumber == contact || newPhone.GetFullPhoneNumber() == contact ? newPhone : null,
+            "voice" => newPhone.PhoneNumber == contact || newPhone.GetFullPhoneNumber() == contact ? newPhone : null,
+            _ => null
+        };
+
+    private string GetConsentModalTitle()
+    {
+        return currentVerificationChannel == "email" ? "Verify your email" : "Verify your phone number";
+    }
+
+    public async Task OnConsentGiven(string channel)
+    {
+        try
+        {
+            await consentModal!.HidepopupAsync();
+            SpinnerService.Show();
+
+            await verificationCodeModal!.SetChannel(channel);
+
+            var contact = infoBeingVerified ?? "";
+            var userId = consumer?.Id.ToString() ?? "";
+
+            if (channel == "email")
+            {
+                await EmailVerificationApiService.InitiateVerificationAsync(userId, contact);
+            }
+            else if (channel == "voice")
+            {
+                await verificationCodeModal.ShowpopupAsync();
+                await PhoneVerificationApiService.InitiateVoiceVerificationAsync(userId, contact);
+            }
+            else
+            {
+                await PhoneVerificationApiService.InitiateVerificationAsync(userId, contact);
+            }
+
+            if (channel != "voice")
+            {
+                await verificationCodeModal.ShowpopupAsync();
+            }
+
+            SpinnerService.Hide();
+        }
+        catch (Exception ex)
+        {
+            SpinnerService.Hide();
+            await verificationCodeModal!.SetErrorMessage($"Error initiating verification: {ex.Message}");
+        }
+    }
+
+    protected async Task VerifyCodeAsync(string channel)
+    {
+        var contact = infoBeingVerified ?? "";
+        var target = FindTarget(channel, contact);
+
+        if (string.IsNullOrWhiteSpace(verificationCodeModal!.VerificationCode))
+        {
+            await verificationCodeModal.SetErrorMessage("To continue, enter in your verification code.");
+            return;
+        }
+
+        try
+        {
+            var userId = consumer?.Id.ToString() ?? "";
+
+            if (channel == "email")
+                await EmailVerificationApiService.VerifyCodeAsync(userId, contact, verificationCodeModal!.VerificationCode);
+            else if (channel == "voice")
+                await PhoneVerificationApiService.VerifyVoiceCodeAsync(userId, contact, verificationCodeModal!.VerificationCode);
+            else
+                await PhoneVerificationApiService.VerifyCodeAsync(userId, contact, verificationCodeModal!.VerificationCode);
+
+            if (target is ConsumerEmailDto email)
+            {
+                email.SetIsVerified(VerificationStatus.VERIFIED);
+            }
+            else if (target is ConsumerPhoneDto phone)
+            {
+                phone.SetIsVerified(VerificationStatus.VERIFIED);
+            }
+
+            isInfoBeingVerified = false;
+            await verificationCodeModal!.HidepopupAsync();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await verificationCodeModal!.SetErrorMessage($"Verification failed: {ex.Message}");
+        }
+    }
+
+    public async Task ResendCodeAsync(string channel)
+    {
+        try
+        {
+            var contact = infoBeingVerified ?? "";
+            var userId = consumer?.Id.ToString() ?? "";
+
+            verificationCodeModal!.ResendButtonDisabled = true;
+            await verificationCodeModal.SetMessage("Processing...");
+
+            if (channel == "email")
+                await EmailVerificationApiService.ResendVerificationAsync(userId, contact);
+            else if (channel == "voice")
+                await PhoneVerificationApiService.ResendVoiceVerificationAsync(userId, contact);
+            else
+                await PhoneVerificationApiService.ResendVerificationAsync(userId, contact);
+
+            await verificationCodeModal.SetMessage("Code resent");
+        }
+        catch (Exception ex)
+        {
+            await verificationCodeModal!.SetErrorMessage($"Error resending code: {ex.Message}");
+        }
+        finally
+        {
+            verificationCodeModal!.ResendButtonDisabled = false;
+        }
+    }
+
+    public async Task CancelVerification()
+    {
+        if (targetBeingVerified != null)
+        {
+            if (targetBeingVerified is ConsumerEmailDto email)
+            {
+                email.Email = string.Empty;
+                email.SetIsVerified(VerificationStatus.UNVERIFIED);
+            }
+            else if (targetBeingVerified is ConsumerPhoneDto phone)
+            {
+                phone.PhoneNumber = string.Empty;
+                phone.SetIsVerified(VerificationStatus.UNVERIFIED);
+            }
+        }
+
+        isInfoBeingVerified = false;
+        infoBeingVerified = null;
+        targetBeingVerified = null;
+
+        if (consentModal != null)
+            await consentModal.HidepopupAsync();
+        if (verificationCodeModal != null)
+            await verificationCodeModal.HidepopupAsync();
+
+        StateHasChanged();
+    }
+}

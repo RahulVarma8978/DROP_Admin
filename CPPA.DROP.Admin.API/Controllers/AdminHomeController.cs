@@ -10,7 +10,7 @@ using Microsoft.Extensions.Options;
 
 namespace CPPA.DROP.Admin.API.Controllers
 {
-    [AllowAnonymous]
+   
     [Route("api/[controller]")]
     [ApiController]
     public class AdminHomeController : ControllerBase
@@ -39,7 +39,7 @@ namespace CPPA.DROP.Admin.API.Controllers
             _mediator = mediator;
             _actor = $"{_currentUserService.UserId}:{_currentUserService.UserName}";
         }
-        [AllowAnonymous]
+        
         [HttpGet("statistics")]
         public async Task<IActionResult> GetTicketStatistics(CancellationToken cancellationToken)
         {
@@ -162,7 +162,7 @@ namespace CPPA.DROP.Admin.API.Controllers
                 return BadRequest(new { errorMessage = ex.Message });
             }
         }
-        [AllowAnonymous]
+        
         [HttpGet("droprequests/ratings")]
         public async Task<IActionResult> GetDropRequestRatings(CancellationToken cancellationToken)
         {

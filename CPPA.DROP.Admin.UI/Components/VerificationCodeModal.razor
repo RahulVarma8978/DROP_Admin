@@ -1,0 +1,127 @@
+﻿@using Microsoft.JSInterop
+@inject IJSRuntime JSRuntime
+
+@if (IsVisible)
+{
+    <div class="popup-overlay">
+        <div class="popup-content">
+            <div class="modal-header">
+                <h3>@Title</h3>
+                <button type="button" class="btn-close" aria-label="Close" @onclick="OnCancelClick"></button>
+            </div>
+            <div class="popup-body">
+                @if (Channel == "email")
+                {
+                    <p>A one-time code was sent to the email you provided. Your information won't be saved until you verify your account.</p>
+                    <p>Please enter the one-time code below to verify your account.</p>
+                }
+                else
+                {
+                    <p>A one-time code was sent to the phone number you provided. Your information won't be saved until you verify your account.</p>
+                    <p>Please enter your one-time code below to verify your account.</p>
+                }
+
+                <div class="form-group mb-3">
+                    <label for="verificationCode">Enter verification code</label>
+                    <input @bind="VerificationCode" id="verificationCode" class="form-control" style="max-width: 200px;" />
+                </div>
+
+                @if (!string.IsNullOrEmpty(ErrorMessage))
+                {
+                    <p class="text-danger small">@ErrorMessage</p>
+                }
+                @if (!string.IsNullOrEmpty(Message))
+                {
+                    <p class="text-success small">@Message</p>
+                }
+            </div>
+            <div class="popup-footer">
+                <div class="popup-actions">
+                    <button type="button" class="btn btn-primary" @onclick=@(() => OnSubmit.InvokeAsync(Channel))>Submit</button>
+                    <button type="button"
+                            class="link"
+                            aria-label="Send another code"
+                            style="@ResendButtonDisplayStyle; background:none; border:none; padding:0; cursor:pointer;"
+                            @onclick=@(() => OnResend.InvokeAsync(Channel))>
+                        Send another code
+                    </button>
+                </div>
+                <button type="button"
+                        class="link"
+                        aria-label="Cancel"
+                        style="background:none; border:none; padding:0; cursor:pointer;"
+                        @onclick="OnCancelClick">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public EventCallback<string> OnSubmit { get; set; }
+    [Parameter] public EventCallback<string> OnResend { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public string Id { get; set; } = string.Empty;
+    [Parameter] public string Title { get; set; } = string.Empty;
+
+    public bool IsVisible { get; set; } = false;
+    public string Channel { get; set; } = string.Empty;
+    public bool ResendButtonDisabled { get; set; } = false;
+    public string ErrorMessage { get; set; } = string.Empty;
+    public string Message { get; set; } = string.Empty;
+
+    public string ResendButtonDisplayStyle => ResendButtonDisabled ? "display:none" : string.Empty;
+
+    public string VerificationCode { get; set; } = string.Empty;
+
+    public async Task SetErrorMessage(string message)
+    {
+        Message = string.Empty;
+        ErrorMessage = message;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task SetMessage(string message)
+    {
+        ErrorMessage = string.Empty;
+        Message = message;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task ShowpopupAsync()
+    {
+        // Reset the code when showing the popup
+        await Reset();
+        IsVisible = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task HidepopupAsync()
+    {
+        IsVisible = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task SetChannel(string channel)
+    {
+        Channel = channel;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task Reset()
+    {
+        VerificationCode = string.Empty;
+        ErrorMessage = string.Empty;
+        Message = string.Empty;
+        ResendButtonDisabled = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task OnCancelClick()
+    {
+        IsVisible = false;
+        await OnClose.InvokeAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+}
