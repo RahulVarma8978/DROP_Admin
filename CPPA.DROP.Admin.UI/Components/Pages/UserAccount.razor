@@ -132,14 +132,28 @@ else
     private int totalPages;
     private bool IsFirstPage => currentPage == 1;
     private bool IsLastPage => currentPage == totalPages;
+    private bool hasRendered = false;
 
-    protected override async Task OnInitializedAsync()
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender && !hasRendered)
+        {
 
-        userLists= await DropAdminApiCaller.GetCpaaUsersAsync(1,1000);
-        // userLists = await GraphUserService.GetAllUsersWithGroupsAsync();
-        UpdatePagedUsers();
+            userLists = await DropAdminApiCaller.GetCpaaUsersAsync(1, 1000);
+            UpdatePagedUsers();
+            hasRendered = true;
+            StateHasChanged();
+        }
     }
+
+    // protected override async Task OnInitializedAsync()
+    // {
+
+    //     userLists= await DropAdminApiCaller.GetCpaaUsersAsync(1,1000);
+    //     // userLists = await GraphUserService.GetAllUsersWithGroupsAsync();
+    //     UpdatePagedUsers();
+    // }
 
     private void UpdatePagedUsers()
     {
