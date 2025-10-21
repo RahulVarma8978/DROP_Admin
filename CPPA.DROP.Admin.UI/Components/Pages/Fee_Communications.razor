@@ -46,19 +46,39 @@ else
 
 @code {
     private List<CommunicationTemplateReadDto> templates = new();
+    private bool hasRendered = false;
 
 
-    protected override async Task OnInitializedAsync()
-    {
+    // protected override async Task OnInitializedAsync()
+    // {
        
 
-        var response = await DropAdminApiCaller.GetCommunicationTemplatesAsync();
-        if (response != null && response.Items != null)
+    //     var response = await DropAdminApiCaller.GetCommunicationTemplatesAsync();
+    //     if (response != null && response.Items != null)
+    //     {
+    //         // Only add templates if the name is not null or empty, to match the image's visible links
+    //         templates = response.Items
+    //                             .Where(t => !string.IsNullOrEmpty(t.TemplateName))
+    //                             .ToList();
+    //     }
+    // }
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !hasRendered)
         {
-            // Only add templates if the name is not null or empty, to match the image's visible links
-            templates = response.Items
-                                .Where(t => !string.IsNullOrEmpty(t.TemplateName))
-                                .ToList();
+
+            var response = await DropAdminApiCaller.GetCommunicationTemplatesAsync();
+            if (response != null && response.Items != null)
+            {
+                // Only add templates if the name is not null or empty, to match the image's visible links
+                templates = response.Items
+                                    .Where(t => !string.IsNullOrEmpty(t.TemplateName))
+                                    .ToList();
+            }
+            hasRendered = true;
+            StateHasChanged();
         }
     }
 }
