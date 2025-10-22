@@ -18,6 +18,7 @@
 @inject DataBrokerApiClient DataBorkerApiClient
 @inject NavigationManager NavigationManager
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IJSRuntime JSRuntime
 
 <PageTitle>Data Broker Register</PageTitle>
 <div class="databroker-page-container">
@@ -34,7 +35,7 @@
         </div>
         <EditForm class="col-md-7"  OnValidSubmit="HandleValidSubmit" EditContext="editContext">
             <DataAnnotationsValidator />
-            <ValidationSummary />
+            @* <ValidationSummary /> *@
 
             <div class="py-4">
                 <h2 class="mb-3">Business Information</h2>
@@ -553,6 +554,13 @@
 
 
     }
+
+
+    private async Task HandleInvalidSubmit()
+    {
+        await JSRuntime.InvokeVoidAsync("scrollToFirstError");
+    }
+
 
     private void ResetForm()
     {
