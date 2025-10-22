@@ -116,7 +116,7 @@
 
                             Business EIN or TIN
                         </label>
-                        <Tooltip Title="EIN (Employer Identification Number) is a unique 9-digit number assigned to a business entity by the IRS. TIN (Taxpayer Identification Number) refers to any taxpayer identification number used for tax purposes." role="button">
+                        <Tooltip Title="EIN (Employer Identification Number) is a unique 9-digit number assigned to a business entity by the IRS. TIN (Taxpayer Identification Number) refers to any taxpayer identification number used for tax purposes." role="button" tabindex="0">
                             <Icon Name="IconName.InfoCircle"></Icon>
                         </Tooltip>
                         <InputText class="form-control" id="businessIdNum" placeholder="Enter only digits" @bind-Value="businessModel.EinOrTin" onkeypress="return event.charCode >= 48 && event.charCode <= 57"
