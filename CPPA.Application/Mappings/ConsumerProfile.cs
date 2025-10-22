@@ -28,7 +28,8 @@ namespace CPPA.Application.Consumers.Mappings
                 .ForMember(dest => dest.DropRequestStatusId, opt => opt.MapFrom(src => DropRequestStatusIds.PostedByConsumer));
 
             CreateMap<ConsumerAgentDto, ConsumerAgent>();
-            CreateMap<ConsumerActivityLogDto, ConsumerActivityLog>();
+            CreateMap<ConsumerActivityLogDto, ConsumerActivityLog>()
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt)); ;
 
             CreateMap<CountryListDto, CountryList>()
                 .ForMember(dest => dest.name, opt => opt.MapFrom(src => src.name))
@@ -57,7 +58,8 @@ namespace CPPA.Application.Consumers.Mappings
             CreateMap<ConsumerVINDto, ConsumerVIN>()
                 .ForMember(dest => dest.DeletionStatusId, opt => opt.MapFrom(src => DeletionStatusIds.ReadyForDeletion));
             CreateMap<SubscriptionemailDTO, Subscriptionemail>();
-
+            CreateMap<ConsumerActivityLog, ConsumerActivityLogDto>()
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt));
             // Read Mappings
             CreateMap<Consumer, ConsumerReadDto>()
                  .ForMember(dest => dest.DateOfBirth, opt => opt.MapFrom(src =>src.DateOfBirth))

@@ -987,14 +987,14 @@
                     ConsumerDashboard.PassedDropRequestId = parsed;
                 }
 
-                // Navigate to the consumer dashboard
-                Navigation.NavigateTo($"/consumer-dashboard/{parsed}");
+                // Navigate to the new consumer details page with both components
+                Navigation.NavigateTo($"/consumer-details/{parsed}");
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Error loading consumer details: {ex.Message}");
-                // Still navigate even if there's an error - ConsumerDashboard will handle the reload
-                Navigation.NavigateTo($"/consumer-dashboard/{parsed}");
+                // Still navigate even if there's an error - Page will handle the reload
+                Navigation.NavigateTo($"/consumer-details/{parsed}");
             }
             finally
             {

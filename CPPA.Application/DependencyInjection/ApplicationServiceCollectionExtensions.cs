@@ -131,7 +131,7 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DropRequest, DropRequestReadDto>, PaginatedResult<DropRequestReadDto>>, ListEntitiesQueryHandler<DropRequest, DropRequestReadDto>>();
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DatabrokerPayment, DatabrokerPaymentDto>, PaginatedResult<DatabrokerPaymentDto>>, ListEntitiesQueryHandler<DatabrokerPayment, DatabrokerPaymentDto>>();
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DatabrokerAdditionalInformation, DatabrokerAdditionalInformationDto>, PaginatedResult<DatabrokerAdditionalInformationDto>>, ListEntitiesQueryHandler<DatabrokerAdditionalInformation, DatabrokerAdditionalInformationDto>>();
-
+            services.AddScoped<IRequestHandler<ListEntitiesQuery<ConsumerActivityLog, ConsumerActivityLogDto>, PaginatedResult<ConsumerActivityLogDto>>, ListEntitiesQueryHandler<ConsumerActivityLog, ConsumerActivityLogDto>>();
 
             services.AddScoped<
                 IRequestHandler<ListDeletionDataQuery<ConsumerDeviceDeletionStatus>, PaginatedResult<DataDownloadDto>>,

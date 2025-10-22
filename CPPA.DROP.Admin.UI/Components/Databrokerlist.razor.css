@@ -1,0 +1,249 @@
+﻿.databroker-page-container {
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.databroker-content {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+    .databroker-content h4 {
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+.databroker-description {
+    margin-bottom: 25px;
+}
+
+    .databroker-description p {
+        margin-bottom: 10px;
+        line-height: 1.6;
+    }
+
+.select-all-container {
+    margin-bottom: 20px;
+}
+
+.consent-checkbox {
+    display: flex;
+    align-items: center;
+}
+
+.consent-checkbox-input {
+    margin-right: 10px;
+    transform: scale(1.1);
+    cursor: pointer;
+}
+
+.consent-checkbox-label {
+    color: #006bb7;
+    cursor: pointer;
+    font-weight: 500;
+    margin: 0;
+}
+
+    .consent-checkbox-label u {
+        text-decoration-color: #006bb7;
+    }
+
+.form-control {
+    font-size: 1rem;
+}
+
+.modal-header {
+    justify-content: flex-end;
+    margin-top: 2px;
+    margin-right: 10px;
+    padding: 0;
+    border: none;
+}
+
+.delete-data-column {
+    width: 100px;
+    text-align: center;
+}
+
+.databroker-name-column {
+    width: 300px;
+}
+
+.request-status-column {
+    width: 200px;
+}
+
+.date-updated-column {
+    width: 150px;
+}
+
+.delete-data-cell {
+    text-align: center;
+}
+
+.sortable-header {
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+}
+
+    .sortable-header:hover {
+        background-color: #c9d2d8 !important;
+    }
+
+.sort-icon {
+    margin-left: 5px;
+    font-size: 0.8rem;
+}
+
+.status-indicator {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    margin-right: 8px;
+    border: 1px solid #ddd;
+}
+
+.status-deleted {
+    background-color: #88B8CE;
+}
+
+.status-opted-out {
+    background-color: #143554;
+}
+
+.status-exempted {
+    background-color: #046899;
+}
+
+.status-record-not-found {
+    background-color: #FDB81D;
+}
+
+.status-pending {
+    background-color: #BCBBC1;
+}
+
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+}
+
+.pagination {
+    margin: 0;
+    display: flex;
+    list-style: none;
+    padding: 0;
+}
+
+    .pagination .page-link {
+        color: #006bb7;
+        padding: 8px 12px;
+        border: 1px solid #dee2e6;
+        margin: 0 2px;
+        cursor: pointer;
+        background-color: #fff;
+    }
+
+    .pagination .page-item.active .page-link {
+        background-color: #006bb7;
+        border-color: #006bb7;
+        color: #fff;
+    }
+
+    .pagination .page-link:hover:not(.disabled) {
+        background-color: #e8ebee;
+        border-color: #006bb7;
+    }
+
+    .pagination .page-item.disabled .page-link {
+        color: #6c757d;
+        background-color: #fff;
+        cursor: not-allowed;
+    }
+
+.data-broker-name-cell {
+    text-decoration: underline;
+}
+
+.data-broker-link {
+    color: #006bb7;
+}
+
+    .data-broker-link:hover {
+        color: #004d82;
+    }
+
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 25px;
+    padding-top: 20px;
+    margin-bottom: 40px;
+}
+
+    .action-buttons .btn {
+        padding: 10px 25px;
+        font-weight: 500;
+        border-radius: 4px;
+    }
+
+    .action-buttons .btn-primary {
+        background-color: #046B99;
+        border-color: #046B99;
+        color: #fff;
+    }
+
+        .action-buttons .btn-primary:hover {
+            background-color: #004d82;
+            border-color: #004d82;
+        }
+
+    .action-buttons .btn-secondary {
+        background-color: #6c757d;
+        border-color: #6c757d;
+        color: #fff;
+    }
+
+        .action-buttons .btn-secondary:hover {
+            background-color: #5a6268;
+            border-color: #545b62;
+        }
+
+.btn-primary {
+    background-color: #006bb7;
+    border-color: #006bb7;
+}
+
+.alert {
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+
+.form-check-input {
+    transform: scale(1.1);
+}
+
+    .form-check-input:checked {
+        background-color: #006bb7;
+        border-color: #006bb7;
+    }
+
+@media (max-width: 768px) {
+    .databroker-content {
+        padding: 10px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+        .action-buttons .btn {
+            width: 100%;
+        }
+}

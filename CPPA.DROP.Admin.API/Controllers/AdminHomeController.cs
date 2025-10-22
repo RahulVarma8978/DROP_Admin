@@ -10,7 +10,7 @@ using Microsoft.Extensions.Options;
 
 namespace CPPA.DROP.Admin.API.Controllers
 {
-   
+    [AllowAnonymous]
     [Route("api/[controller]")]
     [ApiController]
     public class AdminHomeController : ControllerBase

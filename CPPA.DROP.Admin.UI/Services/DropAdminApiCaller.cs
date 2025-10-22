@@ -208,6 +208,33 @@ namespace CPPA.DROP.Admin.UI.Services
             var url = $"api/Consumer/GetConsumerByDropRequestId/{dropRequestId}";
             return await sendRequestAsync<object, ConsumerReadDto>(HttpMethod.Get, url, null);
         }
+        public async Task<DataBrokerDeletionStatusCountDto?> GetDataBrokerDeletionStatusesAsync(Guid requestId)
+        {
+            var url = $"api/Consumer/GetDataBrokerDeletionStatuses?requestId={requestId}";
+            return await sendRequestAsync<object, DataBrokerDeletionStatusCountDto>(HttpMethod.Get, url, null);
+        }
+        public async Task<DropRequestReadDto?> GetDropRequestByIdAsync(Guid dropRequestId)
+        {
+            var url = $"api/Consumer/GetDropRequestInfo/{dropRequestId}";
+            return await sendRequestAsync<object, DropRequestReadDto>(HttpMethod.Get, url, null);
+        }
+        public async Task<List<GetAllDataBrokersDto>> GetAllDataBrokersAsync(Guid requestId)
+        {
+            var url = $"api/Consumer/GetAllDataBrokers?requestId={requestId}";
+            return await sendRequestAsync<object, List<GetAllDataBrokersDto>>(HttpMethod.Get, url, null) ?? new List<GetAllDataBrokersDto>();
+        }
+
+        public async Task<string> UpdateExcludedBrokersAsync(UpdateExcludedBrokersRequestDto updateData)
+        {
+            var url = "api/Consumer/UpdateExcludedBrokers";
+            var response = await sendRequestAsync<UpdateExcludedBrokersRequestDto, string>(HttpMethod.Post, url, updateData);
+            return response ?? "Update completed successfully";
+        }
+        public async Task<List<ConsumerActivityLogDto>> GetConsumerActivityLogsAsync(Guid consumerGuid)
+        {
+            var url = $"api/Consumer/GetConsumerActivityLogs/{consumerGuid}";
+            return await sendRequestAsync<object, List<ConsumerActivityLogDto>>(HttpMethod.Get, url, null) ?? new List<ConsumerActivityLogDto>();
+        }
         //public async Task<Databroker.Models.FinancialYearDto> GetDueAmountAsync()
         //{
         //    //var client = _httpClientFactory.CreateClient("DataBrokerApi");

@@ -710,6 +710,43 @@ namespace CPPA.DROP.Admin.API.Controllers
                 return StatusCode(500, new { message = "An error occurred while fetching consumer by drop request ID", error = ex.Message });
             }
         }
+        [HttpGet("GetDropRequestInfo/{dropRequestId:guid}")]
+        public async Task<IActionResult> GetDropRequestInfo(Guid dropRequestId, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var dropRequestQuery = new GetEntityByIdQuery<DropRequest, DropRequestReadDto>(dropRequestId);
+                var dropRequest = await _mediator.Send(dropRequestQuery, cancellationToken);
+
+                if (dropRequest == null)
+                {
+                    await _messageBusService.PublishAsync(
+                        message: $"DropRequestNotFound|{_actor}",
+                        payload: new { DropRequestId = dropRequestId },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+                    return NotFound(new { message = "Drop request not found" });
+                }
+
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestInfoFetched|{_actor}",
+                    payload: dropRequest,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+                return Ok(dropRequest);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"GetDropRequestInfo failed: {ex.Message}");
+                await _messageBusService.PublishAsync(
+                    message: $"GetDropRequestInfoError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while fetching drop request info", error = ex.Message });
+            }
+        }
     }
 
 }

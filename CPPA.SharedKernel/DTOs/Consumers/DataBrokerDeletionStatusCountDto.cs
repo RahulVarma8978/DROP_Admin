@@ -10,6 +10,7 @@
         public int NotFound { get; set; }
         public int Pending { get; set; }
         public string DropStatus { get; set; }
+        public string? DateUpdated { get; set; }
         public List<DataBrokerDeletionStatusDetails> details { get; set; }
     }
 

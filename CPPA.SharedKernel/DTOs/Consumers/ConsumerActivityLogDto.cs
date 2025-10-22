@@ -9,6 +9,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
         public required string ActivityLog { get; set; }
         public required string ActivityType { get; set; } 
         public required string ActivityBy { get; set; } 
+        public DateTime CreatedAt { get; set; }
 
     }
 }
