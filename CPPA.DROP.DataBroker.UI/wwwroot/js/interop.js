@@ -104,3 +104,32 @@ window.downloadPdf = function (base64String, fileName) {
     // Clean up
     window.URL.revokeObjectURL(link.href);
 };
+
+
+// scrolling to first error used in EditForms
+function scrollToFirstError() {
+
+    // delay to allow validation messages to render
+    delay(500).then(() => {
+
+        var elements = document.getElementsByClassName("invalid");
+
+        if (elements && elements.length === 0) {
+            return;
+        }
+
+        // get the first validation error message
+        var element = elements[0];
+
+        if (element != null) {
+            element.parentNode.scrollIntoView();
+            element.focus();
+        }
+
+    });
+}
+
+// simple delay function
+function delay(time) {
+    return new Promise(resolve => setTimeout(resolve, time));
+}
