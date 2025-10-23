@@ -30,6 +30,21 @@
                     }
                 </div>
             }
+            else if(question.Condition == ConditionChildDependable)
+            {
+                @if(this.Answers["Q_"+question.Id.ToString()].ToString() == "Yes")
+                {
+                    
+                    <div class="d-flex flex-column w-100">
+                        @foreach (var childQuestion in question.ChildQuestions)
+                        {
+                            <div class="flex-fill p-2">
+                                <DynamicQuestionRenderer Question="childQuestion" ValueChanged="OnValueChanged" />
+                            </div>
+                        }
+                    </div>
+                }
+            }
             else
             {
                 @foreach (var childQuestion in question.ChildQuestions)
@@ -63,6 +78,9 @@
     private const string ConditionGroup = "group";
     private const string ConditionSum = "sum";
 
+    private const string ConditionDependable = "dependable"; // depends on parent control
+    private const string ConditionChildDependable = "Child_dependable"; // depends on parent control
+
     protected override void OnInitialized()
     {
         EditContext = new EditContext(Answers);
@@ -77,6 +95,7 @@
             var parentIndex = Questions.FindIndex(q => q.Id == question.ParentQuestionId);
             var childIndex = Questions[parentIndex].ChildQuestions.FindIndex(q => q.Id == question.Id);
             Questions[parentIndex].ChildQuestions[childIndex].PropertyValue = question.PropertyValue;
+            StateHasChanged();
         }
         else
         {
@@ -105,6 +124,13 @@
         {
             foreach (var question in questions)
             {
+                if(question.Condition == ConditionChildDependable) {
+                    foreach (var childQuestion in question.ChildQuestions)
+                    {
+                        CreateRequiredRule_Child_dependable(question,childQuestion);
+                    }
+                    return;
+                }
                 //Rule for Question
                 CreateRequiredRule(question);
 
@@ -131,13 +157,13 @@
                                     })
                                     .Sum();
 
-							dict.TryGetValue(question.PropertyName, out var parentValue);
-							int parentValueInt = parentValue switch
-							{
-								int i => i,
-								string s when int.TryParse(s, out var result) => result,
-								_ => 0
-							};
+                            dict.TryGetValue(question.PropertyName, out var parentValue);
+                            int parentValueInt = parentValue switch
+                            {
+                                int i => i,
+                                string s when int.TryParse(s, out var result) => result,
+                                _ => 0
+                            };
 
                             if (parentValueInt != sum)
                             {
@@ -152,7 +178,7 @@
         {
 
             if (!question.IsRequired || string.IsNullOrWhiteSpace(question.PropertyName))
-				return;
+                return;
 
             var key = question.PropertyName;
 
@@ -200,15 +226,88 @@
                         context.AddFailure(new ValidationFailure(key, GetErrorMessage(question)));
                     }
 
-				    if (question.QuestionTypeId == DataBrokerQuestionTypeIds.Hyperlink)
-				    {
-					    if (value is string s && !string.IsNullOrWhiteSpace(s) && !Uri.IsWellFormedUriString(s, UriKind.Absolute))
-					    {
-						    context.AddFailure(new ValidationFailure(key, "Invalid URL format."));
-					    }
-				    }
+                    if (question.QuestionTypeId == DataBrokerQuestionTypeIds.Hyperlink)
+                    {
+                        if (value is string s && !string.IsNullOrWhiteSpace(s) && !Uri.IsWellFormedUriString(s, UriKind.Absolute))
+                        {
+                            context.AddFailure(new ValidationFailure(key, "Invalid URL format."));
+                        }
+                    }
                 });
         }
+
+        private void CreateRequiredRule_Child_dependable(DataBrokerQuestionDto parent, DataBrokerQuestionDto question)
+        {
+            //Child_dependable
+            if (!question.IsRequired || string.IsNullOrWhiteSpace(question.PropertyName))
+                return;
+
+            var key = question.PropertyName;
+
+            RuleFor(dict => dict)
+                .Custom((dict, context) =>
+                {
+                    bool isValid = true;
+
+                    if (dict.TryGetValue(parent.PropertyName, out var parent_value))
+                    {
+                        if(parent_value.ToString() == "No")
+                        {
+                            dict[key] = "";
+                            return;
+                        }
+                    }
+
+                    if (!dict.TryGetValue(key, out var value))
+                    {
+                        isValid = false;
+                    }
+
+                    if (question.QuestionTypeId == DataBrokerQuestionTypeIds.Checkbox)
+                    {
+                        if (!(value is bool b && b) && !(value is string s && bool.TryParse(s, out var parsed) && parsed))
+                        {
+                            isValid = false;
+                        }
+                    }
+                    else if (question.QuestionTypeId == DataBrokerQuestionTypeIds.Number)
+                    {
+                        if (!(value is int i && i != 0) && !(value is string s && int.TryParse(s, out var parsed) && parsed != 0))
+                        {
+                            isValid = false;
+                        }
+                    }
+                    else if (question.QuestionTypeId == DataBrokerQuestionTypeIds.Date)
+                    {
+                        if (!(value is DateTime dt && dt != default) && !(value is string s && DateTime.TryParse(s, out var parsed) && parsed != default))
+                        {
+                            isValid = false;
+                        }
+                    }
+                    else
+                    {
+                        if (value == null || string.IsNullOrWhiteSpace(value.ToString()))
+                        {
+                            isValid = false;
+                        }
+                    }
+
+                    if (!isValid)
+                    {
+                        context.AddFailure(new ValidationFailure(key, GetErrorMessage(question)));
+                    }
+
+                    if (question.QuestionTypeId == DataBrokerQuestionTypeIds.Hyperlink)
+                    {
+                        if (value is string s && !string.IsNullOrWhiteSpace(s) && !Uri.IsWellFormedUriString(s, UriKind.Absolute))
+                        {
+                            context.AddFailure(new ValidationFailure(key, "Invalid URL format."));
+                        }
+                    }
+                });
+        }
+
+
 
         private string GetErrorMessage(DataBrokerQuestionDto question)
         {
