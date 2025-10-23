@@ -308,6 +308,7 @@ consumer search css
     flex: 0 0 196px !important; /* lock width inside flex row */
     height: 124px;
     gap: 8px;
+    margin-left:2px;
 }
 
 

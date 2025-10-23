@@ -9,6 +9,7 @@
 @using CPPA.DROP.Consumer.UI.Components
 @using CPPA.DROP.Consumer.UI.Services
 @using CPPA.Domain.Entities.Consumer
+@using CPPA.SharedKernel.DTOs.Consumers
 @using System.Security.Claims
 @using Microsoft.AspNetCore.Components.Web
 @inject NavigationManager Navigation
@@ -303,6 +304,7 @@
     private string? errorMessage;
     private bool isLogged = false;
     private bool shouldSkipAuthCheck = false;
+    private bool _activityLogged = false;
 
     // Modal state variables
     private bool showLoginGovModal = false;
@@ -378,7 +380,26 @@
                 // California resident
                 await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
                 var consumerGuid = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
-                
+
+                // Log consumer activity - ConsumerLoggedIn
+                if (!_activityLogged && consumerGuid != Guid.Empty)
+                {
+                    _activityLogged = true;
+                    try
+                    {
+                        await ConsumerApiClient.LogConsumerActivityAsync(
+                            ConsumerActivityTypes.ConsumerLoggedIn.ToString(),
+                            ConsumerActivityLogs.Consumer_logged_in.ToString().Replace("_", " "),
+                            consumerGuid
+                        );
+                    }
+                    catch (Exception ex)
+                    {
+                        // Log error but don't block the user flow
+                        Console.WriteLine($"Error logging consumer activity: {ex.Message}");
+                    }
+                }
+
                 Navigation.NavigateTo("/dropRequest", forceLoad: true);
             }
             else
@@ -391,7 +412,26 @@
                     // User has approved complaint, redirect to DropRequest
                     await JSRuntime.InvokeVoidAsync("localStorage.setItem", "isLogged", "true");
                     var consumerGuidApproved = await SharedRequestService.GetAuthenticatedConsumerGuidAsync();
-                    
+
+                    // Log consumer activity - ConsumerLoggedIn (for non-CA resident with approved complaint)
+                    if (!_activityLogged && consumerGuidApproved != Guid.Empty)
+                    {
+                        _activityLogged = true;
+                        try
+                        {
+                            await ConsumerApiClient.LogConsumerActivityAsync(
+                                ConsumerActivityTypes.ConsumerLoggedIn.ToString(),
+                                ConsumerActivityLogs.Consumer_logged_in.ToString().Replace("_", " "),
+                                consumerGuidApproved
+                            );
+                        }
+                        catch (Exception ex)
+                        {
+                            // Log error but don't block the user flow
+                            Console.WriteLine($"Error logging consumer activity: {ex.Message}");
+                        }
+                    }
+
                     Navigation.NavigateTo("/dropRequest", forceLoad: true);
                 }
                 else

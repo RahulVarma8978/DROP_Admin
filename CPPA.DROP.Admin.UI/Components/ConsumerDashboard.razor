@@ -423,73 +423,6 @@
 
                 <div class="mt-2 position-relative">
                     <div>
-                        <strong>Connected TV ID</strong>
-                        <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("tvid")'></i>
-                    </div>
-                    @if (activeTooltip == "tvid")
-                    {
-                        <div class="tooltip-box tooltip-tvid" @onclick:stopPropagation="true">
-                            A TV ID is a unique identifier assigned to a specific smart TV.
-                            It allows advertisers to track a user's activity within apps and across different platforms
-                            for targeted advertising purposes.It contains up to 36 characters.
-                            <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
-                        </div>
-                    }
-                    @foreach (var t in consumer.TVIDs)
-                    {
-                        <div class="data-field">
-                            <div class="field-value">
-                                @if (IsItemRemoved(t))
-                                {
-                                    <span>@t.GetFilteredTVIDValue()</span>
-                                    <span class="removed-status">
-                                        <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
-                                        Removed
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span>@(ShouldShowActualValue(t) ? t.GetValue() : t.GetFilteredTVIDValue())</span>
-                                   
-                                    @if (isRemoveMode && !IsItemRemoved(t))
-                                    {
-                                        <a class="remove-link" @onclick="() => ShowRemoveConfirmation(t)" @onclick:preventDefault>
-                                            <img src="Images/remove_icon.svg" alt="Remove" class="remove-icon" />
-                                            Remove
-                                        </a>
-                                    }
-                                }
-                            </div>
-                            @if (ShouldShowCrossIcon(t))
-                            {
-                                <div class="field-actions">
-                                    <button type="button" class="remove-button" @onclick="() => RemoveTVID(t)">
-                                        <i class="bi bi-x"></i>
-                                    </button>
-                                </div>
-                            }
-                        </div>
-                    }
-                    @if (isAddingTvid)
-                    {
-                        <div class="data-field">
-                            <div class="field-value">
-                                <input @bind="newTVID.TVID" class="form-control" placeholder="TV ID" maxlength="36" />
-                            </div>
-                            <div class="field-actions">
-                                <button type="button" class="btn btn-sm btn-success" @onclick="SaveAddTvid" disabled="@(string.IsNullOrWhiteSpace(newTVID.TVID))">Save</button>
-                                <button type="button" class="btn btn-sm btn-secondary" @onclick="CancelAddTvid">Cancel</button>
-                            </div>
-                        </div>
-                    }
-                    @if (isEditMode && !isAddingTvid && consumer.TVIDs.Count < 3)
-                    {
-                        <button class="btn btn-outline-secondary btn-sm mt-2" @onclick="StartAddTvid">+ Add another TV ID</button>
-                    }
-                </div>
-
-                <div class="mt-2 position-relative">
-                    <div>
                         <strong>Vehicle Identification Number (VIN)</strong>
                         <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("vin")'></i>
                     </div>
@@ -550,6 +483,72 @@
                     @if (isEditMode && !isAddingVin && consumer.VINs.Count < 3)
                     {
                         <button class="btn btn-outline-secondary btn-sm mt-2" @onclick="StartAddVin">+ Add another VIN</button>
+                    }
+                </div>
+                <div class="mt-2 position-relative">
+                    <div>
+                        <strong>Connected TV ID</strong>
+                        <i class="bi bi-question-circle ms-2" style="cursor: pointer;" @onclick='() => ToggleTooltip("tvid")'></i>
+                    </div>
+                    @if (activeTooltip == "tvid")
+                    {
+                        <div class="tooltip-box tooltip-tvid" @onclick:stopPropagation="true">
+                            A TV ID is a unique identifier assigned to a specific smart TV.
+                            It allows advertisers to track a user's activity within apps and across different platforms
+                            for targeted advertising purposes.It contains up to 36 characters.
+                            <button type="button" class="tooltip-close" @onclick="() => CloseTooltip()">&times;</button>
+                        </div>
+                    }
+                    @foreach (var t in consumer.TVIDs)
+                    {
+                        <div class="data-field">
+                            <div class="field-value">
+                                @if (IsItemRemoved(t))
+                                {
+                                    <span>@t.GetFilteredTVIDValue()</span>
+                                    <span class="removed-status">
+                                        <img src="Images/warnning_icon.svg" alt="Warning" class="warning-icon" />
+                                        Removed
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>@(ShouldShowActualValue(t) ? t.GetValue() : t.GetFilteredTVIDValue())</span>
+
+                                    @if (isRemoveMode && !IsItemRemoved(t))
+                                    {
+                                        <a class="remove-link" @onclick="() => ShowRemoveConfirmation(t)" @onclick:preventDefault>
+                                            <img src="Images/remove_icon.svg" alt="Remove" class="remove-icon" />
+                                            Remove
+                                        </a>
+                                    }
+                                }
+                            </div>
+                            @if (ShouldShowCrossIcon(t))
+                            {
+                                <div class="field-actions">
+                                    <button type="button" class="remove-button" @onclick="() => RemoveTVID(t)">
+                                        <i class="bi bi-x"></i>
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    }
+                    @if (isAddingTvid)
+                    {
+                        <div class="data-field">
+                            <div class="field-value">
+                                <input @bind="newTVID.TVID" class="form-control" placeholder="TV ID" maxlength="36" />
+                            </div>
+                            <div class="field-actions">
+                                <button type="button" class="btn btn-sm btn-success" @onclick="SaveAddTvid" disabled="@(string.IsNullOrWhiteSpace(newTVID.TVID))">Save</button>
+                                <button type="button" class="btn btn-sm btn-secondary" @onclick="CancelAddTvid">Cancel</button>
+                            </div>
+                        </div>
+                    }
+                    @if (isEditMode && !isAddingTvid && consumer.TVIDs.Count < 3)
+                    {
+                        <button class="btn btn-outline-secondary btn-sm mt-2" @onclick="StartAddTvid">+ Add another TV ID</button>
                     }
                 </div>
             }
@@ -724,16 +723,23 @@
             if (consumer == null) return;
 
             // Account Created - from consumer CreatedAt
-            if (consumer.CreatedAt != default)
-            {
-                accountCreatedDate = consumer.CreatedAt.ToString("MM/dd/yyyy");
-            }
+            
 
             // Load Activity Logs by ConsumerGuid
             activityLogs = await DropAdminApiCaller.GetConsumerActivityLogsAsync(consumer.Id);
 
             if (activityLogs != null && activityLogs.Any())
             {
+                var firstEligibleActivity = activityLogs
+                    .Where(log => log.ActivityType != null &&
+                                  log.ActivityType.Equals("ConsumerEligible", StringComparison.OrdinalIgnoreCase))
+                    .OrderBy(log => log.CreatedAt)
+                    .FirstOrDefault();
+
+                if (firstEligibleActivity != null)
+                {
+                    accountCreatedDate = firstEligibleActivity.CreatedAt.ToString("MM/dd/yyyy");
+                }
                 // Last Active - Most recent activity log CreatedAt
                 var mostRecentActivity = activityLogs.OrderByDescending(log => log.CreatedAt).FirstOrDefault();
                 if (mostRecentActivity != null)
@@ -745,10 +751,12 @@
                 statusViews = activityLogs.Count(log =>
                     log.ActivityType != null &&
                     log.ActivityType.Equals("ViewDropStatus", StringComparison.OrdinalIgnoreCase));
+                accountViews = activityLogs.Count(log =>
+                    log.ActivityType != null &&
+                    log.ActivityType.Equals("ConsumerLoggedIn", StringComparison.OrdinalIgnoreCase));
             }
 
-            // Account Views - Static value for now
-            accountViews = 2;
+            
 
             // Load Drop Request information
             var dropRequest = await DropAdminApiCaller.GetDropRequestByIdAsync(requestId);
@@ -1318,14 +1326,14 @@
     {
         return item switch
         {
-            ConsumerNameDto name => (name.Id, "ConsumerName"),
-            ConsumerEmailDto email => (email.Id, "ConsumerEmail"),
-            ConsumerPhoneDto phone => (phone.Id, "ConsumerPhone"),
-            ConsumerZipCodeDto zipCode => (zipCode.Id, "ConsumerZipCode"),
+            ConsumerNameDto name => (name.Id, "NAME"),
+            ConsumerEmailDto email => (email.Id, "EMAIL"),
+            ConsumerPhoneDto phone => (phone.Id, "PHONE"),
+            ConsumerZipCodeDto zipCode => (zipCode.Id, "ZIPCODE"),
             ConsumerDeviceDto device => (device.Id, "ConsumerDevice"),
-            ConsumerMAIDDto maid => (maid.Id, "ConsumerMAID"),
-            ConsumerTVIDDto tvid => (tvid.Id, "ConsumerTVID"),
-            ConsumerVINDto vin => (vin.Id, "ConsumerVIN"),
+            ConsumerMAIDDto maid => (maid.Id, "MAID"),
+            ConsumerTVIDDto tvid => (tvid.Id, "TVID"),
+            ConsumerVINDto vin => (vin.Id, "VIN"),
             _ => (Guid.Empty, string.Empty)
         };
     }

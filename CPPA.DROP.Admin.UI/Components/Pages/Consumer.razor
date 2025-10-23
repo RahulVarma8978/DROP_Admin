@@ -126,7 +126,7 @@
                     
                     <div class="cs-field cs-field--dob">
                         <label class="cs-label">Date of birth</label>
-                        <InputDate style="width:220px" id="searchDateOfBirth"
+                        <InputDate style="width:220px;height:52px" id="searchDateOfBirth"
                                    @bind-Value="SearchDateOfBirthInput"
                                    class="form-control" />
                     </div>
@@ -297,11 +297,11 @@
                                         </tr>
                                     }
                                 }
-                                else if (searchPerformed && (searchResults == null || !searchResults.Any()))
+                                else 
                                 {
                                     <tr>
-                                        <td colspan="11" style="text-align: center; padding: 20px;">
-                                            No consumers found matching your search criteria.
+                                        <td colspan="11" style="text-align: left; padding: 20px;">
+                                            No search results.
                                         </td>
                                     </tr>
                                 }

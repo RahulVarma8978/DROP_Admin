@@ -29,12 +29,12 @@ namespace CPPA.Application.Consumers.Mappings
 
             CreateMap<ConsumerAgentDto, ConsumerAgent>();
             CreateMap<ConsumerActivityLogDto, ConsumerActivityLog>()
-                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt)); ;
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt)); 
 
             CreateMap<CountryListDto, CountryList>()
                 .ForMember(dest => dest.name, opt => opt.MapFrom(src => src.name))
                 .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.id))
-                .ForMember(dest => dest.phonecode, opt => opt.MapFrom(src => src.phonecode)).ReverseMap();
+                .ForMember(dest => dest.phonecode, opt => opt.MapFrom(src => src.phonecode)).ReverseMap(); 
 
             CreateMap<ConsumerEmailDto, ConsumerEmail>()
                 .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email))

@@ -133,6 +133,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
 
     public enum ConsumerActivityTypes
     {
+        ConsumerLoggedIn,
         ConsumerEligible,
         ViewDropStatus,
         DropRequestCreate,
@@ -145,6 +146,7 @@ namespace CPPA.SharedKernel.DTOs.Consumers
 
     public enum ConsumerActivityLogs
     {
+        Consumer_logged_in,
         Consumer_eligibility_verified,
         Drop_request_cancelled_by_consumer,
         Consumer_profile_modified,

@@ -747,6 +747,58 @@ namespace CPPA.DROP.Admin.API.Controllers
                 return StatusCode(500, new { message = "An error occurred while fetching drop request info", error = ex.Message });
             }
         }
+        [HttpGet("GetConsumerActivityLogs/{consumerGuid:guid}")]
+        public async Task<IActionResult> GetConsumerActivityLogs(Guid consumerGuid, CancellationToken cancellationToken)
+        {
+            try
+            {
+                // Use ListEntitiesQuery to get all activity logs for the consumer
+                var query = new ListEntitiesQuery<ConsumerActivityLog, ConsumerActivityLogDto>(
+                    pageNumber: 1,
+                    pageSize: 1000, // Get all logs
+                    filters: new List<CPPA.SharedKernel.Filtering.FilterCondition>
+                    {
+                        new CPPA.SharedKernel.Filtering.FilterCondition
+                        {
+                            PropertyName = "ConsumerGuid",
+                            Operator = CPPA.SharedKernel.Filtering.FilterOperator.Equals,
+                            Value = consumerGuid
+                        }
+                    }
+                );
+
+                var result = await _mediator.Send(query, cancellationToken);
+
+                if (result == null || !result.Items.Any())
+                {
+                    await _messageBusService.PublishAsync(
+                        message: $"ConsumerActivityLogsNotFound|{_actor}",
+                        payload: new { ConsumerGuid = consumerGuid },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+                    return Ok(new List<ConsumerActivityLogDto>()); // Return empty list
+                }
+
+                await _messageBusService.PublishAsync(
+                    message: $"ConsumerActivityLogsFetched|{_actor}",
+                    payload: new { ConsumerGuid = consumerGuid, LogCount = result.Items.Count },
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"GetConsumerActivityLogs failed: {ex.Message}");
+                await _messageBusService.PublishAsync(
+                    message: $"GetConsumerActivityLogsError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while fetching consumer activity logs", error = ex.Message });
+            }
+        }
     }
 
 }

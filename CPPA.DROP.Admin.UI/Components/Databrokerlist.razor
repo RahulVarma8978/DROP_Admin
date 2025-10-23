@@ -15,7 +15,10 @@
 
 <div class="databroker-page-container">
     <div class="databroker-content">
-        
+        <div class="databroker-description">
+            <p>Here's a list of all registered data brokers and your deletion request status for each broker. By default, all registered data brokers are on the list.</p>
+            <p>If you want specific data brokers to <strong>keep</strong> your data, you can remove them by unchecking their box in the Delete data column and selecting Update list. If you're only updating the data broker list, you'll still need to submit a request on your profile for it to take effect.</p>
+        </div>
         <div class="select-all-container">
             <div class="consent-checkbox">
                 <input class="consent-checkbox-input" type="checkbox" @bind="selectAll" @bind:after="OnSelectAllChanged" id="selectAllCheckbox">

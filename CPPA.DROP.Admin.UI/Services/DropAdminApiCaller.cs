@@ -3,6 +3,7 @@ using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.CppaUsers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.DTOs.Zendesk;
+using CPPA.SharedKernel.Results;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Identity.Abstractions;
 using Newtonsoft.Json;
@@ -181,10 +182,10 @@ namespace CPPA.DROP.Admin.UI.Services
             return await sendRequestAsync<ConsumerListRequestDto, ConsumerListResponseDto>(HttpMethod.Post, url, request);
         }
 
-        public async Task<ConsumerIdentityFormDto?> PostConsumerProfileAsync(ConsumerIdentityFormDto consumerIdentityForm)
+        public async Task<ConsumerIdentityFormDto?> PostConsumerProfileAsync(ConsumerIdentityFormDto request)
         {
             var url = "api/Consumer/PostConsumerProfile";
-            return await sendRequestAsync<ConsumerIdentityFormDto, ConsumerIdentityFormDto>(HttpMethod.Post, url, consumerIdentityForm);
+            return await sendRequestAsync<ConsumerIdentityFormDto, ConsumerIdentityFormDto>(HttpMethod.Post, url, request);
         }
 
         public async Task<bool> UpdateDeletionStatusAsync(UpdateDeletionStatusRequest request)
@@ -220,7 +221,7 @@ namespace CPPA.DROP.Admin.UI.Services
         }
         public async Task<List<GetAllDataBrokersDto>> GetAllDataBrokersAsync(Guid requestId)
         {
-            var url = $"api/Consumer/GetAllDataBrokers?requestId={requestId}";
+            var url = $"api/Databroker/GetAllDataBrokers?requestId={requestId}";
             return await sendRequestAsync<object, List<GetAllDataBrokersDto>>(HttpMethod.Get, url, null) ?? new List<GetAllDataBrokersDto>();
         }
 
@@ -233,7 +234,9 @@ namespace CPPA.DROP.Admin.UI.Services
         public async Task<List<ConsumerActivityLogDto>> GetConsumerActivityLogsAsync(Guid consumerGuid)
         {
             var url = $"api/Consumer/GetConsumerActivityLogs/{consumerGuid}";
-            return await sendRequestAsync<object, List<ConsumerActivityLogDto>>(HttpMethod.Get, url, null) ?? new List<ConsumerActivityLogDto>();
+            // Use dynamic to avoid deserialization issues with PaginatedResult's parameterized constructor
+            var result = await sendRequestAsync<object, ActivityLogResponseWrapper>(HttpMethod.Get, url, null);
+            return result?.Items ?? new List<ConsumerActivityLogDto>();
         }
         //public async Task<Databroker.Models.FinancialYearDto> GetDueAmountAsync()
         //{
