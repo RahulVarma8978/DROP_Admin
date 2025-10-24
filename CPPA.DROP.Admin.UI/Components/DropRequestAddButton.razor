@@ -1,0 +1,39 @@
+﻿@if (VisibleCondition)
+{
+    <div class="row mt-1">
+        <span role="button"
+              tabindex="0"
+              aria-label="Add @FieldName"
+              @onclick="HandleClick"
+              @onkeydown="HandleKeyDown">
+            + Add @FieldName
+        </span>
+    </div>
+}
+
+@code {
+
+    [Parameter]
+    public EventCallback OnAdd { get; set; }
+
+    [Parameter]
+    public string FieldName { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool VisibleCondition { get; set; } = false;
+
+    private async Task HandleClick()
+    {
+        if (OnAdd.HasDelegate)
+            await OnAdd.InvokeAsync();
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" || e.Key == " ")
+        {
+            await HandleClick();
+        }
+    }
+
+}

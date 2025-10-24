@@ -10,6 +10,7 @@ using Microsoft.Extensions.Options;
 
 namespace CPPA.DROP.Admin.API.Controllers
 {
+    
     [Route("api/[controller]")]
     [ApiController]
     public class AdminHomeController : ControllerBase
@@ -38,7 +39,7 @@ namespace CPPA.DROP.Admin.API.Controllers
             _mediator = mediator;
             _actor = $"{_currentUserService.UserId}:{_currentUserService.UserName}";
         }
-
+        
         [HttpGet("statistics")]
         public async Task<IActionResult> GetTicketStatistics(CancellationToken cancellationToken)
         {
@@ -161,5 +162,64 @@ namespace CPPA.DROP.Admin.API.Controllers
                 return BadRequest(new { errorMessage = ex.Message });
             }
         }
+        
+        [HttpGet("droprequests/ratings")]
+        public async Task<IActionResult> GetDropRequestRatings(CancellationToken cancellationToken)
+        {
+            try
+            {
+                var query = new ListEntitiesQuery<Domain.Entities.CpaaAdmin.DropRequest, DropRequestReadDto>(
+                    pageNumber: 1,
+                    pageSize: int.MaxValue);
+
+                var result = await _mediator.Send(query, cancellationToken);
+
+                if (result == null)
+                {
+                    _logger.LogError("Failed to get drop request ratings: result is null");
+                    return BadRequest(new { errorMessage = "Failed to retrieve drop request data" });
+                }
+
+                // Count ratings by score (1-5)
+                var ratingsCount = new Dictionary<int, int>
+                {
+                    { 1, 0 },
+                    { 2, 0 },
+                    { 3, 0 },
+                    { 4, 0 },
+                    { 5, 0 }
+                };
+
+                foreach (var dropRequest in result.Items)
+                {
+                    if (dropRequest.Rating.HasValue && dropRequest.Rating.Value >= 1 && dropRequest.Rating.Value <= 5)
+                    {
+                        ratingsCount[(int)dropRequest.Rating.Value]++;
+                    }
+                }
+
+                var ratingsStatistics = new
+                {
+                    Rating1 = ratingsCount[1],
+                    Rating2 = ratingsCount[2],
+                    Rating3 = ratingsCount[3],
+                    Rating4 = ratingsCount[4],
+                    Rating5 = ratingsCount[5]
+                };
+
+                await _messageBusService.PublishAsync(
+                    message: $"DropRequestRatingsFetched|{_actor}",
+                    payload: ratingsStatistics,
+                    topicName: _azureServiceBusOptions.TopicName);
+
+                return Ok(ratingsStatistics);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Exception occurred while getting drop request ratings");
+                return BadRequest(new { errorMessage = ex.Message });
+            }
+        }
+
     }
 }

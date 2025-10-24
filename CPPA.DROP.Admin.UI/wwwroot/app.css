@@ -558,6 +558,19 @@ input[type="password"] {
         text-decoration-thickness: 2px;
         text-underline-offset: 3px;
     }
+.btn-group > .btn,
+.btn-group-vertical > .btn {
+    position: relative;
+    flex: 1 1 auto;
+    height: 47px;
+}
+
+.btn-group,
+.btn-group-vertical {
+    position: relative;
+    display: inline-flex;
+    height: 47px;
+}
 .metric-card {
     padding: 20px;
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
@@ -603,7 +616,7 @@ input[type="password"] {
     background-color: white;
     border: 1px solid #e0e0e0;
     padding: 10px;
-    margin-bottom: 5px;
+    margin-bottom: 30px;
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 

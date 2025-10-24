@@ -1,0 +1,6 @@
+﻿.countryflagItems {
+    max-width: 2rem;
+    height: 10rem;
+    scroll-behavior: smooth;
+    overscroll-behavior: contain;
+}

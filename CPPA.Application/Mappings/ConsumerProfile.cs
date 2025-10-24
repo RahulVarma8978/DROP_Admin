@@ -28,12 +28,15 @@ namespace CPPA.Application.Consumers.Mappings
                 .ForMember(dest => dest.DropRequestStatusId, opt => opt.MapFrom(src => DropRequestStatusIds.PostedByConsumer));
 
             CreateMap<ConsumerAgentDto, ConsumerAgent>();
-            CreateMap<ConsumerActivityLogDto, ConsumerActivityLog>();
+            CreateMap<ConsumerActivityLogDto, ConsumerActivityLog>()
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt));
+            CreateMap<ConsumerNotesDto, ConsumerNotes>()
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt));
 
             CreateMap<CountryListDto, CountryList>()
                 .ForMember(dest => dest.name, opt => opt.MapFrom(src => src.name))
                 .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.id))
-                .ForMember(dest => dest.phonecode, opt => opt.MapFrom(src => src.phonecode)).ReverseMap();
+                .ForMember(dest => dest.phonecode, opt => opt.MapFrom(src => src.phonecode)).ReverseMap(); 
 
             CreateMap<ConsumerEmailDto, ConsumerEmail>()
                 .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email))
@@ -57,7 +60,8 @@ namespace CPPA.Application.Consumers.Mappings
             CreateMap<ConsumerVINDto, ConsumerVIN>()
                 .ForMember(dest => dest.DeletionStatusId, opt => opt.MapFrom(src => DeletionStatusIds.ReadyForDeletion));
             CreateMap<SubscriptionemailDTO, Subscriptionemail>();
-
+            CreateMap<ConsumerActivityLog, ConsumerActivityLogDto>()
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt));
             // Read Mappings
             CreateMap<Consumer, ConsumerReadDto>()
                  .ForMember(dest => dest.DateOfBirth, opt => opt.MapFrom(src =>src.DateOfBirth))
@@ -82,6 +86,8 @@ namespace CPPA.Application.Consumers.Mappings
             CreateMap<ConsumerMAID, ConsumerMAIDDto>();
             CreateMap<ConsumerTVID, ConsumerTVIDDto>();
             CreateMap<ConsumerVIN, ConsumerVINDto>();
+            CreateMap<ConsumerNotes, ConsumerNotesDto>()
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt));
 
             CreateMap<ConsumerReadDto,ConsumerIdentityFormDto>()
                 .ForMember(dest => dest.ConsumerGuid, opt => opt.MapFrom(src => src.Id == Guid.Empty ? Guid.NewGuid() : src.Id));

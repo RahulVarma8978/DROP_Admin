@@ -1,4 +1,5 @@
 ﻿using CPPA.Application.Common.CQRS;
+using CPPA.Application.Common.CQRS.Consumer;
 using CPPA.Application.Common.CQRS.DataBroker;
 using CPPA.Domain.Entities.CpaaAdmin;
 using CPPA.Infrastructure.Messaging;
@@ -519,6 +520,26 @@ namespace CPPA.DROP.Admin.API.Controllers.Consumers
                 return BadRequest(new { errorMessage = ex.Message });
             }
         }
+        [HttpGet("GetAllDataBrokers")]
+        public async Task<IActionResult> GetAllDataBrokers(Guid requestId, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var query = new GetAllDataBrokersQuery(requestId);
+                var result = await _mediator.Send(query, cancellationToken);
+                await _messageBusService.PublishAsync(
+                message: $"AllDataBrokersFetched|RequestId:{requestId}|{_actor}",
+                payload: result,
+                topicName: _azureServiceBusOptions.TopicName
+                );
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Get All DataBrokers failed: {ex.Message}");
 
+                return StatusCode(500, new { message = "An error occurred", error = ex.Message });
+            }
+        }
     }
 }

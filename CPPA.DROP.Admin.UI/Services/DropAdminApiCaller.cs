@@ -3,6 +3,7 @@ using CPPA.SharedKernel.DTOs.Consumers;
 using CPPA.SharedKernel.DTOs.CppaUsers;
 using CPPA.SharedKernel.DTOs.DataBrokers;
 using CPPA.SharedKernel.DTOs.Zendesk;
+using CPPA.SharedKernel.Results;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Identity.Abstractions;
 using Newtonsoft.Json;
@@ -159,7 +160,84 @@ namespace CPPA.DROP.Admin.UI.Services
             var url = "api/AdminHome/consumers/statistics";
             return await sendRequestAsync<object, ConsumerListResponseDto>(HttpMethod.Get, url, null);
         }
+        public async Task<DropRequestRatingsDto?> GetDropRequestRatingsAsync()
+        {
+            var url = "api/AdminHome/droprequests/ratings";
+            return await sendRequestAsync<object, DropRequestRatingsDto>(HttpMethod.Get, url, null);
+        }
+        public async Task<List<CountryListDto>> GetCountryListAsync()
+        {
+            var url = "api/country/list";
+            return await sendRequestAsync<object, List<CountryListDto>>(HttpMethod.Get, url, null);
+        }
+        public async Task<ConsumerReadDto?> GetConsumerByIdAsync(Guid id)
+        {
+            var url = $"api/Consumer/{id}";
+            return await sendRequestAsync<object, ConsumerReadDto>(HttpMethod.Get, url, null);
+        }
 
+        public async Task<ConsumerListResponseDto?> GetConsumersAsync(ConsumerListRequestDto request)
+        {
+            var url = "api/Consumer/getlist";
+            return await sendRequestAsync<ConsumerListRequestDto, ConsumerListResponseDto>(HttpMethod.Post, url, request);
+        }
+
+        public async Task<ConsumerIdentityFormDto?> PostConsumerProfileAsync(ConsumerIdentityFormDto request)
+        {
+            var url = "api/Consumer/PostConsumerProfile";
+            return await sendRequestAsync<ConsumerIdentityFormDto, ConsumerIdentityFormDto>(HttpMethod.Post, url, request);
+        }
+
+        public async Task<bool> UpdateDeletionStatusAsync(UpdateDeletionStatusRequest request)
+        {
+            var url = "api/Consumer/UpdateDeletionStatus";
+            await sendRequestAsync<UpdateDeletionStatusRequest, object>(HttpMethod.Put, url, request);
+            return true;
+        }
+        public async Task<object?> GetDropRequestByConsumerGuidAsync(Guid consumerGuid)
+        {
+            var url = $"api/Consumer/GetDropRequestByConsumerGuid?consumerGuid={consumerGuid}";
+            return await sendRequestAsync<object, object>(HttpMethod.Get, url, null);
+        }
+        public async Task<object?> GetDataBrokerDeletionStatuses(Guid requestId)
+        {
+            var url = $"api/Consumer/GetDataBrokerDeletionStatuses/?requestId={requestId}";
+            return await sendRequestAsync<object, object>(HttpMethod.Get, url, null);
+        }
+        public async Task<ConsumerReadDto?> GetConsumerByDropRequestIdAsync(Guid dropRequestId)
+        {
+            var url = $"api/Consumer/GetConsumerByDropRequestId/{dropRequestId}";
+            return await sendRequestAsync<object, ConsumerReadDto>(HttpMethod.Get, url, null);
+        }
+        public async Task<DataBrokerDeletionStatusCountDto?> GetDataBrokerDeletionStatusesAsync(Guid requestId)
+        {
+            var url = $"api/Consumer/GetDataBrokerDeletionStatuses?requestId={requestId}";
+            return await sendRequestAsync<object, DataBrokerDeletionStatusCountDto>(HttpMethod.Get, url, null);
+        }
+        public async Task<DropRequestReadDto?> GetDropRequestByIdAsync(Guid dropRequestId)
+        {
+            var url = $"api/Consumer/GetDropRequestInfo/{dropRequestId}";
+            return await sendRequestAsync<object, DropRequestReadDto>(HttpMethod.Get, url, null);
+        }
+        public async Task<List<GetAllDataBrokersDto>> GetAllDataBrokersAsync(Guid requestId)
+        {
+            var url = $"api/Databroker/GetAllDataBrokers?requestId={requestId}";
+            return await sendRequestAsync<object, List<GetAllDataBrokersDto>>(HttpMethod.Get, url, null) ?? new List<GetAllDataBrokersDto>();
+        }
+
+        public async Task<string> UpdateExcludedBrokersAsync(UpdateExcludedBrokersRequestDto updateData)
+        {
+            var url = "api/Consumer/UpdateExcludedBrokers";
+            var response = await sendRequestAsync<UpdateExcludedBrokersRequestDto, string>(HttpMethod.Post, url, updateData);
+            return response ?? "Update completed successfully";
+        }
+        public async Task<List<ConsumerActivityLogDto>> GetConsumerActivityLogsAsync(Guid consumerGuid)
+        {
+            var url = $"api/Consumer/GetConsumerActivityLogs/{consumerGuid}";
+            // Use dynamic to avoid deserialization issues with PaginatedResult's parameterized constructor
+            var result = await sendRequestAsync<object, ActivityLogResponseWrapper>(HttpMethod.Get, url, null);
+            return result?.Items ?? new List<ConsumerActivityLogDto>();
+        }
         //public async Task<Databroker.Models.FinancialYearDto> GetDueAmountAsync()
         //{
         //    //var client = _httpClientFactory.CreateClient("DataBrokerApi");

@@ -1,0 +1,128 @@
+﻿@using Microsoft.JSInterop
+@inject IJSRuntime JSRuntime
+
+@if (IsVisible)
+{
+    <div class="popup-overlay">
+        <div class="popup-content">
+            <div class="modal-header">
+                <h3>@Title</h3>
+                <button type="button" class="btn-close" aria-label="Close" @onclick="OnCancelClick"></button>
+            </div>
+            <div class="popup-body">
+                @if (Channel == "phone" || Channel == "voice")
+                {
+                    <p>We'll only text or call you to verify your phone number.</p>
+
+                    <p>
+                        I agree to receive a call or text message from DROP. Message and data
+                        rates may apply. View our <a class="link">Terms of Use</a> and <a class="link">Privacy Policy</a>.
+                    </p>
+
+                    <div class="consent-checkbox">
+                        <input type="checkbox" @bind="ConsentGiven" class="consent-checkbox-input" id="phone-consent" />
+                        <label for="phone-consent" class="consent-checkbox-label">
+                            I agree to receive a text message or phone call from DROP.
+                        </label>
+                    </div>
+                }
+                else if (Channel == "email")
+                {
+                    <p>We'll only send you an email to verify your email address.</p>
+
+                    <div class="consent-checkbox">
+                        <input type="checkbox" @bind="ConsentGiven" class="consent-checkbox-input" id="email-consent" />
+                        <label for="email-consent" class="consent-checkbox-label">
+                            I agree to receive an email from DROP.
+                        </label>
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(ErrorMessage))
+                {
+                    <p class="text-danger small">@ErrorMessage</p>
+                }
+            </div>
+            <div class="popup-footer">
+                <div class="popup-actions">
+                    <button type="button" class="btn btn-primary" @onclick="OnSubmitClick">
+                        Submit
+                    </button>
+                </div>
+                <button type="button"
+                        class="link"
+                        aria-label="Cancel"
+                        style="background:none; border:none; padding:0; cursor:pointer;"
+                        @onclick="OnCancelClick">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public EventCallback<string> OnSubmit { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public string Id { get; set; } = string.Empty;
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string Channel { get; set; } = string.Empty;
+    [Parameter] public string Contact { get; set; } = string.Empty;
+
+    public bool IsVisible { get; set; } = false;
+    public bool ConsentGiven { get; set; } = false;
+    public string ErrorMessage { get; set; } = string.Empty;
+
+    public async Task SetChannel(string channel)
+    {
+        Channel = channel;
+        ConsentGiven = false;
+        ErrorMessage = string.Empty;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task SetContact(string contact)
+    {
+        Contact = contact;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task ShowpopupAsync()
+    {
+        ConsentGiven = false;
+        ErrorMessage = string.Empty;
+        IsVisible = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task HidepopupAsync()
+    {
+        IsVisible = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task OnSubmitClick()
+    {
+        if (!ConsentGiven)
+        {
+            ErrorMessage = "To continue, select the consent box.";
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        await OnSubmit.InvokeAsync(Channel);
+    }
+
+    private async Task OnCancelClick()
+    {
+        IsVisible = false;
+        await OnClose.InvokeAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task SetErrorMessage(string message)
+    {
+        ErrorMessage = message;
+        await InvokeAsync(StateHasChanged);
+    }
+}

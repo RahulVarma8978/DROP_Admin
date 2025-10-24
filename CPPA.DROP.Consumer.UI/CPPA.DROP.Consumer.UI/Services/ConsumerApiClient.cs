@@ -778,7 +778,8 @@ namespace CPPA.DROP.Consumer.UI.Services
                     DropRequestId = dropRequestId,
                     ActivityType = activityType,
                     ActivityLog = activityLog,
-                    ActivityBy = "Consumer"
+                    ActivityBy = "Consumer",
+                    CreatedAt = DateTime.UtcNow
                 };
 
                 await CreateConsumerActivityLogAsync(activityLogDto);

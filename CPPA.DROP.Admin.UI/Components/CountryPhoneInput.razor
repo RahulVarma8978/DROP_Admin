@@ -1,0 +1,166 @@
+﻿@using CPPA.SharedKernel.DTOs.Consumers
+@using System.ComponentModel
+@using BlazorBootstrap
+@using Blazor.Flags
+
+<BlazorBootstrap.Dropdown Style="display: inline-block;">
+    <BlazorBootstrap.DropdownToggleButton Class="cs-flag">
+        <span style="display: flex; align-items: center; gap: 8px;">
+            <CountryFlag Country="SelectedCountryFlag" Size="FlagSize.Normal"></CountryFlag>
+            <span>+@PhoneCode</span>
+        </span>
+    </BlazorBootstrap.DropdownToggleButton>
+    <BlazorBootstrap.DropdownMenu Style="height: 20rem; overflow-y: scroll; width: 20rem;" Class="countryflagItems">
+        @foreach (var country in DropDownValues)
+        {
+            <BlazorBootstrap.DropdownItem @onclick="@(() => OnCountrySelected(country))">
+                <span style="display: inline-flex; align-items: center; gap: 8px;">
+                    <CountryFlag Country="@((Country)country.Key)" Size="FlagSize.Normal"></CountryFlag>
+                    <span>+@country.Value.phonecode @country.Value.name</span>
+                </span>
+            </BlazorBootstrap.DropdownItem>
+        }
+    </BlazorBootstrap.DropdownMenu>
+</BlazorBootstrap.Dropdown>
+
+@code {
+    private string? _value_iso;
+
+    [Parameter]
+    public string? SelectedCountryCodeIso
+    {
+        get => _value_iso;
+        set
+        {
+            if (_value_iso == value) return;
+            _value_iso = value;
+            SelectedCountryCodeIsoChanged.InvokeAsync(value);
+        }
+    }
+
+    [Parameter]
+    public EventCallback<string?> SelectedCountryCodeIsoChanged { get; set; }
+
+    [Parameter]
+    public string? PhoneNumber { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> PhoneNumberChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<(string countryCodeIso, int phoneCode)> CountryCodeChanged { get; set; }
+
+    [Parameter]
+    public List<CountryListDto> Countries { get; set; } = new List<CountryListDto>();
+
+    public int PhoneCode { get; set; }
+
+    public Country SelectedCountryFlag { get; set; }
+
+    // Method to get the full phone number (country code + local number) for verification and saving
+    public string GetFullPhoneNumber()
+    {
+        if (string.IsNullOrWhiteSpace(PhoneNumber))
+            return string.Empty;
+
+        return $"+{PhoneCode}{PhoneNumber}";
+    }
+
+    private List<KeyValuePair<Country, CountryListDto>> DropDownValues = new List<KeyValuePair<Country, CountryListDto>>();
+
+    public static string GetEnumDescription(Enum value)
+    {
+        var field = value.GetType().GetField(value.ToString());
+        var attribute = (DescriptionAttribute)Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute));
+        return attribute == null ? value.ToString() : attribute.Description;
+    }
+
+    public static Dictionary<Country, string> GetCountryEnumDictionary()
+    {
+        return Enum.GetValues(typeof(Country))
+                   .Cast<Country>()
+                   .ToDictionary(e => e, e => GetEnumDescription(e));
+    }
+
+    public void OnCountrySelected(KeyValuePair<Country, CountryListDto> valuePair)
+    {
+        SelectedCountryCodeIso = valuePair.Value.iso;
+        SelectedCountryFlag = valuePair.Key;
+        PhoneCode = valuePair.Value.phonecode;
+
+        // Extract local number (remove existing country code)
+        var currentLocalNumber = "";
+        if (!string.IsNullOrWhiteSpace(PhoneNumber))
+        {
+            // Remove any existing country code prefix
+            var cleanNumber = PhoneNumber.TrimStart('+');
+            // Find the first non-digit character to determine where country code ends
+            var localNumberStart = 0;
+            for (int i = 0; i < cleanNumber.Length; i++)
+            {
+                if (!char.IsDigit(cleanNumber[i]))
+                {
+                    localNumberStart = i;
+                    break;
+                }
+            }
+            currentLocalNumber = cleanNumber.Substring(localNumberStart);
+        }
+
+        // Only pass the local number (without country code) to the input field
+        PhoneNumberChanged.InvokeAsync(currentLocalNumber);
+
+        // Notify parent component about country code change
+        CountryCodeChanged.InvokeAsync((valuePair.Value.iso, valuePair.Value.phonecode));
+
+        StateHasChanged();
+    }
+
+    protected override void OnInitialized()
+    {
+        if (Countries != null && Countries.Any())
+        {
+            var countryEnumDict = GetCountryEnumDictionary();
+
+            DropDownValues = (from dto in Countries
+                              join enumEntry in countryEnumDict
+                              on dto.iso.ToLower() equals enumEntry.Key.ToString().ToLower()
+                              select new KeyValuePair<Country, CountryListDto>(enumEntry.Key, dto)).ToList();
+
+            PopulateCountryFlag();
+        }
+    }
+
+    public void PopulateCountryFlag()
+    {
+        if (!DropDownValues.Any()) return;
+        if (string.IsNullOrEmpty(SelectedCountryCodeIso))
+        {
+            SelectedCountryCodeIso = "US";
+        }
+        var selected_country = DropDownValues.SingleOrDefault(t => t.Value.iso == SelectedCountryCodeIso);
+        if (selected_country.Value != null)
+        {
+            this.PhoneCode = selected_country.Value.phonecode;
+            SelectedCountryFlag = selected_country.Key;
+        }
+        StateHasChanged();
+    }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+
+        if (Countries != null && Countries.Any() && !DropDownValues.Any())
+        {
+            var countryEnumDict = GetCountryEnumDictionary();
+
+            DropDownValues = (from dto in Countries
+                              join enumEntry in countryEnumDict
+                              on dto.iso.ToLower() equals enumEntry.Key.ToString().ToLower()
+                              select new KeyValuePair<Country, CountryListDto>(enumEntry.Key, dto)).ToList();
+        }
+
+        PopulateCountryFlag();
+    }
+}
