@@ -45,7 +45,7 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<CreateEntityCommand<Complaint, ComplaintDto, Guid>, Guid>, CreateEntityCommandHandler<Complaint, ComplaintDto, Guid>>();
             services.AddScoped<IRequestHandler<CreateEntityCommand<DatabrokerAdditionalInformation, DatabrokerAdditionalInformationCreateOrUpdateDto, Guid>, Guid>, CreateEntityCommandHandler<DatabrokerAdditionalInformation, DatabrokerAdditionalInformationCreateOrUpdateDto, Guid>>();
             services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerActivityLog, ConsumerActivityLogDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerActivityLog, ConsumerActivityLogDto, Guid>>();
-
+            services.AddScoped<IRequestHandler<CreateEntityCommand<ConsumerNotes, ConsumerNotesDto, Guid>, Guid>, CreateEntityCommandHandler<ConsumerNotes, ConsumerNotesDto, Guid>>();
 
             services.AddScoped<IRequestHandler<SaveSubscriptionEmailCommand, int>, SaveSubscriptionEmailCommandHandler>();
 
@@ -132,6 +132,7 @@ namespace CPPA.Application.DependencyInjection
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DatabrokerPayment, DatabrokerPaymentDto>, PaginatedResult<DatabrokerPaymentDto>>, ListEntitiesQueryHandler<DatabrokerPayment, DatabrokerPaymentDto>>();
             services.AddScoped<IRequestHandler<ListEntitiesQuery<DatabrokerAdditionalInformation, DatabrokerAdditionalInformationDto>, PaginatedResult<DatabrokerAdditionalInformationDto>>, ListEntitiesQueryHandler<DatabrokerAdditionalInformation, DatabrokerAdditionalInformationDto>>();
             services.AddScoped<IRequestHandler<ListEntitiesQuery<ConsumerActivityLog, ConsumerActivityLogDto>, PaginatedResult<ConsumerActivityLogDto>>, ListEntitiesQueryHandler<ConsumerActivityLog, ConsumerActivityLogDto>>();
+            services.AddScoped<IRequestHandler<ListEntitiesQuery<ConsumerNotes, ConsumerNotesDto>, PaginatedResult<ConsumerNotesDto>>, ListEntitiesQueryHandler<ConsumerNotes, ConsumerNotesDto>>();
 
             services.AddScoped<
                 IRequestHandler<ListDeletionDataQuery<ConsumerDeviceDeletionStatus>, PaginatedResult<DataDownloadDto>>,

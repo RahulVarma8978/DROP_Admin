@@ -29,7 +29,9 @@ namespace CPPA.Application.Consumers.Mappings
 
             CreateMap<ConsumerAgentDto, ConsumerAgent>();
             CreateMap<ConsumerActivityLogDto, ConsumerActivityLog>()
-                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt)); 
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt));
+            CreateMap<ConsumerNotesDto, ConsumerNotes>()
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt));
 
             CreateMap<CountryListDto, CountryList>()
                 .ForMember(dest => dest.name, opt => opt.MapFrom(src => src.name))
@@ -84,6 +86,8 @@ namespace CPPA.Application.Consumers.Mappings
             CreateMap<ConsumerMAID, ConsumerMAIDDto>();
             CreateMap<ConsumerTVID, ConsumerTVIDDto>();
             CreateMap<ConsumerVIN, ConsumerVINDto>();
+            CreateMap<ConsumerNotes, ConsumerNotesDto>()
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt));
 
             CreateMap<ConsumerReadDto,ConsumerIdentityFormDto>()
                 .ForMember(dest => dest.ConsumerGuid, opt => opt.MapFrom(src => src.Id == Guid.Empty ? Guid.NewGuid() : src.Id));

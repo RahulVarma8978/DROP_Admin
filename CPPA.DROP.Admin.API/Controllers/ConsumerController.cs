@@ -23,7 +23,7 @@ using System.Reflection.Metadata.Ecma335;
 
 namespace CPPA.DROP.Admin.API.Controllers
 {
-    [AllowAnonymous]
+   
     [ApiController]
     [Route("api/[controller]")]
     public class ConsumerController : ControllerBase
@@ -797,6 +797,91 @@ namespace CPPA.DROP.Admin.API.Controllers
                     topicName: _azureServiceBusOptions.TopicName
                 );
                 return StatusCode(500, new { message = "An error occurred while fetching consumer activity logs", error = ex.Message });
+            }
+        }
+        [HttpPost("CreateConsumerNote")]
+        public async Task<IActionResult> CreateConsumerNote([FromBody] ConsumerNotesDto consumerNotesDto, CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (consumerNotesDto == null)
+                {
+                    return BadRequest("Invalid consumer notes data.");
+                }
+
+                var createCommand = new CreateEntityCommand<ConsumerNotes, ConsumerNotesDto, Guid>(consumerNotesDto);
+                var result = await _mediator.Send(createCommand, cancellationToken);
+
+                await _messageBusService.PublishAsync(
+                    message: $"ConsumerNoteCreated|{_actor}",
+                    payload: new { ConsumerGuid = consumerNotesDto.ConsumerGuid, DropRequestId = consumerNotesDto.DropRequestId, NoteId = result },
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+                return Ok(new { message = "Consumer note created successfully", noteId = result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"CreateConsumerNote failed: {ex.Message}");
+                await _messageBusService.PublishAsync(
+                    message: $"CreateConsumerNoteError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while creating consumer note", error = ex.Message });
+            }
+        }
+
+
+
+        [HttpGet("GetConsumerNotesByDropRequest/{dropRequestId:guid}")]
+        public async Task<IActionResult> GetConsumerNotesByDropRequest(Guid dropRequestId, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var query = new ListEntitiesQuery<ConsumerNotes, ConsumerNotesDto>(
+                    pageNumber: 1,
+                    pageSize: 1000, // Get all notes
+                    filters: new List<CPPA.SharedKernel.Filtering.FilterCondition>
+                    {
+                        new CPPA.SharedKernel.Filtering.FilterCondition
+                        {
+                            PropertyName = "DropRequestId",
+                            Operator = CPPA.SharedKernel.Filtering.FilterOperator.Equals,
+                            Value = dropRequestId
+                        }
+                    }
+                );
+
+                var result = await _mediator.Send(query, cancellationToken);
+
+                if (result == null || !result.Items.Any())
+                {
+                    await _messageBusService.PublishAsync(
+                        message: $"ConsumerNotesByDropRequestNotFound|{_actor}",
+                        payload: new { DropRequestId = dropRequestId },
+                        topicName: _azureServiceBusOptions.TopicName
+                    );
+                    return Ok(new List<ConsumerNotesDto>()); // Return empty list
+                }
+
+                await _messageBusService.PublishAsync(
+                    message: $"ConsumerNotesByDropRequestFetched|{_actor}",
+                    payload: new { DropRequestId = dropRequestId, NotesCount = result.Items.Count },
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"GetConsumerNotesByDropRequest failed: {ex.Message}");
+                await _messageBusService.PublishAsync(
+                    message: $"GetConsumerNotesByDropRequestError|{_actor}",
+                    payload: ex.Message,
+                    topicName: _azureServiceBusOptions.TopicName
+                );
+                return StatusCode(500, new { message = "An error occurred while fetching consumer notes by drop request", error = ex.Message });
             }
         }
     }
