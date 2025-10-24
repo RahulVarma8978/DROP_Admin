@@ -238,6 +238,25 @@ namespace CPPA.DROP.Admin.UI.Services
             var result = await sendRequestAsync<object, ActivityLogResponseWrapper>(HttpMethod.Get, url, null);
             return result?.Items ?? new List<ConsumerActivityLogDto>();
         }
+
+        public async Task<List<ConsumerNotesDto>> GetConsumerNotesByDropRequestAsync(Guid dropRequestId)
+        {
+            var url = $"api/Consumer/GetConsumerNotesByDropRequest/{dropRequestId}";
+            var result = await sendRequestAsync<object, ActivityNotesResponseWrapper>(HttpMethod.Get, url, null);
+            return result?.Items ?? new List<ConsumerNotesDto>();
+        }
+
+        public async Task<Guid> CreateConsumerNoteAsync(ConsumerNotesDto noteDto)
+        {
+            var url = "api/Consumer/CreateConsumerNote";
+            var response = await sendRequestAsync<ConsumerNotesDto, object>(HttpMethod.Post, url, noteDto);
+            // Extract the noteId from the response
+            if (response is System.Text.Json.JsonElement jsonElement && jsonElement.TryGetProperty("noteId", out var noteIdElement))
+            {
+                return noteIdElement.GetGuid();
+            }
+            return Guid.Empty;
+        }
         //public async Task<Databroker.Models.FinancialYearDto> GetDueAmountAsync()
         //{
         //    //var client = _httpClientFactory.CreateClient("DataBrokerApi");

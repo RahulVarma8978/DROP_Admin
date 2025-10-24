@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 
 namespace CPPA.DROP.Admin.API.Controllers
 {
+    [AllowAnonymous]
     [Route("api/email-verification")]
     [ApiController]
     public class EmailVerificationController : ControllerBase

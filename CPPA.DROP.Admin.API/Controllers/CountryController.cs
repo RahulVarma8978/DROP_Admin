@@ -13,7 +13,7 @@ using System.Linq.Expressions;
 
 namespace CPPA.DROP.Admin.API.Controllers
 {
-    
+    [AllowAnonymous]
     [ApiController]
     [Route("api/[controller]")]
     public class CountryController : ControllerBase

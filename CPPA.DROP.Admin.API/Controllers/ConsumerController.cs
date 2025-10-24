@@ -23,7 +23,7 @@ using System.Reflection.Metadata.Ecma335;
 
 namespace CPPA.DROP.Admin.API.Controllers
 {
-   
+    [AllowAnonymous]
     [ApiController]
     [Route("api/[controller]")]
     public class ConsumerController : ControllerBase

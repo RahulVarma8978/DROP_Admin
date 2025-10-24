@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 
 namespace CPPA.DROP.Admin.API.Controllers
 {
+    [AllowAnonymous]
     [Route("api/verification")]
     [ApiController]
     public class PhoneVerificationController : ControllerBase

@@ -3,6 +3,7 @@
 @using CPPA.SharedKernel.DTOs.Consumers
 @using Microsoft.AspNetCore.Authorization
 @using CPPA.DROP.Admin.UI.Services
+@using Microsoft.AspNetCore.Components
 @inject DropAdminApiCaller DropAdminApiCaller
 @inject NavigationManager Navigation
 @inject SpinnerService SpinnerService
@@ -26,6 +27,110 @@
                 <DropStatusComponent DropRequestId="@requestId" IsVisibleStatus="true" />
             </div>
         </div>
+        <div class="account-history-section">
+            <h4 class="account-history-title">Account history</h4>
+
+            <!-- Tabs -->
+            <div class="account-history-tabs">
+                <button class="tab-button @(activeTab == "activity" ? "active" : "")" @onclick='() => SetActiveTab("activity")'>
+                    Activity log
+                </button>
+                <button class="tab-button @(activeTab == "notes" ? "active" : "")" @onclick='() => SetActiveTab("notes")'>
+                    Notes
+                </button>
+            </div>
+
+            <!-- Activity Log Tab Content -->
+            @if (activeTab == "activity")
+            {
+                <div class="activity-log-content">
+                    <div class="activity-log-header">
+                        <div class="header-column"></div>
+                        <div class="header-column sortable">
+                            Date <i class="bi bi-chevron-down"></i>
+                        </div>
+                        <div class="header-column">Note</div>
+                    </div>
+
+                    <div class="activity-log-list">
+                        @if (activityLogs?.Any() == true)
+                        {
+                            @foreach (var log in activityLogs.OrderByDescending(x => x.CreatedAt))
+                            {
+                                <div class="activity-log-item">
+                                    <div class="log-icon">
+                                        <i class="bi bi-flag unflagged"></i>
+                                    </div>
+                                    <div class="log-date">@log.CreatedAt.ToString("MM/dd/yyyy h:mm tt")</div>
+                                    <div class="log-note">@log.ActivityType</div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="no-activity">No activity logs found</div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Notes Tab Content -->
+            @if (activeTab == "notes")
+            {
+                <div class="notes-content">
+                    <div class="notes-header">
+                        <div class="header-column"></div>
+                        <div class="header-column sortable">
+                            Date <i class="bi bi-chevron-down"></i>
+                        </div>
+                        <div class="header-column">Note</div>
+                    </div>
+
+                    <div class="notes-list">
+                        @if (consumerNotes?.Any() == true)
+                        {
+                            @foreach (var note in consumerNotes.OrderByDescending(x => x.CreatedAt))
+                            {
+                                <div class="note-item">
+                                    <div class="note-icon">
+                                        <i class="bi bi-flag @(note.IsFlagged ? "flagged" : "unflagged")"></i>
+                                    </div>
+                                    <div class="note-date">@note.CreatedAt.ToString("MM/dd/yyyy h:mm tt")</div>
+                                    <div class="note-text">@note.Notes</div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="no-notes">No notes found</div>
+                        }
+                    </div>
+
+                    <!-- Add Note Section -->
+                    <div class="add-note-section">
+                        <h5 class="add-note-title">Add a note</h5>
+                        <div class="note-form">
+                            <textarea @bind="newNote.Notes"
+                                      class="note-textarea"
+                                      placeholder="Write a note here."
+                                      rows="4"></textarea>
+                            <div class="note-warning text-danger-small">
+                                Do not leave any notes on ongoing investigations in the comments area.
+                            </div>
+                            <div class="note-actions">
+                                <button class="btn btn-primary submit-btn" @onclick="SubmitNote" disabled="@(string.IsNullOrWhiteSpace(newNote.Notes))">
+                                    Submit
+                                </button>
+                                <div class="flag-checkbox">
+                                    <input type="checkbox" @bind="newNote.IsFlagged" id="flagNote" />
+                                    <label for="flagNote">Flag this note</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>    
     }
 </div>
 
@@ -33,7 +138,10 @@
     [Parameter] public Guid requestId { get; set; }
     private ConsumerReadDto? consumer;
     private bool isLoading = true;
-
+    private string activeTab = "activity";
+    private List<ConsumerActivityLogDto> activityLogs = new();
+    private List<ConsumerNotesDto> consumerNotes = new();
+    private ConsumerNotesDto newNote = new();
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -61,6 +169,8 @@
                     {
                         ConsumerDashboard.PassedConsumerData = consumer;
                         ConsumerDashboard.PassedDropRequestId = requestId;
+
+                        await LoadAccountHistoryData();
                     }
                 }
                 finally
@@ -72,5 +182,61 @@
             }
         }
         await base.OnAfterRenderAsync(firstRender);
+    }
+    private async Task LoadAccountHistoryData()
+    {
+        if (consumer == null) return;
+
+        try
+        {
+            // Load activity logs
+            activityLogs = await DropAdminApiCaller.GetConsumerActivityLogsAsync(consumer.Id);
+
+            // Load consumer notes
+            consumerNotes = await DropAdminApiCaller.GetConsumerNotesByDropRequestAsync(requestId);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading account history data: {ex.Message}");
+        }
+    }
+    private void SetActiveTab(string tab)
+    {
+        activeTab = tab;
+        StateHasChanged();
+    }
+
+    private async Task SubmitNote()
+    {
+        if (string.IsNullOrWhiteSpace(newNote.Notes) || consumer == null) return;
+
+        try
+        {
+            SpinnerService.Show();
+            
+            newNote.ConsumerGuid = consumer.Id;
+            newNote.DropRequestId = requestId;
+            
+            var noteId = await DropAdminApiCaller.CreateConsumerNoteAsync(newNote);
+            
+            if (noteId != Guid.Empty)
+            {
+                // Refresh notes list
+                consumerNotes = await DropAdminApiCaller.GetConsumerNotesByDropRequestAsync(requestId);
+                
+                // Clear the form
+                newNote = new ConsumerNotesDto();
+                
+                StateHasChanged();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error creating note: {ex.Message}");
+        }
+        finally
+        {
+            SpinnerService.Hide();
+        }
     }
 }

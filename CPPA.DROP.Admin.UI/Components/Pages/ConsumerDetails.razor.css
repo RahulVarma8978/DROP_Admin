@@ -1,0 +1,264 @@
+﻿/* Account History Section */
+.account-history-section {
+    margin-top: 40px;
+    margin-left: 40px;
+    margin-right: 40px;
+}
+
+.account-history-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #000;
+    margin-bottom: 20px;
+}
+
+/* Tabs */
+.account-history-tabs {
+    display: flex;
+    border-bottom: 2px solid #E5E7EB;
+    margin-bottom: 20px;
+}
+
+.tab-button {
+    background: none;
+    border: none;
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #6B7280;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s ease;
+}
+
+    .tab-button.active {
+        color: #046B99;
+        border-bottom-color: #046B99;
+    }
+
+    .tab-button:hover:not(.active) {
+        color: #374151;
+        border-bottom-color: #D1D5DB;
+    }
+
+/* Activity Log and Notes Content */
+.activity-log-content,
+.notes-content {
+    background: #fff;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.activity-log-header,
+.notes-header {
+    display: grid;
+    grid-template-columns: 40px 1fr 2fr;
+    gap: 16px;
+    padding: 16px;
+    background: #F9FAFB;
+    border-bottom: 1px solid #E5E7EB;
+    font-weight: 600;
+    color: #374151;
+}
+
+.header-column {
+    display: flex;
+    align-items: center;
+}
+
+    .header-column.sortable {
+        cursor: pointer;
+        user-select: none;
+    }
+
+        .header-column.sortable:hover {
+            color: #046B99;
+        }
+
+/* Activity Log List */
+.activity-log-list,
+.notes-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.activity-log-item,
+.note-item {
+    display: grid;
+    grid-template-columns: 40px 1fr 2fr;
+    gap: 16px;
+    padding: 16px;
+    border-bottom: 1px solid #F3F4F6;
+    transition: background-color 0.2s ease;
+}
+
+    .activity-log-item:nth-child(even),
+    .note-item:nth-child(even) {
+        background-color: #F9FAFB;
+    }
+
+    .activity-log-item:hover,
+    .note-item:hover {
+        background-color: #F3F4F6;
+    }
+
+.log-icon,
+.note-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.log-date,
+.note-date {
+    font-size: 14px;
+    color: #6B7280;
+    display: flex;
+    align-items: center;
+}
+
+.log-note,
+.note-text {
+    font-size: 14px;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    word-wrap: break-word;
+}
+
+/* Flag Icons */
+.bi-flag.flagged {
+    color: #FFB300;
+    font-size: 18px;
+}
+
+.bi-flag.unflagged {
+    color: #9CA3AF;
+    font-size: 18px;
+}
+
+/* Empty States */
+.no-activity,
+.no-notes {
+    padding: 40px 16px;
+    text-align: center;
+    color: #6B7280;
+    font-style: italic;
+}
+
+/* Add Note Section */
+.add-note-section {
+    margin-top: 20px;
+    padding: 20px;
+    background: #F9FAFB;
+    border-radius: 8px;
+    border: 1px solid #E5E7EB;
+}
+
+.add-note-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 16px;
+}
+
+.note-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.note-textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #D1D5DB;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 100px;
+}
+
+    .note-textarea:focus {
+        outline: none;
+        border-color: #046B99;
+        box-shadow: 0 0 0 3px rgba(4, 107, 153, 0.1);
+    }
+
+.note-warning {
+    font-size: 12px;
+    color: #DC2626;
+    font-weight: 500;
+}
+
+.note-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.submit-btn {
+    background-color: #046B99;
+    border-color: #046B99;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+    .submit-btn:hover:not(:disabled) {
+        background-color: #035A87;
+        border-color: #035A87;
+    }
+
+    .submit-btn:disabled {
+        background-color: #9CA3AF;
+        border-color: #9CA3AF;
+        cursor: not-allowed;
+    }
+
+.flag-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .flag-checkbox input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: #046B99;
+    }
+
+    .flag-checkbox label {
+        font-size: 14px;
+        color: #374151;
+        cursor: pointer;
+        user-select: none;
+    }
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .account-history-section {
+        margin-left: 20px;
+        margin-right: 20px;
+    }
+
+    .activity-log-header,
+    .notes-header,
+    .activity-log-item,
+    .note-item {
+        grid-template-columns: 30px 1fr 1.5fr;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .note-actions {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+}
