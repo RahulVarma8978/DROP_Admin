@@ -3,15 +3,16 @@
         @((MarkupString)Label)
     </label>
     <br />
+    @if (IsRequired)
+    {
+        <span class="text-danger me-2">*</span>
+    }
     <InputRadioGroup @bind-Value="BoundValue" Name="@input_name" class="form-check-input">
         <InputRadio style="transform: scale(1.5);margin-left:8px;margin-right:8px;" Value="RadioButtonValues.Yes" /> <span class="me-5">Yes</span>
         <InputRadio style="transform: scale(1.5);margin-left:8px;margin-right:8px;" Value="RadioButtonValues.No" /> <span>No</span>
     </InputRadioGroup>
-    @* <ValidationMessage For="@(() => BoundValue)" /> *@
-   @*  @if (IsRequired)
-    {
-        <span class="text-danger me-2">*</span>
-    } *@
+    <ValidationMessage For="@(() => BoundValue)" />
+    
 </div>
 
 

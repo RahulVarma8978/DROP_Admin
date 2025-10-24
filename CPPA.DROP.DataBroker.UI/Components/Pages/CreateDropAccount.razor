@@ -18,6 +18,7 @@
 @inject DataBrokerApiClient DataBorkerApiClient
 @inject NavigationManager NavigationManager
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IJSRuntime JSRuntime
 
 <PageTitle>Data Broker Register</PageTitle>
 <div class="databroker-page-container">
@@ -32,9 +33,9 @@
                 <b>*Required field</b>
             </p>
         </div>
-        <EditForm class="col-md-7"  OnValidSubmit="HandleValidSubmit" EditContext="editContext">
+        <EditForm class="col-md-7"  OnValidSubmit="HandleValidSubmit" OnInvalidSubmit="HandleInvalidSubmit" EditContext="editContext">
             <DataAnnotationsValidator />
-            <ValidationSummary />
+            @* <ValidationSummary /> *@
 
             <div class="py-4">
                 <h2 class="mb-3">Business Information</h2>
@@ -55,12 +56,12 @@
                 <div class="mb-3" style="padding-top:25px;">
                         <label class="form-label" for="businessName">
 
-                        <span class="required-label">*</span>
+                        <span class="required-label" aria-hidden="true">*</span>
                         <span class="sr-only">Required field:</span>
 
                         Business Name
                     </label>
-                    <InputText class="form-control" id="businessName" @bind-Value="businessModel.BusinessName" maxlength="256" required/>
+                    <InputText class="form-control" id="businessName" @bind-Value="businessModel.BusinessName" maxlength="256" />
                     <ValidationMessage For="() => businessModel.BusinessName" />
                 </div>
 
@@ -83,7 +84,7 @@
                         }
 
                         <label class="form-label @labelTextClass" for="@labelId">
-                            <span class="required-label">*</span>
+                            <span class="required-label" aria-hidden="true">*</span>
                             <span class="sr-only">Required field:</span>
                             @labelText
                         </label>
@@ -111,12 +112,12 @@
 
                     <div class="col-md-6 mb-3">
                         <label class="form-label" for="businessIdNum">
-                            <span class="required-label">*</span>
+                            <span class="required-label" aria-hidden="true">*</span>
                             <span class="sr-only">Required field:</span>
 
                             Business EIN or TIN
                         </label>
-                        <Tooltip Title="EIN (Employer Identification Number) is a unique 9-digit number assigned to a business entity by the IRS. TIN (Taxpayer Identification Number) refers to any taxpayer identification number used for tax purposes." role="button">
+                        <Tooltip Title="EIN (Employer Identification Number) is a unique 9-digit number assigned to a business entity by the IRS. TIN (Taxpayer Identification Number) refers to any taxpayer identification number used for tax purposes." role="button" tabindex="0">
                             <Icon Name="IconName.InfoCircle"></Icon>
                         </Tooltip>
                         <InputText class="form-control" id="businessIdNum" placeholder="Enter only digits" @bind-Value="businessModel.EinOrTin" onkeypress="return event.charCode >= 48 && event.charCode <= 57"
@@ -128,7 +129,7 @@
                 <div class="row">
                     <div class="">
                         <label class="form-label" for="businessEmail">
-                            <span class="required-label">*</span>
+                            <span class="required-label" aria-hidden="true">*</span>
                             <span class="sr-only">Required field:</span>
 
                             Business email address
@@ -145,7 +146,7 @@
 
                 <div class="col-md-6 mb-3">
                     <label class="form-label" for="businessPhoneNumber">
-                        <span class="required-label">*</span>
+                        <span class="required-label" aria-hidden="true">*</span>
                         <span class="sr-only">Required field:</span>
 
                         Business phone number</label>
@@ -158,7 +159,7 @@
 
                 <div class="mb-3">
                     <label class="form-label" for="businessStreetAddress">
-                        <span class="required-label">*</span>
+                        <span class="required-label" aria-hidden="true">*</span>
                         <span class="sr-only">Required field:</span>
 
                         Business street address
@@ -170,7 +171,7 @@
                 <div class="row mb-3">
                     <div class="col-md-4">
                         <label for="businessCity" class="form-label">
-                            <span class="required-label">*</span>
+                            <span class="required-label" aria-hidden="true">*</span>
                             <span class="sr-only">Required field:</span>
 
                             City
@@ -180,7 +181,7 @@
 
                     <div class="col-md-4">
                         <label for="businessStateProvince" class="form-label">
-                            <span class="required-label">*</span>
+                            <span class="required-label" aria-hidden="true">*</span>
                             <span class="sr-only">Required field:</span>
 
                             State/Province
@@ -190,7 +191,7 @@
 
                     <div class="col-md-4">
                         <label for="businessZipPostal" class="form-label">
-                            <span class="required-label">*</span>
+                            <span class="required-label" aria-hidden="true">*</span>
                             <span class="sr-only">Required field:</span>
 
                             ZIP/postal code
@@ -203,7 +204,7 @@
                 <div class="row mb-3">
                     <div class="col-md-4">
                         <label for="businessCountry" class="form-label">
-                            <span class="required-label">*</span>
+                            <span class="required-label" aria-hidden="true">*</span>
                             <span class="sr-only">Required field:</span>
                             Country
                         </label>
@@ -220,7 +221,7 @@
 
                 <div class="mb-3">
                     <label for="businessWebsite" class="form-label">
-                        <span class="required-label">*</span>
+                        <span class="required-label" aria-hidden="true">*</span>
                         <span class="sr-only">Required field:</span>
                         Business website URL
                     </label>
@@ -244,7 +245,7 @@
                         var labelId = "businessWebsite" + (index+1);
 
                         <label class="form-label drop-base-text" for="@labelId">
-                            <span class="required-label">*</span>
+                            <span class="required-label" aria-hidden="true">*</span>
                             <span class="sr-only">Required field:</span>
                             @labelText
                         </label>
@@ -254,7 +255,7 @@
                                 <InputText id="@labelId" class="form-control mb-2" @bind-Value="website_url.Url" maxlength="512" />
                                 <ValidationMessage For="() => website_url.Url" />
                             </div>
-                            
+
 
                             @if (businessModel.WebsiteUrls.Count() > 1)
                             {
@@ -278,7 +279,7 @@
                     <div class="col-md-6">
 
                         <label class="form-label" for="primaryPointOfContactFirstName">
-                            <span class="required-label">*</span>
+                            <span class="required-label" aria-hidden="true">*</span>
                             <span class="sr-only">Required field:</span>
                             First name
                         </label>
@@ -289,7 +290,7 @@
 
                     <div class="col-md-6">
                         <label class="form-label" for="primaryPointOfContactLastName">
-                            <span class="required-label">*</span>
+                            <span class="required-label" aria-hidden="true">*</span>
                             <span class="sr-only">Required field:</span>
                             Last name
                         </label>
@@ -301,7 +302,7 @@
 
                 <div class="mb-3">
                     <label class="form-label" for="pointOfContactEmail">
-                        <span class="required-label">*</span>
+                        <span class="required-label" aria-hidden="true">*</span>
                         <span class="sr-only">Required field:</span>
                         Point of contact email address
                     </label>
@@ -315,7 +316,7 @@
 
                 <div class="col-md-6 mb-3">
                     <label class="form-label" for="pointOfContactPhoneNumber">
-                        <span class="required-label">*</span>
+                        <span class="required-label" aria-hidden="true">*</span>
                         <span class="sr-only">Required field:</span>
                         Point of contact phone number
                     </label>
@@ -553,6 +554,13 @@
 
 
     }
+
+
+    private async Task HandleInvalidSubmit()
+    {
+        await JSRuntime.InvokeVoidAsync("scrollToFirstError");
+    }
+
 
     private void ResetForm()
     {

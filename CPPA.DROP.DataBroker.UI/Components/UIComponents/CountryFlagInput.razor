@@ -3,7 +3,7 @@
 @inject DataBrokerApiClient DataBrokerApiClient
 
 
-<BlazorBootstrap.Dropdown>
+<BlazorBootstrap.Dropdown Disabled=@disabled>
     <BlazorBootstrap.DropdownToggleButton Style="background-color:white;border-right: 1px solid grey">
         <span style="display: inline-flex; align-items: center">
             <CountryFlag Country="SelectedCountryFlag" Size="FlagSize.Normal"></CountryFlag> <span>+@PhoneCode</span>
@@ -37,6 +37,9 @@
             SelectedCountryCodeIsoChanged.InvokeAsync(value);
         }
     } //Example : US =226
+
+    [Parameter]
+    public bool disabled { get; set; }
 
     [Parameter]
     public EventCallback<string?> SelectedCountryCodeIsoChanged { get; set; }

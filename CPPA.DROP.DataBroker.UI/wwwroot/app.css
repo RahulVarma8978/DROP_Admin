@@ -38,6 +38,16 @@ a, .btn-link {
     color: var(--bs-primary);
 }
 
+/* make anchors underline on hover */
+a:hover {
+    text-decoration: underline !important;
+}
+
+/* Not underlining any links in the sidebar, since they're highlighted differently */
+.sidebar a:hover {
+    text-decoration: none !important;
+}
+
 .btn-primary {
     color: #fff;
     background-color: var(--bs-primary);
