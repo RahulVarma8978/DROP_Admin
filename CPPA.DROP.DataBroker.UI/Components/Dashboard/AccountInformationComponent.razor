@@ -28,15 +28,15 @@
                     <div class="col-6" style="max-width: 35rem">
                         <div class="">
                             <label>Business name <span class="text-danger">*</span></label>
-                            <InputText class="form-control" @bind-Value="registrationModel.BusinessName" />
+                            <InputText class="form-control" @bind-Value="registrationModel.BusinessName" disabled />
                             <ValidationMessage For="@(() => registrationModel.BusinessName)" />
                         </div>
 
                         <div class="">
                             <label>Business phone <span class="text-danger">*</span></label>
                             <div class="input-group">
-                                <CountryFlagInput @bind-SelectedCountryCodeIso="_brokerEditModels.BusinessPhoneCode" />
-                                <InputText class="form-control" placeholder="### ###-####" @bind-Value="_brokerEditModels.BusinessPhone" maxlength="10" />
+                                <CountryFlagInput @bind-SelectedCountryCodeIso="_brokerEditModels.BusinessPhoneCode" disabled />
+                                <InputText class="form-control" placeholder="### ###-####" @bind-Value="_brokerEditModels.BusinessPhone" maxlength="10" disabled  />
                             </div>
 
                         </div>
@@ -44,17 +44,17 @@
                         <div class="">
                             <label>Street address <span class="text-danger">*</span></label>
                             <InputText class="form-control" @bind-Value="registrationModel.AddressFields.Street" />
-                            <ValidationMessage For="@(() => registrationModel.AddressFields.Street)" />
+                            <ValidationMessage For="@(() => registrationModel.AddressFields.Street)"  />
                         </div>
                         <div class="">
                             <label>City <span class="text-danger">*</span></label>
                             <InputText class="form-control" @bind-Value="registrationModel.AddressFields.City" />
-                            <ValidationMessage For="@(() => registrationModel.AddressFields.City)" />
+                            <ValidationMessage For="@(() => registrationModel.AddressFields.City)"  />
                         </div>
                         <div class="">
                             <label> State <span class="text-danger">*</span></label>
                             <InputText class="form-control" @bind-Value="registrationModel.AddressFields.State" />
-                            <ValidationMessage For="@(() => registrationModel.AddressFields.State)" />
+                            <ValidationMessage For="@(() => registrationModel.AddressFields.State)"  />
                       @*       <label>State <span class="text-danger">*</span></label>
                             <InputSelect class="form-control" @bind-Value="registrationModel.AddressFields.State">
                                 <option value="" disabled selected>Select State</option>
@@ -68,7 +68,7 @@
                             <label>ZIP <span class="text-danger">*</span></label>
                             <InputText class="form-control" @bind-Value="registrationModel.AddressFields.ZipCode"
                                        onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || event.key === '-'"
-                                       onpaste="return !event.clipboardData.getData('Text').match(/[^0-9]/)" maxlength="10" />
+                                       onpaste="return !event.clipboardData.getData('Text').match(/[^0-9]/)" maxlength="10"   />
                             <ValidationMessage For="@(() => registrationModel.AddressFields.ZipCode)" />
                         </div>
                     </div>
@@ -80,7 +80,7 @@
                             @foreach (var dba in _brokerEditModels?.DbaNamesModels ?? new())
                             {
                                 <div class="d-flex flex-row">
-                                    <InputText class="form-control mb-2" @bind-Value="dba.Name" maxlength="256" />
+                                    <InputText class="form-control mb-2" @bind-Value="dba.Name" maxlength="256"  />
                                     @if (_brokerEditModels?.DbaNamesModels.Count > 1)
                                     {
                                         <span @onclick="@(() => { var model = dba; RemoveDbaName(model); })" style="margin-left: 10px;" class="ca-gov-icon-close-line" aria-hidden="true"></span>
@@ -96,7 +96,7 @@
 
                         <div class="">
                             <label>Business email <span class="text-danger">*</span></label>
-                            <InputText class="form-control" @bind-Value="registrationModel.PrimaryEmailAddress"  />
+                            <InputText class="form-control" @bind-Value="registrationModel.PrimaryEmailAddress"   />
                             <ValidationMessage For="@(() => registrationModel.PrimaryEmailAddress)" />
                             
                         </div>
@@ -107,7 +107,7 @@
                             @foreach (var website_url in _brokerEditModels?.Websites ?? new())
                             {
                                 <div class="d-flex flex-row">
-                                    <InputText class="form-control mb-2" @bind-Value="website_url.Url" maxlength="512" />
+                                    <InputText class="form-control mb-2" @bind-Value="website_url.Url" maxlength="512"  />
                                     @if (_brokerEditModels?.Websites?.Count() > 1)
                                     {
                                         <span @onclick="@(() => { var model = website_url; RemoveWebsite(model); })" style="margin-left: 10px;" class="ca-gov-icon-close-line" aria-hidden="true"></span>
@@ -117,7 +117,7 @@
                             }
                             @if (_brokerEditModels?.Websites?.Count < 24)
                             {
-                                <button type="button" class="btn btn-link p-0" @onclick="AddUrl">+ Add another URL</button>
+                                <button type="button" class="btn btn-link p-0" @onclick="AddUrl" >+ Add another URL</button>
                             }
                         </div>
                     </div>
@@ -131,27 +131,27 @@
                         <div class="">
                             <label>Point of contact First Name <span class="text-danger">*</span></label>
 
-                            <InputText class="form-control" @bind-Value="registrationModel.PointOfContactFirstName" placeholder="First" maxlength="256" />
+                            <InputText class="form-control" @bind-Value="registrationModel.PointOfContactFirstName" placeholder="First" maxlength="256" disabled />
                             <ValidationMessage For="@(() => registrationModel.PointOfContactFirstName)" />
                         </div>
 
                         <div class="">
                             <label>Point of contact Last Name <span class="text-danger">*</span></label>
-                            <InputText class="form-control" @bind-Value="registrationModel.PointOfContactLastName" placeholder="Last" maxlength="256" />
+                            <InputText class="form-control" @bind-Value="registrationModel.PointOfContactLastName" placeholder="Last" maxlength="256" disabled />
                             <ValidationMessage For="@(() => registrationModel.PointOfContactLastName)" />
                         </div>
 
                     <div class="">
                         <label>Point of contact phone number <span class="text-danger">*</span></label>
                         <div class="input-group">
-                            <CountryFlagInput @bind-SelectedCountryCodeIso="_brokerEditModels.PrimaryPhoneCode" />
-                            <InputText class="form-control" placeholder="### ###-####" @bind-Value="_brokerEditModels.PrimaryPhone" maxlength="10" />
+                            <CountryFlagInput @bind-SelectedCountryCodeIso="_brokerEditModels.PrimaryPhoneCode" disabled />
+                                <InputText class="form-control" placeholder="### ###-####" @bind-Value="_brokerEditModels.PrimaryPhone" maxlength="10" disabled />
                         </div>
 
                             <div class="">
                                 <label>Point of contact email <span class="text-danger">*</span></label>
                                 <InputText class="form-control" @bind-Value="registrationModel.PrimaryEmailAddress" maxlength="256"
-                                           @oninput="OnPrimaryEmailInput" />
+                                           @oninput="OnPrimaryEmailInput" disabled />
                                 <ValidationMessage For="@(() => registrationModel.PrimaryEmailAddress)" />
                             </div>
                     </div>
@@ -162,27 +162,27 @@
 
                         <div class="">
                             <label>Secondary First Name <span class="text-danger">*</span></label>
-                            <InputText class="form-control" @bind-Value="registrationModel.SecondaryFirstName" placeholder="First" maxlength="256" />
+                            <InputText class="form-control" @bind-Value="registrationModel.SecondaryFirstName" placeholder="First" maxlength="256" disabled />
                             <ValidationMessage For="@(() => registrationModel.SecondaryFirstName)" />
                         </div>
 
                         <div class="">
                             <label>Secondary Last Name <span class="text-danger">*</span></label>
-                            <InputText class="form-control" @bind-Value="registrationModel.SecondaryLastName" placeholder="Last" maxlength="256" />
+                            <InputText class="form-control" @bind-Value="registrationModel.SecondaryLastName" placeholder="Last" maxlength="256" disabled />
                             <ValidationMessage For="@(() => registrationModel.SecondaryLastName)" />
                         </div>
                         <div class="">
                             <label>Secondary contact phone Number <span class="text-danger">*</span></label>
                             <div class="input-group">
-                                <CountryFlagInput @bind-SelectedCountryCodeIso="_brokerEditModels.SecondaryPhoneCode" />
-                                <InputText class="form-control" placeholder="### ###-####" @bind-Value="_brokerEditModels.SecondaryPhone" maxlength="10" />
+                                <CountryFlagInput @bind-SelectedCountryCodeIso="_brokerEditModels.SecondaryPhoneCode" disabled />
+                                <InputText class="form-control" placeholder="### ###-####" @bind-Value="_brokerEditModels.SecondaryPhone" maxlength="10" disabled />
                             </div>
 
                         </div>
                         <div class="">
                             <label>Secondary contact email <span class="text-danger">*</span></label>
                             <InputText class="form-control" @bind-Value="registrationModel.SecondaryEmailAddress" maxlength="256"
-                                       @oninput="OnPrimaryEmailInput" />
+                                       @oninput="OnPrimaryEmailInput" disabled/>
                             <ValidationMessage For="@(() => registrationModel.SecondaryEmailAddress)" />
                         </div>
                     </div>
