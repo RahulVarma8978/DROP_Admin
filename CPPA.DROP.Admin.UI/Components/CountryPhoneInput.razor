@@ -1,7 +1,10 @@
 ﻿@using CPPA.SharedKernel.DTOs.Consumers
+@using CPPA.DROP.Admin.UI.Services
 @using System.ComponentModel
 @using BlazorBootstrap
 @using Blazor.Flags
+@inject DropAdminApiCaller DropAdminApiCaller
+
 
 <BlazorBootstrap.Dropdown Style="display: inline-block;">
     <BlazorBootstrap.DropdownToggleButton Class="cs-flag">
@@ -116,10 +119,11 @@
         StateHasChanged();
     }
 
-    protected override void OnInitialized()
+    protected override async void OnInitialized()
     {
-        if (Countries != null && Countries.Any())
+        try
         {
+            Countries = await DropAdminApiCaller.GetCountryListAsync();
             var countryEnumDict = GetCountryEnumDictionary();
 
             DropDownValues = (from dto in Countries
@@ -128,6 +132,10 @@
                               select new KeyValuePair<Country, CountryListDto>(enumEntry.Key, dto)).ToList();
 
             PopulateCountryFlag();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading countries: {ex.Message}");
         }
     }
 

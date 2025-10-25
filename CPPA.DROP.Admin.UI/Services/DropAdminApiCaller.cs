@@ -123,9 +123,6 @@ namespace CPPA.DROP.Admin.UI.Services
 
             var url = $"api/dropdown/{name}";
             return await sendRequestAsync<object, List<LookUpCodeDto>>(HttpMethod.Get, url, null);
-
-
-        
         }
 
         public async Task<List<DatabrokerPaymentDto>> GetDatabrokerPaymentsAsync(string id)
@@ -170,18 +167,7 @@ namespace CPPA.DROP.Admin.UI.Services
             var url = "api/country/list";
             return await sendRequestAsync<object, List<CountryListDto>>(HttpMethod.Get, url, null);
         }
-        public async Task<ConsumerReadDto?> GetConsumerByIdAsync(Guid id)
-        {
-            var url = $"api/Consumer/{id}";
-            return await sendRequestAsync<object, ConsumerReadDto>(HttpMethod.Get, url, null);
-        }
-
-        public async Task<ConsumerListResponseDto?> GetConsumersAsync(ConsumerListRequestDto request)
-        {
-            var url = "api/Consumer/getlist";
-            return await sendRequestAsync<ConsumerListRequestDto, ConsumerListResponseDto>(HttpMethod.Post, url, request);
-        }
-
+       
         public async Task<ConsumerIdentityFormDto?> PostConsumerProfileAsync(ConsumerIdentityFormDto request)
         {
             var url = "api/Consumer/PostConsumerProfile";
@@ -256,6 +242,62 @@ namespace CPPA.DROP.Admin.UI.Services
                 return noteIdElement.GetGuid();
             }
             return Guid.Empty;
+        }
+        public async Task<Guid?> CreateConsumerActivityLogAsync(ConsumerActivityLogDto activityLogDto)
+        {
+            try
+            {
+                var url = "api/Consumer/CreateConsumerActivityLog";
+                var response = await sendRequestAsync<ConsumerActivityLogDto, object>(HttpMethod.Post, url, activityLogDto);
+
+                if (response is System.Text.Json.JsonElement jsonElement && jsonElement.TryGetProperty("Id", out var idElement))
+                {
+                    return idElement.GetGuid();
+                }
+                return null;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error creating consumer activity log: {ex.Message}");
+                return null;
+            }
+        }
+
+        public async Task LogConsumerActivityAsync(string activityType, string activityLog, Guid? consumerGuid = null, Guid? dropRequestId = null)
+        {
+            try
+            {
+                var activityLogDto = new ConsumerActivityLogDto
+                {
+                    ConsumerGuid = consumerGuid,
+                    DropRequestId = dropRequestId,
+                    ActivityType = activityType,
+                    ActivityLog = activityLog,
+                    ActivityBy = "Admin",
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                await CreateConsumerActivityLogAsync(activityLogDto);
+            }
+            catch (Exception ex)
+            {
+                // Log error but don't throw - activity logging shouldn't break the flow
+                Console.WriteLine($"Error logging consumer activity: {ex.Message}");
+            }
+        }
+        public async Task<bool> UpdateDropRequestFeedbackAsync(DropRequestFeedbackUpdateDto feedbackUpdate)
+        {
+            try
+            {
+                var url = "api/Consumer/UpdateDropRequestFeedback";
+                await sendRequestAsync<DropRequestFeedbackUpdateDto, object>(HttpMethod.Put, url, feedbackUpdate);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error updating drop request feedback: {ex.Message}");
+                return false;
+            }
         }
         //public async Task<Databroker.Models.FinancialYearDto> GetDueAmountAsync()
         //{

@@ -17,7 +17,7 @@
     else
     {
 
-        <h4 style="color:#153554;margin-bottom:40px;margin-left:40px">ID @requestId</h4>
+        <h4 style="color:#153554;margin-left:40px">ID @requestId</h4>
         <div class="row">
             <div class="col-12 col-md-6 dashboard-column">
                 <ConsumerDashboard requestId="@requestId" />
@@ -46,30 +46,52 @@
                 <div class="activity-log-content">
                     <div class="activity-log-header">
                         <div class="header-column"></div>
-                        <div class="header-column sortable">
-                            Date <i class="bi bi-chevron-down"></i>
+                        <div class="header-column sortable-header" @onclick='() => ShowFilterModal("Date")'>
+                            Date
+                            <img src="/Images/filter_icon_136624.svg" alt="Filter" />
                         </div>
-                        <div class="header-column">Note</div>
+                        <div class="header-column">Activity</div>
                     </div>
 
                     <div class="activity-log-list">
-                        @if (activityLogs?.Any() == true)
+                        @if (GetFilteredActivityLogs()?.Any() == true)
                         {
-                            @foreach (var log in activityLogs.OrderByDescending(x => x.CreatedAt))
+                            @foreach (var log in GetFilteredActivityLogs().OrderByDescending(x => x.CreatedAt))
                             {
                                 <div class="activity-log-item">
-                                    <div class="log-icon">
-                                        <i class="bi bi-flag unflagged"></i>
-                                    </div>
+
                                     <div class="log-date">@log.CreatedAt.ToString("MM/dd/yyyy h:mm tt")</div>
-                                    <div class="log-note">@log.ActivityType</div>
+                                    <div class="log-note">@log.ActivityLog</div>
                                 </div>
                             }
                         }
-                        else
+                        else if (isFiltered)
                         {
-                            <div class="no-activity">No activity logs found</div>
+                            <div class="text-center py-3">No activity logs found for the selected date.</div>
                         }
+                    </div>
+
+                    <!-- Add Note Section for Activity Log -->
+                    <div class="add-note-section">
+                        <h5 class="add-note-title">Add a note</h5>
+                        <div class="note-form">
+                            <textarea @bind="newNote.Notes"
+                                      class="note-textarea"
+                                      placeholder="Write a note here."
+                                      rows="4"></textarea>
+                            <div class="note-warning text-danger-small">
+                                Do not leave any notes on ongoing investigations in the comments area.
+                            </div>
+                            <div class="note-actions">
+                                <button class="btn btn-primary submit-btn" @onclick="SubmitNote">
+                                    Submit
+                                </button>
+                                <div class="flag-checkbox">
+                                    <input type="checkbox" @bind="newNote.IsFlagged" id="flagNote" />
+                                    <label for="flagNote">Flag this note</label>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             }
@@ -80,16 +102,17 @@
                 <div class="notes-content">
                     <div class="notes-header">
                         <div class="header-column"></div>
-                        <div class="header-column sortable">
-                            Date <i class="bi bi-chevron-down"></i>
+                        <div class="header-column sortable-header" @onclick='() => ShowFilterModal("Date")'>
+                            Date
+                            <img src="/Images/filter_icon_136624.svg" alt="Filter" />
                         </div>
                         <div class="header-column">Note</div>
                     </div>
 
                     <div class="notes-list">
-                        @if (consumerNotes?.Any() == true)
+                        @if (GetFilteredConsumerNotes()?.Any() == true)
                         {
-                            @foreach (var note in consumerNotes.OrderByDescending(x => x.CreatedAt))
+                            @foreach (var note in GetFilteredConsumerNotes().OrderByDescending(x => x.CreatedAt))
                             {
                                 <div class="note-item">
                                     <div class="note-icon">
@@ -100,9 +123,9 @@
                                 </div>
                             }
                         }
-                        else
+                        else if (isFiltered)
                         {
-                            <div class="no-notes">No notes found</div>
+                            <div class="text-center py-3">No notes found for the selected date.</div>
                         }
                     </div>
 
@@ -130,9 +153,31 @@
                     </div>
                 </div>
             }
-        </div>    
+        </div>
     }
 </div>
+
+<!-- Filter Modal -->
+@if (IsFilterModalVisible)
+{
+    <div class="popup-overlay" @onclick="CloseFilterModal">
+        <div class="popup-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <button type="button" class="btn-close" @onclick="CloseFilterModal"></button>
+            </div>
+            <div class="popup-body">
+                <div class="mb-3">
+                    <label for="filterDate" class="form-label">Date</label>
+                    <input type="date" id="filterDate" class="form-control" @bind="FilterDateValue" />
+                </div>
+                <div class="action-buttons d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-primary" @onclick="ClearFilter">Clear Filter</button>
+                    <button type="button" class="btn btn-primary" @onclick="ApplyFilter">Apply Filter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 
 @code {
     [Parameter] public Guid requestId { get; set; }
@@ -142,6 +187,13 @@
     private List<ConsumerActivityLogDto> activityLogs = new();
     private List<ConsumerNotesDto> consumerNotes = new();
     private ConsumerNotesDto newNote = new();
+
+    // Filter variables
+    private bool IsFilterModalVisible = false;
+    private DateTime? FilterDateValue = null;
+    private List<ConsumerActivityLogDto> filteredActivityLogs = new();
+    private List<ConsumerNotesDto> filteredConsumerNotes = new();
+    private bool isFiltered = false;
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -153,6 +205,7 @@
             {
                 // Use passed data - no API call needed
                 consumer = ConsumerDashboard.PassedConsumerData;
+                await LoadAccountHistoryData();
                 isLoading = false;
                 StateHasChanged();
             }
@@ -163,7 +216,7 @@
                 try
                 {
                     consumer = await DropAdminApiCaller.GetConsumerByDropRequestIdAsync(requestId);
-                    
+
                     // Pass data to ConsumerDashboard component
                     if (consumer != null)
                     {
@@ -213,20 +266,20 @@
         try
         {
             SpinnerService.Show();
-            
+
             newNote.ConsumerGuid = consumer.Id;
             newNote.DropRequestId = requestId;
-            
+
             var noteId = await DropAdminApiCaller.CreateConsumerNoteAsync(newNote);
-            
+
             if (noteId != Guid.Empty)
             {
                 // Refresh notes list
                 consumerNotes = await DropAdminApiCaller.GetConsumerNotesByDropRequestAsync(requestId);
-                
+
                 // Clear the form
                 newNote = new ConsumerNotesDto();
-                
+
                 StateHasChanged();
             }
         }
@@ -238,5 +291,64 @@
         {
             SpinnerService.Hide();
         }
+    }
+
+    // Filter methods
+    private void ShowFilterModal(string columnName)
+    {
+        FilterDateValue = null;
+        IsFilterModalVisible = true;
+        StateHasChanged();
+    }
+
+    private void CloseFilterModal()
+    {
+        IsFilterModalVisible = false;
+        FilterDateValue = null;
+        StateHasChanged();
+    }
+
+    private void ApplyFilter()
+    {
+        if (FilterDateValue == null)
+        {
+            ClearFilter();
+            return;
+        }
+
+        var filterDate = FilterDateValue.Value.Date;
+
+        if (activeTab == "activity")
+        {
+            filteredActivityLogs = activityLogs.Where(x => x.CreatedAt.Date == filterDate).ToList();
+        }
+        else if (activeTab == "notes")
+        {
+            filteredConsumerNotes = consumerNotes.Where(x => x.CreatedAt.Date == filterDate).ToList();
+        }
+
+        isFiltered = true;
+        CloseFilterModal();
+        StateHasChanged();
+    }
+
+    private void ClearFilter()
+    {
+        filteredActivityLogs.Clear();
+        filteredConsumerNotes.Clear();
+        isFiltered = false;
+        FilterDateValue = null;
+        CloseFilterModal();
+        StateHasChanged();
+    }
+
+    private List<ConsumerActivityLogDto> GetFilteredActivityLogs()
+    {
+        return isFiltered ? filteredActivityLogs : activityLogs;
+    }
+
+    private List<ConsumerNotesDto> GetFilteredConsumerNotes()
+    {
+        return isFiltered ? filteredConsumerNotes : consumerNotes;
     }
 }

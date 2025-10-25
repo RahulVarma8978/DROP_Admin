@@ -100,7 +100,12 @@
                 </tbody>
             </table>
         </div>
-
+        <div class="include-future-container">
+            <div class="include-future-checkbox">
+                <input type="checkbox" id="includeFuture" @bind="includeFutureDB">
+                <label for="includeFuture">Include future data brokers</label>
+            </div>
+        </div>
         @if (GetDisplayData() != null && GetDisplayData().Any())
         {
             <div class="pagination-container">
@@ -175,7 +180,7 @@
 
         <div class="action-buttons">
             <button type="button" class="btn btn-primary" @onclick="UpdateSelection">Update list</button>
-            <button type="button" class="btn btn-secondary" @onclick="ReturnToPreviousPage">Return</button>
+            <button type="button" class="btn btn-primary" @onclick="ReturnToPreviousPage">Return</button>
         </div>
     </div>
 </div>
@@ -251,7 +256,7 @@
 
 @code {
     [Parameter] public Guid requestId { get; set; }
-    
+
     private List<GetAllDataBrokersDto> dataBrokers;
     private List<GetAllDataBrokersDto> originalDataBrokers = new List<GetAllDataBrokersDto>();
     private int currentPage = 1;
@@ -275,11 +280,38 @@
     private bool IsDataBrokerDetailsModalVisible = false;
     private GetAllDataBrokersDto? selectedDataBroker = null;
 
+    private bool includeFutureDB = false;
+    private bool originalIncludeFutureDB = false;
+
+    // Add missing variables for proper implementation
+    private Guid consumerGuid;
+    private Guid currentRequestId;
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
+            await LoadConsumerData();
             await LoadDataBrokers();
+            await LoadIncludeFutureDBSetting(requestId);
+        }
+    }
+
+    private async Task LoadConsumerData()
+    {
+        try
+        {
+            // Get consumer data using the requestId
+            var consumer = await DropAdminApiCaller.GetConsumerByDropRequestIdAsync(requestId);
+            if (consumer != null)
+            {
+                consumerGuid = consumer.Id;
+                currentRequestId = requestId;
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error loading consumer data");
         }
     }
 
@@ -317,15 +349,15 @@
                 }
 
                 originalDataBrokers = dataBrokers.Select(broker => new GetAllDataBrokersDto
-                {
-                    DatabrokerId = broker.DatabrokerId,
-                    DatabrokerName = broker.DatabrokerName,
-                    Status = broker.Status,
-                    UpdatedAt = broker.UpdatedAt,
-                    IsSelected = broker.IsSelected,
-                    OriginalIsSelected = broker.OriginalIsSelected,
-                    RequestId = broker.RequestId
-                }).ToList();
+                    {
+                        DatabrokerId = broker.DatabrokerId,
+                        DatabrokerName = broker.DatabrokerName,
+                        Status = broker.Status,
+                        UpdatedAt = broker.UpdatedAt,
+                        IsSelected = broker.IsSelected,
+                        OriginalIsSelected = broker.OriginalIsSelected,
+                        RequestId = broker.RequestId
+                    }).ToList();
 
                 currentPage = 1;
                 selectAll = AreAllSelected();
@@ -416,40 +448,78 @@
                 if (!broker.IsSelected && broker.OriginalIsSelected)
                 {
                     toInsertList.Add(new DropRequestExcludedEntry
-                    {
-                        RequestId = requestId,
-                        DataBrokerId = broker.DatabrokerId
-                    });
+                        {
+                            RequestId = requestId,
+                            DataBrokerId = broker.DatabrokerId
+                        });
                 }
                 else if (broker.IsSelected && !broker.OriginalIsSelected)
                 {
                     toDeleteList.Add(new DropRequestExcludedEntry
-                    {
-                        RequestId = requestId,
-                        DataBrokerId = broker.DatabrokerId
-                    });
+                        {
+                            RequestId = requestId,
+                            DataBrokerId = broker.DatabrokerId
+                        });
                 }
             }
 
             if (toInsertList.Any() || toDeleteList.Any())
             {
                 var updateData = new UpdateExcludedBrokersRequestDto
-                {
-                    ToInsert = toInsertList,
-                    ToDelete = toDeleteList
-                };
+                    {
+                        ToInsert = toInsertList,
+                        ToDelete = toDeleteList
+                    };
 
                 var result = await DropAdminApiCaller.UpdateExcludedBrokersAsync(updateData);
                 successMessage = result;
+                await DropAdminApiCaller.LogConsumerActivityAsync(
+                        ConsumerActivityTypes.DatabrokerListChange.ToString(),
+                        ConsumerActivityLogs.Data_broker_selections_updated.ToString().Replace("_", " "),
+                        consumerGuid,
+                        currentRequestId != Guid.Empty ? currentRequestId : null
+                    );
 
                 foreach (var broker in dataBrokers)
                 {
                     broker.OriginalIsSelected = broker.IsSelected;
                 }
+                var includeFutureUpdated = await UpdateIncludeFutureDB(currentRequestId);
+                if (includeFutureUpdated && includeFutureDB != originalIncludeFutureDB)
+                {
+                    var includeFutureStatus = includeFutureDB;
+                    await DropAdminApiCaller.LogConsumerActivityAsync(
+                        ConsumerActivityTypes.DatabrokerListChange.ToString(),
+                        $"{ConsumerActivityLogs.Include_future_data_brokers_updated.ToString().Replace("_", " ")}",
+                        consumerGuid,
+                        currentRequestId != Guid.Empty ? currentRequestId : null
+                    );
+                    // Update the original value after successful logging
+                    originalIncludeFutureDB = includeFutureDB;
+                }
             }
             else
             {
-                successMessage = "No changes to update";
+                // No selection changes, but check if IncludeFutureDB needs to be updated
+                var includeFutureUpdated = await UpdateIncludeFutureDB(currentRequestId);
+
+                if (includeFutureUpdated && includeFutureDB != originalIncludeFutureDB)
+                {
+                    var includeFutureStatus = includeFutureDB;
+                    await DropAdminApiCaller.LogConsumerActivityAsync(
+                        ConsumerActivityTypes.DatabrokerListChange.ToString(),
+                        $"{ConsumerActivityLogs.Include_future_data_brokers_updated.ToString().Replace("_", " ")} ",
+                        consumerGuid,
+                        currentRequestId != Guid.Empty ? currentRequestId : null
+                    );
+                    // Update the original value after successful logging
+                    originalIncludeFutureDB = includeFutureDB;
+                    successMessage = "Include future data brokers setting has been successfully updated.";
+                }
+                else
+                {
+                    successMessage = "No changes to update";
+                }
             }
         }
         catch (Exception ex)
@@ -535,5 +605,45 @@
         IsDataBrokerDetailsModalVisible = false;
         selectedDataBroker = null;
         StateHasChanged();
+    }
+    private async Task<bool> UpdateIncludeFutureDB(Guid requestId)
+    {
+        try
+        {
+            var feedbackUpdate = new DropRequestFeedbackUpdateDto
+                {
+                    Id = requestId,
+                    IncludeFutureDB = includeFutureDB
+                };
+
+            await DropAdminApiCaller.UpdateDropRequestFeedbackAsync(feedbackUpdate);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error updating IncludeFutureDB");
+            return false;
+        }
+    }
+
+    private async Task LoadIncludeFutureDBSetting(Guid requestId)
+    {
+        try
+        {
+            if (requestId != Guid.Empty)
+            {
+                // Get the drop request data which includes IncludeFutureDB
+                var dropRequest = await DropAdminApiCaller.GetDropRequestByIdAsync(requestId);
+                if (dropRequest != null && dropRequest.IncludeFutureDB.HasValue)
+                {
+                    includeFutureDB = dropRequest.IncludeFutureDB.Value;
+                    originalIncludeFutureDB = dropRequest.IncludeFutureDB.Value;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error loading IncludeFutureDB setting");
+        }
     }
 }

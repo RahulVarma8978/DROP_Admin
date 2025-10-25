@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Components.Forms
 @using CPPA.DROP.Admin.UI.Services
 @using CPPA.Domain.Entities.Consumer
+@using CPPA.Domain.Entities.CpaaAdmin
 @inject NavigationManager Navigation
 @inject SpinnerService SpinnerService
 @inject DropAdminApiCaller DropAdminApiCaller
@@ -950,9 +951,15 @@
                     {
                         if (vin.Id != Guid.Empty) recentlySavedFieldIds.Add(vin.Id);
                     }
+                    await DropAdminApiCaller.LogConsumerActivityAsync(
+                    ConsumerActivityTypes.DropRequestModify.ToString(),
+                    ConsumerActivityLogs.Consumer_profile_modified.ToString().Replace("_", " "),
+                    consumer.Id,
+                    requestId
+                    );
                 }
             }
-
+            
             // Refresh consumer data
             consumer = await DropAdminApiCaller.GetConsumerByDropRequestIdAsync(requestId);
 
@@ -1275,7 +1282,12 @@
                     };
 
                 await DropAdminApiCaller.UpdateDeletionStatusAsync(request);
-
+                await DropAdminApiCaller.LogConsumerActivityAsync(
+                    ConsumerActivityTypes.DropRequestAmmend.ToString(),
+                    ConsumerActivityLogs.Drop_request_item_removed_from_profile.ToString().Replace("_", " "),
+                    consumer.Id,
+                    requestId
+                );
                 // Refresh consumer data
                 consumer = await DropAdminApiCaller.GetConsumerByDropRequestIdAsync(requestId);
             }
@@ -1304,7 +1316,12 @@
 
             // Update all items individually like in DataRemovalComponent.razor
             await UpdateAllItemsDeletionStatus(DeletionStatusIds.Removed);
-
+            await DropAdminApiCaller.LogConsumerActivityAsync(
+                    ConsumerActivityTypes.DropRequestAmmend.ToString(),
+                    ConsumerActivityLogs.Drop_request_item_removed_from_profile.ToString().Replace("_", " "),
+                    consumer.Id,
+                    requestId
+                );
             // Refresh consumer data
             consumer = await DropAdminApiCaller.GetConsumerByDropRequestIdAsync(requestId);
 
