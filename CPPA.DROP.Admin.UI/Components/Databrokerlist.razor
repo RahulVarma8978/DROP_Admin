@@ -508,7 +508,7 @@
                     var includeFutureStatus = includeFutureDB;
                     await DropAdminApiCaller.LogConsumerActivityAsync(
                         ConsumerActivityTypes.DatabrokerListChange.ToString(),
-                        $"{ConsumerActivityLogs.Include_future_data_brokers_updated.ToString().Replace("_", " ")} ",
+                        $"{ConsumerActivityLogs.Include_future_data_brokers_updated.ToString().Replace("_", " ")} - {includeFutureStatus}",
                         consumerGuid,
                         currentRequestId != Guid.Empty ? currentRequestId : null
                     );
@@ -638,6 +638,7 @@
                 {
                     includeFutureDB = dropRequest.IncludeFutureDB.Value;
                     originalIncludeFutureDB = dropRequest.IncludeFutureDB.Value;
+                    StateHasChanged(); 
                 }
             }
         }

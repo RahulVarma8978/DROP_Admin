@@ -339,7 +339,6 @@
 .form-control {
     padding: 8px 12px;
     border: 1px solid #ced4da;
-    border-radius: 4px;
     font-size: 14px;
     line-height: 1.5;
     color: #495057;
@@ -365,31 +364,15 @@
 }
 
 .btn-success {
-    background-color: #28a745;
+    background-color: #046B99;
     color: white;
     border: none;
 }
-
-    .btn-success:hover:not(:disabled) {
-        background-color: #218838;
-    }
-
-    .btn-success:disabled {
-        background-color: #6c757d;
-        cursor: not-allowed;
-        opacity: 0.65;
-    }
-
 .btn-outline-secondary {
     background-color: transparent;
-    color: #6c757d;
-    border: 1px solid #6c757d;
+    
 }
 
-    .btn-outline-secondary:hover {
-        background-color: #6c757d;
-        color: white;
-    }
 
 /* Margin Utilities */
 .mt-2 {
@@ -509,7 +492,7 @@
     .tooltip-close:hover {
         color: #333;
     }
-
+    
 .position-relative {
     position: relative;
     display: inline-block;

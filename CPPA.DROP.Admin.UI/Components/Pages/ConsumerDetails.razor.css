@@ -27,8 +27,8 @@
     border: none;
     padding: 12px 24px;
     font-size: 16px;
-    font-weight: 500;
-    color: #6B7280;
+    font-weight: 600;
+    color: #006BB7;
     cursor: pointer;
     border-bottom: 3px solid transparent;
     transition: all 0.2s ease;
@@ -36,6 +36,7 @@
 
     .tab-button.active {
         border-bottom-color: #FFB300;
+        color:black;
     }
 
     .tab-button:hover:not(.active) {
@@ -117,7 +118,7 @@
 .note-icon {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
 }
 
 .log-date,
@@ -128,14 +129,19 @@
     align-items: center;
 }
 
-.log-note,
+.log-note {
+    font-size: 14px;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    word-wrap: break-word;
+}
 .note-text {
     font-size: 14px;
     color: #374151;
     display: flex;
     align-items: center;
     word-wrap: break-word;
-    width:300%;
 }
 
 /* Flag Icons */
@@ -162,9 +168,9 @@
 .add-note-section {
     margin-top: 20px;
     padding: 20px;
-    background: #F9FAFB;
-    border-radius: 8px;
-    border: 1px solid #E5E7EB;
+    background: white;
+    border-radius: 1px;
+    border: 1px solid black;
 }
 
 .add-note-title {
@@ -172,6 +178,7 @@
     font-weight: 600;
     color: #374151;
     margin-bottom: 16px;
+    margin-top:-8px;
 }
 
 .note-form {
