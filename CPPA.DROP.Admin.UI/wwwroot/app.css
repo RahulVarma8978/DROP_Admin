@@ -635,7 +635,7 @@ input[type="password"] {
 .button-group {
     display: flex;
     gap: 70px;
-    margin-top: 10px;
+    margin-top: 20px;
     margin-left:15px;
 }
 

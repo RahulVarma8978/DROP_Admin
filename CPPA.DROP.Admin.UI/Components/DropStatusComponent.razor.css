@@ -4,12 +4,9 @@
 }
 .see-full-list {
     margin-top: 16px;
-    color: #3D85A6;
+    color: #006BB7;
+    font-weight: 600;
 }
-    .see-full-list .link {
-        
-        font-weight: 600;
-    }
 .status-container {
     max-width: 620px;
     min-height: 100vh;
