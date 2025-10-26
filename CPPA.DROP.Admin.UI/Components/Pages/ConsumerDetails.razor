@@ -71,28 +71,6 @@
                         }
                     </div>
 
-                    <!-- Add Note Section for Activity Log -->
-                    <div class="add-note-section">
-                        <h5 class="add-note-title">Add a note</h5>
-                        <div class="note-form">
-                            <textarea @bind="newNote.Notes"
-                                      class="note-textarea"
-                                      placeholder="Write a note here."
-                                      rows="4"></textarea>
-                            <div class="note-warning text-danger-small">
-                                Do not leave any notes on ongoing investigations in the comments area.
-                            </div>
-                            <div class="note-actions">
-                                <button class="btn btn-primary submit-btn" @onclick="SubmitNote">
-                                    Submit
-                                </button>
-                                <div class="flag-checkbox">
-                                    <input type="checkbox" @bind="newNote.IsFlagged" id="flagNote" />
-                                    <label for="flagNote">Flag this note</label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             }
 
@@ -132,31 +110,31 @@
                             <div class="text-center py-3">No notes found for the selected date.</div>
                         }
                     </div>
+                </div>
+            }
 
-                    <!-- Add Note Section -->
-                    <div class="add-note-section">
-                        <h5 class="add-note-title">Add a note</h5>
-                        <div class="note-form">
-                            <textarea @bind="newNote.Notes"
-                                      class="note-textarea"
-                                      placeholder="Write a note here."
-                                      rows="4"></textarea>
-                            <div class="note-warning text-danger-small">
-                                Do not leave any notes on ongoing investigations in the comments area.
-                            </div>
-                            <div class="note-actions">
-                                <button class="btn btn-primary submit-btn" @onclick="SubmitNote" disabled="@(string.IsNullOrWhiteSpace(newNote.Notes))">
-                                    Submit
-                                </button>
-                                <div class="flag-checkbox">
-                                    <input type="checkbox" @bind="newNote.IsFlagged" id="flagNote" />
-                                    <label for="flagNote">Flag this note</label>
-                                </div>
-                            </div>
+            <!-- Add Note Section - Single instance below both tabs -->
+            <div class="add-note-section">
+                <h5 class="add-note-title">Add a note</h5>
+                <div class="note-form">
+                    <textarea @bind="newNote.Notes"
+                              class="note-textarea"
+                              placeholder="Write a note here."
+                              rows="4"></textarea>
+                    <div class="note-warning text-danger-small">
+                        Do not leave any notes on ongoing investigations in the comments area.
+                    </div>
+                    <div class="note-actions">
+                        <button class="btn btn-primary submit-btn" @onclick="SubmitNote" disabled="@(string.IsNullOrWhiteSpace(newNote.Notes))">
+                            Submit
+                        </button>
+                        <div class="flag-checkbox">
+                            <input type="checkbox" @bind="newNote.IsFlagged" id="flagNote" />
+                            <label for="flagNote">Flag this note</label>
                         </div>
                     </div>
                 </div>
-            }
+            </div>
         </div>
     }
 </div>

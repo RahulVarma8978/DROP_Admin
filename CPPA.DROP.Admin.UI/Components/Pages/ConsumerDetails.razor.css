@@ -167,10 +167,8 @@
 /* Add Note Section */
 .add-note-section {
     margin-top: 20px;
-    padding: 20px;
     background: white;
     border-radius: 1px;
-    border: 1px solid black;
 }
 
 .add-note-title {
