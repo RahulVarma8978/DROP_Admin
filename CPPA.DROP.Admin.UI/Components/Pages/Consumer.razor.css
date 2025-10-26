@@ -15,7 +15,9 @@
     color: white;
     height:295px;
 }
-
+.button-group{
+    margin-left:0px;
+}
 .card-title {
     font-size: 1.2rem;
     font-weight: 600;
@@ -315,7 +317,6 @@ consumer search css
 
 /* ZIP width per spec */
 .cs-input--zip {
-    width: 196px;
     height: 48px;
     opacity: 1;
 }
@@ -399,7 +400,7 @@ consumer search css
 }
 
 .cs-input--vin {
-    width: 240px;
+    width: 262px;
     height: 48px;
 }
 

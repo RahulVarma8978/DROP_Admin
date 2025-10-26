@@ -123,7 +123,7 @@
 
                 <!-- Row 3: Phone / ZIP / DOB -->
                 <div class="cs-row cs-row--two cs-row--gap10">
-                    
+
                     <div class="cs-field cs-field--dob">
                         <label class="cs-label">Date of birth</label>
                         <InputDate style="width:220px;height:52px" id="searchDateOfBirth"
@@ -163,7 +163,7 @@
                         <label class="cs-label cs-label--muted">Vehicle identification number (VIN)</label>
                         <input class="cs-input cs-input--vin" placeholder="###############" aria-label="Vehicle identification number" @bind="searchVin" maxlength="17" />
                     </div>
-                    
+
                 </div>
 
                 <!-- Row: VIN -->
@@ -209,7 +209,7 @@
                                 class="cs-toggle @(flaggedOnly ? "on" : "off")"
                                 aria-pressed="@(flaggedOnly ? "true" : "false")"
                                 aria-label="Flagged toggle"
-                                @onclick="() => flaggedOnly = !flaggedOnly">
+                                @onclick="ToggleFlaggedFilter">
                             <span class="knob"></span>
                         </button>
                         <span class="cs-flagged-label">Flagged</span>
@@ -236,43 +236,49 @@
 
                             <thead>
                                 <tr>
-                                    <th class="th th--dropid">
+                                    <th class="th th--dropid sortable-header" @onclick='() => SortByColumn("dropid")' style="cursor: pointer;">
                                         <span>DROP ID</span>
-                                        <img class="sort-both" src="/Images/icons/sort-both.svg" alt="" />
+                                        <img class="sort-both" src='@GetSortIcon("dropid")' alt="" />
                                     </th>
-                                    <th class="th">
+                                    <th class="th sortable-header" @onclick='() => SortByColumn("lastrequestdate")' style="cursor: pointer;">
                                         <span>Last request date</span>
-                                        <img class="sort-both" src="/Images/icons/sort-both-light.svg" alt="" />
+                                        <img class="sort-both" src='@GetSortIcon("lastrequestdate")' alt="" />
                                     </th>
-                                    <th class="th">
+                                    <th class="th sortable-header" @onclick='() => SortByColumn("firstname")' style="cursor: pointer;">
                                         <span>First name</span>
-                                        <img class="sort-both" src="/Images/icons/sort-both-light.svg" alt="" />
+                                        <img class="sort-both" src='@GetSortIcon("firstname")' alt="" />
                                     </th>
-                                    <th class="th">
+                                    <th class="th sortable-header" @onclick='() => SortByColumn("lastname")' style="cursor: pointer;">
                                         <span>Last name</span>
-                                        <img class="sort-both" src="/Images/icons/sort-both-light.svg" alt="" />
+                                        <img class="sort-both" src='@GetSortIcon("lastname")' alt="" />
                                     </th>
-                                    <th class="th">
+                                    <th class="th sortable-header" @onclick='() => SortByColumn("email")' style="cursor: pointer;">
                                         <span>Email address</span>
+                                        <img class="sort-both" src='@GetSortIcon("email")' alt="" />
                                     </th>
-                                    <th class="th">
+                                    <th class="th sortable-header" @onclick='() => SortByColumn("phone")' style="cursor: pointer;">
                                         <span>Phone number</span>
+                                        <img class="sort-both" src='@GetSortIcon("phone")' alt="" />
                                     </th>
-                                    <th class="th">
+                                    <th class="th sortable-header" @onclick='() => SortByColumn("zip")' style="cursor: pointer;">
                                         <span>ZIP/Postal code</span>
-                                        <img class="sort-both" src="/Images/icons/sort-both-light.svg" alt="" />
+                                        <img class="sort-both" src='@GetSortIcon("zip")' alt="" />
                                     </th>
-                                    <th class="th">
+                                    <th class="th sortable-header" @onclick='() => SortByColumn("dob")' style="cursor: pointer;">
                                         <span>Date of birth</span>
+                                        <img class="sort-both" src='@GetSortIcon("dob")' alt="" />
                                     </th>
-                                    <th class="th">
+                                    <th class="th sortable-header" @onclick='() => SortByColumn("maid")' style="cursor: pointer;">
                                         <span>Mobile Advertising ID (MAID)</span>
+                                        <img class="sort-both" src='@GetSortIcon("maid")' alt="" />
                                     </th>
-                                    <th class="th">
+                                    <th class="th sortable-header" @onclick='() => SortByColumn("ctvid")' style="cursor: pointer;">
                                         <span>Connected TV ID</span>
+                                        <img class="sort-both" src='@GetSortIcon("ctvid")' alt="" />
                                     </th>
-                                    <th class="th">
+                                    <th class="th sortable-header" @onclick='() => SortByColumn("vin")' style="cursor: pointer;">
                                         <span>VIN</span>
+                                        <img class="sort-both" src='@GetSortIcon("vin")' alt="" />
                                     </th>
                                 </tr>
                             </thead>
@@ -297,7 +303,7 @@
                                         </tr>
                                     }
                                 }
-                                else 
+                                else
                                 {
                                     <tr>
                                         <td colspan="11" style="text-align: left; padding: 20px;">
@@ -441,7 +447,8 @@
     // Search results
     private List<ConsumerSearchResultRow> searchResults = new List<ConsumerSearchResultRow>();
     private bool searchPerformed = false;
-
+    private string currentSortColumn = string.Empty;
+    private bool isAscending = true;
     // Pagination
     bool flaggedOnly = false;
     int currentPage = 1;
@@ -709,6 +716,12 @@
                 .Where(consumer => DoesConsumerMatch(consumer, hashedSearchData))
                 .ToList();
 
+            // Apply flagged filter if enabled
+            if (flaggedOnly)
+            {
+                matchedConsumers = await FilterFlaggedConsumers(matchedConsumers);
+            }
+
             // Flatten results - one row per field value
             foreach (var consumer in matchedConsumers)
             {
@@ -952,7 +965,159 @@
         searchResults.Clear();
         searchPerformed = false;
 
+        // Reset flagged filter
+        flaggedOnly = false;
+
+        // Reset sorting
+        currentSortColumn = string.Empty;
+        isAscending = true;
+
         StateHasChanged();
+    }
+    private void SortByColumn(string columnName)
+    {
+        if (searchResults == null || !searchResults.Any())
+            return;
+
+        // If clicking the same column, toggle direction; otherwise, set new column
+        if (currentSortColumn == columnName)
+        {
+            isAscending = !isAscending;
+        }
+        else
+        {
+            currentSortColumn = columnName;
+            isAscending = true;
+        }
+
+        // Apply sorting
+        switch (columnName.ToLower())
+        {
+            case "dropid":
+                searchResults = isAscending
+                    ? searchResults.OrderBy(x => x.DropId).ToList()
+                    : searchResults.OrderByDescending(x => x.DropId).ToList();
+                break;
+            case "lastrequestdate":
+                searchResults = isAscending
+                    ? searchResults.OrderBy(x => x.LastRequestDate).ToList()
+                    : searchResults.OrderByDescending(x => x.LastRequestDate).ToList();
+                break;
+            case "firstname":
+                searchResults = isAscending
+                    ? searchResults.OrderBy(x => x.FirstName).ToList()
+                    : searchResults.OrderByDescending(x => x.FirstName).ToList();
+                break;
+            case "lastname":
+                searchResults = isAscending
+                    ? searchResults.OrderBy(x => x.LastName).ToList()
+                    : searchResults.OrderByDescending(x => x.LastName).ToList();
+                break;
+            case "email":
+                searchResults = isAscending
+                    ? searchResults.OrderBy(x => x.Email).ToList()
+                    : searchResults.OrderByDescending(x => x.Email).ToList();
+                break;
+            case "phone":
+                searchResults = isAscending
+                    ? searchResults.OrderBy(x => x.Phone).ToList()
+                    : searchResults.OrderByDescending(x => x.Phone).ToList();
+                break;
+            case "zip":
+                searchResults = isAscending
+                    ? searchResults.OrderBy(x => x.Zip).ToList()
+                    : searchResults.OrderByDescending(x => x.Zip).ToList();
+                break;
+            case "dob":
+                searchResults = isAscending
+                    ? searchResults.OrderBy(x => x.Dob).ToList()
+                    : searchResults.OrderByDescending(x => x.Dob).ToList();
+                break;
+            case "maid":
+                searchResults = isAscending
+                    ? searchResults.OrderBy(x => x.Maid).ToList()
+                    : searchResults.OrderByDescending(x => x.Maid).ToList();
+                break;
+            case "ctvid":
+                searchResults = isAscending
+                    ? searchResults.OrderBy(x => x.CtvId).ToList()
+                    : searchResults.OrderByDescending(x => x.CtvId).ToList();
+                break;
+            case "vin":
+                searchResults = isAscending
+                    ? searchResults.OrderBy(x => x.Vin).ToList()
+                    : searchResults.OrderByDescending(x => x.Vin).ToList();
+                break;
+        }
+
+        StateHasChanged();
+    }
+
+    private string GetSortIcon(string columnName)
+    {
+        if (currentSortColumn != columnName)
+        {
+            return "/Images/icons/sort-both-light.svg"; // Inactive state
+        }
+
+        return isAscending
+            ? "/Images/icons/sort-up.svg"
+            : "/Images/icons/sort-down.svg";
+    }
+
+    private async Task<List<ConsumerReadDto>> FilterFlaggedConsumers(List<ConsumerReadDto> consumers)
+    {
+        var flaggedConsumers = new List<ConsumerReadDto>();
+
+        foreach (var consumer in consumers)
+        {
+            try
+            {
+                // Get all drop requests for this consumer
+                var dropRequests = consumer.DropRequests;
+                if (dropRequests == null || !dropRequests.Any())
+                    continue;
+
+                // Check each drop request for flagged notes
+                bool hasFlaggedNotes = false;
+                foreach (var dropRequest in dropRequests)
+                {
+                    var notes = await DropAdminApiCaller.GetConsumerNotesByDropRequestAsync(dropRequest.Id);
+                    if (notes != null && notes.Any(n => n.IsFlagged))
+                    {
+                        hasFlaggedNotes = true;
+                        break;
+                    }
+                }
+
+                if (hasFlaggedNotes)
+                {
+                    flaggedConsumers.Add(consumer);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log error but continue with other consumers
+                Console.WriteLine($"Error checking flagged notes for consumer {consumer.Id}: {ex.Message}");
+            }
+        }
+
+        return flaggedConsumers;
+    }
+
+    private async Task ToggleFlaggedFilter()
+    {
+        flaggedOnly = !flaggedOnly;
+
+        // If we have search results and search was performed, re-run the search with new filter
+        if (searchPerformed && !IsSearchEmpty())
+        {
+            await PerformSearch();
+        }
+        else
+        {
+            StateHasChanged();
+        }
     }
 
     // Helper class to store hashed search data

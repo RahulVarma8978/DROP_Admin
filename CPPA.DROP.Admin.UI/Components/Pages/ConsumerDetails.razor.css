@@ -94,14 +94,8 @@
     transition: background-color 0.2s ease;
 }
 
-    .activity-log-item:nth-child(even),
-    .note-item:nth-child(even) {
-        background-color: #F9FAFB;
-    }
-
-    .activity-log-item:hover,
-    .note-item:hover {
-        background-color: #F3F4F6;
+    .activity-log-item:nth-child(even) {
+        background-color: #F3F3F4;
     }
 
 .note-item {
@@ -114,12 +108,10 @@
 }
 
     .note-item:nth-child(even) {
-        background-color: #F9FAFB;
+        background-color: #F3F3F4;
     }
 
-    .note-item:hover {
-        background-color: #F3F4F6;
-    }
+   
 
 .log-icon,
 .note-icon {
@@ -143,6 +135,7 @@
     display: flex;
     align-items: center;
     word-wrap: break-word;
+    width:300%;
 }
 
 /* Flag Icons */
