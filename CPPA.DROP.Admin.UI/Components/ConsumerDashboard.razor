@@ -850,6 +850,7 @@
             var consumerForm = new ConsumerIdentityFormDto
                 {
                     ConsumerGuid = consumer.Id,
+                    DateOfBirth = consumer.DateOfBirth,
                     Names = consumer.Names?
                             .Where(n => n.TempId.HasValue && newlyAddedFieldIds.Contains(n.TempId.Value))
                             .Select(n => new ConsumerNameDto
