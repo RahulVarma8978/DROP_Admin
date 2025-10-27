@@ -2,6 +2,7 @@
 using CPPA.Infrastructure.AzureDataLakeStorage;
 using CPPA.Infrastructure.Caching;
 using CPPA.Infrastructure.Identity;
+using CPPA.Infrastructure.MailChimp;
 using CPPA.Infrastructure.Messaging;
 using CPPA.Infrastructure.Notifications;
 using CPPA.Infrastructure.Payments;
@@ -38,6 +39,9 @@ public static class InfrastructureServiceCollectionExtensions
 
         // Configuration binding from user-secrets or appsettings
         services.Configure<AzureServiceBusOptions>(configuration.GetSection("AzureServiceBus"));
+
+        // Mailchimp Service
+        services.AddHttpClient<IMailchimpService, MailchimpService>();
 
         return services;
     }
