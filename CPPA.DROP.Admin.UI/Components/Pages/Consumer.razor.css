@@ -779,3 +779,31 @@ consumer search css
 .cs-table thead tr {
     display: table-row; /* ✅ restore normal horizontal row layout */
 }
+@media (max-width: 768px) {
+    .data-card-databroker {
+        height: auto;
+    }
+    .button-group{
+        margin-top:0px;
+    }
+    
+    .rating-display-container{
+        gap:40px;
+    }
+    .cs-results-header{
+        background:none;
+        margin-bottom:20px;
+    }
+    .cs-flagged{
+        justify-content:flex-start;
+    }
+}
+@media (max-width: 835px){
+    .cs-row {
+        display: contents;
+    }
+
+    .cs-panel {
+        width: 450px;
+    }
+}

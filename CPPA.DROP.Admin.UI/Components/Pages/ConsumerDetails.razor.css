@@ -376,3 +376,22 @@
 .form-control {
     font-size: 1rem;
 }
+@media (max-width: 640px) {
+    .dashboard {
+        order: 2;
+    }
+
+    .status {
+        order: 1;
+    }
+}
+
+@media (min-width: 641px) {
+    .dashboard {
+        order: 1;
+    }
+
+    .status {
+        order: 2;
+    }
+}

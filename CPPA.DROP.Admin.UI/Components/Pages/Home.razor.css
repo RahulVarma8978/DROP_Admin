@@ -86,3 +86,12 @@
     margin-top: 20px;
 }
 
+@media (max-width: 768px) {
+   .dashboard-grid{
+       margin-right:0px;
+       margin-left:0px;
+   }
+   .left-column{
+       width:33%;
+   }
+}
