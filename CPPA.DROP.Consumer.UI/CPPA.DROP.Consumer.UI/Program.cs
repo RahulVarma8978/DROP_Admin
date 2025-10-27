@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpsPolicy;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
@@ -201,6 +202,14 @@ if (!builder.Environment.IsDevelopment())
                                       new DefaultAzureCredential())
         .SetApplicationName("Consumer.UI");
 }
+
+//Add HSTS configuration
+builder.Services.Configure<HstsOptions>(options =>
+{
+    options.MaxAge = TimeSpan.FromDays(365);
+    options.IncludeSubDomains = true;
+    options.Preload = true;
+});
 
 // ----------------------------
 // 5️⃣ Middleware Pipeline
