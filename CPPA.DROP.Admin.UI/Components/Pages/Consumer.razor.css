@@ -300,7 +300,7 @@ consumer search css
 
 /* Phone input width (content box) */
 .cs-input--phone {
-    width: 187px; /* 319 - 116 - 16 = 187 */
+    width: 176px; /* 319 - 116 - 16 = 187 */
     height: 48px;
 }
 
@@ -387,7 +387,6 @@ consumer search css
 }
 
 .cs-input--ctv {
-   
     width: 410px;
     height: 48px;
 }
@@ -398,7 +397,6 @@ consumer search css
 }
 
 .cs-input--vin {
-    width: 265px;
     height: 48px;
 }
 

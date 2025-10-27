@@ -136,7 +136,7 @@
                         <input type="text" class="cs-input cs-input--zip" inputmode="numeric" placeholder="######" @bind="searchZipCode" maxlength="5" />
                     </div>
                 </div>
-                <div class="cs-row">
+                <div class="cs-row cs-row--two cs-row--gap10">
                     <div class="cs-field cs-field--phone">
                         <label class="cs-label">Phone number</label>
 
@@ -152,6 +152,10 @@
                             <input type="tel" class="cs-input cs-input--phone" inputmode="tel" placeholder="###-###-####" @bind="searchPhoneNumber" maxlength="10" />
                         </div>
                     </div>
+                    <div class="cs-field">
+                        <label class="cs-label cs-label--muted">Vehicle identification number (VIN)</label>
+                        <input class="cs-input cs-input--vin" placeholder="###############" aria-label="Vehicle identification number" @bind="searchVin" maxlength="17" />
+                    </div>
                 </div>
                 <!-- Row: MAID / CTV -->
                 <div class="cs-row cs-row--two">
@@ -159,11 +163,6 @@
                         <label class="cs-label cs-label--muted">Mobile advertising ID (MAID)</label>
                         <input class="cs-input cs-input--maid" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" aria-label="Mobile advertising ID" @bind="searchMaid" maxlength="36" />
                     </div>
-                    <div class="cs-field">
-                        <label class="cs-label cs-label--muted">Vehicle identification number (VIN)</label>
-                        <input class="cs-input cs-input--vin" placeholder="###############" aria-label="Vehicle identification number" @bind="searchVin" maxlength="17" />
-                    </div>
-
                 </div>
 
                 <!-- Row: VIN -->
