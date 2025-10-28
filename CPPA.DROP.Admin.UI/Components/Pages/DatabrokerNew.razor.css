@@ -4,18 +4,17 @@
     font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
-/* exact tokens from your spec */
 :root {
-    /* hard-coded hex fallbacks so nothing depends on external variables */
+
     --cpca-blue: #046B99;
-    --cpca-blue-btn: #046899; /* your primary button hex */
+    --cpca-blue-btn: #046899; 
     --cpca-gold: #FDB81E;
     --cpca-text-dark: #4A4958;
     --cpca-border: #D4D4D7;
     --cpca-white: #FFFFFF;
 }
 
-/* ===== Overview wrapper ===== */
+
 .ovw {
     width: 999px;
     min-height: 805.5px;
@@ -26,8 +25,6 @@
     gap: 24px;
 }
 
-
-/* Heading */
 .ovw-header {
     height: 51px;
     padding-left: 16px;
@@ -44,17 +41,15 @@
     line-height: 50.9px;
 }
 
-/* Body grid (two columns) */
 .ovw-body {
     width: 896px;
     min-height: 773.5px;
     display: grid;
-    grid-template-columns: 272px 1fr; /* left tiles | right panel */
+    grid-template-columns: 272px 1fr;
     column-gap: 24px;
     margin-left: 32px;
 }
 
-/* ===== LEFT COLUMN: tiles ===== */
 .ovw-left {
     display: flex;
     flex-direction: column;
@@ -91,13 +86,11 @@
     height: 51px;
 }
 
-/* ===== RIGHT COLUMN ===== */
 .ovw-right {
     display: grid;
     row-gap: 24px;
 }
 
-/* Outer metrics panel */
 .ovw-panel {
     width: 592px;
     min-height: 609.5px;
@@ -110,7 +103,6 @@
     gap: 16px;
 }
 
-/* Section headings (Tickets / Delinquent data brokers) */
 .ovw-h3 {
     margin: 0;
     padding: 0 16px;
@@ -123,7 +115,6 @@
     align-items: center;
 }
 
-/* Tickets pair container */
 .ovw-card-row {
     width: 560px;
     height: 141.5px;
@@ -132,8 +123,6 @@
     grid-template-columns: 260px 260px;
     column-gap: 8px;
 }
-
-/* Delinquent  */
 .ovw-card-grid {
     width: 560px;
     padding: 0 16px;
@@ -146,7 +135,6 @@
     border-bottom-right-radius: 4.39px;
 }
 
-/* Metric card  */
 .ovw-card {
     width: 260px;
     height: 141.5px;
@@ -178,7 +166,6 @@
     height: 38px;
 }
 
-/* Actions (buttons row) */
 .ovw-actions {
     width: 600px;
     margin: 0 auto;
@@ -188,7 +175,6 @@
     gap: 160px;
 }
 
-/* Primary button */
 .ovw-btn-primary {
     min-width: 141px;
     height: 42px;
@@ -200,7 +186,7 @@
     cursor: pointer;
 }
 
-/* Outline button */
+
 .ovw-btn-outline {
     min-width: 227px;
     height: 42px;
@@ -212,7 +198,6 @@
     cursor: pointer;
 }
 
-    /* Focus (visible) */
     .ovw-btn-primary:focus,
     .ovw-btn-outline:focus,
     .ovw-title:focus,
@@ -221,14 +206,10 @@
         outline-offset: 2px;
     }
 
-/* Adds a fixed 8px gap below Overview and above the Search container */
 section.ovw + section.db-wrapper {
-    margin-top: 8px !important; /* precise 8px separation */
+    margin-top: 8px !important;
 }
 
-
-
-/* (1) OUTER WRAPPER: Search + List */
 .db.db-wrapper {
     width: 999px;
     height: 1666px;
@@ -241,7 +222,6 @@ section.ovw + section.db-wrapper {
     opacity: 1
 }
 
-/* (2) SEARCH CONTAINER */
 .db-search {
     width: 983px;
     height: 665px;
@@ -254,7 +234,6 @@ section.ovw + section.db-wrapper {
     opacity: 1
 }
 
-/* Title + hint */
 .db-title {
     width: 367px;
     height: 51px;
@@ -277,7 +256,6 @@ section.ovw + section.db-wrapper {
     color: #3B3A48
 }
 
-/* (3) FIELDS CONTAINER WITH BORDER */
 .db-fields {
     width: 952px;
     height: 486px;
@@ -290,7 +268,7 @@ section.ovw + section.db-wrapper {
     gap: 21px
 }
 
-/* Rows */
+
 .db-row {
     display: flex;
     gap: 8px;
@@ -305,7 +283,6 @@ section.ovw + section.db-wrapper {
     width: 301px
 }
 
-/* Labels (applies to all) */
 .db-label {
     font-family: "Public Sans",sans-serif;
     font-weight: 700;
@@ -315,7 +292,6 @@ section.ovw + section.db-wrapper {
     margin-bottom: 4px
 }
 
-/* Text inputs (4 fields) */
 .db-input {
     width: 456px;
     height: 48px;
@@ -328,13 +304,11 @@ section.ovw + section.db-wrapper {
     line-height: 32px;
     color: #5E5E6A
 }
-
-/* Selects (5 dropdowns) — exact text sizing and arrow */
 .db-select {
     width: 301px;
     height: 48px;
     box-sizing: border-box;
-    padding: 8px 40px 8px 16px; /* 48px tall = 8+32+8; arrow space on right */
+    padding: 8px 40px 8px 16px; 
     border: 1px solid #D4D4D7;
     background: #FFFFFF;
     appearance: none;
@@ -342,21 +316,19 @@ section.ovw + section.db-wrapper {
     font-weight: 400;
     font-size: 18px;
     line-height: 32px;
-    color: #5E5E6A; /* visible text */
+    color: #5E5E6A; 
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'><path d='M12.0098 17.009C11.8418 17.009 11.6834 16.978 11.5347 16.916C11.3857 16.854 11.2427 16.7545 11.1057 16.6175L3.6897 9.20146C3.4347 8.94646 3.31345 8.64184 3.32595 8.28759C3.33845 7.93334 3.4722 7.62871 3.7272 7.37371C3.9822 7.11871 4.28682 6.99121 4.64107 6.99121C4.99532 6.99121 5.29995 7.11871 5.55495 7.37371L12.0098 13.8661L18.5022 7.37371C18.7572 7.11871 19.0556 6.99746 19.3973 7.00996C19.7391 7.02246 20.0374 7.15621 20.2924 7.41121C20.5474 7.66621 20.6749 7.97084 20.6749 8.32509C20.6749 8.67934 20.5474 8.98396 20.2924 9.23896L12.9139 16.6175C12.7769 16.7545 12.6339 16.854 12.4849 16.916C12.3362 16.978 12.1778 17.009 12.0098 17.009Z' fill='%233B3A48'/></svg>");
     background-repeat: no-repeat;
     background-position: right 10px center;
     background-size: 24px 24px
 }
 
-    /* Ensure option text renders consistently (helps some browsers) */
     .db-select option {
         font-size: 18px;
         line-height: 32px;
         color: #5E5E6A
     }
 
-/* Buttons */
 .db-actions {
     display: flex;
     gap: 24px;
@@ -389,10 +361,6 @@ section.ovw + section.db-wrapper {
     border: 1px solid #046B99
 }
 
-
-
-
-/* === Layout container === */
 .dblist-container {
     width: 968px;
     height: 945px;
@@ -402,7 +370,6 @@ section.ovw + section.db-wrapper {
     gap: 16px;
 }
 
-/* === Heading === */
 .dblist-heading {
     font-family: "Public Sans", sans-serif;
     font-weight: 600;
@@ -412,7 +379,7 @@ section.ovw + section.db-wrapper {
     margin: 0;
 }
 
-/* === Flagged section === */
+
 .dblist-flagged-row {
     width: 964px;
     height: 44px;
@@ -467,7 +434,7 @@ section.ovw + section.db-wrapper {
             background: #FFFFFF;
         }
 
-/* === Table Card === */
+
 .table-card {
     border: 1px solid #D4D4D7;
     display: flex;
@@ -482,7 +449,7 @@ section.ovw + section.db-wrapper {
     scrollbar-width: thin;
 }
 
-    /* === Custom scrollbars === */
+
     .table-wrap::-webkit-scrollbar {
         width: 25px;
         height: 13px;
@@ -500,14 +467,14 @@ section.ovw + section.db-wrapper {
             background: #A0A0A0;
         }
 
-/* === Table === */
+
 .dblist-table {
     width: 2194px;
     border-collapse: collapse;
     table-layout: fixed;
 }
 
-    /* === Table header === */
+
     .dblist-table thead th {
         font-family: "Public Sans";
         font-weight: 700;
@@ -524,7 +491,7 @@ section.ovw + section.db-wrapper {
         position: sticky;
         top: 0;
         z-index: 2;
-        justify-content: space-between; /* label left, icon right */
+        justify-content: space-between; 
         align-items: center;
         display: table-cell;
     }
@@ -546,12 +513,12 @@ section.ovw + section.db-wrapper {
             color: #3B3A48;
         }
 
-        /* Filter icon stands alone at the right */
+
         .dblist-table thead th .th__filter {
-            flex-shrink: 0; /* do not shrink or grow */
-            width: 16px; /* per vector spec */
-            height: 12.8px; /* per vector spec */
-            margin: 0; /* ensure no extra offset */
+            flex-shrink: 0; 
+            width: 16px; 
+            height: 12.8px; 
+            margin: 0; 
         }
 
         .dblist-table thead th img.sort-both {
@@ -565,18 +532,18 @@ section.ovw + section.db-wrapper {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px; /* space between text and icons */
+            gap: 10px; 
         }
 
         .dblist-table thead th .th__icons {
             display: flex;
-            flex-direction: column; /* stack up/down arrows vertically */
+            flex-direction: column; 
             align-items: center;
             justify-content: center;
             flex: 0 0 auto;
             gap: 2px;
         }
-        /* Each arrow icon */
+       
         .dblist-table thead th .th__arrow {
             width: 11px;
             height: 9px;
@@ -589,11 +556,11 @@ section.ovw + section.db-wrapper {
             gap: 10px;
             width: 100%;
             height: 100%;
-            padding: 8px 16px; /* restore cell padding here */
+            padding: 8px 16px; 
             box-sizing: border-box;
         }
 
-    /* === Table body === */
+
     .dblist-table tbody td {
         font-family: "Public Sans";
         font-weight: 400;
@@ -627,15 +594,12 @@ section.ovw + section.db-wrapper {
         text-decoration: underline;
     }
 
-/* === Pagination === */
-
-/* Pagination sizes */
 .pagination-container {
     display: flex;
-    justify-content: flex-start; /* ✅ align to the left */
+    justify-content: flex-start; 
     align-items: center;
-    width: 964px; /* keep inside the page width */
-    height: 48px; /* matches your spec */
+    width: 964px;
+    height: 48px; 
     padding: 0 16px;
     margin-top: 12px;
     background: #FFFFFF;
@@ -646,7 +610,7 @@ section.ovw + section.db-wrapper {
     list-style: none;
     display: flex;
     align-items: center;
-    gap: 24px; /* item gap spec */
+    gap: 24px; 
     padding: 0;
     margin: 0;
 }
@@ -672,7 +636,7 @@ section.ovw + section.db-wrapper {
 
     .page-link.num {
         width: 42px;
-        height: 42px; /* number button spec */
+        height: 42px; 
         border-radius: 0;
     }
 
@@ -689,7 +653,7 @@ section.ovw + section.db-wrapper {
     }
 
 .page-item.active .page-link {
-    border-color: #D4D4D7; /* highlighted page (like “5”) */
+    border-color: #D4D4D7; 
     background: #FFFFFF;
     border-radius: 0;
 }
@@ -703,5 +667,5 @@ section.ovw + section.db-wrapper {
 }
 
 .cs-table thead tr {
-    display: table-row; /* ✅ restore normal horizontal row layout */
+    display: table-row; 
 }
