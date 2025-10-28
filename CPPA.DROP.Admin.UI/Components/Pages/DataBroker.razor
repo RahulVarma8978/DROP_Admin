@@ -1,4 +1,4 @@
-﻿@page "/databrokers"
+﻿@* @page "/databrokers"
 @attribute [Authorize(Policy = "ReadAccess")]
 @using BlazorBootstrap
 @using CPPA.SharedKernel.DTOs.DataBrokers
@@ -10,10 +10,10 @@
 @inject NavigationManager Navigation
 @inject IHttpClientFactory HttpClientFactory
 @inject AuthenticationStateProvider AuthenticationStateProvider
-@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer *@
 
 
-<h2>Welcome to CPPA Admin DataBroker</h2>
+@* <h2>Welcome to CPPA Admin DataBroker</h2>
 <div class="container mt-4">
     <!-- Breadcrumbs -->
     <nav aria-label="breadcrumb">
@@ -54,7 +54,7 @@ else
             <GridColumn TItem="DatabrokerGridResponse" HeaderText="Payment Complete" PropertyName="RegistrationDate">
             </GridColumn>
         </GridColumns>
-    </Grid>
+    </Grid> *@
     @*   <table class="table table-bordered table-striped">
         <thead class="thead-dark">
             <tr>
@@ -92,7 +92,7 @@ else
     @* </nav> *@
 }
 
-@code {
+@* @code {
     private List<DatabrokerGridResponse> dataBrokers = new();
     private bool hasRendered = false;
 
@@ -121,4 +121,4 @@ else
             StateHasChanged();
         }
     }
-}
+} *@

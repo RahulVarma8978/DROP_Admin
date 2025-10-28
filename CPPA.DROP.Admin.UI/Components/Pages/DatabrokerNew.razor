@@ -1,0 +1,450 @@
+﻿@page "/databrokers"
+@attribute [Authorize(Policy = "ReadAccess")]
+@using BlazorBootstrap
+@using CPPA.SharedKernel.DTOs.DataBrokers
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using CPPA.DROP.Admin.UI.Services
+@using CPPA.DROP.Admin.UI.Services.Databroker.Models
+@inject DropAdminApiCaller DropAdminApiCaller
+@inject NavigationManager Navigation
+@inject IHttpClientFactory HttpClientFactory
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+
+<PageTitle>DROP – Data brokers</PageTitle>
+
+
+<section id="main" class="ovw usa-section" aria-labelledby="ovw-title" role="main" tabindex="-1">
+    <!-- Heading -->
+    <header class="ovw-header" role="banner" aria-label="Page header">
+        <h2 id="ovw-title" class="ovw-title">Overview</h2>
+    </header>
+
+    <div aria-hidden="true"></div>
+
+    <!-- Body: two columns -->
+    <div class="ovw-body grid-container" role="region" aria-labelledby="ovw-title">
+        <!-- LEFT: summary tiles -->
+        <aside class="ovw-left" aria-label="Summary metrics" role="complementary">
+            <section class="ovw-tile" aria-labelledby="metric-total-title" aria-live="polite" aria-atomic="true">
+                <h3 id="metric-total-title" class="ovw-tile-label">Total data brokers</h3>
+                <div class="ovw-tile-value" role="status" aria-live="polite">658</div>
+            </section>
+
+            <section class="ovw-tile" aria-labelledby="metric-approval-title" aria-live="polite" aria-atomic="true">
+                <h3 id="metric-approval-title" class="ovw-tile-label">Needs approval</h3>
+                <div class="ovw-tile-value" role="status" aria-live="polite">8</div>
+            </section>
+        </aside>
+
+        <!-- RIGHT: metrics panel -->
+        <div class="ovw-right">
+            <div class="ovw-panel" role="region" aria-labelledby="tickets-title" tabindex="-1">
+                <h3 id="tickets-title" class="ovw-h3">Tickets</h3>
+
+                <!-- Ticket cards (2-up) -->
+                <div class="ovw-card-row" role="list" aria-label="Ticket counts" aria-live="polite" aria-atomic="true">
+                    <article class="ovw-card" role="listitem" aria-label="Active data broker tickets">
+                        <div class="ovw-card-label" id="active-tickets-label">Active data broker tickets</div>
+                        <div class="ovw-card-number" role="status" aria-labelledby="active-tickets-label" aria-live="polite">
+                            45
+                        </div>
+                    </article>
+
+                    <article class="ovw-card" role="listitem" aria-label="Unassigned data broker tickets">
+                        <div class="ovw-card-label" id="unassigned-tickets-label">Unassigned data broker tickets</div>
+                        <div class="ovw-card-number" role="status" aria-labelledby="unassigned-tickets-label" aria-live="polite">
+                            45
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Delinquent cards -->
+                <h3 id="delinq-title" class="ovw-h3">Delinquent data brokers</h3>
+
+                <div class="ovw-card-grid" role="list" aria-labelledby="delinq-title" aria-live="polite" aria-atomic="true">
+                    <article class="ovw-card" role="listitem" aria-label="Late registration">
+                        <div class="ovw-card-label" id="late-reg-label">Late registration</div>
+                        <div class="ovw-card-number" role="status" aria-labelledby="late-reg-label" aria-live="polite">
+                            45
+                        </div>
+                    </article>
+
+                    <article class="ovw-card" role="listitem" aria-label="Late payments">
+                        <div class="ovw-card-label" id="late-pay-label">Late payments</div>
+                        <div class="ovw-card-number" role="status" aria-labelledby="late-pay-label" aria-live="polite">
+                            45
+                        </div>
+                    </article>
+
+                    <article class="ovw-card" role="listitem" aria-label="Late downloads">
+                        <div class="ovw-card-label" id="late-dl-label">Late downloads</div>
+                        <div class="ovw-card-number" role="status" aria-labelledby="late-dl-label" aria-live="polite">
+                            45
+                        </div>
+                    </article>
+
+                    <article class="ovw-card" role="listitem" aria-label="Late uploads">
+                        <div class="ovw-card-label" id="late-ul-label">Late uploads</div>
+                        <div class="ovw-card-number" role="status" aria-labelledby="late-ul-label" aria-live="polite">
+                            45
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="ovw-actions grid-container" role="group" aria-label="Actions">
+                <span id="zendesk-hint" class="sr-only">Opens the Zendesk workspace</span>
+                <button type="button" class="usa-button ovw-btn-primary" aria-describedby="zendesk-hint">
+                    Go to Zendesk
+                </button>
+
+                <span id="reports-hint" class="sr-only">Opens Data brokers reports</span>
+                <button type="button" class="usa-button usa-button--outline ovw-btn-outline" aria-describedby="reports-hint">
+                    View data brokers reports
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+
+<section class="db db-wrapper" role="region" aria-labelledby="db-search-title">
+    <!-- (2) Data broker search container -->
+    <div class="db-search">
+        <header class="db-header">
+            <h2 id="db-search-title" class="db-title">Data broker search</h2>
+            <p class="db-hint">Enter data broker information or use filters to find the data brokers you need.</p>
+        </header>
+
+        <!-- (3) Fields container with border -->
+        <form class="db-fields" role="search" aria-label="Search data brokers">
+            <!-- Row 1 -->
+            <div class="db-row db-row--2">
+                <div class="db-field">
+                    <label class="db-label" for="dataBrokerId">Data broker ID</label>
+                    <input id="dataBrokerId" type="text" class="db-input" />
+                    <div class="feedback text-muted"></div>
+                </div>
+                <div class="db-field">
+                    <label class="db-label" for="businessEIN">Business EIN or TIN</label>
+                    <input id="businessEIN" type="text" class="db-input" />
+                    <div class="feedback text-muted"></div>
+                </div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="db-row db-row--2">
+                <div class="db-field">
+                    <label class="db-label" for="orgName">Organization name</label>
+                    <input id="orgName" type="text" class="db-input" />
+                    <div class="feedback text-muted"></div>
+                </div>
+                <div class="db-field">
+                    <label class="db-label" for="dbaName">Doing business as (DBA)</label>
+                    <input id="dbaName" type="text" class="db-input" />
+                    <div class="feedback text-muted"></div>
+                </div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="db-row db-row--3">
+                <div class="db-field">
+                    <label class="db-label" for="registrationStatus">Registration status</label>
+                    <select id="registrationStatus" class="db-select" aria-label="Select registration status">
+                        <option value="" selected>Select a status</option>
+                        <option>Not started</option>
+                        <option>In progress</option>
+                        <option>Completed</option>
+                        <option>Late</option>
+                        <option>Not due this year</option>
+                    </select>
+                </div>
+                <div class="db-field">
+                    <label class="db-label" for="paymentStatus">Payment status</label>
+                    <select id="paymentStatus" class="db-select" aria-label="Select payment status">
+                        <option value="" selected>Select a status</option>
+                        <option>Not paid</option>
+                        <option>Pending - alternative</option>
+                        <option>Paid</option>
+                        <option>Paid - alternative</option>
+                        <option>Not due</option>
+                    </select>
+                </div>
+                <div class="db-field">
+                    <label class="db-label" for="accountStatus">Account status</label>
+                    <select id="accountStatus" class="db-select" aria-label="Select account status">
+                        <option value="" selected>Select a status</option>
+                        <option>Pending approval</option>
+                        <option>Active</option>
+                        <option>Deactivated</option>
+                        <option>Locked</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Row 4 -->
+            <div class="db-row db-row--3">
+                <div class="db-field">
+                    <label class="db-label" for="deleteDownloads">Deletion request status - downloads</label>
+                    <select id="deleteDownloads" class="db-select" aria-label="Select deletion download status">
+                        <option value="" selected>Select a status</option>
+                        <option>Never accessed</option>
+                        <option>Completed</option>
+                        <option>Late</option>
+                        <option>Failed</option>
+                        <option>Incomplete</option>
+                    </select>
+                </div>
+                <div class="db-field">
+                    <label class="db-label" for="deleteUploads">Deletion request status - uploads</label>
+                    <select id="deleteUploads" class="db-select" aria-label="Select deletion upload status">
+                        <option value="" selected>Select a status</option>
+                        <option>Never uploaded</option>
+                        <option>Pending</option>
+                        <option>Completed</option>
+                        <option>Late</option>
+                        <option>Failed</option>
+                        <option>Incomplete</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="db-actions" role="group" aria-label="Search actions">
+                <button type="submit" class="db-btn db-btn--primary">Search</button>
+                <button type="reset" class="db-btn db-btn--outline">Clear</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- TODO: list goes here later -->
+
+
+    <section class="dblist-container" aria-labelledby="db-list-heading">
+        <!-- Header -->
+        <h2 id="db-list-heading" class="dblist-heading">List of data brokers</h2>
+
+        <!-- Flagged toggle row -->
+        <div class="dblist-flagged-row">
+            <div class="flagged-toggle">
+                <label class="flagged-label" for="flaggedSwitch">Flagged</label>
+                <input id="flaggedSwitch" type="checkbox" class="flagged-switch" />
+            </div>
+        </div>
+
+        <!-- Table card -->
+        <div class="table-card">
+            <div class="table-wrap">
+                <table class="dblist-table" role="table" aria-label="List of data brokers">
+                    <colgroup>
+                        <col style="width:151px" />
+                        <col style="width:180px" />
+                        <col style="width:238px" />
+                        <col style="width:245px" />
+                        <col style="width:235px" />
+                        <col style="width:235px" />
+                        <col style="width:190px" />
+                        <col style="width:182px" />
+                        <col style="width:212px" />
+                        <col style="width:240px" />
+                    </colgroup>
+
+                    <thead>
+                        <tr>
+                            <th class="th th--filter">
+                                <div>
+                                    <span class="th__label">DB ID</span>
+                                    <span class="th__icons">
+                                        <img src="/Images/icons/sort-light-up.svg" alt="" aria-hidden="true" class="th__arrow" />
+                                        <img src="/Images/icons/sort-light-down.svg" alt="" aria-hidden="true" class="th__arrow" />
+                                    </span>
+                                </div>
+                            </th>
+
+                            <th class="th th--filter">
+                                <div>
+                                    <span class="th__label">EIN/TIN</span>
+                                    <span class="th__icons">
+                                        <img src="/Images/icons/sort-light-up.svg" alt="" aria-hidden="true" class="th__arrow" />
+                                        <img src="/Images/icons/sort-light-down.svg" alt="" aria-hidden="true" class="th__arrow" />
+                                    </span>
+                                </div>
+
+                            </th>
+
+                            <th class="th th--filter">
+                                <div>
+                                    <span class="th__label">Organization name</span>
+                                    <span class="th__icons">
+                                        <img src="/Images/icons/sort-light-up.svg" alt="" aria-hidden="true" class="th__arrow" />
+                                        <img src="/Images/icons/sort-light-down.svg" alt="" aria-hidden="true" class="th__arrow" />
+                                    </span>
+                                </div>
+
+                            </th>
+
+                            <th class="th th--filter">
+                                <div>
+                                    <span class="th__label">Doing business as</span>
+                                    <span class="th__icons">
+                                        <img src="/Images/icons/sort-light-up.svg" alt="" aria-hidden="true" class="th__arrow" />
+                                        <img src="/Images/icons/sort-light-down.svg" alt="" aria-hidden="true" class="th__arrow" />
+                                    </span>
+                                </div>
+
+                            </th>
+
+                            <th class="th th--filter">
+                                <div>
+                                    <span class="th__label">Deletion request<br />download status</span>
+                                    <img class="th__filter" src="/Images/icons/filter-dark.svg" alt="" aria-hidden="true" />
+                                </div>
+
+                            </th>
+                            <th class="th th--filter">
+                                <div>
+                                    <span class="th__label">Deletion request<br />upload status</span>
+                                    <img class="th__filter" src="/Images/icons/filter-dark.svg" alt="" aria-hidden="true" />
+                                </div>
+
+                            </th>
+                            <th class="th th--filter">
+                                <div>
+                                    <span class="th__label">Registration status</span>
+                                    <img class="th__filter" src="/Images/icons/filter-dark.svg" alt="" aria-hidden="true" />
+                                </div>
+
+                            </th>
+                            <th class="th th--filter">
+                                <div>
+                                    <span class="th__label">Payment status</span>
+                                    <img class="th__filter" src="/Images/icons/filter-dark.svg" alt="" aria-hidden="true" />
+                                </div>
+
+                            </th>
+                            <th class="th th--filter">
+                                <div>
+                                    <span class="th__label">Account status</span>
+                                    <img class="th__filter" src="/Images/icons/filter-dark.svg" alt="" aria-hidden="true" />
+                                </div>
+
+                            </th>
+                            <th class="th th--filter">
+                                <div>
+                                    <span class="th__label">Broker exemption<br />type</span>
+                                    <img class="th__filter" src="/Images/icons/filter-dark.svg" alt="" aria-hidden="true" />
+                                </div>
+
+                            </th>
+
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @for (int i = 1; i <= 12; i++)
+                        {
+                            <tr>
+                                <td><a href="#" class="dbid-link">@($"123{i}")</a></td>
+                                <td>99988777</td>
+                                <td>Data broker name </td>
+                                <td>Data broker DBA</td>
+                                <td>Completed</td>
+                                <td>Late</td>
+                                <td>Registered</td>
+                                <td>Due</td>
+                                <td>Active</td>
+                                <td>Not exempt</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <!-- Pagination (uses CA Design System web component exactly as spec) -->
+            @if (GetDisplayData() != null && GetDisplayData().Any())
+            {
+                <div class="pagination-container">
+                    <nav aria-label="Consumers pages">
+                        <ul class="pagination">
+                            <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                                <button class="page-link prev"
+                                        @onclick="() => ChangePage(currentPage - 1)"
+                                        disabled="@(currentPage == 1)">
+                                    <span>&lt; Previous</span>
+                                </button>
+                            </li>
+
+                            @* Sequential numbers 1..N (show a compact window then last 99) *@
+                            @{
+                                // Always show 1..5 and the last page (e.g., 99). No “random” numbers.
+                                var last = totalPages; // expected 99 from your spec
+                                var windowEnd = Math.Min(5, last);
+                            }
+                            @for (int i = 1; i <= windowEnd; i++)
+                            {
+                                <li class="page-item @(i == currentPage ? "active" : "")">
+                                    <button class="page-link num"
+                                            @onclick="() => ChangePage(i)">
+                                        @i
+                                    </button>
+                                </li>
+                            }
+
+                            @if (last > windowEnd)
+                            {
+                                <li class="page-ellipsis">…</li>
+                                <li class="page-item @(last == currentPage ? "active" : "")">
+                                    <button class="page-link num"
+                                            @onclick="() => ChangePage(last)">
+                                        @last
+                                    </button>
+                                </li>
+                            }
+
+                            <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                                <button class="page-link next"
+                                        @onclick="() => ChangePage(currentPage + 1)"
+                                        disabled="@(currentPage == totalPages)">
+                                    <span>Next &gt;</span>
+                                </button>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            }
+        </div>
+    </section>
+
+</section>
+@code {
+    // Minimal state for demo wiring (use your real data + methods)
+    bool flaggedOnly = false;
+
+    int currentPage = 5;     // example
+    int totalPages = 99;    // your spec
+
+    IEnumerable<dynamic> GetDisplayData() => Enumerable.Range(1, 20)
+        .Select(i => new
+        {
+            DropId = "1234-5678",
+            LastRequestDate = "03/14/2026",
+            FirstName = "J####e",
+            LastName = "D##e",
+            Email = "e####@e#######.##m",
+            Phone = "+1 5##-##4-##3",
+            Zip = "9##0",
+            Dob = "#2/##/##5",
+            Maid = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+            CtvId = "#############",
+            Vin = "##1######2## #3"
+        });
+    void ChangePage(int p) { if (p >= 1 && p <= totalPages) currentPage = p; }
+}
+
+

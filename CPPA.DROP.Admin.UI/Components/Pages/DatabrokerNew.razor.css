@@ -1,0 +1,707 @@
+﻿.ovw,
+.ovw * {
+    box-sizing: border-box;
+    font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* exact tokens from your spec */
+:root {
+    /* hard-coded hex fallbacks so nothing depends on external variables */
+    --cpca-blue: #046B99;
+    --cpca-blue-btn: #046899; /* your primary button hex */
+    --cpca-gold: #FDB81E;
+    --cpca-text-dark: #4A4958;
+    --cpca-border: #D4D4D7;
+    --cpca-white: #FFFFFF;
+}
+
+/* ===== Overview wrapper ===== */
+.ovw {
+    width: 999px;
+    min-height: 805.5px;
+    background: #FFFFFF;
+    padding: 16px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+
+/* Heading */
+.ovw-header {
+    height: 51px;
+    padding-left: 16px;
+    padding-right: 36px;
+    display: flex;
+    align-items: center;
+}
+
+.ovw-title {
+    margin: 0;
+    color: #046B99;
+    font-weight: 600;
+    font-size: 37px;
+    line-height: 50.9px;
+}
+
+/* Body grid (two columns) */
+.ovw-body {
+    width: 896px;
+    min-height: 773.5px;
+    display: grid;
+    grid-template-columns: 272px 1fr; /* left tiles | right panel */
+    column-gap: 24px;
+    margin-left: 32px;
+}
+
+/* ===== LEFT COLUMN: tiles ===== */
+.ovw-left {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.ovw-tile {
+    width: 272px;
+    height: 179px;
+    background: #046B99;
+    border-bottom-left-radius: 4.39px;
+    border-bottom-right-radius: 4.39px;
+    padding: 16px 21.07px;
+    display: flex;
+    flex-direction: column;
+    gap: 14.05px;
+    color: #FFFFFF;
+}
+
+.ovw-tile-label {
+    margin: 0;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 23px;
+    line-height: 37.4px;
+    height: 38px;
+}
+
+.ovw-tile-value {
+    color: #FDB81E;
+    font-weight: 600;
+    font-size: 37px;
+    line-height: 50.9px;
+    height: 51px;
+}
+
+/* ===== RIGHT COLUMN ===== */
+.ovw-right {
+    display: grid;
+    row-gap: 24px;
+}
+
+/* Outer metrics panel */
+.ovw-panel {
+    width: 592px;
+    min-height: 609.5px;
+    background: #FFFFFF;
+    border: 1px solid #D4D4D7;
+    border-bottom-left-radius: 4.39px;
+    border-bottom-right-radius: 4.39px;
+    padding: 16px;
+    display: grid;
+    gap: 16px;
+}
+
+/* Section headings (Tickets / Delinquent data brokers) */
+.ovw-h3 {
+    margin: 0;
+    padding: 0 16px;
+    color: #046B99;
+    font-weight: 600;
+    font-size: 23px;
+    line-height: 37.4px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+}
+
+/* Tickets pair container */
+.ovw-card-row {
+    width: 560px;
+    height: 141.5px;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 260px 260px;
+    column-gap: 8px;
+}
+
+/* Delinquent  */
+.ovw-card-grid {
+    width: 560px;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 260px 260px;
+    grid-auto-rows: 141.5px;
+    gap: 8px;
+    background: #FFFFFF;
+    border-bottom-left-radius: 4.39px;
+    border-bottom-right-radius: 4.39px;
+}
+
+/* Metric card  */
+.ovw-card {
+    width: 260px;
+    height: 141.5px;
+    background: #FFFFFF;
+    border: 1px solid #FDB81E;
+    border-bottom-left-radius: 4.39px;
+    border-bottom-right-radius: 4.39px;
+    padding: 16px 21.07px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14.05px;
+}
+
+.ovw-card-label {
+    color: #4A4958;
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 31.5px;
+    height: 63px;
+    margin: 0;
+}
+
+.ovw-card-number {
+    color: #046B99;
+    font-weight: 600;
+    font-size: 23px;
+    line-height: 37.4px;
+    height: 38px;
+}
+
+/* Actions (buttons row) */
+.ovw-actions {
+    width: 600px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    gap: 160px;
+}
+
+/* Primary button */
+.ovw-btn-primary {
+    min-width: 141px;
+    height: 42px;
+    padding: 8px 16px;
+    border-radius: 4px;
+    background: #046899;
+    color: #FFFFFF;
+    border: none;
+    cursor: pointer;
+}
+
+/* Outline button */
+.ovw-btn-outline {
+    min-width: 227px;
+    height: 42px;
+    padding: 8px 16px;
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: #046B99;
+    border: 1px solid #046B99;
+    cursor: pointer;
+}
+
+    /* Focus (visible) */
+    .ovw-btn-primary:focus,
+    .ovw-btn-outline:focus,
+    .ovw-title:focus,
+    .ovw-h3:focus {
+        outline: 2px solid #046B99;
+        outline-offset: 2px;
+    }
+
+/* Adds a fixed 8px gap below Overview and above the Search container */
+section.ovw + section.db-wrapper {
+    margin-top: 8px !important; /* precise 8px separation */
+}
+
+
+
+/* (1) OUTER WRAPPER: Search + List */
+.db.db-wrapper {
+    width: 999px;
+    height: 1666px;
+    box-sizing: border-box;
+    padding: 16px 8px 16px 8px;
+    background: #FFFFFF;
+    gap: 24px;
+    display: flex;
+    flex-direction: column;
+    opacity: 1
+}
+
+/* (2) SEARCH CONTAINER */
+.db-search {
+    width: 983px;
+    height: 665px;
+    box-sizing: border-box;
+    padding: 16px 8px 16px 16px;
+    background: #FFFFFF;
+    gap: 24px;
+    display: flex;
+    flex-direction: column;
+    opacity: 1
+}
+
+/* Title + hint */
+.db-title {
+    width: 367px;
+    height: 51px;
+    margin: 0 0 8px 0;
+    font-family: "Public Sans",sans-serif;
+    font-weight: 600;
+    font-size: 37px;
+    line-height: 50.9px;
+    color: #046B99
+}
+
+.db-hint {
+    width: 888px;
+    height: 48px;
+    margin: 0 0 16px 0;
+    font-family: "Public Sans",sans-serif;
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 32px;
+    color: #3B3A48
+}
+
+/* (3) FIELDS CONTAINER WITH BORDER */
+.db-fields {
+    width: 952px;
+    height: 486px;
+    box-sizing: border-box;
+    padding: 16px;
+    border: 1px solid #D4D4D7;
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    gap: 21px
+}
+
+/* Rows */
+.db-row {
+    display: flex;
+    gap: 8px;
+    height: 82px
+}
+
+.db-row--2 .db-field {
+    width: 456px
+}
+
+.db-row--3 .db-field {
+    width: 301px
+}
+
+/* Labels (applies to all) */
+.db-label {
+    font-family: "Public Sans",sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 26px;
+    color: #3B3A48;
+    margin-bottom: 4px
+}
+
+/* Text inputs (4 fields) */
+.db-input {
+    width: 456px;
+    height: 48px;
+    box-sizing: border-box;
+    padding: 16px 10px 16px 16px;
+    border: 1px solid #D4D4D7;
+    background: #FFFFFF;
+    font-family: "Public Sans",sans-serif;
+    font-size: 18px;
+    line-height: 32px;
+    color: #5E5E6A
+}
+
+/* Selects (5 dropdowns) — exact text sizing and arrow */
+.db-select {
+    width: 301px;
+    height: 48px;
+    box-sizing: border-box;
+    padding: 8px 40px 8px 16px; /* 48px tall = 8+32+8; arrow space on right */
+    border: 1px solid #D4D4D7;
+    background: #FFFFFF;
+    appearance: none;
+    font-family: "Public Sans",sans-serif;
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 32px;
+    color: #5E5E6A; /* visible text */
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'><path d='M12.0098 17.009C11.8418 17.009 11.6834 16.978 11.5347 16.916C11.3857 16.854 11.2427 16.7545 11.1057 16.6175L3.6897 9.20146C3.4347 8.94646 3.31345 8.64184 3.32595 8.28759C3.33845 7.93334 3.4722 7.62871 3.7272 7.37371C3.9822 7.11871 4.28682 6.99121 4.64107 6.99121C4.99532 6.99121 5.29995 7.11871 5.55495 7.37371L12.0098 13.8661L18.5022 7.37371C18.7572 7.11871 19.0556 6.99746 19.3973 7.00996C19.7391 7.02246 20.0374 7.15621 20.2924 7.41121C20.5474 7.66621 20.6749 7.97084 20.6749 8.32509C20.6749 8.67934 20.5474 8.98396 20.2924 9.23896L12.9139 16.6175C12.7769 16.7545 12.6339 16.854 12.4849 16.916C12.3362 16.978 12.1778 17.009 12.0098 17.009Z' fill='%233B3A48'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 24px 24px
+}
+
+    /* Ensure option text renders consistently (helps some browsers) */
+    .db-select option {
+        font-size: 18px;
+        line-height: 32px;
+        color: #5E5E6A
+    }
+
+/* Buttons */
+.db-actions {
+    display: flex;
+    gap: 24px;
+    margin-top: 8px
+}
+
+.db-btn {
+    height: 42px;
+    border-radius: 4px;
+    font-family: "Public Sans",sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 32px;
+    align-items: center;
+    cursor: pointer
+}
+
+.db-btn--primary {
+    width: 86px;
+    background: #046899;
+    color: #FFFFFF;
+    border: none;
+}
+
+
+.db-btn--outline {
+    width: 73px;
+    background: #FFFFFF;
+    color: #046B99;
+    border: 1px solid #046B99
+}
+
+
+
+
+/* === Layout container === */
+.dblist-container {
+    width: 968px;
+    height: 945px;
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* === Heading === */
+.dblist-heading {
+    font-family: "Public Sans", sans-serif;
+    font-weight: 600;
+    font-size: 29px;
+    line-height: 43.5px;
+    color: #046B99;
+    margin: 0;
+}
+
+/* === Flagged section === */
+.dblist-flagged-row {
+    width: 964px;
+    height: 44px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0 16px;
+}
+
+.flagged-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.flagged-label {
+    font-family: "Public Sans";
+    font-size: 23px;
+    color: #3B3A48;
+}
+
+.flagged-switch {
+    appearance: none;
+    width: 52px;
+    height: 32px;
+    background: #F2F2F3;
+    border: 2px solid #8C8C8E;
+    border-radius: 16px;
+    position: relative;
+    cursor: pointer;
+}
+
+    .flagged-switch::before {
+        content: "";
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #8C8C8E;
+        top: 2px;
+        left: 2px;
+        transition: all 0.3s ease;
+    }
+
+    .flagged-switch:checked {
+        background: #F8B32B;
+        border-color: #F8B32B;
+    }
+
+        .flagged-switch:checked::before {
+            left: 26px;
+            background: #FFFFFF;
+        }
+
+/* === Table Card === */
+.table-card {
+    border: 1px solid #D4D4D7;
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+}
+
+.table-wrap {
+    max-height: 607px;
+    overflow: auto;
+    scrollbar-color: #BCBCBC #FAFAFA;
+    scrollbar-width: thin;
+}
+
+    /* === Custom scrollbars === */
+    .table-wrap::-webkit-scrollbar {
+        width: 25px;
+        height: 13px;
+    }
+
+    .table-wrap::-webkit-scrollbar-track {
+        background: #FAFAFA;
+    }
+
+    .table-wrap::-webkit-scrollbar-thumb {
+        background: #BCBCBC;
+    }
+
+        .table-wrap::-webkit-scrollbar-thumb:hover {
+            background: #A0A0A0;
+        }
+
+/* === Table === */
+.dblist-table {
+    width: 2194px;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+    /* === Table header === */
+    .dblist-table thead th {
+        font-family: "Public Sans";
+        font-weight: 700;
+        font-size: 20px;
+        line-height: 32px;
+        color: #3B3A48;
+        text-align: left;
+        vertical-align: middle;
+        padding: 0;
+        background: #FFFFFF;
+        border-bottom: 1px solid #D4D4D7;
+        white-space: normal;
+        word-wrap: break-word;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        justify-content: space-between; /* label left, icon right */
+        align-items: center;
+        display: table-cell;
+    }
+
+        .dblist-table thead th img {
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        .dblist-table thead th .th__label {
+            flex: 1 1 auto;
+            min-width: 0;
+            white-space: normal;
+            word-wrap: break-word;
+            font-family: "Public Sans";
+            font-weight: 700;
+            font-size: 20px;
+            line-height: 32px;
+            color: #3B3A48;
+        }
+
+        /* Filter icon stands alone at the right */
+        .dblist-table thead th .th__filter {
+            flex-shrink: 0; /* do not shrink or grow */
+            width: 16px; /* per vector spec */
+            height: 12.8px; /* per vector spec */
+            margin: 0; /* ensure no extra offset */
+        }
+
+        .dblist-table thead th img.sort-both {
+            width: 18px;
+            height: 30px;
+            flex: 0 0 auto;
+            margin-left: 8px;
+        }
+
+        .dblist-table thead th.th--sort {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px; /* space between text and icons */
+        }
+
+        .dblist-table thead th .th__icons {
+            display: flex;
+            flex-direction: column; /* stack up/down arrows vertically */
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            gap: 2px;
+        }
+        /* Each arrow icon */
+        .dblist-table thead th .th__arrow {
+            width: 11px;
+            height: 9px;
+        }
+
+        .dblist-table thead th > div {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            height: 100%;
+            padding: 8px 16px; /* restore cell padding here */
+            box-sizing: border-box;
+        }
+
+    /* === Table body === */
+    .dblist-table tbody td {
+        font-family: "Public Sans";
+        font-weight: 400;
+        font-size: 18px;
+        line-height: 32px;
+        color: #3B3A48;
+        padding: 8px 16px;
+        vertical-align: top;
+        word-wrap: break-word;
+        white-space: normal;
+    }
+
+    .dblist-table tbody tr:nth-child(even) {
+        background: var(--White, #FFFFFF);
+    }
+
+    .dblist-table tbody tr:nth-child(odd) {
+        background: #F3F3F4;
+    }
+
+    .dblist-table tbody tr:hover {
+        background: #E9EEF3;
+    }
+
+.dbid-link {
+    color: #046B99;
+    text-decoration: none;
+}
+
+    .dbid-link:hover {
+        text-decoration: underline;
+    }
+
+/* === Pagination === */
+
+/* Pagination sizes */
+.pagination-container {
+    display: flex;
+    justify-content: flex-start; /* ✅ align to the left */
+    align-items: center;
+    width: 964px; /* keep inside the page width */
+    height: 48px; /* matches your spec */
+    padding: 0 16px;
+    margin-top: 12px;
+    background: #FFFFFF;
+    box-sizing: border-box;
+}
+
+.pagination {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 24px; /* item gap spec */
+    padding: 0;
+    margin: 0;
+}
+
+.page-item.disabled .page-link {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.page-link {
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 5px;
+    font-family: "Public Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 26px;
+    color: #72717C;
+    border-radius: 0;
+}
+
+    .page-link.num {
+        width: 42px;
+        height: 42px; /* number button spec */
+        border-radius: 0;
+    }
+
+    .page-link.prev {
+        width: 104.23px;
+        height: 42px;
+        border-radius: 0;
+    }
+
+    .page-link.next {
+        width: 73.23px;
+        height: 42px;
+        border-radius: 0;
+    }
+
+.page-item.active .page-link {
+    border-color: #D4D4D7; /* highlighted page (like “5”) */
+    background: #FFFFFF;
+    border-radius: 0;
+}
+
+.page-ellipsis {
+    color: #72717C;
+}
+
+.cs-table thead::-webkit-scrollbar {
+    display: none;
+}
+
+.cs-table thead tr {
+    display: table-row; /* ✅ restore normal horizontal row layout */
+}
